@@ -6,7 +6,7 @@ Multi-warehouse bin/lot WMS PostgreSQL schema plus InvenTree, ModernWMS, Greater
 
 ## What This Category Contains
 
-- [`schemas/wms-core.sql`](./schemas/wms-core.sql) — Warehouses, Bin Locations, SKUs, Lot Quants, and Stock Moves schema
+- [`schemas/wms-core.sql`](./schemas/wms-core.sql) - Warehouses, Bin Locations, SKUs, Lot Quants, and Stock Moves schema
 
 ## When to Use What
 

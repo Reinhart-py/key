@@ -6,7 +6,7 @@ Complete MIT Next.js SaaS Starter Kit (Better Auth, Stripe, Prisma, Tailwind) pl
 
 ## What This Category Contains
 
-- [`examples/nextjs-saas-starter-kit/`](./examples/nextjs-saas-starter-kit/) — Complete Next.js SaaS Starter Kit (`MIT`)
+- [`examples/nextjs-saas-starter-kit/`](./examples/nextjs-saas-starter-kit/) - Complete Next.js SaaS Starter Kit (`MIT`)
 
 ## When to Use What
 
@@ -42,7 +42,7 @@ npm install
 
 | Repository | License | Language | Stars | Status / Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| [openstarterkit/nextjs-saas-starter-kit](https://github.com/openstarterkit/nextjs-saas-starter-kit) | `MIT` | TypeScript | 30 | **Vendored** at [`examples/nextjs-saas-starter-kit/`](./examples/nextjs-saas-starter-kit/) — ⚙️ Open source Next.js SaaS boilerplate and starter kit: Better Auth, Stripe, Prisma, Tailwind, TypeSc... |
+| [openstarterkit/nextjs-saas-starter-kit](https://github.com/openstarterkit/nextjs-saas-starter-kit) | `MIT` | TypeScript | 30 | **Vendored** at [`examples/nextjs-saas-starter-kit/`](./examples/nextjs-saas-starter-kit/) - ⚙️ Open source Next.js SaaS boilerplate and starter kit: Better Auth, Stripe, Prisma, Tailwind, TypeSc... |
 | [apptension/saas-boilerplate](https://github.com/apptension/saas-boilerplate) | `MIT` | TypeScript | 3.0k | SaaS Boilerplate - Open Source and free SaaS stack that lets you build SaaS products faster in React, ... |
 | [calcom/cal.com](https://github.com/calcom/cal.diy) | `MIT` | TypeScript | 51.0k | Scheduling infrastructure for absolutely everyone. |
 

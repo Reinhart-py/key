@@ -6,12 +6,12 @@ Official WhatsApp Cloud API reference app (Jasper's Market), SDK examples, and w
 
 ## What This Category Contains
 
-- [`examples/jaspers-market/`](./examples/jaspers-market/) — Complete official Meta Jasper's Market sample app (`Apache-2.0`)
-- [`examples/pywa-examples/`](./examples/pywa-examples/) — PyWa Python Cloud API examples (`MIT`)
-- [`examples/whatsapp-api-js/`](./examples/whatsapp-api-js/) — TypeScript Cloud API examples (`MIT`)
-- [`examples/whatsapp-business-sdk/`](./examples/whatsapp-business-sdk/) — Node/TS Cloud API SDK with integration tests (`MIT`)
-- [`examples/meta-openapi/`](./examples/meta-openapi/) — Official Meta / WhatsApp OpenAPI specifications (`MIT`)
-- [`configs/webhook-verifier.ts`](./configs/webhook-verifier.ts) — Clean-room `X-Hub-Signature-256` & challenge verifier
+- [`examples/jaspers-market/`](./examples/jaspers-market/) - Complete official Meta Jasper's Market sample app (`Apache-2.0`)
+- [`examples/pywa-examples/`](./examples/pywa-examples/) - PyWa Python Cloud API examples (`MIT`)
+- [`examples/whatsapp-api-js/`](./examples/whatsapp-api-js/) - TypeScript Cloud API examples (`MIT`)
+- [`examples/whatsapp-business-sdk/`](./examples/whatsapp-business-sdk/) - Node/TS Cloud API SDK with integration tests (`MIT`)
+- [`examples/meta-openapi/`](./examples/meta-openapi/) - Official Meta / WhatsApp OpenAPI specifications (`MIT`)
+- [`configs/webhook-verifier.ts`](./configs/webhook-verifier.ts) - Clean-room `X-Hub-Signature-256` & challenge verifier
 
 ## When to Use What
 
@@ -56,16 +56,16 @@ npm install
 
 | Repository | License | Language | Stars | Status / Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| [fbsamples/whatsapp-business-jaspers-market](https://github.com/fbsamples/whatsapp-business-jaspers-market) | `Apache-2.0` | JavaScript | 783 | **Vendored** at [`examples/jaspers-market/`](./examples/jaspers-market/) — Sample Whatsapp App - Jasper's Market |
-| [meta/openapi](https://github.com/meta/openapi) | `MIT` | — | 218 | **Vendored** at [`examples/meta-openapi/`](./examples/meta-openapi/) — This repository provides OpenAPI specifications for Meta APIs |
-| [Secreto31126/whatsapp-api-js](https://github.com/Secreto31126/whatsapp-api-js) | `MIT` | TypeScript | 359 | **Vendored** at [`examples/whatsapp-api-js/`](./examples/whatsapp-api-js/) — A lightweight, dependency-less, efficient TS library for interacting with the official WhatsApp Cloud API |
-| [MarcosNicolau/whatsapp-business-sdk](https://github.com/MarcosNicolau/whatsapp-business-sdk) | `MIT` | TypeScript | 169 | **Vendored** at [`examples/whatsapp-business-sdk/`](./examples/whatsapp-business-sdk/) — Node.js connector for the WhatsApp Business APIs with TypeScript support, integration tests and more. |
-| [david-lev/pywa](https://github.com/david-lev/pywa) | `MIT` | Python | 607 | **Vendored** at [`examples/pywa-examples/`](./examples/pywa-examples/) — Fully-typed Python framework for the WhatsApp Cloud API: messaging, webhooks, templates, Flows, calls ... |
+| [fbsamples/whatsapp-business-jaspers-market](https://github.com/fbsamples/whatsapp-business-jaspers-market) | `Apache-2.0` | JavaScript | 783 | **Vendored** at [`examples/jaspers-market/`](./examples/jaspers-market/) - Sample Whatsapp App - Jasper's Market |
+| [meta/openapi](https://github.com/meta/openapi) | `MIT` | - | 218 | **Vendored** at [`examples/meta-openapi/`](./examples/meta-openapi/) - This repository provides OpenAPI specifications for Meta APIs |
+| [Secreto31126/whatsapp-api-js](https://github.com/Secreto31126/whatsapp-api-js) | `MIT` | TypeScript | 359 | **Vendored** at [`examples/whatsapp-api-js/`](./examples/whatsapp-api-js/) - A lightweight, dependency-less, efficient TS library for interacting with the official WhatsApp Cloud API |
+| [MarcosNicolau/whatsapp-business-sdk](https://github.com/MarcosNicolau/whatsapp-business-sdk) | `MIT` | TypeScript | 169 | **Vendored** at [`examples/whatsapp-business-sdk/`](./examples/whatsapp-business-sdk/) - Node.js connector for the WhatsApp Business APIs with TypeScript support, integration tests and more. |
+| [david-lev/pywa](https://github.com/david-lev/pywa) | `MIT` | Python | 607 | **Vendored** at [`examples/pywa-examples/`](./examples/pywa-examples/) - Fully-typed Python framework for the WhatsApp Cloud API: messaging, webhooks, templates, Flows, calls ... |
 | [Bindambc/whatsapp-business-java-api](https://github.com/Bindambc/whatsapp-business-java-api) | `MIT` | Java | 260 | Whatsapp business api SDK, written in java. This SDK implements the Official Whatsapp Cloud API and Wh... |
 | [WhiskeySockets/Baileys](https://github.com/WhiskeySockets/Baileys) | `MIT` | TypeScript | 12.0k | Socket-based TS/JavaScript API for WhatsApp Web |
 | [pedroslopez/whatsapp-web.js](https://github.com/wwebjs/whatsapp-web.js) | `Apache-2.0` | JavaScript | 23.1k | A WhatsApp client library for NodeJS that connects through the WhatsApp Web browser app |
 | [awelist/awesome-whatsapp](https://github.com/awelist/awesome-whatsapp) | `Unlicensed / Check Upstream` | Python | 6 | A curated list of tools, APIs, platforms, automation frameworks, integrations, business solutions, lea... |
-| [check-ai/receevi](https://github.com/check-ai/receevi) | `Unavailable (gh: Not Found (HTTP 404))` | — | — | Upstream check failed: `gh: Not Found (HTTP 404)` |
+| [check-ai/receevi](https://github.com/check-ai/receevi) | `Unavailable (gh: Not Found (HTTP 404))` | - | - | Upstream check failed: `gh: Not Found (HTTP 404)` |
 
 ## Official Docs & Design Resources
 

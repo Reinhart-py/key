@@ -6,8 +6,8 @@ Production backend frameworks across Python (FastAPI, DRF), TypeScript (Hono, Ne
 
 ## What This Category Contains
 
-- [`examples/fastapi-starter/main.py`](./examples/fastapi-starter/main.py) — FastAPI starter with lifespan, Pydantic v2, and RFC 9457 Problem Details
-- [`examples/hono-examples/`](./examples/hono-examples/) — Hono TypeScript framework examples (`MIT`)
+- [`examples/fastapi-starter/main.py`](./examples/fastapi-starter/main.py) - FastAPI starter with lifespan, Pydantic v2, and RFC 9457 Problem Details
+- [`examples/hono-examples/`](./examples/hono-examples/) - Hono TypeScript framework examples (`MIT`)
 
 ## When to Use What
 
@@ -50,7 +50,7 @@ uvicorn main:app --app-dir data-and-backend/backend/examples/fastapi-starter --r
 | [encode/django-rest-framework](https://github.com/encode/django-rest-framework) | `BSD-3-Clause` | Python | 30.3k | Web APIs for Django. 🎸 |
 | [laravel/laravel](https://github.com/laravel/laravel) | `Unlicensed / Check Upstream` | Blade | 85.6k | Laravel is a web application framework with expressive, elegant syntax. We’ve already laid the foundat... |
 | [spring-projects/spring-boot](https://github.com/spring-projects/spring-boot) | `Apache-2.0` | Java | 82.0k | Spring Boot helps you to create Spring-powered, production-grade applications and services with absolu... |
-| [honojs/hono](https://github.com/honojs/hono) | `MIT` | TypeScript | 33.5k | **Vendored** at [`examples/hono-examples/`](./examples/hono-examples/) — Web framework built on Web Standards |
+| [honojs/hono](https://github.com/honojs/hono) | `MIT` | TypeScript | 33.5k | **Vendored** at [`examples/hono-examples/`](./examples/hono-examples/) - Web framework built on Web Standards |
 
 ---
 [← Back to Master Index](../../README.md) · [Machine Catalog](../../CATALOG.json)

@@ -6,7 +6,7 @@ Shared Meta Graph API authentication, webhook subscription handshakes, and cross
 
 ## What This Category Contains
 
-- [`examples/facebook-go-sdk/`](./examples/facebook-go-sdk/) — Go Facebook/Meta Graph API SDK core & docs (`MIT`)
+- [`examples/facebook-go-sdk/`](./examples/facebook-go-sdk/) - Go Facebook/Meta Graph API SDK core & docs (`MIT`)
 
 ## When to Use What
 
@@ -42,7 +42,7 @@ ls messaging/meta/examples/facebook-go-sdk
 | Repository | License | Language | Stars | Status / Notes |
 | :--- | :--- | :--- | :--- | :--- |
 | [facebook/facebook-nodejs-business-sdk](https://github.com/meta/facebook-nodejs-business-sdk) | `Meta Platform SDK License` | JavaScript | 630 | Node.js SDK for Meta Marketing APIs |
-| [huandu/facebook](https://github.com/huandu/facebook) | `MIT` | Go | 1.5k | **Vendored** at [`examples/facebook-go-sdk/`](./examples/facebook-go-sdk/) — A Facebook Graph API SDK For Go. |
+| [huandu/facebook](https://github.com/huandu/facebook) | `MIT` | Go | 1.5k | **Vendored** at [`examples/facebook-go-sdk/`](./examples/facebook-go-sdk/) - A Facebook Graph API SDK For Go. |
 
 ## Official Docs & Design Resources
 

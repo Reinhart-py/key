@@ -6,7 +6,7 @@ Standard Webhooks specification & libraries, Svix webhook infrastructure, and Ho
 
 ## What This Category Contains
 
-- [`examples/standard-webhooks/`](./examples/standard-webhooks/) — Standard Webhooks spec & reference libraries (`Apache-2.0`)
+- [`examples/standard-webhooks/`](./examples/standard-webhooks/) - Standard Webhooks spec & reference libraries (`Apache-2.0`)
 
 ## When to Use What
 
@@ -45,7 +45,7 @@ ls data-and-backend/webhooks/examples/standard-webhooks/libraries
 | Repository | License | Language | Stars | Status / Notes |
 | :--- | :--- | :--- | :--- | :--- |
 | [svix/svix-webhooks](https://github.com/svix/svix-webhooks) | `MIT` | Rust | 3.5k | The open source and enterprise-ready webhooks service 🦀 |
-| [standard-webhooks/standard-webhooks](https://github.com/standard-webhooks/standard-webhooks) | `Apache-2.0` | C# | 1.9k | **Vendored** at [`examples/standard-webhooks/`](./examples/standard-webhooks/) — The Standard Webhooks specification |
+| [standard-webhooks/standard-webhooks](https://github.com/standard-webhooks/standard-webhooks) | `Apache-2.0` | C# | 1.9k | **Vendored** at [`examples/standard-webhooks/`](./examples/standard-webhooks/) - The Standard Webhooks specification |
 | [hookdeck/hookdeck-cli](https://github.com/hookdeck/hookdeck-cli) | `Apache-2.0` | Go | 372 | CLI for Hookdeck: forward webhooks to localhost (ngrok alternative), manage and query Event Gateway re... |
 
 ---

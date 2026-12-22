@@ -6,7 +6,7 @@ Course platforms (Moodle, Canvas LMS, Open edX, Frappe Learning) and a reusable 
 
 ## What This Category Contains
 
-- [`schemas/lms-core.sql`](./schemas/lms-core.sql) — Courses, Modules, Lessons, Enrollments, and Progress schema
+- [`schemas/lms-core.sql`](./schemas/lms-core.sql) - Courses, Modules, Lessons, Enrollments, and Progress schema
 
 ## When to Use What
 

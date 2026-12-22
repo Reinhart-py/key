@@ -6,8 +6,8 @@ Vendored MIT PDF designer/generator (`pdfme`, `PDFKit`), invoice PDF tools, and 
 
 ## What This Category Contains
 
-- [`examples/pdfme/`](./examples/pdfme/) — Vendored `pdfme` schemas, generator, and common packages (`MIT`)
-- [`examples/pdfkit-examples/`](./examples/pdfkit-examples/) — Vendored `PDFKit` Node.js PDF generation examples (`MIT`)
+- [`examples/pdfme/`](./examples/pdfme/) - Vendored `pdfme` schemas, generator, and common packages (`MIT`)
+- [`examples/pdfkit-examples/`](./examples/pdfkit-examples/) - Vendored `PDFKit` Node.js PDF generation examples (`MIT`)
 
 ## When to Use What
 
@@ -43,8 +43,8 @@ ls business-operations/pdf-and-esignature/examples/pdfkit-examples/examples
 
 | Repository | License | Language | Stars | Status / Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| [pdfme/pdfme](https://github.com/pdfme/pdfme) | `MIT` | TypeScript | 5.2k | **Vendored** at [`examples/pdfme/`](./examples/pdfme/) — Open-source PDF generation library built with TypeScript and React. Features a WYSIWYG template design... |
-| [foliojs/pdfkit](https://github.com/foliojs/pdfkit) | `MIT` | JavaScript | 10.8k | **Vendored** at [`examples/pdfkit-examples/`](./examples/pdfkit-examples/) — A JavaScript PDF generation library for Node and the browser |
+| [pdfme/pdfme](https://github.com/pdfme/pdfme) | `MIT` | TypeScript | 5.2k | **Vendored** at [`examples/pdfme/`](./examples/pdfme/) - Open-source PDF generation library built with TypeScript and React. Features a WYSIWYG template design... |
+| [foliojs/pdfkit](https://github.com/foliojs/pdfkit) | `MIT` | JavaScript | 10.8k | **Vendored** at [`examples/pdfkit-examples/`](./examples/pdfkit-examples/) - A JavaScript PDF generation library for Node and the browser |
 | [VladSez/easy-invoice-pdf](https://github.com/VladSez/easy-invoice-pdf) | `AGPL-3.0` | TypeScript | 1.1k | Free, open-source invoice generator that runs entirely in your browser. No account, no server: fill in... |
 | [LibrePDF/OpenPDF](https://github.com/LibrePDF/OpenPDF) | `LGPL-3.0 / MPL-2.0` | Java | 4.4k | OpenPDF is an open-source Java library for creating, editing, rendering, and encrypting PDF documents,... |
 | [docusealco/docuseal](https://github.com/docusealco/docuseal) | `AGPL-3.0` | Ruby | 19.4k | Open source DocuSign alternative. Create, fill, and sign digital documents ✍️ |

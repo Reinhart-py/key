@@ -6,7 +6,7 @@ Email marketing & newsletter platforms (Mautic, Notifuse, BillionMail) and socia
 
 ## What This Category Contains
 
-- [`configs/docker-compose.marketing-infra.yml`](./configs/docker-compose.marketing-infra.yml) — PostgreSQL + Valkey baseline stack for marketing/social workers
+- [`configs/docker-compose.marketing-infra.yml`](./configs/docker-compose.marketing-infra.yml) - PostgreSQL + Valkey baseline stack for marketing/social workers
 
 ## When to Use What
 

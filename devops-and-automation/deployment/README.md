@@ -6,10 +6,10 @@ Production Dockerfiles, Caddyfile, GitHub Actions starter workflows, self-hosted
 
 ## What This Category Contains
 
-- [`workflows/github-starter-workflows/`](./workflows/github-starter-workflows/) — Official GitHub Actions CI, Deployment & Code-Scanning workflows (`MIT`)
-- [`configs/Caddyfile`](./configs/Caddyfile) — Production Caddy reverse proxy with automatic HTTPS & security headers
-- [`configs/Dockerfile.node-multistage`](./configs/Dockerfile.node-multistage) — Non-root multi-stage Node.js 22 production Dockerfile
-- [`configs/Dockerfile.python-multistage`](./configs/Dockerfile.python-multistage) — Non-root multi-stage Python 3.12 production Dockerfile
+- [`workflows/github-starter-workflows/`](./workflows/github-starter-workflows/) - Official GitHub Actions CI, Deployment & Code-Scanning workflows (`MIT`)
+- [`configs/Caddyfile`](./configs/Caddyfile) - Production Caddy reverse proxy with automatic HTTPS & security headers
+- [`configs/Dockerfile.node-multistage`](./configs/Dockerfile.node-multistage) - Non-root multi-stage Node.js 22 production Dockerfile
+- [`configs/Dockerfile.python-multistage`](./configs/Dockerfile.python-multistage) - Non-root multi-stage Python 3.12 production Dockerfile
 
 ## When to Use What
 
@@ -45,7 +45,7 @@ ls devops-and-automation/deployment/workflows/github-starter-workflows/ci
 
 | Repository | License | Language | Stars | Status / Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| [veggiemonk/awesome-docker](https://github.com/veggiemonk/awesome-docker) | `Apache-2.0` | — | 37.4k | :whale: A curated list of Docker resources and projects |
+| [veggiemonk/awesome-docker](https://github.com/veggiemonk/awesome-docker) | `Apache-2.0` | - | 37.4k | :whale: A curated list of Docker resources and projects |
 | [moby/moby](https://github.com/moby/moby) | `Apache-2.0` | Go | 72.4k | The Moby Project - a collaborative project for the container ecosystem to assemble container-based sys... |
 | [docker/compose](https://github.com/docker/compose) | `Apache-2.0` | Go | 39.4k | Define and run multi-container applications with Docker |
 | [containers/podman](https://github.com/podman-container-tools/podman) | `Apache-2.0` | Go | 33.6k | Podman: A tool for managing OCI containers and pods. |
@@ -55,7 +55,7 @@ ls devops-and-automation/deployment/workflows/github-starter-workflows/ci
 | [coollabsio/coolify](https://github.com/coollabsio/coolify) | `Apache-2.0` | PHP | 68.5k | An open-source, self-hostable PaaS alternative to Vercel, Heroku & Netlify that lets you easily deploy... |
 | [Dokploy/dokploy](https://github.com/Dokploy/dokploy) | `Apache-2.0 / EE License` | TypeScript | 39.2k | Open Source Alternative to Vercel, Netlify and Heroku. |
 | [caprover/caprover](https://github.com/caprover/caprover) | `Apache-2.0` | TypeScript | 15.2k | Scalable PaaS (automated Docker+nginx) - aka Heroku on Steroids |
-| [actions/starter-workflows](https://github.com/actions/starter-workflows) | `MIT` | TypeScript | 12.4k | **Vendored** at [`workflows/github-starter-workflows/`](./workflows/github-starter-workflows/) — Accelerating new GitHub Actions workflows |
+| [actions/starter-workflows](https://github.com/actions/starter-workflows) | `MIT` | TypeScript | 12.4k | **Vendored** at [`workflows/github-starter-workflows/`](./workflows/github-starter-workflows/) - Accelerating new GitHub Actions workflows |
 | [gitlabhq/gitlabhq](https://github.com/gitlabhq/gitlabhq) | `MIT / EE License` | Ruby | 24.5k | GitLab CE Mirror \| Please open new issues in our issue tracker on GitLab.com |
 | [jenkinsci/jenkins](https://github.com/jenkinsci/jenkins) | `MIT` | Java | 26.9k | Jenkins automation server |
 | [argoproj/argo-cd](https://github.com/argoproj/argo-cd) | `Apache-2.0` | Go | 24.9k | Declarative Continuous Deployment for Kubernetes |

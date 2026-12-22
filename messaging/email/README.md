@@ -6,9 +6,9 @@ Transactional email APIs, React Email templates, Nodemailer SMTP transport, and 
 
 ## What This Category Contains
 
-- [`configs/docker-compose.mailpit.yml`](./configs/docker-compose.mailpit.yml) — Mailpit local SMTP server & web UI (`MIT`)
-- [`examples/react-email-templates/`](./examples/react-email-templates/) — React Email `.tsx` transactional email templates (`MIT`)
-- [`examples/nodemailer-examples/`](./examples/nodemailer-examples/) — Nodemailer SMTP & OAuth2 examples (`MIT-0`)
+- [`configs/docker-compose.mailpit.yml`](./configs/docker-compose.mailpit.yml) - Mailpit local SMTP server & web UI (`MIT`)
+- [`examples/react-email-templates/`](./examples/react-email-templates/) - React Email `.tsx` transactional email templates (`MIT`)
+- [`examples/nodemailer-examples/`](./examples/nodemailer-examples/) - Nodemailer SMTP & OAuth2 examples (`MIT-0`)
 
 ## When to Use What
 
@@ -46,8 +46,8 @@ docker compose -f messaging/email/configs/docker-compose.mailpit.yml up -d
 | Repository | License | Language | Stars | Status / Notes |
 | :--- | :--- | :--- | :--- | :--- |
 | [resend/resend-node](https://github.com/resend/resend-node) | `MIT` | TypeScript | 995 | Resend's Official Node.js SDK |
-| [resend/react-email](https://github.com/resend/react-email) | `MIT` | TypeScript | 20.1k | **Vendored** at [`examples/react-email-templates/`](./examples/react-email-templates/) — 💌 Build and send emails using React |
-| [nodemailer/nodemailer](https://github.com/nodemailer/nodemailer) | `MIT-0` | TypeScript | 17.7k | **Vendored** at [`examples/nodemailer-examples/`](./examples/nodemailer-examples/) — ✉️ Send e-mails with Node.JS – easy as cake! |
+| [resend/react-email](https://github.com/resend/react-email) | `MIT` | TypeScript | 20.1k | **Vendored** at [`examples/react-email-templates/`](./examples/react-email-templates/) - 💌 Build and send emails using React |
+| [nodemailer/nodemailer](https://github.com/nodemailer/nodemailer) | `MIT-0` | TypeScript | 17.7k | **Vendored** at [`examples/nodemailer-examples/`](./examples/nodemailer-examples/) - ✉️ Send e-mails with Node.JS – easy as cake! |
 | [axllent/mailpit](https://github.com/axllent/mailpit) | `MIT` | Go | 11.3k | An email and SMTP testing tool with API for developers |
 
 ---

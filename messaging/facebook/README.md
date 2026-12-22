@@ -6,9 +6,9 @@ Facebook Graph API Python SDK, Page publishing, and Messenger webhook patterns.
 
 ## What This Category Contains
 
-- [`examples/facebook-sdk-python/`](./examples/facebook-sdk-python/) — Python Facebook Graph SDK & examples (`Apache-2.0`)
-- [`examples/lead-ads-webhook-sample/`](./examples/lead-ads-webhook-sample/) — Official Meta Lead Ads webhook C# / AWS SAM sample (`MIT`, archived)
-- [`examples/meta-lead-ads-sync/`](./examples/meta-lead-ads-sync/) — Self-hosted Node.js Meta Lead Ads webhook service (`MIT`)
+- [`examples/facebook-sdk-python/`](./examples/facebook-sdk-python/) - Python Facebook Graph SDK & examples (`Apache-2.0`)
+- [`examples/lead-ads-webhook-sample/`](./examples/lead-ads-webhook-sample/) - Official Meta Lead Ads webhook C# / AWS SAM sample (`MIT`, archived)
+- [`examples/meta-lead-ads-sync/`](./examples/meta-lead-ads-sync/) - Self-hosted Node.js Meta Lead Ads webhook service (`MIT`)
 
 ## When to Use What
 
@@ -40,9 +40,9 @@ ls messaging/facebook/examples/facebook-sdk-python/examples
 
 | Repository | License | Language | Stars | Status / Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| [mobolic/facebook-sdk](https://github.com/mobolic/facebook-sdk) | `Apache-2.0` | Python | 2.8k | **Vendored** at [`examples/facebook-sdk-python/`](./examples/facebook-sdk-python/) — Python SDK for Facebook's Graph API |
-| [fbsamples/lead-ads-webhook-sample](https://github.com/fbsamples/lead-ads-webhook-sample) | `MIT` | C# | 27 | **Vendored** at [`examples/lead-ads-webhook-sample/`](./examples/lead-ads-webhook-sample/) — Sample code to accelerate client's adoption of Lead Ads and Conversion Leads products, by integrating ... |
-| [saizul/meta-lead-ads-sync](https://github.com/saizul/meta-lead-ads-sync) | `MIT` | TypeScript | 0 | **Vendored** at [`examples/meta-lead-ads-sync/`](./examples/meta-lead-ads-sync/) — Self-hosted webhook service for Facebook and Instagram Lead Ads: signature checks, Graph API lead fetc... |
+| [mobolic/facebook-sdk](https://github.com/mobolic/facebook-sdk) | `Apache-2.0` | Python | 2.8k | **Vendored** at [`examples/facebook-sdk-python/`](./examples/facebook-sdk-python/) - Python SDK for Facebook's Graph API |
+| [fbsamples/lead-ads-webhook-sample](https://github.com/fbsamples/lead-ads-webhook-sample) | `MIT` | C# | 27 | **Vendored** at [`examples/lead-ads-webhook-sample/`](./examples/lead-ads-webhook-sample/) - Sample code to accelerate client's adoption of Lead Ads and Conversion Leads products, by integrating ... |
+| [saizul/meta-lead-ads-sync](https://github.com/saizul/meta-lead-ads-sync) | `MIT` | TypeScript | 0 | **Vendored** at [`examples/meta-lead-ads-sync/`](./examples/meta-lead-ads-sync/) - Self-hosted webhook service for Facebook and Instagram Lead Ads: signature checks, Graph API lead fetc... |
 | [kazimshah39/facebook-leads-to-crm-forwarder](https://github.com/kazimshah39/facebook-leads-to-crm-forwarder) | `No License Declared` | PHP | 1 | A PHP webhook that maps Facebook Lead Ads form fields and campaign data to a CRM. |
 
 ## Official Docs & Design Resources

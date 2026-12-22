@@ -6,7 +6,7 @@ Reusable subscription & usage-metering PostgreSQL schema plus Kill Bill and Lago
 
 ## What This Category Contains
 
-- [`schemas/subscription-metering.sql`](./schemas/subscription-metering.sql) — Plans, subscriptions, idempotent usage events, and webhook log schema
+- [`schemas/subscription-metering.sql`](./schemas/subscription-metering.sql) - Plans, subscriptions, idempotent usage events, and webhook log schema
 
 ## When to Use What
 

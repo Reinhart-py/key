@@ -6,8 +6,8 @@ Relational, cache, analytical databases, BaaS platforms (Supabase, Appwrite, Poc
 
 ## What This Category Contains
 
-- [`configs/docker-compose.data-stack.yml`](./configs/docker-compose.data-stack.yml) — PostgreSQL 17 + Valkey 8 + ClickHouse Compose stack
-- [`configs/supabase-docker/`](./configs/supabase-docker/) — Official Supabase self-hosted Docker stack (`Apache-2.0`)
+- [`configs/docker-compose.data-stack.yml`](./configs/docker-compose.data-stack.yml) - PostgreSQL 17 + Valkey 8 + ClickHouse Compose stack
+- [`configs/supabase-docker/`](./configs/supabase-docker/) - Official Supabase self-hosted Docker stack (`Apache-2.0`)
 
 ## When to Use What
 
@@ -54,7 +54,7 @@ ls data-and-backend/databases/configs/supabase-docker/docker
 | [valkey-io/valkey](https://github.com/valkey-io/valkey) | `BSD-3-Clause` | C | 28.1k | A flexible distributed key-value database that is optimized for caching and other realtime workloads. |
 | [ClickHouse/ClickHouse](https://github.com/ClickHouse/ClickHouse) | `Apache-2.0` | C++ | 51.7k | ClickHouse® is a real-time analytics database management system |
 | [duckdb/duckdb](https://github.com/duckdb/duckdb) | `MIT` | C++ | 44.2k | DuckDB is a high-performance analytical database system |
-| [supabase/supabase](https://github.com/supabase/supabase) | `Apache-2.0` | TypeScript | 116.3k | **Vendored** at [`configs/supabase-docker/`](./configs/supabase-docker/) — The Postgres development platform. Supabase gives you a dedicated Postgres database to build your web,... |
+| [supabase/supabase](https://github.com/supabase/supabase) | `Apache-2.0` | TypeScript | 116.3k | **Vendored** at [`configs/supabase-docker/`](./configs/supabase-docker/) - The Postgres development platform. Supabase gives you a dedicated Postgres database to build your web,... |
 | [appwrite/appwrite](https://github.com/appwrite/appwrite) | `BSD-3-Clause` | TypeScript | 59.1k | The open-source cloud for agents & devs. Including Auth, Databases, Storage, Functions, Messaging, Hos... |
 | [pocketbase/pocketbase](https://github.com/pocketbase/pocketbase) | `MIT` | Go | 61.6k | Open Source realtime backend in 1 file |
 | [prisma/prisma](https://github.com/prisma/orm) | `Apache-2.0` | TypeScript | 47.8k | The Prisma ORM: write your application in TypeScript with human-readable queries instead of SQL. Host ... |

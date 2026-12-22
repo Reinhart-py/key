@@ -6,8 +6,8 @@ Production Telegram bot frameworks (grammY, Telegraf, aiogram) with async webhoo
 
 ## What This Category Contains
 
-- [`examples/aiogram-examples/`](./examples/aiogram-examples/) — aiogram 3.x async Python bot examples (`MIT`)
-- [`examples/telegraf-examples/`](./examples/telegraf-examples/) — Telegraf Node/TS bot examples (`MIT`)
+- [`examples/aiogram-examples/`](./examples/aiogram-examples/) - aiogram 3.x async Python bot examples (`MIT`)
+- [`examples/telegraf-examples/`](./examples/telegraf-examples/) - Telegraf Node/TS bot examples (`MIT`)
 
 ## When to Use What
 
@@ -46,10 +46,10 @@ ls messaging/telegram/examples/telegraf-examples/docs/examples
 | Repository | License | Language | Stars | Status / Notes |
 | :--- | :--- | :--- | :--- | :--- |
 | [grammyjs/grammY](https://github.com/grammyjs/grammY) | `MIT` | TypeScript | 3.8k | The Telegram Bot Framework. |
-| [telegraf/telegraf](https://github.com/telegraf/telegraf) | `MIT` | TypeScript | 9.2k | **Vendored** at [`examples/telegraf-examples/`](./examples/telegraf-examples/) — Modern Telegram Bot Framework for Node.js |
-| [aiogram/aiogram](https://github.com/aiogram/aiogram) | `MIT` | Python | 6.0k | **Vendored** at [`examples/aiogram-examples/`](./examples/aiogram-examples/) — aiogram is a modern and fully asynchronous framework for Telegram Bot API written in Python using asyncio |
+| [telegraf/telegraf](https://github.com/telegraf/telegraf) | `MIT` | TypeScript | 9.2k | **Vendored** at [`examples/telegraf-examples/`](./examples/telegraf-examples/) - Modern Telegram Bot Framework for Node.js |
+| [aiogram/aiogram](https://github.com/aiogram/aiogram) | `MIT` | Python | 6.0k | **Vendored** at [`examples/aiogram-examples/`](./examples/aiogram-examples/) - aiogram is a modern and fully asynchronous framework for Telegram Bot API written in Python using asyncio |
 | [python-telegram-bot/python-telegram-bot](https://github.com/python-telegram-bot/python-telegram-bot) | `GPL-3.0` | Python | 29.7k | We have made you a wrapper you can't refuse |
-| [ebertti/awesome-telegram](https://github.com/ebertti/awesome-telegram) | `Unlicensed / Check Upstream` | — | 6.4k | Collection great groups, channels, bots and libraries for Telegram |
+| [ebertti/awesome-telegram](https://github.com/ebertti/awesome-telegram) | `Unlicensed / Check Upstream` | - | 6.4k | Collection great groups, channels, bots and libraries for Telegram |
 
 ## Official Docs & Design Resources
 

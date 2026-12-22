@@ -6,8 +6,8 @@ Self-hosted workflow engines (n8n, Activepieces, Windmill, Huginn), Docker Compo
 
 ## What This Category Contains
 
-- [`configs/docker-compose.automation.yml`](./configs/docker-compose.automation.yml) — Self-hosted Activepieces + PostgreSQL + Valkey Compose stack
-- [`workflows/webhook-to-crm-blueprint.json`](./workflows/webhook-to-crm-blueprint.json) — Webhook -> Deduplicate -> CRM Upsert -> WhatsApp Template blueprint
+- [`configs/docker-compose.automation.yml`](./configs/docker-compose.automation.yml) - Self-hosted Activepieces + PostgreSQL + Valkey Compose stack
+- [`workflows/webhook-to-crm-blueprint.json`](./workflows/webhook-to-crm-blueprint.json) - Webhook -> Deduplicate -> CRM Upsert -> WhatsApp Template blueprint
 
 ## When to Use What
 

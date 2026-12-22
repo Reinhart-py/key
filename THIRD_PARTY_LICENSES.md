@@ -2,7 +2,7 @@
 
 All third-party source code, example projects, schemas, workflows, and SVG icons vendored in this repository are strictly permissive (`MIT`, `Apache-2.0`, `BSD-*`, `ISC`, `CC0-1.0`, `CC-BY-4.0`) and retain their original `LICENSE` and `ATTRIBUTION.md` files inside each vendored directory.
 
-Copyleft (`GPL-*`, `AGPL-*`, `LGPL-*`), source-available (`BSL-*`, `SSPL`, `FSL-*`, `Sustainable Use`), `CC-BY-NC`, `CC-BY-SA`, and unlicensed upstream repositories are **documented and linked only**—never copied into this repository.
+Copyleft (`GPL-*`, `AGPL-*`, `LGPL-*`), source-available (`BSL-*`, `SSPL`, `FSL-*`, `Sustainable Use`), `CC-BY-NC`, `CC-BY-SA`, and unlicensed upstream repositories are **documented and linked only**-never copied into this repository.
 
 | Vendored Path | Upstream Repository | License | Pinned Commit | Files | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- |

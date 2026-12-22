@@ -15,10 +15,10 @@ Every category lives at `<domain>/<category>/` and must contain:
    - Local reusable code, schemas, configs, and workflows
    - Curated upstream repositories table (repo, verified SPDX license, language, stars, purpose, link)
 2. Reusable artifacts organized in predictable subfolders where applicable:
-   - `examples/` or `vendored/` — permissive upstream code/examples with `LICENSE` and `ATTRIBUTION.md`
-   - `configs/` — Docker Compose, proxy, CI/CD, or tool configurations
-   - `schemas/` — SQL, Prisma, Drizzle, OpenAPI, or policy models
-   - `workflows/` — automation or integration workflow blueprints
+   - `examples/` or `vendored/` - permissive upstream code/examples with `LICENSE` and `ATTRIBUTION.md`
+   - `configs/` - Docker Compose, proxy, CI/CD, or tool configurations
+   - `schemas/` - SQL, Prisma, Drizzle, OpenAPI, or policy models
+   - `workflows/` - automation or integration workflow blueprints
 
 ## License Compliance Policy
 

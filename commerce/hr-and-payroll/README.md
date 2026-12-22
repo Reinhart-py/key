@@ -6,7 +6,7 @@ HR & Payroll PostgreSQL schema (PF/ESI/PT/TDS/Leave) plus Frappe HR, Horilla, an
 
 ## What This Category Contains
 
-- [`schemas/hr-payroll-india.sql`](./schemas/hr-payroll-india.sql) — Employees, Leave, Salary Structures, and India PF/ESI/PT/TDS Payslips schema
+- [`schemas/hr-payroll-india.sql`](./schemas/hr-payroll-india.sql) - Employees, Leave, Salary Structures, and India PF/ESI/PT/TDS Payslips schema
 
 ## When to Use What
 

@@ -6,7 +6,7 @@ Instagram Business Platform docs, media publishing, and DM/comment webhook autom
 
 ## What This Category Contains
 
-- [`examples/instagram-php-sdk/`](./examples/instagram-php-sdk/) — Instagram PHP SDK & examples (`MIT`)
+- [`examples/instagram-php-sdk/`](./examples/instagram-php-sdk/) - Instagram PHP SDK & examples (`MIT`)
 
 ## When to Use What
 
@@ -38,7 +38,7 @@ ls messaging/instagram/examples/instagram-php-sdk
 
 | Repository | License | Language | Stars | Status / Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| [amirsarhang/instagram-php-sdk](https://github.com/amirsarhang/instagram-php-sdk) | `MIT` | PHP | 54 | **Vendored** at [`examples/instagram-php-sdk/`](./examples/instagram-php-sdk/) — Instagram Graph API SDK |
+| [amirsarhang/instagram-php-sdk](https://github.com/amirsarhang/instagram-php-sdk) | `MIT` | PHP | 54 | **Vendored** at [`examples/instagram-php-sdk/`](./examples/instagram-php-sdk/) - Instagram Graph API SDK |
 | [Inoue-AI/Inoue-AI-Instagram-SDK](https://github.com/Inoue-AI/Inoue-AI-Instagram-SDK) | `MIT` | Python | 0 | Async Python SDK for the Instagram Graph API — publishing, insights, comments, hashtags, and more. Bui... |
 
 ## Official Docs & Design Resources

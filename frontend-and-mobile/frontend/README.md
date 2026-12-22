@@ -6,7 +6,7 @@ Core web frameworks (React, Next.js, Vue, Nuxt, SvelteKit, Astro), Tailwind CSS,
 
 ## What This Category Contains
 
-- [`configs/nextjs-tailwind-layout.tsx`](./configs/nextjs-tailwind-layout.tsx) — Minimal Next.js App Router + Tailwind CSS root layout
+- [`configs/nextjs-tailwind-layout.tsx`](./configs/nextjs-tailwind-layout.tsx) - Minimal Next.js App Router + Tailwind CSS root layout
 
 ## When to Use What
 

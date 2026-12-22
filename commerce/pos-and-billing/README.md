@@ -6,7 +6,7 @@ India GST POS PostgreSQL schema (HSN/SAC, CGST/SGST/IGST) plus offline-first GST
 
 ## What This Category Contains
 
-- [`schemas/india-gst-pos.sql`](./schemas/india-gst-pos.sql) — Stores (GSTIN), HSN/SAC Products, and CGST/SGST/IGST Invoice schema
+- [`schemas/india-gst-pos.sql`](./schemas/india-gst-pos.sql) - Stores (GSTIN), HSN/SAC Products, and CGST/SGST/IGST Invoice schema
 
 ## When to Use What
 

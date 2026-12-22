@@ -6,7 +6,7 @@ Accessible component primitives (shadcn/ui, Radix, Mantine, MUI), data visualiza
 
 ## What This Category Contains
 
-- [`examples/tanstack-table-examples/`](./examples/tanstack-table-examples/) — TanStack Table React basic, filter, and pagination examples (`MIT`)
+- [`examples/tanstack-table-examples/`](./examples/tanstack-table-examples/) - TanStack Table React basic, filter, and pagination examples (`MIT`)
 
 ## When to Use What
 
@@ -55,7 +55,7 @@ ls frontend-and-mobile/ui-components/examples/tanstack-table-examples/examples/r
 | [plouc/nivo](https://github.com/plouc/nivo) | `MIT` | TypeScript | 14.2k | nivo provides a rich set of dataviz components, built on top of the awesome d3 and React libraries |
 | [airbnb/visx](https://github.com/airbnb/visx) | `MIT` | TypeScript | 21.1k | 🐯 visx \| visualization components |
 | [tremorlabs/tremor](https://github.com/tremorlabs/tremor) | `Apache-2.0` | TypeScript | 3.8k | Copy & Paste React components to build modern web applications. |
-| [TanStack/table](https://github.com/TanStack/table) | `MIT` | TypeScript | 28.7k | **Vendored** at [`examples/tanstack-table-examples/`](./examples/tanstack-table-examples/) — 🤖 Headless UI for building powerful tables & datagrids for TS/JS -  React-Table, Vue-Table, Solid-Tabl... |
+| [TanStack/table](https://github.com/TanStack/table) | `MIT` | TypeScript | 28.7k | **Vendored** at [`examples/tanstack-table-examples/`](./examples/tanstack-table-examples/) - 🤖 Headless UI for building powerful tables & datagrids for TS/JS -  React-Table, Vue-Table, Solid-Tabl... |
 | [ag-grid/ag-grid](https://github.com/ag-grid/ag-grid) | `MIT / Commercial Dual` | TypeScript | 15.7k | The best JavaScript Data Table for building Enterprise Applications. Supports React / Angular / Vue / ... |
 | [mui/mui-x](https://github.com/mui/mui-x) | `Unlicensed / Check Upstream` | TypeScript | 5.9k | MUI X: Build complex and data-rich applications using a growing list of advanced React components, lik... |
 

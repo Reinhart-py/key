@@ -6,8 +6,8 @@ Double-entry ledger & inventory SQL schema, AureusERP (`MIT`) plugins/structure,
 
 ## What This Category Contains
 
-- [`schemas/erp-core.sql`](./schemas/erp-core.sql) — Double-entry General Ledger, immutable Stock Ledger, and Invoicing schema
-- [`examples/aureuserp/`](./examples/aureuserp/) — Vendored AureusERP (`MIT`) modular Laravel ERP database migrations & Docker config
+- [`schemas/erp-core.sql`](./schemas/erp-core.sql) - Double-entry General Ledger, immutable Stock Ledger, and Invoicing schema
+- [`examples/aureuserp/`](./examples/aureuserp/) - Vendored AureusERP (`MIT`) modular Laravel ERP database migrations & Docker config
 
 ## When to Use What
 
@@ -43,7 +43,7 @@ psql "$DATABASE_URL" -f commerce/erp/schemas/erp-core.sql
 
 | Repository | License | Language | Stars | Status / Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| [aureuserp/aureuserp](https://github.com/aureuserp/aureuserp) | `MIT` | PHP | 12.5k | **Vendored** at [`examples/aureuserp/`](./examples/aureuserp/) — Free and Open Source ERP software |
+| [aureuserp/aureuserp](https://github.com/aureuserp/aureuserp) | `MIT` | PHP | 12.5k | **Vendored** at [`examples/aureuserp/`](./examples/aureuserp/) - Free and Open Source ERP software |
 | [frappe/erpnext](https://github.com/frappe/erpnext) | `GPL-3.0` | Python | 42.4k | Free and Open Source Enterprise Resource Planning (ERP) |
 | [odoo/odoo](https://github.com/odoo/odoo) | `LGPL-3.0` | Python | 56.6k | Odoo. Open Source Apps To Grow Your Business. |
 | [Dolibarr/dolibarr](https://github.com/Dolibarr/dolibarr) | `GPL-3.0` | PHP | 8.0k | Dolibarr ERP CRM is a modern software package to manage your company or foundation's activity (contact... |

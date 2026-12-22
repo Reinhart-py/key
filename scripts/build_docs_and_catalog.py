@@ -98,7 +98,7 @@ def resolve_license(slug: str) -> str:
 
 def format_stars(stars) -> str:
     if stars is None:
-        return "—"
+        return "-"
     if stars >= 1000:
         return f"{stars/1000:.1f}k"
     return str(stars)
@@ -116,7 +116,7 @@ def build_category_readme(cat_path: str, spec: dict) -> str:
         "",
     ]
     for rel, desc in spec["local_artifacts"]:
-        lines.append(f"- [`{rel}`](./{rel}) — {desc}")
+        lines.append(f"- [`{rel}`](./{rel}) - {desc}")
 
     lines.extend([
         "",
@@ -151,7 +151,7 @@ def build_category_readme(cat_path: str, spec: dict) -> str:
     for slug in spec["repos"]:
         it = FLAT_AUDIT.get(slug, {})
         lic = resolve_license(slug)
-        lang = it.get("language") or "—"
+        lang = it.get("language") or "-"
         stars = format_stars(it.get("stars"))
         url = it.get("html_url") or f"https://github.com/{slug}"
         desc = (it.get("description") or "").replace("|", "\\|").replace("\n", " ").strip()
@@ -162,7 +162,7 @@ def build_category_readme(cat_path: str, spec: dict) -> str:
         elif slug in VENDORED_BY_SLUG:
             v = VENDORED_BY_SLUG[slug]
             rel_v = Path(v["dest"]).relative_to(cat_path).as_posix()
-            note = f"**Vendored** at [`{rel_v}/`](./{rel_v}/) — {desc}"
+            note = f"**Vendored** at [`{rel_v}/`](./{rel_v}/) - {desc}"
         else:
             note = desc or "Upstream reference"
         lines.append(f"| [{slug}]({url}) | `{lic}` | {lang} | {stars} | {note} |")
@@ -262,7 +262,7 @@ def main():
         v_cell = f"[`{r['vendored_path']}`](./{r['vendored_path']})" if r["vendored"] else "Link only"
         cat_cell = f"[{r['category']}](./{r['category']}/README.md)"
         cat_md.append(
-            f"| [{r['slug']}]({r['url']}) | {cat_cell} | `{r['license']}` | {r['language'] or '—'} | {format_stars(r['stars'])} | {v_cell} |"
+            f"| [{r['slug']}]({r['url']}) | {cat_cell} | `{r['license']}` | {r['language'] or '-'} | {format_stars(r['stars'])} | {v_cell} |"
         )
     (ROOT / "CATALOG.md").write_text("\n".join(cat_md) + "\n", encoding="utf-8")
 
@@ -272,7 +272,7 @@ def main():
         "",
         "All third-party source code, example projects, schemas, workflows, and SVG icons vendored in this repository are strictly permissive (`MIT`, `Apache-2.0`, `BSD-*`, `ISC`, `CC0-1.0`, `CC-BY-4.0`) and retain their original `LICENSE` and `ATTRIBUTION.md` files inside each vendored directory.",
         "",
-        "Copyleft (`GPL-*`, `AGPL-*`, `LGPL-*`), source-available (`BSL-*`, `SSPL`, `FSL-*`, `Sustainable Use`), `CC-BY-NC`, `CC-BY-SA`, and unlicensed upstream repositories are **documented and linked only**—never copied into this repository.",
+        "Copyleft (`GPL-*`, `AGPL-*`, `LGPL-*`), source-available (`BSL-*`, `SSPL`, `FSL-*`, `Sustainable Use`), `CC-BY-NC`, `CC-BY-SA`, and unlicensed upstream repositories are **documented and linked only**-never copied into this repository.",
         "",
         "| Vendored Path | Upstream Repository | License | Pinned Commit | Files | Notes |",
         "| :--- | :--- | :--- | :--- | :--- | :--- |",
@@ -298,10 +298,10 @@ def main():
             all_tags[t].append(cat_path)
 
     readme = [
-        "# key — Universal Developer Resource Library",
+        "# key - Universal Developer Resource Library",
         "",
         "I got tired of hunting through old bookmarks, dead repos, and random blog posts every time",
-        "I needed to build something new — a WhatsApp bot, a payment webhook, an admin dashboard,",
+        "I needed to build something new - a WhatsApp bot, a payment webhook, an admin dashboard,",
         "an auth setup, a Docker file, or a database schema.",
         "",
         "So I put the best open-source building blocks in **one clean folder**.",
@@ -316,16 +316,16 @@ def main():
         "",
         "## What you get",
         "",
-        f"- **{len(ALL_CATEGORIES)} organized categories** across 10 everyday domains — messaging, payments, CRM/ERP, auth, databases, SaaS, UI, DevOps, AI, and business ops",
-        f"- **{len(seen)} checked GitHub repos** — every repo audited for its real license, language, stars, and status ([`CATALOG.md`](./CATALOG.md))",
+        f"- **{len(ALL_CATEGORIES)} organized categories** across 10 everyday domains - messaging, payments, CRM/ERP, auth, databases, SaaS, UI, DevOps, AI, and business ops",
+        f"- **{len(seen)} checked GitHub repos** - every repo audited for its real license, language, stars, and status ([`CATALOG.md`](./CATALOG.md))",
         f"- **{len(VENDORED_BY_SLUG)} ready-to-use local packages** copied with their original `LICENSE` and `ATTRIBUTION.md` ([`THIRD_PARTY_LICENSES.md`](./THIRD_PARTY_LICENSES.md))",
         "- **4,815+ searchable self-hosted apps** offline via `python awesome-indexes/scripts/search_apps.py <word>`",
         "- **Drop-in database schemas** for CRM, ERP, HR & India payroll, WMS, India GST POS, billing, project management, LMS, helpdesk, and booking",
-        "- **Ready Docker Compose & config files** — Mailpit, PostgreSQL + Valkey + ClickHouse, SeaweedFS, Paperless-ngx, Umami, Ollama, Caddyfile, multi-stage Dockerfiles, and GitHub Actions workflows",
-        "- **Working payment & webhook verifiers** — tested TypeScript HMAC helpers for Meta/WhatsApp, Razorpay, and Stripe",
+        "- **Ready Docker Compose & config files** - Mailpit, PostgreSQL + Valkey + ClickHouse, SeaweedFS, Paperless-ngx, Umami, Ollama, Caddyfile, multi-stage Dockerfiles, and GitHub Actions workflows",
+        "- **Working payment & webhook verifiers** - tested TypeScript HMAC helpers for Meta/WhatsApp, Razorpay, and Stripe",
         "- **1,290+ MIT SVG icons** (Heroicons) and **8 admin dashboard templates** ready to drop into your frontend",
-        "- **Strict license rules** — copyleft (`GPL`, `AGPL`, `LGPL`), source-available (`BSL`, `SSPL`, `FSL`), and unlicensed repos are **linked only**, never copied",
-        "- **AI agent friendly** — clean paths, Mermaid diagrams, and a machine-readable [`CATALOG.json`](./CATALOG.json)",
+        "- **Strict license rules** - copyleft (`GPL`, `AGPL`, `LGPL`), source-available (`BSL`, `SSPL`, `FSL`), and unlicensed repos are **linked only**, never copied",
+        "- **AI agent friendly** - clean paths, Mermaid diagrams, and a machine-readable [`CATALOG.json`](./CATALOG.json)",
         "",
         "---",
         "",
@@ -416,7 +416,7 @@ def main():
         "## Credits",
         "",
         "Everything **original** in this repository (guides, scripts, SQL schemas, Docker configs, and clean-room helpers)",
-        "is **MIT** (see [LICENSE](./LICENSE)). In short: use it, change it, share it — just keep the credit.",
+        "is **MIT** (see [LICENSE](./LICENSE)). In short: use it, change it, share it - just keep the credit.",
         "",
         "Everything **copied into `*/examples/` or `*/vendored/`** stays under its own upstream license,",
         "with the original `LICENSE` file and an `ATTRIBUTION.md` right beside it.",
@@ -428,7 +428,7 @@ def main():
         "- **Auth, Data, Backend & SaaS:** [Casbin](https://github.com/casbin/casbin) (Apache-2.0), [OpenFGA](https://github.com/openfga/openfga) (Apache-2.0), [Ory Kratos](https://github.com/ory/kratos) (Apache-2.0), [Gitleaks](https://github.com/gitleaks/gitleaks) (MIT), [Supabase](https://github.com/supabase/supabase) (Apache-2.0), [Hono](https://github.com/honojs/hono) (MIT), [Standard Webhooks](https://github.com/standard-webhooks/standard-webhooks) (Apache-2.0), [OpenAPI Specification](https://github.com/OAI/OpenAPI-Specification) (Apache-2.0), [Next.js SaaS Starter Kit](https://github.com/openstarterkit/nextjs-saas-starter-kit) (MIT)",
         "- **Dashboards, UI, Icons & PDF:** [Heroicons](https://github.com/tailwindlabs/heroicons) (MIT), [TanStack Table](https://github.com/TanStack/table) (MIT), [CoreUI React](https://github.com/coreui/coreui-free-react-admin-template) (MIT), [shadcn dashboard](https://github.com/shadcndashboard/shadcndashboard) (MIT), [Flowbite Admin](https://github.com/themesberg/flowbite-admin-dashboard) (MIT), [Tremor](https://github.com/tremorlabs/template-dashboard-oss) (Apache-2.0), [Providentia](https://github.com/rrstudioapps/providentia) (MIT), [SaaS Dashboard Template](https://github.com/Serkanbyx/saas-dashboard-template) (MIT), [AdminKit](https://github.com/adminkit/adminkit) (MIT), [Gentelella](https://github.com/ColorlibHQ/gentelella) (MIT), [pdfme](https://github.com/pdfme/pdfme) (MIT), [PDFKit](https://github.com/foliojs/pdfkit) (MIT), [Umami](https://github.com/umami-software/umami) (MIT)",
         "- **DevOps, Testing & AI:** [GitHub starter-workflows](https://github.com/actions/starter-workflows) (MIT), [Vitest](https://github.com/vitest-dev/vitest) (MIT), [Locust](https://github.com/locustio/locust) (MIT), [MCP Servers](https://github.com/modelcontextprotocol/servers) (MIT / Apache-2.0), [LiveKit Agents](https://github.com/livekit/agents) (Apache-2.0), [Pipecat](https://github.com/pipecat-ai/pipecat) (BSD-2-Clause), [Rasa](https://github.com/RasaHQ/rasa) (Apache-2.0)",
-        "- **Everything else** (copyleft `GPL`/`AGPL`/`LGPL`, source-available `BSL`/`SSPL`/`FSL`, `CC-BY-NC`/`CC-BY-SA`, or unlicensed repos) is **linked and documented only** — all rights belong to their original authors, and you should check their own license before using them.",
+        "- **Everything else** (copyleft `GPL`/`AGPL`/`LGPL`, source-available `BSL`/`SSPL`/`FSL`, `CC-BY-NC`/`CC-BY-SA`, or unlicensed repos) is **linked and documented only** - all rights belong to their original authors, and you should check their own license before using them.",
         "",
         "Respect to the open-source community.",
         "",

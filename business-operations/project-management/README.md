@@ -6,7 +6,7 @@ Agile issue trackers, roadmaps, sprints, and Gantt planning systems (OpenProject
 
 ## What This Category Contains
 
-- [`schemas/pm-core.sql`](./schemas/pm-core.sql) — Projects, Sprints, Issues, and Time Logs PostgreSQL schema
+- [`schemas/pm-core.sql`](./schemas/pm-core.sql) - Projects, Sprints, Issues, and Time Logs PostgreSQL schema
 
 ## When to Use What
 

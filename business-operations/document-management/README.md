@@ -6,7 +6,7 @@ OCR document scanning, full-text indexing, and self-hosted archiving (Paperless-
 
 ## What This Category Contains
 
-- [`configs/docker-compose.paperless.yml`](./configs/docker-compose.paperless.yml) — Self-hosted Paperless-ngx + PostgreSQL + Valkey Compose stack
+- [`configs/docker-compose.paperless.yml`](./configs/docker-compose.paperless.yml) - Self-hosted Paperless-ngx + PostgreSQL + Valkey Compose stack
 
 ## When to Use What
 

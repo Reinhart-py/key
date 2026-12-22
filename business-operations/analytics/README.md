@@ -6,8 +6,8 @@ Self-hosted Google Analytics alternatives (Umami MIT vendored schema, Plausible,
 
 ## What This Category Contains
 
-- [`configs/docker-compose.umami.yml`](./configs/docker-compose.umami.yml) — Self-hosted Umami + PostgreSQL Compose config (`MIT`)
-- [`examples/umami-schema/`](./examples/umami-schema/) — Vendored Umami PostgreSQL/ClickHouse/Prisma schemas (`MIT`)
+- [`configs/docker-compose.umami.yml`](./configs/docker-compose.umami.yml) - Self-hosted Umami + PostgreSQL Compose config (`MIT`)
+- [`examples/umami-schema/`](./examples/umami-schema/) - Vendored Umami PostgreSQL/ClickHouse/Prisma schemas (`MIT`)
 
 ## When to Use What
 
@@ -39,7 +39,7 @@ docker compose -f business-operations/analytics/configs/docker-compose.umami.yml
 
 | Repository | License | Language | Stars | Status / Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| [umami-software/umami](https://github.com/umami-software/umami) | `MIT` | TypeScript | 41.0k | **Vendored** at [`examples/umami-schema/`](./examples/umami-schema/) — Umami is a privacy-first web and product analytics platform. Traffic, campaigns, behavior, conversions... |
+| [umami-software/umami](https://github.com/umami-software/umami) | `MIT` | TypeScript | 41.0k | **Vendored** at [`examples/umami-schema/`](./examples/umami-schema/) - Umami is a privacy-first web and product analytics platform. Traffic, campaigns, behavior, conversions... |
 | [plausible/analytics](https://github.com/plausible/analytics) | `AGPL-3.0` | Elixir | 30.2k | Open source, privacy-first web analytics. Lightweight, cookie-free Google Analytics alternative. Self-... |
 | [matomo-org/matomo](https://github.com/matomo-org/matomo) | `GPL-3.0` | PHP | 22.1k | Empowering People Ethically 🚀 — Matomo is hiring! Join us → https://matomo.org/jobs Matomo is the lead... |
 

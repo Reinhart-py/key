@@ -6,7 +6,7 @@ OWASP references, secret scanning (`gitleaks`), container/dependency vulnerabili
 
 ## What This Category Contains
 
-- [`configs/gitleaks-default/`](./configs/gitleaks-default/) — Gitleaks default secret-detection rules (`MIT`)
+- [`configs/gitleaks-default/`](./configs/gitleaks-default/) - Gitleaks default secret-detection rules (`MIT`)
 
 ## When to Use What
 
@@ -46,7 +46,7 @@ gitleaks detect --source . --config identity-and-security/security/configs/gitle
 | [OWASP/Top10](https://github.com/OWASP/Top10) | `CC-BY-SA-4.0` | HTML | 6.8k | Official OWASP Top 10 Document Repository |
 | [semgrep/semgrep](https://github.com/semgrep/semgrep) | `LGPL-2.1` | C | 18.4k | Lightweight static analysis for many languages. Find bug variants with patterns that look like source ... |
 | [aquasecurity/trivy](https://github.com/aquasecurity/trivy) | `Apache-2.0` | Go | 41.3k | Find vulnerabilities, misconfigurations, secrets, SBOM in containers, Kubernetes, code repositories, c... |
-| [gitleaks/gitleaks](https://github.com/gitleaks/gitleaks) | `MIT` | Go | 32.0k | **Vendored** at [`configs/gitleaks-default/`](./configs/gitleaks-default/) — Find secrets with Gitleaks 🔑 |
+| [gitleaks/gitleaks](https://github.com/gitleaks/gitleaks) | `MIT` | Go | 32.0k | **Vendored** at [`configs/gitleaks-default/`](./configs/gitleaks-default/) - Find secrets with Gitleaks 🔑 |
 
 ---
 [← Back to Master Index](../../README.md) · [Machine Catalog](../../CATALOG.json)

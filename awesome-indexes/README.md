@@ -6,9 +6,9 @@ Master curated indexes and machine-readable software catalogs for AI coding agen
 
 ## What This Category Contains
 
-- [`scripts/search_apps.py`](./scripts/search_apps.py) — CLI tool to query the 4,815-app JSON dataset locally
-- [`vendored/awesome/`](./vendored/awesome/) — Vendored `sindresorhus/awesome` master index (`CC0-1.0`)
-- [`vendored/awesome-self-hosted-apps/`](./vendored/awesome-self-hosted-apps/) — Vendored `awesome-self-hosted-apps` CSV & JSON dataset (`CC-BY-4.0`)
+- [`scripts/search_apps.py`](./scripts/search_apps.py) - CLI tool to query the 4,815-app JSON dataset locally
+- [`vendored/awesome/`](./vendored/awesome/) - Vendored `sindresorhus/awesome` master index (`CC0-1.0`)
+- [`vendored/awesome-self-hosted-apps/`](./vendored/awesome-self-hosted-apps/) - Vendored `awesome-self-hosted-apps` CSV & JSON dataset (`CC-BY-4.0`)
 
 ## When to Use What
 
@@ -45,9 +45,9 @@ python awesome-indexes/scripts/search_apps.py crm --limit 10
 
 | Repository | License | Language | Stars | Status / Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| [sindresorhus/awesome](https://github.com/sindresorhus/awesome) | `CC0-1.0` | — | 556.5k | **Vendored** at [`vendored/awesome/`](./vendored/awesome/) — 😎 Awesome lists about all kinds of interesting topics [NOTE: Pull requests are temporarily disabled un... |
-| [awesome-selfhosted/awesome-selfhosted](https://github.com/awesome-selfhosted/awesome-selfhosted) | `CC-BY-SA-3.0` | — | 348.6k | A list of Free Software network services and web applications which can be hosted on your own servers |
-| [stack127labs/awesome-self-hosted-apps](https://github.com/stack127labs/awesome-self-hosted-apps) | `CC-BY-4.0` | — | 0 | **Vendored** at [`vendored/awesome-self-hosted-apps/`](./vendored/awesome-self-hosted-apps/) — A list of 4,800+ self-hosted apps in 42 categories, with license, status, Docker support, and stars. D... |
+| [sindresorhus/awesome](https://github.com/sindresorhus/awesome) | `CC0-1.0` | - | 556.5k | **Vendored** at [`vendored/awesome/`](./vendored/awesome/) - 😎 Awesome lists about all kinds of interesting topics [NOTE: Pull requests are temporarily disabled un... |
+| [awesome-selfhosted/awesome-selfhosted](https://github.com/awesome-selfhosted/awesome-selfhosted) | `CC-BY-SA-3.0` | - | 348.6k | A list of Free Software network services and web applications which can be hosted on your own servers |
+| [stack127labs/awesome-self-hosted-apps](https://github.com/stack127labs/awesome-self-hosted-apps) | `CC-BY-4.0` | - | 0 | **Vendored** at [`vendored/awesome-self-hosted-apps/`](./vendored/awesome-self-hosted-apps/) - A list of 4,800+ self-hosted apps in 42 categories, with license, status, Docker support, and stars. D... |
 
 ---
 ---

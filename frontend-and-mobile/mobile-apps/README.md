@@ -6,8 +6,8 @@ Cross-platform mobile (Expo/React Native, Flutter, Ionic/Capacitor), PWA offline
 
 ## What This Category Contains
 
-- [`configs/docker-compose.seaweedfs.yml`](./configs/docker-compose.seaweedfs.yml) — SeaweedFS S3-compatible object storage Compose config (`Apache-2.0`)
-- [`examples/pwa-service-worker.js`](./examples/pwa-service-worker.js) — Workbox runtime caching service worker blueprint
+- [`configs/docker-compose.seaweedfs.yml`](./configs/docker-compose.seaweedfs.yml) - SeaweedFS S3-compatible object storage Compose config (`Apache-2.0`)
+- [`examples/pwa-service-worker.js`](./examples/pwa-service-worker.js) - Workbox runtime caching service worker blueprint
 
 ## When to Use What
 

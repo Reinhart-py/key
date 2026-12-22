@@ -6,7 +6,7 @@ Appointment scheduling schema (providers, availability rules, conflict-indexed s
 
 ## What This Category Contains
 
-- [`schemas/booking-core.sql`](./schemas/booking-core.sql) — Providers, services, availability rules, and appointments PostgreSQL schema
+- [`schemas/booking-core.sql`](./schemas/booking-core.sql) - Providers, services, availability rules, and appointments PostgreSQL schema
 
 ## When to Use What
 

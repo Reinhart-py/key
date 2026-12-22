@@ -6,7 +6,7 @@ Multi-channel helpdesk systems (Zammad, Libredesk, Frappe Helpdesk, Helpy, Open-
 
 ## What This Category Contains
 
-- [`schemas/helpdesk-core.sql`](./schemas/helpdesk-core.sql) — Tickets, SLA policies, and conversation messages schema
+- [`schemas/helpdesk-core.sql`](./schemas/helpdesk-core.sql) - Tickets, SLA policies, and conversation messages schema
 
 ## When to Use What
 

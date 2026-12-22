@@ -6,8 +6,8 @@ Unit testing (Vitest, Jest, Pytest), E2E browser testing (Playwright, Cypress), 
 
 ## What This Category Contains
 
-- [`examples/vitest-examples/`](./examples/vitest-examples/) — Vitest unit & React Testing Library examples (`MIT`)
-- [`examples/locust-examples/`](./examples/locust-examples/) — Locust distributed Python load-testing examples (`MIT`)
+- [`examples/vitest-examples/`](./examples/vitest-examples/) - Vitest unit & React Testing Library examples (`MIT`)
+- [`examples/locust-examples/`](./examples/locust-examples/) - Locust distributed Python load-testing examples (`MIT`)
 
 ## When to Use What
 
@@ -43,15 +43,15 @@ ls devops-and-automation/testing/examples/locust-examples/examples
 
 | Repository | License | Language | Stars | Status / Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| [atinfo/awesome-test-automation](https://github.com/atinfo/awesome-test-automation) | `Unlicensed / Check Upstream` | — | 7.2k | A curated list of awesome test automation frameworks, tools, libraries, and software for different pro... |
+| [atinfo/awesome-test-automation](https://github.com/atinfo/awesome-test-automation) | `Unlicensed / Check Upstream` | - | 7.2k | A curated list of awesome test automation frameworks, tools, libraries, and software for different pro... |
 | [microsoft/playwright](https://github.com/microsoft/playwright) | `Apache-2.0` | TypeScript | 103.1k | Playwright is a framework for Web Testing and Automation. It allows testing Chromium, Firefox and WebK... |
 | [cypress-io/cypress](https://github.com/cypress-io/cypress) | `MIT` | TypeScript | 51.1k | Fast, easy and reliable testing for anything that runs in a browser. |
 | [SeleniumHQ/selenium](https://github.com/SeleniumHQ/selenium) | `Apache-2.0` | Java | 34.7k | A browser automation framework and ecosystem. |
-| [vitest-dev/vitest](https://github.com/vitest-dev/vitest) | `MIT` | TypeScript | 17.6k | **Vendored** at [`examples/vitest-examples/`](./examples/vitest-examples/) — Next generation testing framework powered by Vite. |
+| [vitest-dev/vitest](https://github.com/vitest-dev/vitest) | `MIT` | TypeScript | 17.6k | **Vendored** at [`examples/vitest-examples/`](./examples/vitest-examples/) - Next generation testing framework powered by Vite. |
 | [jestjs/jest](https://github.com/jestjs/jest) | `MIT` | TypeScript | 45.5k | Delightful JavaScript Testing. |
 | [pytest-dev/pytest](https://github.com/pytest-dev/pytest) | `MIT` | Python | 15.0k | The pytest framework makes it easy to write small tests, yet scales to support complex functional testing |
 | [grafana/k6](https://github.com/grafana/k6) | `AGPL-3.0` | Go | 32.6k | A modern load testing tool, using Go and JavaScript |
-| [locustio/locust](https://github.com/locustio/locust) | `MIT` | Python | 28.4k | **Vendored** at [`examples/locust-examples/`](./examples/locust-examples/) — Write scalable load tests in plain Python 🚗💨 |
+| [locustio/locust](https://github.com/locustio/locust) | `MIT` | Python | 28.4k | **Vendored** at [`examples/locust-examples/`](./examples/locust-examples/) - Write scalable load tests in plain Python 🚗💨 |
 | [artilleryio/artillery](https://github.com/artilleryio/artillery) | `MPL-2.0` | TypeScript | 9.1k | The complete load testing platform. Everything you need for production-grade load tests. Serverless & ... |
 | [testcontainers/testcontainers-java](https://github.com/testcontainers/testcontainers-java) | `MIT` | Java | 8.8k | Testcontainers is a Java library that supports JUnit tests, providing lightweight, throwaway instances... |
 

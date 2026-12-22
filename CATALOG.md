@@ -6,11 +6,11 @@ Total Categories: **44** · Total Upstream Repositories: **312** · Vendored Pac
 
 | Repository | Category | License | Language | Stars | Vendored |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| [sindresorhus/awesome](https://github.com/sindresorhus/awesome) | [awesome-indexes](./awesome-indexes/README.md) | `CC0-1.0` | — | 556.5k | [`awesome-indexes/vendored/awesome`](./awesome-indexes/vendored/awesome) |
-| [awesome-selfhosted/awesome-selfhosted](https://github.com/awesome-selfhosted/awesome-selfhosted) | [awesome-indexes](./awesome-indexes/README.md) | `CC-BY-SA-3.0` | — | 348.6k | Link only |
-| [stack127labs/awesome-self-hosted-apps](https://github.com/stack127labs/awesome-self-hosted-apps) | [awesome-indexes](./awesome-indexes/README.md) | `CC-BY-4.0` | — | 0 | [`awesome-indexes/vendored/awesome-self-hosted-apps`](./awesome-indexes/vendored/awesome-self-hosted-apps) |
+| [sindresorhus/awesome](https://github.com/sindresorhus/awesome) | [awesome-indexes](./awesome-indexes/README.md) | `CC0-1.0` | - | 556.5k | [`awesome-indexes/vendored/awesome`](./awesome-indexes/vendored/awesome) |
+| [awesome-selfhosted/awesome-selfhosted](https://github.com/awesome-selfhosted/awesome-selfhosted) | [awesome-indexes](./awesome-indexes/README.md) | `CC-BY-SA-3.0` | - | 348.6k | Link only |
+| [stack127labs/awesome-self-hosted-apps](https://github.com/stack127labs/awesome-self-hosted-apps) | [awesome-indexes](./awesome-indexes/README.md) | `CC-BY-4.0` | - | 0 | [`awesome-indexes/vendored/awesome-self-hosted-apps`](./awesome-indexes/vendored/awesome-self-hosted-apps) |
 | [fbsamples/whatsapp-business-jaspers-market](https://github.com/fbsamples/whatsapp-business-jaspers-market) | [messaging/whatsapp](./messaging/whatsapp/README.md) | `Apache-2.0` | JavaScript | 783 | [`messaging/whatsapp/examples/jaspers-market`](./messaging/whatsapp/examples/jaspers-market) |
-| [meta/openapi](https://github.com/meta/openapi) | [messaging/whatsapp](./messaging/whatsapp/README.md) | `MIT` | — | 218 | [`messaging/whatsapp/examples/meta-openapi`](./messaging/whatsapp/examples/meta-openapi) |
+| [meta/openapi](https://github.com/meta/openapi) | [messaging/whatsapp](./messaging/whatsapp/README.md) | `MIT` | - | 218 | [`messaging/whatsapp/examples/meta-openapi`](./messaging/whatsapp/examples/meta-openapi) |
 | [Secreto31126/whatsapp-api-js](https://github.com/Secreto31126/whatsapp-api-js) | [messaging/whatsapp](./messaging/whatsapp/README.md) | `MIT` | TypeScript | 359 | [`messaging/whatsapp/examples/whatsapp-api-js`](./messaging/whatsapp/examples/whatsapp-api-js) |
 | [MarcosNicolau/whatsapp-business-sdk](https://github.com/MarcosNicolau/whatsapp-business-sdk) | [messaging/whatsapp](./messaging/whatsapp/README.md) | `MIT` | TypeScript | 169 | [`messaging/whatsapp/examples/whatsapp-business-sdk`](./messaging/whatsapp/examples/whatsapp-business-sdk) |
 | [david-lev/pywa](https://github.com/david-lev/pywa) | [messaging/whatsapp](./messaging/whatsapp/README.md) | `MIT` | Python | 607 | [`messaging/whatsapp/examples/pywa-examples`](./messaging/whatsapp/examples/pywa-examples) |
@@ -18,7 +18,7 @@ Total Categories: **44** · Total Upstream Repositories: **312** · Vendored Pac
 | [WhiskeySockets/Baileys](https://github.com/WhiskeySockets/Baileys) | [messaging/whatsapp](./messaging/whatsapp/README.md) | `MIT` | TypeScript | 12.0k | Link only |
 | [pedroslopez/whatsapp-web.js](https://github.com/wwebjs/whatsapp-web.js) | [messaging/whatsapp](./messaging/whatsapp/README.md) | `Apache-2.0` | JavaScript | 23.1k | Link only |
 | [awelist/awesome-whatsapp](https://github.com/awelist/awesome-whatsapp) | [messaging/whatsapp](./messaging/whatsapp/README.md) | `Unlicensed / Check Upstream` | Python | 6 | Link only |
-| [check-ai/receevi](https://github.com/check-ai/receevi) | [messaging/whatsapp](./messaging/whatsapp/README.md) | `Unavailable (gh: Not Found (HTTP 404))` | — | — | Link only |
+| [check-ai/receevi](https://github.com/check-ai/receevi) | [messaging/whatsapp](./messaging/whatsapp/README.md) | `Unavailable (gh: Not Found (HTTP 404))` | - | - | Link only |
 | [facebook/facebook-nodejs-business-sdk](https://github.com/meta/facebook-nodejs-business-sdk) | [messaging/meta](./messaging/meta/README.md) | `Meta Platform SDK License` | JavaScript | 630 | Link only |
 | [huandu/facebook](https://github.com/huandu/facebook) | [messaging/meta](./messaging/meta/README.md) | `MIT` | Go | 1.5k | [`messaging/meta/examples/facebook-go-sdk`](./messaging/meta/examples/facebook-go-sdk) |
 | [mobolic/facebook-sdk](https://github.com/mobolic/facebook-sdk) | [messaging/facebook](./messaging/facebook/README.md) | `Apache-2.0` | Python | 2.8k | [`messaging/facebook/examples/facebook-sdk-python`](./messaging/facebook/examples/facebook-sdk-python) |
@@ -31,20 +31,20 @@ Total Categories: **44** · Total Upstream Repositories: **312** · Vendored Pac
 | [telegraf/telegraf](https://github.com/telegraf/telegraf) | [messaging/telegram](./messaging/telegram/README.md) | `MIT` | TypeScript | 9.2k | [`messaging/telegram/examples/telegraf-examples`](./messaging/telegram/examples/telegraf-examples) |
 | [aiogram/aiogram](https://github.com/aiogram/aiogram) | [messaging/telegram](./messaging/telegram/README.md) | `MIT` | Python | 6.0k | [`messaging/telegram/examples/aiogram-examples`](./messaging/telegram/examples/aiogram-examples) |
 | [python-telegram-bot/python-telegram-bot](https://github.com/python-telegram-bot/python-telegram-bot) | [messaging/telegram](./messaging/telegram/README.md) | `GPL-3.0` | Python | 29.7k | Link only |
-| [ebertti/awesome-telegram](https://github.com/ebertti/awesome-telegram) | [messaging/telegram](./messaging/telegram/README.md) | `Unlicensed / Check Upstream` | — | 6.4k | Link only |
+| [ebertti/awesome-telegram](https://github.com/ebertti/awesome-telegram) | [messaging/telegram](./messaging/telegram/README.md) | `Unlicensed / Check Upstream` | - | 6.4k | Link only |
 | [discordjs/discord.js](https://github.com/discordjs/discord.js) | [messaging/discord](./messaging/discord/README.md) | `Apache-2.0` | TypeScript | 26.9k | Link only |
 | [Rapptz/discord.py](https://github.com/Rapptz/discord.py) | [messaging/discord](./messaging/discord/README.md) | `MIT` | Python | 16.2k | [`messaging/discord/examples/discord-py-examples`](./messaging/discord/examples/discord-py-examples) |
 | [discord-net/Discord.Net](https://github.com/discord-net/Discord.Net) | [messaging/discord](./messaging/discord/README.md) | `MIT` | C# | 3.5k | Link only |
 | [bwmarrin/discordgo](https://github.com/bwmarrin/discordgo) | [messaging/discord](./messaging/discord/README.md) | `BSD-3-Clause` | Go | 6.0k | [`messaging/discord/examples/discordgo-examples`](./messaging/discord/examples/discordgo-examples) |
-| [jacc/awesome-discord](https://github.com/jacc/awesome-discord) | [messaging/discord](./messaging/discord/README.md) | `CC-BY-NC-4.0` | — | 543 | Link only |
+| [jacc/awesome-discord](https://github.com/jacc/awesome-discord) | [messaging/discord](./messaging/discord/README.md) | `CC-BY-NC-4.0` | - | 543 | Link only |
 | [resend/resend-node](https://github.com/resend/resend-node) | [messaging/email](./messaging/email/README.md) | `MIT` | TypeScript | 995 | Link only |
 | [resend/react-email](https://github.com/resend/react-email) | [messaging/email](./messaging/email/README.md) | `MIT` | TypeScript | 20.1k | [`messaging/email/examples/react-email-templates`](./messaging/email/examples/react-email-templates) |
 | [nodemailer/nodemailer](https://github.com/nodemailer/nodemailer) | [messaging/email](./messaging/email/README.md) | `MIT-0` | TypeScript | 17.7k | [`messaging/email/examples/nodemailer-examples`](./messaging/email/examples/nodemailer-examples) |
 | [axllent/mailpit](https://github.com/axllent/mailpit) | [messaging/email](./messaging/email/README.md) | `MIT` | Go | 11.3k | Link only |
 | [twilio/twilio-node](https://github.com/twilio/twilio-node) | [messaging/sms-telephony](./messaging/sms-telephony/README.md) | `MIT` | TypeScript | 1.5k | [`messaging/sms-telephony/examples/twilio-examples`](./messaging/sms-telephony/examples/twilio-examples) |
 | [Vonage/vonage-node-sdk](https://github.com/Vonage/vonage-node-sdk) | [messaging/sms-telephony](./messaging/sms-telephony/README.md) | `Apache-2.0` | TypeScript | 400 | Link only |
-| [Wireload/smsg91-php](https://github.com/Wireload/smsg91-php) | [messaging/sms-telephony](./messaging/sms-telephony/README.md) | `Unavailable (gh: Not Found (HTTP 404))` | — | — | Link only |
-| [gupshup/gupshup-node](https://github.com/gupshup/gupshup-node) | [messaging/sms-telephony](./messaging/sms-telephony/README.md) | `Unavailable (gh: Not Found (HTTP 404))` | — | — | Link only |
+| [Wireload/smsg91-php](https://github.com/Wireload/smsg91-php) | [messaging/sms-telephony](./messaging/sms-telephony/README.md) | `Unavailable (gh: Not Found (HTTP 404))` | - | - | Link only |
+| [gupshup/gupshup-node](https://github.com/gupshup/gupshup-node) | [messaging/sms-telephony](./messaging/sms-telephony/README.md) | `Unavailable (gh: Not Found (HTTP 404))` | - | - | Link only |
 | [razorpay/razorpay-node](https://github.com/razorpay/razorpay-node) | [commerce/payment-gateways](./commerce/payment-gateways/README.md) | `MIT` | JavaScript | 245 | [`commerce/payment-gateways/examples/razorpay-node`](./commerce/payment-gateways/examples/razorpay-node) |
 | [razorpay/razorpay-python](https://github.com/razorpay/razorpay-python) | [commerce/payment-gateways](./commerce/payment-gateways/README.md) | `MIT` | Python | 177 | [`commerce/payment-gateways/examples/razorpay-python`](./commerce/payment-gateways/examples/razorpay-python) |
 | [stripe/stripe-node](https://github.com/stripe/stripe-node) | [commerce/payment-gateways](./commerce/payment-gateways/README.md) | `MIT` | TypeScript | 4.6k | [`commerce/payment-gateways/examples/stripe-node-samples`](./commerce/payment-gateways/examples/stripe-node-samples) |
@@ -65,10 +65,10 @@ Total Categories: **44** · Total Upstream Repositories: **312** · Vendored Pac
 | [stripe-samples/push-provisioning-samples](https://github.com/stripe-samples/push-provisioning-samples) | [commerce/payment-gateways](./commerce/payment-gateways/README.md) | `MIT` | Kotlin | 5 | Link only |
 | [stripe-samples/terminal-apps-on-devices](https://github.com/stripe-samples/terminal-apps-on-devices) | [commerce/payment-gateways](./commerce/payment-gateways/README.md) | `Unlicensed / Check Upstream` | Kotlin | 29 | Link only |
 | [stripe-samples/webmcp](https://github.com/stripe-samples/webmcp) | [commerce/payment-gateways](./commerce/payment-gateways/README.md) | `MIT` | TypeScript | 4 | Link only |
-| [stripe-samples/samples-list](https://github.com/stripe-samples/samples-list) | [commerce/payment-gateways](./commerce/payment-gateways/README.md) | `Unlicensed / Check Upstream` | — | 14 | Link only |
+| [stripe-samples/samples-list](https://github.com/stripe-samples/samples-list) | [commerce/payment-gateways](./commerce/payment-gateways/README.md) | `Unlicensed / Check Upstream` | - | 14 | Link only |
 | [stripe-samples/sample-ci](https://github.com/stripe-samples/sample-ci) | [commerce/payment-gateways](./commerce/payment-gateways/README.md) | `Unlicensed / Check Upstream` | Ruby | 2 | Link only |
-| [stripe-samples/.github](https://github.com/stripe-samples/.github) | [commerce/payment-gateways](./commerce/payment-gateways/README.md) | `MIT` | — | 0 | Link only |
-| [jluterek/awesome-ecommerce](https://github.com/jluterek/awesome-ecommerce) | [commerce/ecommerce](./commerce/ecommerce/README.md) | `CC0-1.0` | — | 13 | Link only |
+| [stripe-samples/.github](https://github.com/stripe-samples/.github) | [commerce/payment-gateways](./commerce/payment-gateways/README.md) | `MIT` | - | 0 | Link only |
+| [jluterek/awesome-ecommerce](https://github.com/jluterek/awesome-ecommerce) | [commerce/ecommerce](./commerce/ecommerce/README.md) | `CC0-1.0` | - | 13 | Link only |
 | [medusajs/medusa](https://github.com/medusajs/medusa) | [commerce/ecommerce](./commerce/ecommerce/README.md) | `MIT (Core) / EE License` | TypeScript | 37.8k | Link only |
 | [medusajs/examples](https://github.com/medusajs/examples) | [commerce/ecommerce](./commerce/ecommerce/README.md) | `Unlicensed / Check Upstream` | TypeScript | 288 | Link only |
 | [saleor/saleor](https://github.com/saleor/saleor) | [commerce/ecommerce](./commerce/ecommerce/README.md) | `BSD-3-Clause` | Python | 23.7k | Link only |
@@ -77,7 +77,7 @@ Total Categories: **44** · Total Upstream Repositories: **312** · Vendored Pac
 | [bagisto/bagisto](https://github.com/bagisto/bagisto) | [commerce/ecommerce](./commerce/ecommerce/README.md) | `MIT` | PHP | 28.6k | Link only |
 | [woocommerce/woocommerce](https://github.com/woocommerce/woocommerce) | [commerce/ecommerce](./commerce/ecommerce/README.md) | `GPL-2.0` | PHP | 10.6k | Link only |
 | [shopware/shopware](https://github.com/shopware/shopware) | [commerce/ecommerce](./commerce/ecommerce/README.md) | `MIT` | PHP | 3.5k | Link only |
-| [nopCommerce/nopCommerce](https://github.com/nopCommerce/nopCommerce) | [commerce/ecommerce](./commerce/ecommerce/README.md) | `Unavailable (gh: Not Found (HTTP 404))` | — | — | Link only |
+| [nopCommerce/nopCommerce](https://github.com/nopCommerce/nopCommerce) | [commerce/ecommerce](./commerce/ecommerce/README.md) | `Unavailable (gh: Not Found (HTTP 404))` | - | - | Link only |
 | [vercel/commerce](https://github.com/vercel/commerce) | [commerce/ecommerce](./commerce/ecommerce/README.md) | `MIT` | TypeScript | 14.3k | [`commerce/ecommerce/examples/nextjs-commerce`](./commerce/ecommerce/examples/nextjs-commerce) |
 | [sneg55/awesome-open-source-crm](https://github.com/sneg55/awesome-open-source-crm) | [commerce/crm](./commerce/crm/README.md) | `CC0-1.0` | Python | 24 | Link only |
 | [marmelab/atomic-crm](https://github.com/marmelab/atomic-crm) | [commerce/crm](./commerce/crm/README.md) | `MIT` | TypeScript | 1.5k | [`commerce/crm/examples/atomic-crm`](./commerce/crm/examples/atomic-crm) |
@@ -104,7 +104,7 @@ Total Categories: **44** · Total Upstream Repositories: **312** · Vendored Pac
 | [openboxes/openboxes](https://github.com/openboxes/openboxes) | [commerce/inventory-and-wms](./commerce/inventory-and-wms/README.md) | `EPL-1.0` | Groovy | 948 | Link only |
 | [posnic/pos](https://github.com/Posnic/POS) | [commerce/pos-and-billing](./commerce/pos-and-billing/README.md) | `AGPL-3.0` | JavaScript | 54 | Link only |
 | [CRIZA-LABS/crizavoise](https://github.com/CRIZA-LABS/crizavoise) | [commerce/pos-and-billing](./commerce/pos-and-billing/README.md) | `AGPL-3.0` | Dart | 0 | Link only |
-| [casdoor/awesome-auth](https://github.com/casdoor/awesome-auth) | [identity-and-security/authentication](./identity-and-security/authentication/README.md) | `CC0-1.0` | — | 554 | Link only |
+| [casdoor/awesome-auth](https://github.com/casdoor/awesome-auth) | [identity-and-security/authentication](./identity-and-security/authentication/README.md) | `CC0-1.0` | - | 554 | Link only |
 | [keycloak/keycloak](https://github.com/keycloak/keycloak) | [identity-and-security/authentication](./identity-and-security/authentication/README.md) | `Apache-2.0` | Java | 38.5k | Link only |
 | [goauthentik/authentik](https://github.com/goauthentik/authentik) | [identity-and-security/authentication](./identity-and-security/authentication/README.md) | `MIT / Custom Enterprise` | Python | 26.7k | Link only |
 | [casdoor/casdoor](https://github.com/casdoor/casdoor) | [identity-and-security/authentication](./identity-and-security/authentication/README.md) | `Apache-2.0` | Go | 15.1k | Link only |
@@ -143,8 +143,8 @@ Total Categories: **44** · Total Upstream Repositories: **312** · Vendored Pac
 | [laravel/laravel](https://github.com/laravel/laravel) | [data-and-backend/backend](./data-and-backend/backend/README.md) | `Unlicensed / Check Upstream` | Blade | 85.6k | Link only |
 | [spring-projects/spring-boot](https://github.com/spring-projects/spring-boot) | [data-and-backend/backend](./data-and-backend/backend/README.md) | `Apache-2.0` | Java | 82.0k | Link only |
 | [honojs/hono](https://github.com/honojs/hono) | [data-and-backend/backend](./data-and-backend/backend/README.md) | `MIT` | TypeScript | 33.5k | [`data-and-backend/backend/examples/hono-examples`](./data-and-backend/backend/examples/hono-examples) |
-| [marmelab/awesome-rest](https://github.com/marmelab/awesome-rest) | [data-and-backend/apis](./data-and-backend/apis/README.md) | `CC0-1.0` | — | 3.9k | Link only |
-| [chentsulin/awesome-graphql](https://github.com/chentsulin/awesome-graphql) | [data-and-backend/apis](./data-and-backend/apis/README.md) | `CC0-1.0` | — | 15.2k | Link only |
+| [marmelab/awesome-rest](https://github.com/marmelab/awesome-rest) | [data-and-backend/apis](./data-and-backend/apis/README.md) | `CC0-1.0` | - | 3.9k | Link only |
+| [chentsulin/awesome-graphql](https://github.com/chentsulin/awesome-graphql) | [data-and-backend/apis](./data-and-backend/apis/README.md) | `CC0-1.0` | - | 15.2k | Link only |
 | [apollographql/apollo-server](https://github.com/apollographql/apollo-server) | [data-and-backend/apis](./data-and-backend/apis/README.md) | `MIT` | TypeScript | 14.0k | Link only |
 | [hasura/graphql-engine](https://github.com/hasura/graphql-engine) | [data-and-backend/apis](./data-and-backend/apis/README.md) | `Apache-2.0` | TypeScript | 32.1k | Link only |
 | [graphql-hive/graphql-yoga](https://github.com/graphql-hive/graphql-yoga) | [data-and-backend/apis](./data-and-backend/apis/README.md) | `MIT` | TypeScript | 8.5k | Link only |
@@ -192,7 +192,7 @@ Total Categories: **44** · Total Upstream Repositories: **312** · Vendored Pac
 | [TanStack/table](https://github.com/TanStack/table) | [frontend-and-mobile/ui-components](./frontend-and-mobile/ui-components/README.md) | `MIT` | TypeScript | 28.7k | [`frontend-and-mobile/ui-components/examples/tanstack-table-examples`](./frontend-and-mobile/ui-components/examples/tanstack-table-examples) |
 | [ag-grid/ag-grid](https://github.com/ag-grid/ag-grid) | [frontend-and-mobile/ui-components](./frontend-and-mobile/ui-components/README.md) | `MIT / Commercial Dual` | TypeScript | 15.7k | Link only |
 | [mui/mui-x](https://github.com/mui/mui-x) | [frontend-and-mobile/ui-components](./frontend-and-mobile/ui-components/README.md) | `Unlicensed / Check Upstream` | TypeScript | 5.9k | Link only |
-| [adamculpepper/awesome-dashboards](https://github.com/adamculpepper/awesome-dashboards) | [frontend-and-mobile/admin-dashboards](./frontend-and-mobile/admin-dashboards/README.md) | `CC0-1.0` | — | 4 | Link only |
+| [adamculpepper/awesome-dashboards](https://github.com/adamculpepper/awesome-dashboards) | [frontend-and-mobile/admin-dashboards](./frontend-and-mobile/admin-dashboards/README.md) | `CC0-1.0` | - | 4 | Link only |
 | [tabler/tabler](https://github.com/tabler/tabler) | [frontend-and-mobile/admin-dashboards](./frontend-and-mobile/admin-dashboards/README.md) | `MIT` | TypeScript | 42.3k | Link only |
 | [ColorlibHQ/AdminLTE](https://github.com/ColorlibHQ/AdminLTE) | [frontend-and-mobile/admin-dashboards](./frontend-and-mobile/admin-dashboards/README.md) | `MIT` | Astro | 45.7k | Link only |
 | [coreui/coreui-free-react-admin-template](https://github.com/coreui/coreui-free-react-admin-template) | [frontend-and-mobile/admin-dashboards](./frontend-and-mobile/admin-dashboards/README.md) | `MIT` | JavaScript | 5.0k | [`frontend-and-mobile/admin-dashboards/examples/coreui-react-admin`](./frontend-and-mobile/admin-dashboards/examples/coreui-react-admin) |
@@ -204,7 +204,7 @@ Total Categories: **44** · Total Upstream Repositories: **312** · Vendored Pac
 | [Serkanbyx/saas-dashboard-template](https://github.com/Serkanbyx/saas-dashboard-template) | [frontend-and-mobile/admin-dashboards](./frontend-and-mobile/admin-dashboards/README.md) | `MIT` | JavaScript | 2 | [`frontend-and-mobile/admin-dashboards/examples/saas-dashboard-template`](./frontend-and-mobile/admin-dashboards/examples/saas-dashboard-template) |
 | [adminkit/adminkit](https://github.com/adminkit/adminkit) | [frontend-and-mobile/admin-dashboards](./frontend-and-mobile/admin-dashboards/README.md) | `MIT` | HTML | 1.7k | [`frontend-and-mobile/admin-dashboards/examples/adminkit`](./frontend-and-mobile/admin-dashboards/examples/adminkit) |
 | [ColorlibHQ/gentelella](https://github.com/ColorlibHQ/gentelella) | [frontend-and-mobile/admin-dashboards](./frontend-and-mobile/admin-dashboards/README.md) | `MIT` | HTML | 21.6k | [`frontend-and-mobile/admin-dashboards/examples/gentelella`](./frontend-and-mobile/admin-dashboards/examples/gentelella) |
-| [notlmn/awesome-icons](https://github.com/notlmn/awesome-icons) | [frontend-and-mobile/svg-icons](./frontend-and-mobile/svg-icons/README.md) | `CC0-1.0` | — | 1.0k | Link only |
+| [notlmn/awesome-icons](https://github.com/notlmn/awesome-icons) | [frontend-and-mobile/svg-icons](./frontend-and-mobile/svg-icons/README.md) | `CC0-1.0` | - | 1.0k | Link only |
 | [tabler/tabler-icons](https://github.com/tabler/tabler-icons) | [frontend-and-mobile/svg-icons](./frontend-and-mobile/svg-icons/README.md) | `MIT` | JavaScript | 23.1k | Link only |
 | [lucide-icons/lucide](https://github.com/lucide-icons/lucide) | [frontend-and-mobile/svg-icons](./frontend-and-mobile/svg-icons/README.md) | `ISC` | TypeScript | 26.7k | Link only |
 | [tailwindlabs/heroicons](https://github.com/tailwindlabs/heroicons) | [frontend-and-mobile/svg-icons](./frontend-and-mobile/svg-icons/README.md) | `MIT` | JavaScript | 24.0k | [`frontend-and-mobile/svg-icons/vendored/heroicons`](./frontend-and-mobile/svg-icons/vendored/heroicons) |
@@ -225,7 +225,7 @@ Total Categories: **44** · Total Upstream Repositories: **312** · Vendored Pac
 | [ceph/ceph](https://github.com/ceph/ceph) | [frontend-and-mobile/mobile-apps](./frontend-and-mobile/mobile-apps/README.md) | `LGPL-2.1 / LGPL-3.0` | C++ | 17.3k | Link only |
 | [nextcloud/server](https://github.com/nextcloud/server) | [frontend-and-mobile/mobile-apps](./frontend-and-mobile/mobile-apps/README.md) | `AGPL-3.0` | PHP | 38.0k | Link only |
 | [owncloud/core](https://github.com/owncloud/core) | [frontend-and-mobile/mobile-apps](./frontend-and-mobile/mobile-apps/README.md) | `AGPL-3.0` | PHP | 8.9k | Link only |
-| [veggiemonk/awesome-docker](https://github.com/veggiemonk/awesome-docker) | [devops-and-automation/deployment](./devops-and-automation/deployment/README.md) | `Apache-2.0` | — | 37.4k | Link only |
+| [veggiemonk/awesome-docker](https://github.com/veggiemonk/awesome-docker) | [devops-and-automation/deployment](./devops-and-automation/deployment/README.md) | `Apache-2.0` | - | 37.4k | Link only |
 | [moby/moby](https://github.com/moby/moby) | [devops-and-automation/deployment](./devops-and-automation/deployment/README.md) | `Apache-2.0` | Go | 72.4k | Link only |
 | [docker/compose](https://github.com/docker/compose) | [devops-and-automation/deployment](./devops-and-automation/deployment/README.md) | `Apache-2.0` | Go | 39.4k | Link only |
 | [containers/podman](https://github.com/podman-container-tools/podman) | [devops-and-automation/deployment](./devops-and-automation/deployment/README.md) | `Apache-2.0` | Go | 33.6k | Link only |
@@ -249,7 +249,7 @@ Total Categories: **44** · Total Upstream Repositories: **312** · Vendored Pac
 | [hashicorp/vault](https://github.com/hashicorp/vault) | [devops-and-automation/deployment](./devops-and-automation/deployment/README.md) | `BSL-1.1` | Go | 36.7k | Link only |
 | [Infisical/infisical](https://github.com/Infisical/infisical) | [devops-and-automation/deployment](./devops-and-automation/deployment/README.md) | `MIT / EE License` | TypeScript | 34.4k | Link only |
 | [getsops/sops](https://github.com/getsops/sops) | [devops-and-automation/deployment](./devops-and-automation/deployment/README.md) | `MPL-2.0` | Go | 24.1k | Link only |
-| [atinfo/awesome-test-automation](https://github.com/atinfo/awesome-test-automation) | [devops-and-automation/testing](./devops-and-automation/testing/README.md) | `Unlicensed / Check Upstream` | — | 7.2k | Link only |
+| [atinfo/awesome-test-automation](https://github.com/atinfo/awesome-test-automation) | [devops-and-automation/testing](./devops-and-automation/testing/README.md) | `Unlicensed / Check Upstream` | - | 7.2k | Link only |
 | [microsoft/playwright](https://github.com/microsoft/playwright) | [devops-and-automation/testing](./devops-and-automation/testing/README.md) | `Apache-2.0` | TypeScript | 103.1k | Link only |
 | [cypress-io/cypress](https://github.com/cypress-io/cypress) | [devops-and-automation/testing](./devops-and-automation/testing/README.md) | `MIT` | TypeScript | 51.1k | Link only |
 | [SeleniumHQ/selenium](https://github.com/SeleniumHQ/selenium) | [devops-and-automation/testing](./devops-and-automation/testing/README.md) | `Apache-2.0` | Java | 34.7k | Link only |
@@ -264,7 +264,7 @@ Total Categories: **44** · Total Upstream Repositories: **312** · Vendored Pac
 | [activepieces/activepieces](https://github.com/activepieces/activepieces) | [devops-and-automation/automation](./devops-and-automation/automation/README.md) | `MIT (Core) / EE License` | TypeScript | 26.2k | Link only |
 | [windmill-labs/windmill](https://github.com/windmill-labs/windmill) | [devops-and-automation/automation](./devops-and-automation/automation/README.md) | `AGPL-3.0 / Apache-2.0` | Rust | 19.2k | Link only |
 | [huginn/huginn](https://github.com/huginn/huginn) | [devops-and-automation/automation](./devops-and-automation/automation/README.md) | `MIT` | Ruby | 50.9k | Link only |
-| [ianwieds/awesome-ai-agents](https://github.com/ianwieds/awesome-ai-agents) | [ai-and-agents/ai-agents](./ai-and-agents/ai-agents/README.md) | `CC0-1.0` | — | 11 | Link only |
+| [ianwieds/awesome-ai-agents](https://github.com/ianwieds/awesome-ai-agents) | [ai-and-agents/ai-agents](./ai-and-agents/ai-agents/README.md) | `CC0-1.0` | - | 11 | Link only |
 | [langchain-ai/langchain](https://github.com/langchain-ai/langchain) | [ai-and-agents/ai-agents](./ai-and-agents/ai-agents/README.md) | `MIT` | Python | 151.1k | Link only |
 | [run-llama/llama_index](https://github.com/run-llama/llama_index) | [ai-and-agents/ai-agents](./ai-and-agents/ai-agents/README.md) | `MIT` | Python | 53.3k | Link only |
 | [vercel/ai](https://github.com/vercel/ai) | [ai-and-agents/ai-agents](./ai-and-agents/ai-agents/README.md) | `Apache-2.0` | TypeScript | 28.7k | Link only |
@@ -275,11 +275,11 @@ Total Categories: **44** · Total Upstream Repositories: **312** · Vendored Pac
 | [ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp) | [ai-and-agents/ai-agents](./ai-and-agents/ai-agents/README.md) | `MIT` | C++ | 140.2k | Link only |
 | [openai/openai-cookbook](https://github.com/openai/openai-cookbook) | [ai-and-agents/ai-agents](./ai-and-agents/ai-agents/README.md) | `MIT` | Jupyter Notebook | 78.6k | Link only |
 | [modelcontextprotocol/servers](https://github.com/modelcontextprotocol/servers) | [ai-and-agents/ai-agents](./ai-and-agents/ai-agents/README.md) | `MIT / Apache-2.0` | TypeScript | 93.1k | [`ai-and-agents/ai-agents/examples/mcp-reference-servers`](./ai-and-agents/ai-agents/examples/mcp-reference-servers) |
-| [punkpeye/awesome-mcp-servers](https://github.com/punkpeye/awesome-mcp-servers) | [ai-and-agents/ai-agents](./ai-and-agents/ai-agents/README.md) | `MIT` | — | 99.5k | Link only |
+| [punkpeye/awesome-mcp-servers](https://github.com/punkpeye/awesome-mcp-servers) | [ai-and-agents/ai-agents](./ai-and-agents/ai-agents/README.md) | `MIT` | - | 99.5k | Link only |
 | [langgenius/dify](https://github.com/langgenius/dify) | [ai-and-agents/ai-agents](./ai-and-agents/ai-agents/README.md) | `Dify Open Source (Modified Apache-2.0)` | Python | 163.5k | Link only |
 | [FlowiseAI/Flowise](https://github.com/FlowiseAI/Flowise) | [ai-and-agents/ai-agents](./ai-and-agents/ai-agents/README.md) | `Apache-2.0 / EE License` | TypeScript | 55.6k | Link only |
 | [langflow-ai/langflow](https://github.com/langflow-ai/langflow) | [ai-and-agents/ai-agents](./ai-and-agents/ai-agents/README.md) | `MIT` | Python | 157.4k | Link only |
-| [whobot-ai/awesome-voice-agents](https://github.com/whobot-ai/awesome-voice-agents) | [ai-and-agents/voice-agents](./ai-and-agents/voice-agents/README.md) | `CC0-1.0` | — | 81 | Link only |
+| [whobot-ai/awesome-voice-agents](https://github.com/whobot-ai/awesome-voice-agents) | [ai-and-agents/voice-agents](./ai-and-agents/voice-agents/README.md) | `CC0-1.0` | - | 81 | Link only |
 | [livekit/agents](https://github.com/livekit/agents) | [ai-and-agents/voice-agents](./ai-and-agents/voice-agents/README.md) | `Apache-2.0` | Python | 16.0k | [`ai-and-agents/voice-agents/examples/livekit-agents-examples`](./ai-and-agents/voice-agents/examples/livekit-agents-examples) |
 | [pipecat-ai/pipecat](https://github.com/pipecat-ai/pipecat) | [ai-and-agents/voice-agents](./ai-and-agents/voice-agents/README.md) | `BSD-2-Clause` | Python | 18.1k | [`ai-and-agents/voice-agents/examples/pipecat-quickstart`](./ai-and-agents/voice-agents/examples/pipecat-quickstart) |
 | [vocodedev/vocode-core](https://github.com/vocodedev/vocode-core) | [ai-and-agents/voice-agents](./ai-and-agents/voice-agents/README.md) | `MIT` | Python | 3.8k | Link only |

@@ -1,4 +1,4 @@
-# AGENTS.md — AI Coding Agent Guide
+# AGENTS.md - AI Coding Agent Guide
 
 This repository is structured as a **machine-navigable engineering knowledge base and reusable code warehouse** for both human developers and AI coding agents.
 

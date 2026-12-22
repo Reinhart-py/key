@@ -6,8 +6,8 @@ Multi-tenant CRM PostgreSQL schema, pipeline modeling, and open-source CRM refer
 
 ## What This Category Contains
 
-- [`examples/atomic-crm/`](./examples/atomic-crm/) — Vendored Atomic CRM: React + shadcn-admin-kit + Supabase starter (`MIT`)
-- [`schemas/crm-core.sql`](./schemas/crm-core.sql) — Multi-tenant PostgreSQL schema for Companies, Contacts, Deals, and Activities
+- [`examples/atomic-crm/`](./examples/atomic-crm/) - Vendored Atomic CRM: React + shadcn-admin-kit + Supabase starter (`MIT`)
+- [`schemas/crm-core.sql`](./schemas/crm-core.sql) - Multi-tenant PostgreSQL schema for Companies, Contacts, Deals, and Activities
 
 ## When to Use What
 
@@ -43,7 +43,7 @@ psql "$DATABASE_URL" -f commerce/crm/schemas/crm-core.sql
 | Repository | License | Language | Stars | Status / Notes |
 | :--- | :--- | :--- | :--- | :--- |
 | [sneg55/awesome-open-source-crm](https://github.com/sneg55/awesome-open-source-crm) | `CC0-1.0` | Python | 24 | A curated list of self-hostable open source CRM and personal relationship management software. |
-| [marmelab/atomic-crm](https://github.com/marmelab/atomic-crm) | `MIT` | TypeScript | 1.5k | **Vendored** at [`examples/atomic-crm/`](./examples/atomic-crm/) — A full-featured CRM built with React, shadcn/ui, and Supabase. |
+| [marmelab/atomic-crm](https://github.com/marmelab/atomic-crm) | `MIT` | TypeScript | 1.5k | **Vendored** at [`examples/atomic-crm/`](./examples/atomic-crm/) - A full-featured CRM built with React, shadcn/ui, and Supabase. |
 | [frappe/crm](https://github.com/frappe/crm) | `AGPL-3.0` | JavaScript | 4.2k | Fully featured, open source CRM |
 | [twentyhq/twenty](https://github.com/twentyhq/twenty) | `AGPL-3.0` | TypeScript | 62.5k | The open alternative to Salesforce, designed for AI. |
 | [krayin/laravel-crm](https://github.com/krayin/laravel-crm) | `MIT` | PHP | 24.4k | Krayin CRM is Free & Open Source CRM Built with Laravel for Customer, Lead, and Sales Management. |
