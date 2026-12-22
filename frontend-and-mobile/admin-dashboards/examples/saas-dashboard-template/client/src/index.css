@@ -1,0 +1,54 @@
+﻿@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-brand-50: oklch(0.97 0.02 270);
+  --color-brand-500: oklch(0.62 0.18 270);
+  --color-brand-600: oklch(0.55 0.20 270);
+  --color-brand-700: oklch(0.48 0.20 270);
+
+  --color-surface-light: oklch(0.99 0 0);
+  --color-surface-dark: oklch(0.18 0.01 270);
+
+  --font-sans: "Inter", system-ui, sans-serif;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    min-width: 320px;
+    @apply bg-gray-50 text-gray-900 antialiased;
+    font-family: var(--font-sans);
+  }
+
+  .dark body {
+    @apply bg-gray-950 text-gray-100;
+  }
+}
+
+@layer utilities {
+  .scrollbar-thin {
+    scrollbar-width: thin;
+  }
+
+  .glass {
+    backdrop-filter: blur(12px);
+    background-color: rgb(255 255 255 / 0.7);
+  }
+}
+
+@layer components {
+  .sign {
+    @apply text-center text-xs font-medium text-gray-500 transition-colors dark:text-slate-400;
+  }
+
+  .sign a {
+    @apply text-brand-600 underline-offset-4 transition hover:text-brand-700 hover:underline focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 focus:ring-offset-white dark:text-cyan-300 dark:hover:text-cyan-200 dark:focus:ring-offset-slate-950;
+  }
+}

@@ -1,0 +1,150 @@
+# Knowledge and notes self-hosted apps
+
+142 apps you can run on your own server, sorted by GitHub stars. Search and filter them on [stack127](https://stack127.com/self-host-apps/categories/knowledge-notes).
+
+| App | What it does | License | Status | Docker | Stars |
+| --- | --- | --- | --- | --- | ---: |
+| [AFFiNE Community Edition](https://affine.pro/) ([source](https://github.com/toeverything/AFFiNE)) | Workspace app for documents, whiteboards, knowledge notes, and team collaboration. | Mixed licensing: most files outside the… | Active | Official | 83,073 |
+| [Memos](https://usememos.com/) ([source](https://github.com/usememos/memos)) | Memo and note-taking app with a SQLite-backed server and lightweight web interface. | MIT | Active | Official | 65,208 |
+| [Joplin](https://joplinapp.org/) ([source](https://github.com/laurent22/joplin)) | Note-taking and to-do app that can run in a browser through a community Docker image and sync with Joplin Server or other storage targets. | AGPL-3.0-or-later | Active | Community | 57,698 |
+| [Joplin Server](https://joplinapp.org/) ([source](https://github.com/laurent22/joplin)) | Sync server for Joplin notes, notebooks, attachments, and shared data. | Joplin Server Personal Use License | Active | Official | 57,698 |
+| [SiYuan](https://b3log.org/siyuan) ([source](https://github.com/siyuan-note/siyuan)) | Privacy-first personal knowledge management software, written in typescript and golang. | AGPL-3.0 | Active | Official | 47,762 |
+| [Logseq](https://logseq.com/) ([source](https://github.com/logseq/logseq)) | Outliner and knowledge base for linking notes, tasks, journals, and local-first research. | AGPL-3.0 | Active | Official | 45,762 |
+| [Project N.O.M.A.D.](https://github.com/Crosstalk-Solutions/project-nomad) | Offline-first knowledge base with local tools for notes, references, and field workflows. | Apache-2.0 | Active | Official | 45,732 |
+| [Open Notebook](https://www.open-notebook.ai/) ([source](https://github.com/lfnovo/open-notebook)) | Organizes source material into notebooks for AI-assisted search, notes, podcasts, and research. | MIT | Active | Official | 43,052 |
+| [WeKnora](https://weknora.weixin.qq.com/) ([source](https://github.com/Tencent/WeKnora)) | Knowledge app for turning documents into searchable, cited answers and agent workflows. | MIT | Active | Official | 39,712 |
+| [Trilium Notes](https://triliumnotes.org/) ([source](https://github.com/TriliumNext/Trilium)) | Cross-app hierarchical note taking application with focus on building large personal knowledge bases (fork of Trilium Notes). | AGPL-3.0 | Active | Official | 39,575 |
+| [Khoj](https://khoj.dev/) ([source](https://github.com/khoj-ai/khoj)) | Personal AI assistant for searching notes, documents, web pages, and connected knowledge sources. | AGPL-3.0 | Active | Official | 38,487 |
+| [Supermemory](https://supermemory.ai/) ([source](https://github.com/supermemoryai/supermemory)) | Stores and retrieves long-term context for AI applications through an API, web interface, and connected content sources. | MIT | Active | Official | 32,216 |
+| [MaxKB](https://maxkb.cn/) ([source](https://github.com/1panel-dev/maxkb)) | AI app combining RAG pipelines, workflow automation, and multi-model support for intelligent enterprise knowledge management and customer service. | GPL-3.0 | Active | Official | 23,425 |
+| [SurfSense](https://www.surfsense.com/) ([source](https://github.com/MODSetter/SurfSense)) | Searches personal and team knowledge across connected sources with document ingestion, citations, and AI-assisted research. | Apache-2.0 | Active | Official | 17,511 |
+| [ai-memory](https://aimemory.sh/) ([source](https://github.com/akitaonrails/ai-memory)) | Shared long-term memory that lets coding agents like Claude Code and Codex hand context to each other. | MIT | Active | Official | 17,050 |
+| [Docs](https://docs.numerique.gouv.fr/) ([source](https://github.com/suitenumerique/docs)) | Collaborative note taking, wiki and documentation app that scales. | MIT | Active | Official | 17,048 |
+| [Self-hosted LiveSync](https://github.com/vrtmrz/obsidian-livesync) | An Obsidian plugin that syncs vaults through a self-hosted CouchDB server or peer-to-peer connection. | MIT | Active | Official | 13,254 |
+| [Blinko](https://blinko.space/) ([source](https://github.com/blinkospace/blinko)) | Personal notes app for capturing ideas, organizing entries, and using AI-assisted search. | GPL-3.0 | Active | Official | 11,307 |
+| [Codimd](https://hackmd.io/) ([source](https://github.com/hackmdio/codimd)) | Collaborative editor to work on notes written in Markdown. | AGPL-3.0 | Slow | No | 10,164 |
+| [TiddlyWiki](https://tiddlywiki.com/) ([source](https://github.com/TiddlyWiki/TiddlyWiki5)) | Personal wiki that runs as a single HTML file or a Node.js-backed notebook. | BSD-3-Clause | Active |  | 8,724 |
+| [CryptPad](https://cryptpad.org/) ([source](https://github.com/cryptpad/cryptpad)) | Collaboration suite built to enable collaboration, synchronizing changes to documents in real time. | AGPL-3.0 | Active | Official | 8,149 |
+| [Utopia](https://deeplethe.com/) ([source](https://github.com/deeplethe/utopia)) | Turns documents into a knowledge graph that records when each fact was true and where it came from. | Apache-2.0 | Active | Official | 8,125 |
+| [ChatLab](https://chatlab.fun/) ([source](https://github.com/ChatLab/ChatLab)) | Local chat-history analyzer with a desktop app, SQL exploration, and an AI-powered web interface. | AGPL-3.0 | Active | No | 7,812 |
+| [HedgeDoc](https://hedgedoc.org/) ([source](https://github.com/hedgedoc/hedgedoc)) | Collaborative Markdown editor for real-time notes, meeting docs, and shared writing. | AGPL-3.0 | Active | Official | 7,629 |
+| [SilverBullet](https://silverbullet.md/) ([source](https://github.com/silverbulletmd/silverbullet)) | Note-taking application optimized for people with a hacker mindset. | MIT | Active | Official | 6,843 |
+| [Standard Notes](https://standardnotes.com/) ([source](https://github.com/standardnotes/app)) | Simple and private notes app, Protect your privacy while getting more done, That's Standard Notes. | AGPL-3.0 | Active | Official | 6,772 |
+| [Livebook](https://livebook.dev/) ([source](https://github.com/livebook-dev/livebook)) | Collaborative notebook for Markdown, Elixir code, diagrams, and reproducible workflows. | Apache-2.0 | Active | Official | 6,022 |
+| [Colanode](https://colanode.com/) ([source](https://github.com/colanode/colanode)) | Local-first team workspace for chat, docs, files, and database-style collaboration. | Apache-2.0 | Active | Official | 5,267 |
+| [Basic Memory](https://basicmemory.com/) ([source](https://github.com/basicmachines-co/basic-memory)) | Knowledge store for LLM projects that saves notes, links, and context in plain Markdown. | AGPL-3.0 | Active | Official | 5,016 |
+| [Speakr](https://github.com/murtaza-nasir/speakr) | Note-taking app for transcribing recordings and organizing meeting notes. | AGPL-3.0 | Active | Official | 4,282 |
+| [Personal Management System](http://personal-management-system.pl/) ([source](https://github.com/Volmarg/personal-management-system)) | Organize the essentials of everyday life, everything from a simple to-do list, and notes up to payments, and schedules. | MIT | Active | Official | 4,207 |
+| [Alexandrie](https://alexandrie-hub.fr/) ([source](https://github.com/Smaug6739/Alexandrie)) | Knowledge-base app with Markdown editing, workspaces, search, permissions, Kanban, and offline PWA support. | MIT | Active | Official | 4,028 |
+| [Timelinize](https://timelinize.com/) ([source](https://github.com/timelinize/timelinize)) | Store your data from all your accounts and devices in a single cohesive timeline on your own computer. | AGPL-3.0 | Active | No | 3,730 |
+| [Acontext](https://acontext.io/) ([source](https://github.com/memodb-io/Acontext)) | Memory service that stores an AI agent's reusable skills as inspectable files. | Apache-2.0 | Archived | No | 3,693 |
+| [My Mind](https://github.com/ondras/my-mind) | Web mind-mapping app for organizing ideas and notes. | MIT | Active | No | 3,374 |
+| [flatnotes](https://github.com/dullage/flatnotes) | Database-less note-taking web app that utilises a flat folder of markdown files for storage. | MIT | Active | Official | 3,305 |
+| [Gramps](https://github.com/gramps-project/gramps) | Genealogy web app for building family trees, editing records, and collaborating on ancestry research. | GPL-2.0 | Active |  | 3,236 |
+| [NoteDiscovery](https://www.notediscovery.com/) ([source](https://github.com/gamosoft/NoteDiscovery)) | Note-taking app for writing linked notes, browsing knowledge, and organizing ideas. | MIT | Active | Official | 2,908 |
+| [ZenNotes](https://zennotes.org/) ([source](https://github.com/ZenNotes/zennotes)) | Keyboard-first Markdown note-taking app for writing and organizing notes. | MIT | Active | No | 2,640 |
+| [ByteStash](https://github.com/jordan-dalby/ByteStash) | Code snippet app for saving commands, notes, tags, and reusable text blocks. | GPL-3.0 | Active | Official | 2,587 |
+| [Textarea](https://textarea.my/) ([source](https://github.com/antonmedv/textarea)) | Notes webapp for writing and organizing notes or pages. | MIT | Active | No | 2,531 |
+| [BionicGPT](https://bionic-gpt.com/) ([source](https://github.com/bionic-gpt/bionic-gpt)) | Self-hosted AI workspace for team chat, document search, and workflows with connected language models. | Apache-2.0 | Active | Official | 2,420 |
+| [Zim](http://zim-wiki.org/) ([source](https://github.com/zim-desktop-wiki/zim-desktop-wiki)) | Desktop wiki app for writing linked notes, notebooks, pages, and personal documentation. | GPL-2.0 | Active |  | 2,210 |
+| [Jotty](https://jotty.page/) ([source](https://github.com/fccview/jotty)) | Lightweight but alternative for managing your personal, file based, notes and checklists. | AGPL-3.0 | Active | Official | 2,072 |
+| [Anchor](https://github.com/ZhFahim/anchor) | Writes, syncs, and organizes offline-first personal notes across devices. | AGPL-3.0 | Active | Official | 1,909 |
+| [EteSync](https://www.etesync.com/) ([source](https://github.com/etesync/server)) | Secure syncing for contacts, calendars, tasks, and notes. | AGPL-3.0 | Active |  | 1,782 |
+| [Ignis](https://github.com/Nystik-gh/ignis) | Opens Obsidian vault content in a browser for reading, browsing, and managing notes. | AGPL-3.0-only | Active | Official | 1,764 |
+| [Haptic](https://haptic.md/) ([source](https://github.com/chroxify/haptic)) | Private Markdown notes app for writing and organizing personal pages. | AGPL-3.0 | Slow | Official | 1,698 |
+| [plant-it](https://docs.plant-it.org/latest) ([source](https://github.com/MDeLuise/plant-it)) | Gardening app for tracking plants, care tasks, and growth. | GPL-3.0 | Active | Community | 1,381 |
+| [Journiv](https://www.journiv.com/) ([source](https://github.com/journiv/journiv-app)) | Keeps private journal entries, memories, and personal notes in a focused writing workspace. | PolyForm-Noncommercial-1.0.0 | Active | Official | 1,287 |
+| [Cozy Cloud](https://cozy.io/) ([source](https://github.com/cozy/cozy-stack)) | Personal cloud where you can manage and sync your files, notes, contacts, passwords, and documents. | AGPL-3.0 | Active | Official | 1,266 |
+| [bewCloud](https://bewcloud.com/) ([source](https://github.com/bewcloud/bewcloud)) | File sharing + sync, notes, and photos (alternative to Nextcloud and ownCloud's RSS reader). | AGPL-3.0 | Active | Official | 1,264 |
+| [Zen Notes](https://www.sheshbabu.com/zen) ([source](https://github.com/sheshbabu/zen)) | Markdown note app for writing and organizing plain-text notes in a browser. | AGPL-3.0 | Active | Official | 1,205 |
+| [Many Notes](https://github.com/brufdev/many-notes) | Markdown note-taking app for writing and organizing personal pages. | MIT | Active | Community | 1,105 |
+| [Poznote](https://poznote.com/) ([source](https://github.com/timothepoznanski/poznote)) | Note-taking and documentation app for writing pages, organizing notes, and keeping personal references. | MIT | Active | Official | 1,077 |
+| [Cowyo](https://github.com/schollz/cowyo) | Feature-rich wiki webserver for minimalists for writing and organizing notes or pages. | MIT | Active | No | 984 |
+| [Notesnook](https://notesnook.com/) ([source](https://github.com/streetwriters/notesnook-sync-server)) | Encrypted notes app with sync server support for private note storage. | AGPL-3.0 | Active | Official | 969 |
+| [Busabase](https://busabase.com/) ([source](https://github.com/busabase/busabase)) | Shared database and knowledge base where AI agents keep records, docs and skills for human review. | MIT | Active | Official | 929 |
+| [webtrees](https://webtrees.net/) ([source](https://github.com/fisharebest/webtrees)) | Genealogy app for building, sharing, and collaborating on family trees online. | GPL-3.0 | Active |  | 848 |
+| [Hammer](https://hammer.ink/) ([source](https://github.com/Darkrock-Studios/hammer-editor)) | Offline writing app for drafting and organizing novels. | MIT | Active | No | 834 |
+| [Note Mark](https://notemark.docs.enchantedcode.co.uk/) ([source](https://github.com/enchant97/note-mark)) | Markdown notes app for writing, organizing, editing, and browsing notes from a web interface. | AGPL-3.0 | Active | Official | 780 |
+| [Nextcloud Notes](https://apps.nextcloud.com/apps/notes) ([source](https://github.com/nextcloud/notes)) | Nextcloud notes app for writing, syncing, editing, and organizing plain text notes. | AGPL-3.0 | Active |  | 745 |
+| [Ideon](https://www.theideon.com/) ([source](https://github.com/3xpyth0n/ideon)) | Canvas workspace for combining repositories, notes, links, and tasks in one project view. | AGPL-3.0 | Active | Official | 711 |
+| [DailyNotes](https://github.com/djedi/DailyNotes) | Daily notes app for writing Markdown, tracking tasks, and editing code with syntax highlighting. | MIT | Active | Official | 708 |
+| [Kept Notes](https://keepitkept.xyz/) ([source](https://github.com/ericerkz/kept)) | Notes app for text, checklists, drawings, images and reminders that can run as a server in Docker. | AGPL-3.0 | Active | Official | 670 |
+| [Marmot](https://marmotdata.io/) ([source](https://github.com/marmotdata/marmot)) | Data catalog with lineage, governed SQL queries and MCP support, backed by PostgreSQL. | MIT | Active | Official | 656 |
+| [Turtl](https://turtl.it/) ([source](https://github.com/turtl/server)) | Totally private personal database and note taking app. | AGPL-3.0 | Stale | Official | 631 |
+| [Wavelog](https://www.wavelog.org/) ([source](https://github.com/wavelog/wavelog)) | Webbased Amateur Radio Logging Software - Log your contacts from everywhere. | MIT | Active | Official | 617 |
+| [Glass Keep](https://github.com/nikunjsingh93/react-glass-keep) | Keep-style notes app for saving quick notes through a glassy web interface. | MIT | Active | Official | 610 |
+| [Cloudlog](http://www.cloudlog.co.uk/) ([source](https://github.com/magicbug/Cloudlog)) | Amateur radio logbook for recording contacts and checking station activity from anywhere. | MIT | Active | Official | 577 |
+| [TeamMapper](https://teammapper.org/) ([source](https://github.com/b310-digital/teammapper)) | Host and create your own mindmaps, Share your mindmap sessions with your team and collaborate live on mindmaps. | MIT | Active | Official | 536 |
+| [DailyTxT](https://github.com/PhiTux/DailyTxT) | Encrypted diary app for writing daily notes and storing private journal entries. | MIT | Active | Official | 524 |
+| [Snserver](https://standardnotes.com/) ([source](https://github.com/standardnotes/server)) | End-to-end encrypted sync server for Standard Notes accounts. | GPL-3.0 | Active | No | 488 |
+| [DumbPad](https://github.com/DumbWareio/DumbPad) | Notepad app for writing and saving quick text notes in a browser. | GPL-3.0 | Active | Official | 478 |
+| [Perfice](https://perfice.adoe.dev/) ([source](https://github.com/p0lloc/perfice)) | Self-tracking app for logging habits, metrics, and personal life data. | MIT | Active | Official | 474 |
+| [Plainpad](https://plainpad.org/) ([source](https://github.com/alextselegidis/plainpad)) | Note-taking app for writing and organizing notes through a browser-based interface. | GPL-3.0 | Active | Official | 456 |
+| [Libre-Closet](https://librecloset.lazz.tech/) ([source](https://github.com/lazztech/Libre-Closet)) | Wardrobe organizer for cataloging clothes, uploading photos, and planning outfits offline. | AGPL-3.0 | Active | Community | 450 |
+| [CTRoadmap](https://github.com/NoobCity99/CTRoadmap) | Diagrams your homelab servers, services, storage and links, with documentation attached to each node. | Apache-2.0 | Active | Official | 443 |
+| [Owlistic](https://owlistic-notes.github.io/owlistic) ([source](https://github.com/owlistic-notes/owlistic)) | Notes and task app for writing ideas, tracking todos, and updating work in real time. | GPL-3.0 | Slow | Official | 435 |
+| [GeneWeb](https://geneweb.tuxfamily.org/wiki/GeneWeb) ([source](https://github.com/geneweb/geneweb)) | Genealogy software that can be used offline or as a Web service. | GPL-2.0 | Active | Community | 413 |
+| [Genealogy](https://genealogy.kreaweb.be/) ([source](https://github.com/MGeurts/genealogy)) | Record family members and their relationships and build a family tree. | MIT | Active | Official | 379 |
+| [I, Librarian](https://i-librarian.net/) ([source](https://github.com/mkucej/i-librarian-free)) | Reference library for organizing PDFs, papers, notes, and research metadata. | GPL-3.0 | Active | Official | 359 |
+| [Textpod](https://github.com/freetonik/textpod) | Local, web note-taking app inspired by "One Big Text File" idea. | GPL-3.0 | Active | Community | 323 |
+| [knowledge-rag](https://pypi.org/project/knowledge-rag/) ([source](https://github.com/lyonzin/knowledge-rag)) | Local RAG MCP server for Claude Code - hybrid search (semantic + BM25), cross-encoder reranking, 13 MCP tools, 20 format parsers, Zero external servers, zero. | MIT | Active | No | 318 |
+| [Genea.app](https://www.genea.app/) ([source](https://github.com/genea-app/genea-app)) | Web app for creating and editing family trees from GEDCOM genealogy data. | MIT | Slow |  | 289 |
+| [Minne](https://github.com/perstarkse/minne) | Read-later app for saving pages and building a personal knowledge base. | AGPL-3.0 | Active | Official | 268 |
+| [Silicon Notes](https://github.com/cu/silicon) | Stores personal notes and lightweight documentation in a small knowledge base. | Apache-2.0 | Active | Official | 266 |
+| [Gramps Web](https://www.grampsweb.org/) ([source](https://github.com/gramps-project/gramps-web-api)) | Collaborative genealogy web app compatible with Gramps data. | AGPL-3.0 | Active | Official | 239 |
+| [Prismical](https://prismical.ai/) ([source](https://github.com/amicalhq/prismical)) | Local transcription tool for turning meetings, lectures, and voice notes into organized text. | MIT | Active |  | 174 |
+| [zotero](https://github.com/linuxserver/docker-zotero) | Research manager for collecting, organizing, annotating, citing, and sharing sources. | GPL-3.0 | Active | Community | 169 |
+| [Sticky](https://www.sticky.today/) ([source](https://github.com/hamzasaleem2/sticky)) | Digital sticky note application for organizing thoughts, ideas, and tasks. | MIT | Archived |  | 168 |
+| [docpht](https://docpht.org/) ([source](https://github.com/docpht/docpht)) | DocPHT you can take notes and quickly document anything and without the use of any database. | MIT | Archived | Community | 166 |
+| [Nanote](https://github.com/omarmir/nanote) | Note-taking app for quick writing, organizing text, and keeping small personal notes. | AGPL-3.0 | Active | Official | 157 |
+| [plumio](https://plumio.app/) ([source](https://github.com/albertasaftei/plumio)) | Markdown notes taking app with live preview, document encryption, multi-user support, multi-organization capabilities and more. | AGPL-3.0 | Active | Official | 141 |
+| [Crumbs](https://crumbs.bretzel.app/) ([source](https://github.com/bretzel-app/crumbs)) | Offline-first sticky-note app for writing and organizing personal notes. | MIT | Active | Official | 135 |
+| [Shared Moments](https://github.com/tech-kev/SharedMoments) | Private couples journal for saving memories, dates, photos, and shared life events. | AGPL-3.0 | Active | Official | 128 |
+| [Leafen](https://leafen.org/) ([source](https://github.com/leafen-org/leafen)) | Lets people write pages, build databases and share notes in a workspace they run on their own computer or server. | AGPL-3.0 | Active | Official | 123 |
+| [Task Keeper](https://github.com/nymanjens/piga) | Server-backed list editor for managing tasks, notes, and structured text lists. | Apache-2.0 | Active | Official | 121 |
+| [tela](https://telawiki.com/) ([source](https://github.com/zcag/tela)) | Markdown team wiki with live multiplayer editing and a built-in MCP server so AI agents can read and write pages. | AGPL-3.0 | Active | Official | 120 |
+| [Parenthese](https://parenthese.io/en/) ([source](https://github.com/IliesAllali/parenthese)) | Builds a family tree with photos, videos, and voice recordings for each person, shared by a link. | PolyForm Noncommercial 1.0.0 | Active | Official | 98 |
+| [Snipo](https://snipo.melashri.dev/) ([source](https://github.com/MohamedElashri/snipo)) | Snippet manager for saving reusable code, notes, commands, and small text blocks. | AGPL-3.0 | Active | Official | 78 |
+| [Snippets Library](https://snippetslibrary.com/) ([source](https://github.com/cojocaru-david/snippetslibrary.com)) | Stores code snippets, developer notes, search, and reusable examples in one library. | MIT | Slow | Official | 69 |
+| [SnyPy](https://snypy.com/) ([source](https://github.com/snypy/snypy-frontend)) | Code snippet manager for storing reusable fragments, searching notes, and sharing examples internally. | MIT | Active |  | 63 |
+| [Faridoon](https://jamesread.github.io/Faridoon) ([source](https://github.com/jamesread/Faridoon)) | Quote archive for saving chat excerpts, publishing selected quotes, and sharing them with others. | AGPL-3.0 | Active | Official | 54 |
+| [ZeroNote](https://github.com/besoeasy/zeronote) | All your notes, passwords, bookmarks, and 2FA in one secure, offline-first app. | None declared | Archived | Official | 53 |
+| [itsnotes](https://try.itsnotes.app/) ([source](https://github.com/alexmicuplusfour/itsnotes)) | Keeps notes in a masonry layout with folders, timelines, list views, and Google Keep or Markdown imports. | MIT | Active | Official | 48 |
+| [Journey Sync Self Hosted](https://journey.cloud/) ([source](https://github.com/Journey-Cloud/self-hosted)) | Web server for synchronizing data with the Journey journaling app. | None declared | Stale | Community | 48 |
+| [keepIT](https://github.com/richy1989/keepit) | Notes app with sharing between users, real-time sync, search, and reminders. | MIT | Active | Community | 46 |
+| [Nostos](https://nostos.page/) ([source](https://github.com/Christian-Gennari/Nostos)) | Keeps your books, EPUBs, PDFs and audiobooks in one library, with highlights, notes and a writing studio. | AGPL-3.0 | Active | Official | 38 |
+| [NoteTrace](https://github.com/TraceApps/notetrace) | Keeps notes, checklists and reminders on your own server, with no accounts and no cloud sync by default. | AGPL-3.0 | Active | Official | 35 |
+| [gramps-web-mcp](https://github.com/scormave/gramps-web-mcp) | MCP server for Gramps Web - structured AI agent access to your family tree over HTTP. | AGPL-3.0 | Active | Community | 32 |
+| [AppFlowy](https://appflowy.com/) ([source](https://github.com/AppFlowy-IO/AppFlowy-SelfHost-Commercial)) | Workspace app for documents, databases, tasks, and project notes. | AppFlowy Self-Hosted Commercial License | Active | Official | 30 |
+| [Neverkin](https://neverkin.com/) ([source](https://github.com/Tenebrie/neverkin)) | Worldbuilding and writing app with a world map and calendars for planning stories. | GPL-3.0 | Active | Official | 30 |
+| [Knitting-Library](https://github.com/zeetlex/knitting-library) | Knitting pattern manager with PDF/image uploads, searchable pattern library, annotations, project tracking, and yarn inventory. | MIT | Active | Community | 25 |
+| [nexlore](https://github.com/DerKezorm/nexlore) | Markdown notes edited in the browser with a zoomable link graph, stored as plain files you can also open in Obsidian. | AGPL-3.0 | Active | Official | 24 |
+| [botmem](https://github.com/botmem/botmem) | Personal memory service that ingests messages, emails, photos, and locations for searchable retrieval. | AGPL-3.0 | Active | Community | 22 |
+| [nexdiary](https://github.com/DerKezorm/nexdiary) | Family diary where each person's entries stay encrypted and private, with optional sharing of single days. | AGPL-3.0 | Active | Official | 11 |
+| [Notea](https://github.com/diamkil/docker-notea) | Note taking, alternative to Notions, Look at Github for config. | None declared | Stale | Community | 11 |
+| [globnotes](https://github.com/alexindigo/globnotes) | Keeps your notes as plain Markdown files in a folder, with Obsidian-style links and no database to run. | LGPL-3.0 | Active | Official | 10 |
+| [Tezca](https://github.com/alexjsp/tezca-obsidian-sync) | Syncs your Obsidian vault live across devices with end-to-end encryption, on a server you run yourself. | MIT | Active | Official | 9 |
+| [BudMinder](https://budminder.app/) ([source](https://github.com/SirBusta/budminder)) | Grow journal that keeps daily notes, photos and sensor readings for every plant from seed to harvest. | MIT | Active | Official | 7 |
+| [BladeVault](https://www.bladevault.pro/) ([source](https://github.com/dedkola/bladevault)) | Knife collection manager for cataloging, comparing, and querying items with an AI client. | MIT | Active | Community | 5 |
+| [Sheafly](https://github.com/AlexSwensen/sheafly) | Notion-style notes app that syncs across your devices, works offline and searches full text instantly. | Apache-2.0 | Active | Official | 5 |
+| [VaultBridge](https://mrtrollex.github.io/VaultBridge/) ([source](https://github.com/mrtrollex/VaultBridge)) | Semantic search with REST and MCP access for Obsidian vaults, using local embeddings and a web dashboard. | MIT | Active | Official | 3 |
+| [commonplace-multi](https://github.com/cansas/commonplace-multi) | Commonplace Multi-User is a Readwise alternative with multi-user support - capture, browse, review, and resurface your book and article highlights, Built on. | MIT | Active | Community | 1 |
+| [ParleyPort](https://github.com/junkerderprovinz/parleyport) | Relay that lets app instances on separate networks pair up, passing along messages it cannot read. | AGPL-3.0 | Active | Official | 1 |
+| [SeedBreed](https://github.com/vulcanwork/unraid_community_vulcanwork) | Grow journal and genetics tracker for recording plant progress and comparing groups. | MIT | Active | Community | 1 |
+| [SOP-Hub](https://github.com/aon082910/sop-hub) | Turns screenshots of a process into a step-by-step visual guide you can edit, blur, and share. | MIT | Active | Official | 1 |
+| [AuraLog](https://github.com/nillawafa/Auralog) ([source](https://github.com/nillawafa/auralog)) | Journal app that stores entries encrypted in the browser and adds optional AI insights through your Anthropic API key. | MIT | Active | Official | 0 |
+| [easynotes](https://github.com/maschhoff/easynotes) | Notebook web app that stores notes as plain Markdown files in folders, with an optional AI writing assistant. | GPL-3.0 | Active | Community | 0 |
+| [Jotist](https://github.com/jaysqvl/Jotist) | Transcribes audio and video on your own server into searchable text with speaker labels and notes. | MIT | Active | Official | 0 |
+| [obsidian-vault-mcp](https://github.com/jakergirard/obsidian-vault-mcp) | MCP server + Obsidian Sync in one container, Keeps a live copy of your Obsidian vault synced via obsidian-headless and exposes it to Claude. | MIT | Active | Community | 0 |
+| [UnKeep](https://github.com/BrettKinny/UnKeep) | Notes app in the style of Google Keep, with end-to-end encryption so the server only stores ciphertext. | MIT | Active | Official | 0 |
+| [Wissen](https://github.com/orohde/Wissen) | Searches Markdown pages and PDFs in your existing folders with full-text OCR and a built-in editor. | AGPL-3.0 | Active | Official | 0 |
+| [Anarchism](https://salsa.debian.org/debian/anarchism/) ([source](https://salsa.debian.org/debian/anarchism)) | Reference app for exploring anarchist theory, history, and political practice. | GPL-2.0-or-later | Active | No |  |
+| [FUTO Notes Server](https://notes.futo.tech/) ([source](https://gitlab.futo.org/futo-notes/futo-notes-server)) | Sync server for FUTO Notes that stores your notes encrypted, so the server cannot read them. | Source First License 1.1 | Active | Official |  |
+| [Memo](https://codeberg.org/mrflos/memo) | Real-time sticky-note boards that several people can write on together, stored in one SQLite file. | AGPL-3.0 | Active | Official |  |
+| [Obsidian](https://obsidian.md/) | Creates, links, and organizes notes in a local Markdown vault. | Proprietary software under the Obsidian… | Active | Community |  |
+| [TiddlyPWA](https://tiddly.packett.cool/) ([source](https://codeberg.org/valpackett/tiddlypwa)) | Adds encrypted offline storage and cross-device synchronization to TiddlyWiki. | 0BSD | Active |  |  |
+| [User Notes](https://forums.unraid.net/topic/105155-plugin-user-notes/) | Allows you to make your own notes for every page on the Unraid GUI. |  | Active |  |  |
+| [Wikimore](https://apps.yunohost.org/app/wikimore) | Frontend for browsing Wikimedia projects and their articles. |  | Active | No |  |
+| [Yan](https://hub.docker.com/r/jphsw/yan) | Note and wiki app for writing and organizing personal pages. |  | Active | Community |  |
+
+[Back to all categories](../README.md). Data from 2026-12-21.

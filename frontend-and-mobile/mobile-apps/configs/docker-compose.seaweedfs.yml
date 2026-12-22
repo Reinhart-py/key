@@ -1,0 +1,16 @@
+# S3-compatible Object Storage using SeaweedFS (Apache-2.0)
+services:
+  seaweedfs:
+    image: chrislusf/seaweedfs:latest
+    container_name: storage-seaweedfs
+    restart: unless-stopped
+    command: "server -s3 -dir=/data -volume.max=0"
+    ports:
+      - "8333:8333" # S3 API endpoint
+      - "9333:9333" # Master UI
+      - "8888:8888" # Filer UI
+    volumes:
+      - seaweed_data:/data
+
+volumes:
+  seaweed_data:

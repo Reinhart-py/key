@@ -1,0 +1,78 @@
+# Calendars and contacts self-hosted apps
+
+70 apps you can run on your own server, sorted by GitHub stars. Search and filter them on [stack127](https://stack127.com/self-host-apps/categories/calendars-contacts).
+
+| App | What it does | License | Status | Docker | Stars |
+| --- | --- | --- | --- | --- | ---: |
+| [Cal.diy](https://cal.diy/) ([source](https://github.com/calcom/cal.diy)) | Scheduling app for booking meetings, sharing availability, and managing appointments. | MIT | Active | Official | 50,974 |
+| [Monica](https://beta.monicahq.com/) ([source](https://github.com/monicahq/monica)) | Personal relationship manager, and a new kind of CRM to organize interactions with your friends and family. | AGPL-3.0 | Active | Official | 26,113 |
+| [Stalwart Mail Server](https://stalw.art/) ([source](https://github.com/stalwartlabs/stalwart)) | Mail server with JMAP, IMAP, SMTP, spam filtering, storage, and account management. | AGPL-3.0 | Active | Official | 16,955 |
+| [Rallly](https://rallly.co/) ([source](https://github.com/lukevella/rallly)) | Scheduling app for finding meeting times, collecting availability, and coordinating events. | AGPL-3.0 | Active | Official | 5,409 |
+| [Radicale](https://radicale.org/) ([source](https://github.com/Kozea/Radicale)) | Simple calendar and contact server with extremely low administrative overhead. | GPL-3.0 | Active | Official | 5,316 |
+| [Easy!Appointments](https://easyappointments.org/) ([source](https://github.com/alextselegidis/easyappointments)) | Allows your customers to book appointments with you via the web. | GPL-3.0 | Active | Official | 4,548 |
+| [Baikal](https://sabre.io/baikal/) ([source](https://github.com/sabre-io/Baikal)) | Lightweight CalDAV and CardDAV server for synchronizing calendars and contacts. | GPL-3.0 | Active | No | 3,407 |
+| [Yuvomi](https://yuvomi.cloud/) ([source](https://github.com/ulsklyc/yuvomi)) | Family planner for shared calendars, household tasks, notes, lists, and small-home organization. | MIT | Active | Official | 2,667 |
+| [SOGo](http://sogo.nu/) ([source](https://github.com/Alinto/sogo)) | SOGo offers multiple ways to access the calendaring and messaging data, CalDAV, CardDAV, GroupDAV, as well as ActiveSync, including native Outlook. | GPL-2.0 | Active |  | 2,201 |
+| [hydroxide](https://github.com/emersion/hydroxide) | Proton Mail bridge that provides IMAP, SMTP, and CardDAV access. | MIT | Archived | Community | 2,169 |
+| [Timeful](https://timeful.app/) ([source](https://github.com/schej-it/timeful.app)) | Group scheduling app for finding meeting times and sharing availability. | AGPL-3.0 | Active | Official | 1,843 |
+| [EteSync](https://www.etesync.com/) ([source](https://github.com/etesync/server)) | Secure syncing for contacts, calendars, tasks, and notes. | AGPL-3.0 | Active |  | 1,782 |
+| [Forward Email](https://forwardemail.net/) ([source](https://github.com/forwardemail/forwardemail.net)) | Runs encrypted email forwarding, mailboxes, calendars, contacts, and outbound delivery. | MPL-2.0 and BUSL-1.1 | Active | Official | 1,742 |
+| [SabreDAV](https://sabre.io/dav/) ([source](https://github.com/sabre-io/dav)) | Build and run WebDAV, CalDAV, and CardDAV servers with this PHP framework. | BSD-3-Clause | Active |  | 1,731 |
+| [Keeper.sh](https://keeper.sh/) ([source](https://github.com/ridafkih/keeper.sh)) | Calendar sync tool & universal calendar MCP server, Aggregate, sync and control calendars on Google, Outlook, Office 365, iCloud, CalDAV or ICS. | AGPL-3.0 | Active | Official | 1,510 |
+| [Cozy Cloud](https://cozy.io/) ([source](https://github.com/cozy/cozy-stack)) | Personal cloud where you can manage and sync your files, notes, contacts, passwords, and documents. | AGPL-3.0 | Active | Official | 1,266 |
+| [HomeHub](https://github.com/surajverma/homehub) | Family organization app for coordinating tasks, events, and shared information. | MIT | Active | Official | 1,263 |
+| [Nametag](https://github.com/mattogodoy/nametag) | Personal CRM for tracking contacts, conversations, reminders, and relationships. | AGPL-3.0 | Active | Official | 1,147 |
+| [Timeoff](https://timeoff.management/) ([source](https://github.com/timeoff-management/timeoff-management-application)) | Web app for managing employee absences, leave, and team calendars. | MIT | Stale | No | 1,046 |
+| [FluidCalendar](https://github.com/dotnetfactory/fluid-calendar) | Intelligent task scheduling and calendar management for organizing events and sharing availability. | MIT | Active | Official | 1,021 |
+| [LibreBooking](https://librebooking.readthedocs.io/) ([source](https://github.com/LibreBooking/librebooking)) | Resource scheduling app offering a flexible, mobile-friendly, and extensible interface for organizations to manage resource reservations. | GPL-3.0 | Active | Official | 867 |
+| [agendav](https://github.com/agendav/agendav) | Web client for viewing and managing personal and shared calendars on an existing CalDAV server. | GPL-3.0 | Active | Community | 844 |
+| [DavMail](https://davmail.sourceforge.net/) ([source](https://github.com/mguessan/davmail)) | DavMail POP/IMAP/SMTP/Caldav/Carddav/LDAP Exchange and Office 365 Gateway - Synced with main subversion repository at. | GPL-2.0 | Active | Official | 787 |
+| [Davis](https://github.com/users/tchapi/projects/1/views/1) ([source](https://github.com/tchapi/davis)) | Simple, dockerizable and fully translatable admin interface for sabre/dav based on Symfony 5 and Bootstrap 4, largely inspired by Bakal. | MIT | Active | Official | 781 |
+| [plMail](https://github.com/karatektus/pl_mail) | Reads IMAP, Gmail and Outlook mailboxes side by side in one inbox, with a calendar shown next to the mail. | AGPL-3.0 | Active | Official | 769 |
+| [Manage My Damn Life](https://intri.in/manage-my-damn-life) ([source](https://github.com/intri-in/manage-my-damn-life-nextjs)) | Manage my Damn Life (MMDL) is a front end for managing your CalDAV tasks and calendars. | GPL-3.0 | Active | Official | 662 |
+| [Cyrus IMAP](http://cyrusimap.org/) ([source](https://github.com/cyrusimap/cyrus-imapd)) | Mail server providing IMAP, POP3, JMAP, CalDAV, CardDAV, and WebDAV access. | CMU BSD-style permissive license | Active |  | 658 |
+| [Xandikos](https://www.xandikos.org/) ([source](https://github.com/jelmer/xandikos)) | CardDAV and CalDAV server with minimal administrative overhead, backed by a Git repository. | GPL-3.0 | Active | Official | 613 |
+| [Luna](https://github.com/Opisek/luna) | Calendar frontend and aggregator for viewing events from multiple calendar sources. | None declared | Active | Official | 543 |
+| [calrs](https://cal.rs/) ([source](https://github.com/olivierlambert/calrs)) | Lets guests book meetings against your real calendar availability through a shareable link. | AGPL-3.0 | Active | Official | 399 |
+| [Tymeslot](https://tymeslot.app/) ([source](https://github.com/Tymeslot/tymeslot)) | Shares availability, books time slots, and coordinates meeting schedules with other people. | AGPL-3.0 | Active | Official | 347 |
+| [Open Web Calendar](https://open-web-calendar.hosted.quelltext.eu/) ([source](https://github.com/niccokunzmann/open-web-calendar)) | Embed a web calendar into your own website for organizing events and sharing availability. | GPL-2.0 | Active | No | 337 |
+| [Meerkat CRM](https://fbuchner.github.io/meerkat-crm) ([source](https://github.com/fbuchner/meerkat-crm)) | Personal CRM for tracking contacts, relationships, notes, and follow-ups outside a sales pipeline. | MIT | Active | Official | 326 |
+| [Seatsurfing](https://seatsurfing.io/) ([source](https://github.com/seatsurfing/seatsurfing)) | Webbased app to book seats, desks and rooms for offices. | GPL-3.0 | Active | Official | 322 |
+| [egroupware](https://www.egroupware.org/) ([source](https://github.com/EGroupware/egroupware)) | Web-based groupware server with collaboration, calendar, and communication features. | GPL-2.0 | Active | Official | 304 |
+| [Spacepad](https://spacepad.io/) ([source](https://github.com/magweter/spacepad)) | Shows meeting room occupancy, availability, and status on a display-friendly web page. | Spacepad Sustainable Use License | Active | Official | 295 |
+| [Group Office](https://www.group-office.com/) ([source](https://github.com/Intermesh/groupoffice)) | Groupware suite for email, calendars, files, projects, and CRM-style collaboration. | AGPL-3.0 | Active | Official | 291 |
+| [OpenFamily](https://openfamily.fr/) ([source](https://github.com/nexaflowfrance/openfamily)) | Organizes shopping lists, tasks, calendar, meal plans and budgets for the whole family on your own server. | AGPL-3.0 | Active | Official | 269 |
+| [Zimbra Collaboration](https://www.zimbra.com/) ([source](https://github.com/Zimbra/zm-build)) | Email, calendar, collaboration server with Web interface and lots of integrations. | Zimbra Public License (source); Zimbra… | Active |  | 253 |
+| [dayGLANCE](https://dayglance.app/) ([source](https://github.com/krelltunez/dayGLANCE)) | Day planner with drag-and-drop time blocking, inbox, recurring tasks, habits, routines, goals, projects and Pomodoro focus mode, plus iCal and CalDAV. | MIT | Active | Official | 210 |
+| [Z Push](http://z-push.org/) ([source](https://github.com/Z-Hub/Z-Push)) | ActiveSync frontend that helps you synchronize emails, calendar and contacts. | AGPL-3.0 | Active | No | 162 |
+| [HermesSEG](https://www.hermesseg.io/) ([source](https://github.com/deeztek/Hermes-Secure-Email-Gateway)) | Mail server, calendar, contacts, and files in a single stack. | AGPL-3.0 | Active | No | 146 |
+| [Contrack](https://arvarik.com/contrack) ([source](https://github.com/arvarik/contrack)) | Tracks your contacts, notes and interactions in one personal CRM with local search. | AGPL-3.0 | Active | Official | 126 |
+| [LX-Family](https://github.com/laxxx-lab/lx-family-planner) | LX Family · Private Family OS with calendars, tasks, shopping, meals, chat, Android notifications, Family Cloud and dedicated child and pet profiles. | MIT | Active | Community | 76 |
+| [Hash Calendar](https://github.com/supunlakmal/hash-calendar) | Lightweight calendar app where the data lives in the URL hash. | MIT | Active | No | 73 |
+| [Horde](https://www.horde.org/) ([source](https://github.com/horde/base)) | Groupware server combining webmail, address books, calendars, and messaging. | GPL-3.0 | Active | No | 61 |
+| [TinyCld](https://tinycld.org/) ([source](https://github.com/tinycld/tinycld)) | Workspace for mail, calendars, contacts, files, and documents through separately installable packages. | AGPL-3.0 | Active | Official | 41 |
+| [Tine](https://www.tine-groupware.de/) ([source](https://github.com/tine-groupware/tine)) | Groupware app for calendars, contacts, email, tasks, and team collaboration. | AGPL-3.0 | Active | Official | 24 |
+| [Actual iCal](https://github.com/matheusvellone/actual-ical) | Turns Actual Budget scheduled transactions into an iCalendar feed. | MIT | Active | Community | 19 |
+| [ICS-Proxy](https://ics-proxy.de/) ([source](https://github.com/13hannes11/ics-proxy)) | Calendar proxy application that allows keeping the calendar URL stable while changing the target URL. | GPL-3.0 | Slow | Community | 12 |
+| [nextime](https://github.com/DerKezorm/nextime) | Calendar for families and small groups that combines iCloud, Google and CalDAV calendars in one place. | AGPL-3.0 | Active | Official | 12 |
+| [DayFront-Beta](https://github.com/erik-a-smith/dayfront) | Pre-release DayFront image for testing multi-user CalDAV login, Install alongside stable using the isolated default port and appdata paths. | MIT | Active | Community | 11 |
+| [CalendarIT](https://github.com/richy1989/calendarit) | Calendar app for recurring events, reminders, color coding, and calendar import and export. | MIT | Active | Community | 9 |
+| [dmOffice](https://dmoffice.de/) ([source](https://github.com/Taloan/dmOffice)) | Runs mail, calendar, contacts, tasks, notes and files in the browser with its own CalDAV and WebDAV server. | AGPL-3.0 | Active | Official | 9 |
+| [Always Bring a Gift](https://github.com/Indemnity83/always-bring-a-gift) ([source](https://github.com/indemnity83/always-bring-a-gift)) | Keeps birthdays, anniversaries, gift ideas, and past gifts together for the people you buy for. | MIT | Active | Official | 6 |
+| [import\_ics](https://github.com/vilhjalmr26/import_ics) | Scheduled service that downloads ICS calendars and imports their events into a CalDAV server. | None declared | Stale | Community | 4 |
+| [nexfolk](https://github.com/DerKezorm/nexfolk) | Shares family address books that sync to iPhone, Android and Thunderbird over CardDAV, with birthdays in view. | AGPL-3.0 | Active | Official | 3 |
+| [SelfMailer](https://www.selfcoder.de/) ([source](https://github.com/s3lfcod3r/selfmailer)) | Multi-user mail client for your existing IMAP and SMTP accounts, with calendar, contacts and notes. | SelfCoder Proprietary License | Active | Official | 3 |
+| [AHE Calendar](https://github.com/wielorzeczownik/ahe-ics) | Exports a class schedule from AHE Łódź as an iCalendar feed you can subscribe to in calendar apps. | MIT | Active | Official | 1 |
+| [Home Ops](https://github.com/g0browns/Home-ops) | Household manager for chores, a shared calendar, meal plans, groceries, contacts, and health records. | MIT | Active | Official | 1 |
+| [Household-Hub](https://github.com/aon082910/household-hub) | Keeps household bills, budgets and a family calendar in one place with reminders for everyone. | MIT | Active | Official | 1 |
+| [minimal-ics-hoster](https://github.com/patrickstigler/minimal-ics-host) | Minimal ics / iCal / Calendar hoster, is basically just a minimalistic webserver which will just publish the "file.ics" in the data directory, I use it to. | None declared | Stale | Community | 1 |
+| [My Family Planner](https://github.com/wranglatang/My-Family-Planner) | Shared family corkboard for meal plans, a family calendar, chores and notes, stored on your own server. | MIT | Active | Official | 1 |
+| [UniHub](https://github.com/mrksrus/selfhost-unihub) | Combines mail, contacts, calendar, tasks and recordings in one web app that installs on phones and desktops. | PolyForm Noncommercial 1.0.0 | Active | Official | 1 |
+| [Alarm-HUB](https://github.com/2crazytv/alarm-hub) | Alarm-HUB is a standalone multi-user alarm service with manual alarms, mobile API access, optional WebComm Calendar Sync integration, direct WebComm import. | MIT | Active | Community | 0 |
+| [Feber](https://simonrepp.com/feber/) ([source](https://codeberg.org/simonrepp/feber)) | Simple group calendar for organizing events and sharing availability. | AGPL-3.0 | Active | No |  |
+| [Homechart](https://homechart.app/) | Household management app for calendars, budgets, shopping lists, and shared tasks. |  | Active | Official |  |
+| [Infcloud](https://inf-it.com/open-source/clients/infcloud/) ([source](https://inf-it.com/open-source/download/InfCloud_0.13.1.zip)) | CalDAV/CardDAV web client implementation for synchronizing calendars and contacts. | AGPL-3.0 | Stale | Community |  |
+| [SmarterMail](https://www.smartertools.com/) | SmarterMail is the Microsoft Exchange alternative, offering the only other email, groupware, and collaboration server on the market with native MAPI support. | SMARTERTOOLS END USER LICENSE AGREEMENT | Active | Community |  |
+| [WebComm-Calendar-Sync](https://github.com/2crazytv/webcomm-calendar-sync) | WebComm Calendar Sync automatically reads WebComm duty schedules, detects changes, synchronizes work shifts to ICS, CalDAV or Google Calendar, can send. | MIT | Active | Community |  |
+
+[Back to all categories](../README.md). Data from 2026-12-21.

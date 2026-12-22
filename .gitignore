@@ -1,0 +1,28 @@
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Node / JS
+node_modules/
+dist/
+.next/
+.turbo/
+
+# Secrets / Local env
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# Temporary scratch
+*.tmp
+*.log

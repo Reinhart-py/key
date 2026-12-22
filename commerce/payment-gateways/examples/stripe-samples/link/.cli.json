@@ -1,0 +1,14 @@
+{
+  "name": "link",
+  "configureDotEnv": true,
+  "integrations": [
+    {
+      "name": "main",
+      "clients": ["html", "react-cra", "react-cra-typescript"],
+      "servers": [
+        "node",
+        "java"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+# Local LLM Serving Stack: Ollama (MIT) + OpenAI-compatible API
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ai-ollama
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_models:/root/.ollama
+
+volumes:
+  ollama_models:

@@ -1,0 +1,39 @@
+{
+  "name": "Webhook Lead -> Deduplicate -> CRM -> WhatsApp Welcome",
+  "version": "1.0.0",
+  "trigger": {
+    "type": "webhook",
+    "method": "POST",
+    "path": "/webhooks/lead-captured",
+    "security": "hmac-sha256-signature"
+  },
+  "steps": [
+    {
+      "id": "validate_payload",
+      "type": "schema_validate",
+      "required": ["email", "phone_e164", "source"]
+    },
+    {
+      "id": "upsert_crm_contact",
+      "type": "http_request",
+      "method": "POST",
+      "url": "${CRM_BASE_URL}/api/contacts/upsert",
+      "idempotencyKey": "${trigger.body.email}"
+    },
+    {
+      "id": "send_whatsapp_template",
+      "type": "http_request",
+      "method": "POST",
+      "url": "https://graph.facebook.com/v21.0/${WA_PHONE_NUMBER_ID}/messages",
+      "body": {
+        "messaging_product": "whatsapp",
+        "to": "${trigger.body.phone_e164}",
+        "type": "template",
+        "template": {
+          "name": "lead_welcome",
+          "language": { "code": "en_US" }
+        }
+      }
+    }
+  ]
+}

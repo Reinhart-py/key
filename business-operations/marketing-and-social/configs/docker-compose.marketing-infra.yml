@@ -1,0 +1,19 @@
+# Self-Hosted Email & Marketing Automation Stack (BillionMail / Postiz reference)
+# Note: Check upstream AGPL-3.0 / GPL-3.0 license terms before commercial SaaS hosting.
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: marketing
+      POSTGRES_USER: marketing
+      POSTGRES_PASSWORD: ${MKT_DB_PASS:-changeme}
+    volumes:
+      - mkt_pg:/var/lib/postgresql/data
+
+  valkey:
+    image: valkey/valkey:8-alpine
+    restart: unless-stopped
+
+volumes:
+  mkt_pg:

@@ -1,0 +1,59 @@
+# Telegram Bots & Mini Apps
+
+> **Domain**: Messaging & Social Platforms · **Path**: `messaging/telegram/` · **Tags**: `telegram`, `bot-api`, `grammy`, `telegraf`, `aiogram`, `typescript`, `python`
+
+Production Telegram bot frameworks (grammY, Telegraf, aiogram) with async webhook & polling examples.
+
+## What This Category Contains
+
+- [`examples/aiogram-examples/`](./examples/aiogram-examples/) — aiogram 3.x async Python bot examples (`MIT`)
+- [`examples/telegraf-examples/`](./examples/telegraf-examples/) — Telegraf Node/TS bot examples (`MIT`)
+
+## When to Use What
+
+| Stack | Recommended Framework | License | Why |
+| :--- | :--- | :--- | :--- |
+| TypeScript / Node.js / Edge | `grammY` or `Telegraf` | MIT | First-class TypeScript types, middleware, serverless webhooks |
+| Python (permissive MIT) | `aiogram` | MIT | Modern asyncio, FSM routers, webhook support |
+| Python (copyleft) | `python-telegram-bot` | GPL-3.0 | Mature ecosystem; link/install via pip only if GPL fits |
+
+## How It Works (Architecture)
+
+```mermaid
+flowchart LR
+  TG["Telegram Bot API"] -->|Webhook HTTPS or Long Polling| Router["aiogram / grammY Router"]
+  Router --> Cmd["Command & Callback Handlers"]
+  Router --> FSM["Redis/Valkey FSM State"]
+```
+
+## Dependencies & Prerequisites
+
+- Bot token from `@BotFather`
+- Node.js 18+ or Python 3.10+
+
+## Setup & Quickstart
+
+```bash
+# Python async examples (aiogram, MIT)
+ls messaging/telegram/examples/aiogram-examples/examples
+
+# TypeScript examples (Telegraf, MIT)
+ls messaging/telegram/examples/telegraf-examples/docs/examples
+```
+
+## Curated Upstream Repositories
+
+| Repository | License | Language | Stars | Status / Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| [grammyjs/grammY](https://github.com/grammyjs/grammY) | `MIT` | TypeScript | 3.8k | The Telegram Bot Framework. |
+| [telegraf/telegraf](https://github.com/telegraf/telegraf) | `MIT` | TypeScript | 9.2k | **Vendored** at [`examples/telegraf-examples/`](./examples/telegraf-examples/) — Modern Telegram Bot Framework for Node.js |
+| [aiogram/aiogram](https://github.com/aiogram/aiogram) | `MIT` | Python | 6.0k | **Vendored** at [`examples/aiogram-examples/`](./examples/aiogram-examples/) — aiogram is a modern and fully asynchronous framework for Telegram Bot API written in Python using asyncio |
+| [python-telegram-bot/python-telegram-bot](https://github.com/python-telegram-bot/python-telegram-bot) | `GPL-3.0` | Python | 29.7k | We have made you a wrapper you can't refuse |
+| [ebertti/awesome-telegram](https://github.com/ebertti/awesome-telegram) | `Unlicensed / Check Upstream` | — | 6.4k | Collection great groups, channels, bots and libraries for Telegram |
+
+## Official Docs & Design Resources
+
+- [Telegram Bot API Docs](https://core.telegram.org/bots/api)
+
+---
+[← Back to Master Index](../../README.md) · [Machine Catalog](../../CATALOG.json)

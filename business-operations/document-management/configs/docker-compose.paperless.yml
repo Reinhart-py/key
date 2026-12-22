@@ -1,0 +1,35 @@
+# Self-Hosted Paperless-ngx Document Management Stack (GPL-3.0 upstream image)
+services:
+  broker:
+    image: valkey/valkey:8-alpine
+    restart: unless-stopped
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: paperless
+      POSTGRES_USER: paperless
+      POSTGRES_PASSWORD: ${PAPERLESS_DBPASS:-changeme}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  webserver:
+    image: ghcr.io/paperless-ngx/paperless-ngx:latest
+    restart: unless-stopped
+    depends_on: [db, broker]
+    ports:
+      - "8000:8000"
+    environment:
+      PAPERLESS_REDIS: redis://broker:6379
+      PAPERLESS_DBHOST: db
+      PAPERLESS_DBPASS: ${PAPERLESS_DBPASS:-changeme}
+      PAPERLESS_SECRET_KEY: ${PAPERLESS_SECRET_KEY:-replace_with_random_secret}
+    volumes:
+      - data:/usr/src/paperless/data
+      - media:/usr/src/paperless/media
+
+volumes:
+  pgdata:
+  data:
+  media:
