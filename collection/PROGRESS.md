@@ -26,4 +26,5 @@ Resume rule: run the commands in [README.md](./README.md#rebuild-or-resume). Fin
 | 25 Dec 2026 01:20 | Review found 15 large repos with too little source, and one upstream `ATTRIBUTION.md` that was overwritten. Rules fixed, those 16 refetched. |
 | 25 Dec 2026 01:38 | Local checks passed: 55,547 files match their upstream Git blobs, no broken index links, no credentials in collected code. |
 | 25 Dec 2026 01:38 | Pushed. A fresh clone from GitHub passed the validator, the hash check and `git fsck`. |
-| 25 Dec 2026 01:55 | GitHub's secret scanner flagged a mock key in two Resend SDK unit tests. All 23 files with it were removed, and that key format added to the filter. |
+| 25 Dec 2026 01:43 | GitHub's secret scanner flagged a mock key in two Resend SDK unit tests. All 23 files with it were removed, and that key format added to the filter. |
+| 25 Dec 2026 01:46 | Final push verified against a clone from GitHub. Collection complete. |
