@@ -201,7 +201,7 @@ A repo listed in several sections is counted in each one, and stored once.
 
 Local copies are **selections, not full mirrors**: at most about {100} files or 900 KB per repo, except three SVG sets that are kept whole. Small repos are copied whole. From large ones you get root manifests, example directories, deployment files and core source folders. `ATTRIBUTION.md` in each package names the exact commit for the rest.
 
-Never copied: binaries, lockfiles, test suites, translations, `ee/` and `enterprise/` code, files with credential-like strings, files with copyleft headers, and agent instruction files such as `AGENTS.md` or `CLAUDE.md`.
+Never copied: binaries, lockfiles, test directories, translation directories, `ee/` and `enterprise/` code, files with credential-like strings, files with copyleft headers, and agent instruction files such as `AGENTS.md` or `CLAUDE.md`.
 
 The code was selected and checked by script. It was **not** built, run or security-reviewed here.
 
