@@ -1,0 +1,1136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ~ Licensed to the Apache Software Foundation (ASF) under one or more
+  ~ contributor license agreements.  See the NOTICE file distributed with
+  ~ this work for additional information regarding copyright ownership.
+  ~ The ASF licenses this file to You under the Apache License, Version 2.0
+  ~ (the "License"); you may not use this file except in compliance with
+  ~ the License.  You may obtain a copy of the License at
+  ~
+  ~       http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>org.apache</groupId>
+        <artifactId>apache</artifactId>
+        <version>38</version>
+    </parent>
+
+    <groupId>org.apache.hop</groupId>
+    <artifactId>hop</artifactId>
+    <version>2.21.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+
+    <name>Hop Orchestration Platform</name>
+    <description>Maven POM for the Hop Orchestration Platform</description>
+    <url>https://hop.apache.org</url>
+    <inceptionYear>2020</inceptionYear>
+
+    <licenses>
+        <license>
+            <name>Apache License, Version 2.0</name>
+            <url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
+            <distribution>repo</distribution>
+            <comments>A business-friendly OSS license</comments>
+        </license>
+    </licenses>
+
+    <developers>
+        <developer>
+            <name>The Apache Hop Team</name>
+            <email>dev@hop.apache.org</email>
+            <url>https://hop.apache.org</url>
+            <organization>Apache Software Foundation</organization>
+            <organizationUrl>https://apache.org/</organizationUrl>
+        </developer>
+    </developers>
+
+    <mailingLists>
+        <mailingList>
+            <name>Development List</name>
+            <subscribe>dev-subscribe@hop.apache.org</subscribe>
+            <unsubscribe>dev-unsubscribe@hop.apache.org</unsubscribe>
+            <post>dev@hop.apache.org</post>
+        </mailingList>
+        <mailingList>
+            <name>User List</name>
+            <subscribe>users-subscribe@hop.apache.org</subscribe>
+            <unsubscribe>users-unsubscribe@hop.apache.org</unsubscribe>
+            <post>users@hop.apache.org</post>
+        </mailingList>
+        <mailingList>
+            <name>Commits List</name>
+            <subscribe>commits-subscribe@hop.apache.org</subscribe>
+            <unsubscribe>commits-unsubscribe@hop.apache.org</unsubscribe>
+            <post>commits@hop.apache.org</post>
+        </mailingList>
+    </mailingLists>
+
+    <scm>
+        <connection>scm:git:https://gitbox.apache.org/repos/asf/hop.git</connection>
+        <developerConnection>scm:git:https://gitbox.apache.org/repos/asf/hop.git</developerConnection>
+        <tag>HEAD</tag>
+        <url>https://gitbox.apache.org/repos/asf?p=hop.git;a=summary</url>
+    </scm>
+
+    <issueManagement>
+        <system>GitHub Issues</system>
+        <url>https://github.com/apache/hop/issues</url>
+    </issueManagement>
+    <ciManagement>
+        <system>Jenkins</system>
+        <url>https://builds.apache.org/job/Hop/</url>
+    </ciManagement>
+
+    <distributionManagement>
+        <site>
+            <id>apache.website</id>
+            <url>${site-repo-url}</url>
+        </site>
+    </distributionManagement>
+
+    <properties>
+        <!-- One version of each library in the client assembly. hop-libs uses the same properties. -->
+        <animal-sniffer-annotations.version>1.27</animal-sniffer-annotations.version>
+        <!-- Also update beam-version in docs/hop-user-manual/antora.yml -->
+        <apache-beam.version>2.78.0</apache-beam.version>
+        <api-common.version>2.67.0</api-common.version>
+        <assembly_appendId>false</assembly_appendId>
+        <assembly_package-phase>package</assembly_package-phase>
+        <attach-sources-phase>verify</attach-sources-phase>
+        <azure-sdk-bom.version>1.2.26</azure-sdk-bom.version>
+        <build.dependenciesDirectory>${project.build.directory}/dependency</build.dependenciesDirectory>
+        <byte-buddy.version>1.18.15</byte-buddy.version>
+        <commonmark.version>0.30.1</commonmark.version>
+        <cyclonedx-maven-plugin.version>2.9.3</cyclonedx-maven-plugin.version>
+        <error-prone-annotations.version>2.50.0</error-prone-annotations.version>
+        <flatten-maven-plugin.version>1.8.0</flatten-maven-plugin.version>
+        <gib.buildUpstream>always</gib.buildUpstream>
+        <!-- Build the upstreams of every impacted module, not only of the directly changed
+             ones. With the default (changed), a REST change selects hop-tech-opensearch as
+             downstream but not its hop-transform-datagrid dependency, which then has to come
+             from ~/.m2. Hop snapshots are not resolved remotely and the CI Maven cache does
+             not reliably hold them (#8569, #8558, #8542). Extra upstreams skip tests. -->
+        <gib.buildUpstreamMode>impacted</gib.buildUpstreamMode>
+        <gib.disable>true</gib.disable>
+        <!-- Paths that never affect the Maven build result. GIB maps a changed file to the
+             nearest enclosing module; files outside every module land on the ROOT module,
+             and every module is downstream of its parent, so a docs- or integration-test
+             change alone used to turn the PR build into a full rebuild (#8408 built 313/313
+             modules for one new transform). The plugins/<kind>/pom.xml aggregators are
+             pure <module> lists (adding a plugin edits them); keep them that way, since
+             anything else put there is not seen by the incremental PR build. -->
+        <gib.excludePathsMatching>(docs|docker|helm|dist|integration-tests)/.*|plugins/(actions|engines|misc|tech|transforms|valuetypes)/pom\.xml|[^/]+\.md|Jenkinsfile.*|\.asf\.yaml</gib.excludePathsMatching>
+        <gib.fetchReferenceBranch>true</gib.fetchReferenceBranch>
+        <!-- lib-p2 wrappers are never published (maven.deploy.skip, and they are
+             excluded from the snapshot wagon deploy). Incremental PR builds must
+             still produce them locally, or a hop-ui change selects hop-ui-rcp as
+             downstream and then cannot resolve org.eclipse.tm4e.core:jar:${project.version}
+             from any repository. buildUpstreamMode=impacted covers this too; the
+             forced build keeps it independent of that setting. -->
+        <!-- The BOM must be regenerated and checked when any library module changes. -->
+        <gib.forceBuildModules>hop-bom,org.eclipse.tm4e.core,org.eclipse.swtbot.swt.finder</gib.forceBuildModules>
+        <gib.referenceBranch>refs/remotes/origin/main</gib.referenceBranch>
+        <gib.skipTestsForUpstreamModules>true</gib.skipTestsForUpstreamModules>
+        <google-auth.version>1.51.0</google-auth.version>
+        <grpc.version>1.85.1</grpc.version>
+        <hadoop.thirdparty.version>1.4.0</hadoop.thirdparty.version>
+        <hadoop.version>3.4.2</hadoop.version>
+        <hop.manifest.skip>false</hop.manifest.skip>
+        <icu4j.version>78.3</icu4j.version>
+        <jacoco-maven-plugin.version>0.8.15</jacoco-maven-plugin.version>
+        <!-- Coverage is opt-in: the agent makes every test JVM start seconds slower, and only the daily
+             Jenkins build (Jenkinsfile.daily, for SonarCloud) uses the result. Enable it with
+             -Djacoco.skip=false. -->
+        <jacoco.skip>true</jacoco.skip>
+        <jandex.version>3.6.0</jandex.version>
+        <java-hamcrest.version>2.0.0.0</java-hamcrest.version>
+        <javaVersion>${target.jdk.version}</javaVersion>
+        <javadoc.failOnWarnings>false</javadoc.failOnWarnings>
+        <json-path.version>2.10.0</json-path.version>
+        <json-schema-validator.version>2.0.8</json-schema-validator.version>
+        <junit.version>6.1.3</junit.version>
+        <libphonenumber.version>9.0.41</libphonenumber.version>
+        <license.bundleLicenseFile>META-INF/LICENSE.txt</license.bundleLicenseFile>
+        <license.failOnLicenseCheck>false</license.failOnLicenseCheck>
+        <license.inceptionYear>2020</license.inceptionYear>
+        <license.licenseFile>LICENSE.txt</license.licenseFile>
+        <license.licenseName>apache_v2</license.licenseName>
+        <license.organizationName>Apache</license.organizationName>
+        <lombok.ecj.agent.skip>false</lombok.ecj.agent.skip>
+        <lombok.version>1.18.48</lombok.version>
+        <maven-failsafe-plugin.forkCount>1</maven-failsafe-plugin.forkCount>
+        <maven-failsafe-plugin.reuseForks>true</maven-failsafe-plugin.reuseForks>
+        <maven-javadoc-plugin.version>3.12.0</maven-javadoc-plugin.version>
+        <maven-surefire-plugin.argLine>-javaagent:${settings.localRepository}/org/mockito/mockito-core/${mockito-core.version}/mockito-core-${mockito-core.version}.jar
+            -Xshare:off
+            -Duser.timezone=UTC
+            -Dfile.encoding=UTF-8
+            -Duser.language=en -Duser.country=US
+            --add-opens java.xml/jdk.xml.internal=ALL-UNNAMED
+            --add-opens java.base/java.lang=ALL-UNNAMED
+            --add-opens java.base/java.lang.invoke=ALL-UNNAMED
+            --add-opens java.base/java.lang.reflect=ALL-UNNAMED
+            --add-opens java.base/java.io=ALL-UNNAMED
+            --add-opens java.base/java.net=ALL-UNNAMED
+            --add-opens java.base/java.nio=ALL-UNNAMED
+            --add-opens java.base/java.util=ALL-UNNAMED
+            --add-opens java.base/java.util.concurrent=ALL-UNNAMED
+            --add-opens java.base/java.util.concurrent.atomic=ALL-UNNAMED
+            --add-opens java.base/sun.nio.ch=ALL-UNNAMED
+            --add-opens java.base/sun.nio.cs=ALL-UNNAMED
+            --add-opens java.base/sun.security.action=ALL-UNNAMED
+            --add-opens java.base/sun.util.calendar=ALL-UNNAMED
+            --add-opens java.security.jgss/sun.security.krb5=ALL-UNNAMED
+            --add-exports java.base/sun.nio.ch=ALL-UNNAMED
+            --add-exports java.base/jdk.internal.ref=ALL-UNNAMED</maven-surefire-plugin.argLine>
+        <maven-surefire-plugin.forkCount>1</maven-surefire-plugin.forkCount>
+        <maven-surefire-plugin.forkedProcessTimeoutInSeconds>0</maven-surefire-plugin.forkedProcessTimeoutInSeconds>
+        <maven-surefire-plugin.reuseForks>true</maven-surefire-plugin.reuseForks>
+        <maven-surefire-plugin.testFailureIgnore>false</maven-surefire-plugin.testFailureIgnore>
+        <maven.build.timestamp.format>yyyy-MM-dd hh.mm.ss</maven.build.timestamp.format>
+        <maven.compiler.source>${target.jdk.version}</maven.compiler.source>
+        <maven.compiler.target>${target.jdk.version}</maven.compiler.target>
+        <minimalMavenBuildVersion>3.6.3</minimalMavenBuildVersion>
+        <mockito-core.version>5.24.0</mockito-core.version>
+        <netty.version>4.2.19.Final</netty.version>
+        <objenesis.version>3.6</objenesis.version>
+        <opentelemetry.version>1.67.0</opentelemetry.version>
+        <org.eclipse.platform.version>3.136.0</org.eclipse.platform.version>
+        <plexus-compiler.version>2.17.0</plexus-compiler.version>
+        <project.build.outputTimestamp>1793094424</project.build.outputTimestamp>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+        <proto-google-common-protos.version>2.75.0</proto-google-common-protos.version>
+        <!-- Also used where Hop resolves a library at runtime, see the MySQL driver download. -->
+        <protobuf-java.version>4.34.1</protobuf-java.version>
+        <set-highest-basedir-phase>initialize</set-highest-basedir-phase>
+        <site-repo-url>scpexe://people.apache.org/www/hop.apache.org/maven/</site-repo-url>
+        <sonar-maven-plugin.version>5.7.0.6970</sonar-maven-plugin.version>
+        <sonar.exclusions>integration-tests/ssh/keys/**</sonar.exclusions>
+        <sonar.issue.ignore.multicriteria>e1</sonar.issue.ignore.multicriteria>
+        <sonar.issue.ignore.multicriteria.e1.resourceKey>**/*.java</sonar.issue.ignore.multicriteria.e1.resourceKey>
+        <sonar.issue.ignore.multicriteria.e1.ruleKey>java:S2975</sonar.issue.ignore.multicriteria.e1.ruleKey>
+        <spotless.skip>false</spotless.skip>
+        <stax2-api.version>4.3.2</stax2-api.version>
+        <swtbot.version>4.3.0</swtbot.version>
+        <!-- Also update java-version in docs/hop-user-manual/antora.yml and docs/hop-dev-manual/antora.yml, and the JRE in docker/Dockerfile -->
+        <target.jdk.version>21</target.jdk.version>
+        <tm4e.core.version>0.17.2</tm4e.core.version>
+        <ui.test.argLine/>
+    </properties>
+
+    <!--
+      hop-core, the Google technology plugin, and the Beam engine (-Pbeam) each copy
+      runtime jars into lib/core. Declaring the version here covers modules that do not
+      import the hop-libs BOM, so an older transitive copy is not written beside the newer one.
+    -->
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>com.google.api</groupId>
+                <artifactId>api-common</artifactId>
+                <version>${api-common.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.google.api.grpc</groupId>
+                <artifactId>proto-google-common-protos</artifactId>
+                <version>${proto-google-common-protos.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.google.auth</groupId>
+                <artifactId>google-auth-library-credentials</artifactId>
+                <version>${google-auth.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.google.auth</groupId>
+                <artifactId>google-auth-library-oauth2-http</artifactId>
+                <version>${google-auth.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.google.errorprone</groupId>
+                <artifactId>error_prone_annotations</artifactId>
+                <version>${error-prone-annotations.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.googlecode.libphonenumber</groupId>
+                <artifactId>libphonenumber</artifactId>
+                <version>${libphonenumber.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.ibm.icu</groupId>
+                <artifactId>icu4j</artifactId>
+                <version>${icu4j.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>animal-sniffer-annotations</artifactId>
+                <version>${animal-sniffer-annotations.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.codehaus.woodstox</groupId>
+                <artifactId>stax2-api</artifactId>
+                <version>${stax2-api.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <version>${lombok.version}</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>net.bytebuddy</groupId>
+            <artifactId>byte-buddy-agent</artifactId>
+            <version>${byte-buddy.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.hamcrest</groupId>
+            <artifactId>java-hamcrest</artifactId>
+            <version>${java-hamcrest.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>${junit.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-core</artifactId>
+            <version>${mockito-core.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-junit-jupiter</artifactId>
+            <version>${mockito-core.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.objenesis</groupId>
+            <artifactId>objenesis</artifactId>
+            <version>${objenesis.version}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <repositories>
+        <repository>
+            <releases>
+                <enabled>true</enabled>
+                <checksumPolicy>fail</checksumPolicy>
+            </releases>
+            <snapshots>
+                <enabled>false</enabled>
+                <checksumPolicy>fail</checksumPolicy>
+            </snapshots>
+            <id>central</id>
+            <name>Maven Central</name>
+            <url>https://repo1.maven.org/maven2/</url>
+        </repository>
+    </repositories>
+    <pluginRepositories>
+        <pluginRepository>
+            <releases>
+                <enabled>false</enabled>
+                <checksumPolicy>fail</checksumPolicy>
+            </releases>
+            <snapshots>
+                <enabled>true</enabled>
+                <checksumPolicy>fail</checksumPolicy>
+            </snapshots>
+            <id>apache.snapshots</id>
+            <url>https://repository.apache.org/snapshots/</url>
+        </pluginRepository>
+    </pluginRepositories>
+
+    <build>
+        <pluginManagement>
+            <plugins>
+                <!-- Built in this reactor (maven-plugin/): adds the plugin manifest to a plugin
+                     zip (profile "assembly", assemblies/client). -->
+                <plugin>
+                    <groupId>org.apache.hop</groupId>
+                    <artifactId>hop-maven-plugin</artifactId>
+                    <version>${project.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.codehaus.mojo</groupId>
+                    <artifactId>build-helper-maven-plugin</artifactId>
+                    <version>3.6.1</version>
+                </plugin>
+                <plugin>
+                    <groupId>io.smallrye</groupId>
+                    <artifactId>jandex-maven-plugin</artifactId>
+                    <version>${jandex.version}</version>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+        <plugins>
+            <plugin>
+                <artifactId>maven-release-plugin</artifactId>
+                <configuration>
+                    <!-- config-doc=false: the generated configuration documentation is already
+                         committed and checked by CI on every merge, so a release has nothing to
+                         regenerate. Leaving it on would either do nothing or quietly put
+                         unreviewed documentation changes into the release commit. -->
+                    <arguments>-Dconfig-doc=false -DskipTests</arguments>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>${jacoco-maven-plugin.version}</version>
+                <configuration>
+                    <excludes>
+                        <exclude>**/*Dialog*</exclude>
+                        <exclude>**/dialog/**</exclude>
+                        <exclude>**/*Gui*Graph*</exclude>
+                        <exclude>**/*Editor*</exclude>
+                        <exclude>**/org/apache/hop/neo4j/perspective/HopNeo4jPerspective*</exclude>
+                        <exclude>**/org/apache/hop/neo4j/execution/path/**</exclude>
+                        <exclude>**/org/apache/hop/neo4j/execution/NeoExecutionInfoLocation*</exclude>
+                        <exclude>**/org/apache/hop/neo4j/logging/util/LoggingCore*</exclude>
+                        <exclude>**/org/apache/hop/git/GitGuiPlugin*</exclude>
+                        <exclude>**/org/apache/hop/git/info/GitInfoExplorerFileTypeHandler*</exclude>
+                        <exclude>**/org/apache/hop/git/info/DiffStyledTextComp*</exclude>
+                        <exclude>**/org/apache/hop/git/config/GitConfigOptionPlugin*</exclude>
+                        <exclude>**/org/apache/hop/git/model/VCS*</exclude>
+                        <exclude>**/org/apache/hop/projects/gui/**</exclude>
+                        <exclude>**/org/apache/hop/projects/xp/HopGuiStartProjectLoad*</exclude>
+                        <exclude>**/org/apache/hop/projects/config/ProjectsConfigOptionPlugin*</exclude>
+                        <exclude>**/org/apache/hop/ui/hopgui/perspective/**</exclude>
+                        <exclude>**/org/apache/hop/ui/hopgui/terminal/**</exclude>
+                        <exclude>**/org/apache/hop/ui/hopgui/welcome/**</exclude>
+                        <exclude>**/org/apache/hop/ui/hopgui/shared/**</exclude>
+                        <exclude>**/org/apache/hop/ui/hopgui/partition/**</exclude>
+                        <exclude>**/org/apache/hop/ui/hopgui/file/**/delegates/**</exclude>
+                        <exclude>**/org/apache/hop/ui/hopgui/delegates/**</exclude>
+                        <exclude>**/org/apache/hop/ui/hopgui/context/GuiContextUtil*</exclude>
+                        <exclude>**/org/apache/hop/ui/hopgui/file/pipeline/HopGuiLogBrowser*</exclude>
+                        <exclude>**/org/apache/hop/ui/hopgui/HopGui</exclude>
+                        <exclude>**/org/apache/hop/ui/hopgui/HopGui$$*</exclude>
+                        <exclude>**/org/apache/hop/ui/hopgui/HopGuiKeyHandler*</exclude>
+                        <exclude>**/org/apache/hop/ui/hopgui/ContentEditorFacade*</exclude>
+                        <exclude>**/org/apache/hop/ui/hopgui/ToolbarFacade*</exclude>
+                        <exclude>**/org/apache/hop/ui/hopgui/HopGuiEnvironment*</exclude>
+                        <exclude>**/org/apache/hop/ui/hopgui/TextSizeUtilFacade*</exclude>
+                        <exclude>**/org/apache/hop/ui/hopgui/CanvasListener*</exclude>
+                        <exclude>**/org/apache/hop/ui/hopgui/CanvasFacade*</exclude>
+                        <exclude>**/org/apache/hop/ui/core/widget/**</exclude>
+                        <exclude>**/org/apache/hop/ui/core/gui/**</exclude>
+                        <exclude>**/org/apache/hop/ui/core/vfs/**</exclude>
+                        <exclude>**/org/apache/hop/ui/core/metadata/**</exclude>
+                        <exclude>**/org/apache/hop/ui/core/PropsUi*</exclude>
+                        <exclude>**/org/apache/hop/ui/core/WidgetUtils*</exclude>
+                        <exclude>**/org/apache/hop/ui/core/ConstUi*</exclude>
+                        <exclude>**/org/apache/hop/ui/core/FormDataBuilder*</exclude>
+                        <exclude>**/org/apache/hop/ui/core/GetFieldsDialogOperation*</exclude>
+                        <exclude>**/org/apache/hop/ui/core/SimpleFileSelection*</exclude>
+                        <exclude>**/org/apache/hop/ui/util/Swt*</exclude>
+                        <exclude>**/org/apache/hop/ui/util/EnvironmentUtils*</exclude>
+                        <exclude>**/org/apache/hop/ui/util/HelpUtils*</exclude>
+                        <exclude>**/org/apache/hop/ui/www/**</exclude>
+                        <exclude>**/org/apache/hop/core/SwtUniversalImageSvg*</exclude>
+                        <exclude>**/*FacadeImpl*</exclude>
+                        <exclude>**/HopGuiImpl*</exclude>
+                        <exclude>**/GuiContextUtilImpl*</exclude>
+                        <exclude>**/CanvasListenerImpl*</exclude>
+                        <exclude>**/SvgLabelListenerImpl*</exclude>
+                        <exclude>**/GuiResourceImpl*</exclude>
+                        <exclude>**/ToolBarToolbarContainer*</exclude>
+                        <exclude>**/RuleBasedSourceViewerConfiguration*</exclude>
+                        <exclude>**/ContentEditorTm4eSupport*</exclude>
+                        <exclude>**/SafeCTabFolderRenderer*</exclude>
+                        <exclude>**/PrintSpool*</exclude>
+                        <exclude>**/WebToolbarContainer*</exclude>
+                        <exclude>**/CanvasZoomHandler*</exclude>
+                        <exclude>**/RapHopWebUrlUpdater*</exclude>
+                        <exclude>**/RapClientOsProvider*</exclude>
+                        <exclude>**/HopWebEntryPoint*</exclude>
+                        <exclude>**/HopWebServletContextListener*</exclude>
+                        <exclude>**/HopWebAuditManagerProvider*</exclude>
+                        <exclude>**/org/apache/hop/ui/hopgui/HopWeb</exclude>
+                        <exclude>**/org/apache/hop/ui/hopgui/HopWeb$$*</exclude>
+                        <exclude>**/org/apache/hop/ui/hopgui/Clipboard*</exclude>
+                    </excludes>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>coverage-initialize</id>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>coverage-report</id>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                        <phase>post-integration-test</phase>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>io.smallrye</groupId>
+                <artifactId>jandex-maven-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>make-index</id>
+                        <goals>
+                            <goal>jandex</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <!-- Position anchor only: executions bound to the same phase run in POM order, and
+                 the assembly execution of profile "assembly" inherits this plugin's position. It
+                 keeps the zip being built BEFORE hop:manifest adds the plugin manifest to it at
+                 package. -->
+            <plugin>
+                <artifactId>maven-assembly-plugin</artifactId>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.16.0</version>
+                <configuration>
+                    <compilerId>eclipse</compilerId>
+                    <compilerArgs>
+                        <arg>-Xlint:-options</arg>
+                    </compilerArgs>
+                </configuration>
+                <dependencies>
+                    <!-- Plexus XML registration of compilerId=eclipse. Required for
+                         Debian/Ubuntu Maven, whose Sisu 0.3.x cannot ASM-index the
+                         Java 17 EclipseJavaCompiler class. The descriptor ships as a
+                         real artifact of the ecj-lombok project
+                         (https://github.com/rmannibucau/ecj-lombok-extension). -->
+                    <dependency>
+                        <groupId>com.github.rmannibucau.maven</groupId>
+                        <artifactId>ecj-plexus-hint</artifactId>
+                        <version>1.0.1</version>
+                    </dependency>
+                    <dependency>
+                        <groupId>org.codehaus.plexus</groupId>
+                        <artifactId>plexus-compiler-eclipse</artifactId>
+                        <version>${plexus-compiler.version}</version>
+                    </dependency>
+                    <dependency>
+                        <groupId>org.projectlombok</groupId>
+                        <artifactId>lombok</artifactId>
+                        <version>${lombok.version}</version>
+                    </dependency>
+                </dependencies>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <argLine>@{argLine} -Dfile.encoding=${project.build.sourceEncoding}
+                        -DHOP_AUDIT_FOLDER=${project.build.directory}/audit
+                        ${maven-surefire-plugin.argLine} ${ui.test.argLine}</argLine>
+                    <forkCount>${maven-surefire-plugin.forkCount}</forkCount>
+                    <forkedProcessTimeoutInSeconds>${maven-surefire-plugin.forkedProcessTimeoutInSeconds}</forkedProcessTimeoutInSeconds>
+                    <reuseForks>${maven-surefire-plugin.reuseForks}</reuseForks>
+                    <testFailureIgnore>${maven-surefire-plugin.testFailureIgnore}</testFailureIgnore>
+                </configuration>
+                <executions>
+                    <!-- The @Tag("uitest") classes run in an execution, and so a JVM, of their own.
+                         They leave a Display, shells and GUI singletons behind, and surefire's run
+                         order follows the file system, so sharing a JVM made the tests that ran
+                         after them depend on the build agent.
+                         A UI test class carries the tag and is named *UiTest; Checkstyle enforces both.
+                         The ui-test execution also selects by that name: in a module without UI
+                         tests it then finds no class at all, and surefire starts no JVM for it. -->
+                    <execution>
+                        <id>default-test</id>
+                        <goals>
+                            <goal>test</goal>
+                        </goals>
+                        <configuration>
+                            <excludedGroups>uitest</excludedGroups>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>ui-test</id>
+                        <goals>
+                            <goal>test</goal>
+                        </goals>
+                        <configuration>
+                            <includes>
+                                <include>**/*UiTest.java</include>
+                            </includes>
+                            <groups>uitest</groups>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.rat</groupId>
+                <artifactId>apache-rat-plugin</artifactId>
+                <configuration>
+                    <excludeSubProjects>false</excludeSubProjects>
+                    <consoleOutput>true</consoleOutput>
+                    <excludes>
+
+                        <!-- General Exclusions -->
+                        <exclude>DISCLAIMER</exclude>
+                        <exclude>LICENSE</exclude>
+                        <exclude>NOTICE</exclude>
+                        <exclude>.asf.yaml</exclude>
+                        <exclude>**/licenses/*</exclude>
+                        <exclude>**/target/**</exclude>
+                        <exclude>**/.gitkeep</exclude>
+                        <exclude>**/*.svg</exclude>
+                        <exclude>**/*.json</exclude>
+                        <exclude>**/hop.pwd</exclude>
+                        <exclude>**/*.iml</exclude>
+                        <exclude>.dockerignore</exclude>
+                        <!-- symlink alias of AGENTS.md (header lives on the target) -->
+                        <exclude>CLAUDE.md</exclude>
+
+                        <!-- Unit Test Exclusions -->
+                        <exclude>**/test/**/*.txt</exclude>
+                        <exclude>**/test/**/*.xml</exclude>
+                        <exclude>**/test/**/*.xsd</exclude>
+                        <exclude>**/test/**/*.csv</exclude>
+                        <exclude>**/test/**/*.csv.bz2</exclude>
+                        <exclude>**/test/**/*.csv.gz</exclude>
+                        <exclude>**/test/**/*.ods</exclude>
+                        <exclude>**/test/**/*.xls</exclude>
+                        <exclude>**/test/**/*.xlsx</exclude>
+                        <exclude>**/test/**/*.edi</exclude>
+                        <exclude>**/test/**/*.avro</exclude>
+                        <exclude>**/test/**/*.snippet</exclude>
+
+                        <!-- Integration Test Exclusion -->
+                        <exclude>**/datasets/*.csv</exclude>
+                        <exclude>**/it/**/*.csv</exclude>
+
+                        <!-- External Integration Test Exclusion -->
+                        <exclude>**/integration-tests/**/*.txt</exclude>
+                        <exclude>**/integration-tests/**/*.md</exclude>
+                        <exclude>**/integration-tests/**/*.csv</exclude>
+                        <exclude>**/integration-tests/**/*.avro</exclude>
+                        <exclude>**/integration-tests/**/*.avsc</exclude>
+                        <exclude>**/integration-tests/**/*.xls</exclude>
+                        <exclude>**/integration-tests/**/*.xlsx</exclude>
+                        <exclude>**/integration-tests/transforms/files/tika/**</exclude>
+                        <exclude>**/integration-tests/**/*.json</exclude>
+                        <exclude>**/integration-tests/**/*.json.old</exclude>
+                        <exclude>**/integration-tests/**/*.edi</exclude>
+                        <exclude>**/integration-tests/**/db.data</exclude>
+                        <exclude>**/integration-tests/**/jmxremote.*</exclude>
+                        <exclude>**/integration-tests/**/jwt_publickey</exclude>
+                        <exclude>**/integration-tests/**/*.key</exclude>
+                        <exclude>**/integration-tests/**/*.crt</exclude>
+                        <exclude>**/integration-tests/**/*.csr</exclude>
+                        <exclude>**/integration-tests/**/mtls.conf</exclude>
+                        <!-- Goldens compared byte-for-byte to Hop output (no ASF header; see FILE_COMPARE in xml integration HWFs) -->
+                        <exclude>**/integration-tests/xml/files/expected/**</exclude>
+                        <exclude>**/integration-tests/ssh/keys/it_rsa</exclude>
+                        <exclude>**/integration-tests/ssh/keys/it_rsa.pub</exclude>
+
+                        <!-- Prompt templates sent to language models (headers would be in the prompt) -->
+                        <exclude>**/src/main/resources/**/prompts/**/*.txt</exclude>
+                        <exclude>**/src/main/resources/ai-context.md</exclude>
+                        <exclude>**/src/main/resources/ai-context/**</exclude>
+
+                        <!-- Samples Exclusions -->
+                        <exclude>**/src/main/samples/**/*.txt</exclude>
+                        <exclude>**/src/main/samples/**/*.csv</exclude>
+                        <exclude>**/spark-demo/**/*.csv</exclude>
+                        <exclude>**/spark-demo/**/_SUCCESS</exclude>
+
+                        <!-- Documentation Exclusions-->
+                        <exclude>docs/content/**</exclude>
+                        <exclude>docs/resources/**</exclude>
+                        <exclude>docs/node_modules/**</exclude>
+                        <exclude>docs/.pnp/**</exclude>
+                        <exclude>docs/.pnp.js</exclude>
+                        <exclude>docs/yarn.lock</exclude>
+
+                    </excludes>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-javadoc-plugin</artifactId>
+                <version>${maven-javadoc-plugin.version}</version>
+                <executions>
+                    <execution>
+                        <id>generate-javadoc</id>
+                        <goals>
+                            <goal>javadoc</goal>
+                        </goals>
+                        <phase>verify</phase>
+                        <configuration>
+                            <show>protected</show>
+                            <failOnError>true</failOnError>
+                            <failOnWarnings>${javadoc.failOnWarnings}</failOnWarnings>
+                            <doclint>all,-missing</doclint>
+                            <source>${target.jdk.version}</source>
+                            <encoding>${project.build.sourceEncoding}</encoding>
+                            <docencoding>${project.reporting.outputEncoding}</docencoding>
+                            <maxmemory>512m</maxmemory>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-checkstyle-plugin</artifactId>
+                <configuration>
+                    <includeTestSourceDirectory>true</includeTestSourceDirectory>
+                    <configLocation>/tools/maven/checkstyle.xml</configLocation>
+                    <logViolationsToConsole>true</logViolationsToConsole>
+                    <failOnViolation>true</failOnViolation>
+                </configuration>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>com.diffplug.spotless</groupId>
+                <artifactId>spotless-maven-plugin</artifactId>
+                <version>3.10.3</version>
+                <configuration>
+                    <skip>${spotless.skip}</skip>
+                    <java>
+                        <includes>
+                            <include>src/**/*.java</include>
+                        </includes>
+                        <googleJavaFormat>
+                            <version>1.36.1</version>
+                        </googleJavaFormat>
+                        <importOrder/>
+                        <removeUnusedImports/>
+                    </java>
+                    <pom>
+                        <includes>
+                            <include>pom.xml</include>
+                        </includes>
+                        <sortPom>
+                            <nrOfIndentSpace>4</nrOfIndentSpace>
+                            <sortProperties>true</sortProperties>
+                            <sortModules>true</sortModules>
+                            <sortExecutions>true</sortExecutions>
+                            <sortDependencies>scope,groupId,artifactId</sortDependencies>
+                            <sortDependencyExclusions>scope,groupId,artifactId</sortDependencyExclusions>
+                            <sortDependencyManagement>false</sortDependencyManagement>
+                        </sortPom>
+                    </pom>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>spotless-format</id>
+                        <goals>
+                            <goal>apply</goal>
+                        </goals>
+                        <phase>compile</phase>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+
+    <reporting>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-javadoc-plugin</artifactId>
+                <version>${maven-javadoc-plugin.version}</version>
+                <configuration>
+                    <show>public</show>
+                </configuration>
+                <reportSets>
+                    <reportSet>
+                        <id>aggregate</id>
+                        <reports>
+                            <report>aggregate-no-fork</report>
+                            <report>test-aggregate-no-fork</report>
+                        </reports>
+                        <inherited>false</inherited>
+                    </reportSet>
+                    <reportSet>
+                        <id>default</id>
+                        <reports>
+                            <report>javadoc</report>
+                        </reports>
+                    </reportSet>
+                </reportSets>
+            </plugin>
+        </plugins>
+    </reporting>
+
+    <profiles>
+        <profile>
+            <id>fast-build</id>
+            <properties>
+                <checkstyle.skip>true</checkstyle.skip>
+                <jacoco.skip>true</jacoco.skip>
+                <maven.javadoc.skip>true</maven.javadoc.skip>
+                <rat.skip>true</rat.skip>
+                <skipTests>true</skipTests>
+                <spotless.skip>true</spotless.skip>
+            </properties>
+        </profile>
+        <profile>
+            <id>base</id>
+            <activation>
+                <property>
+                    <name>base</name>
+                    <value>!false</value>
+                </property>
+            </activation>
+            <modules>
+                <module>bom</module>
+                <module>core</module>
+                <module>engine</module>
+                <module>lib</module>
+                <module>lib-jdbc</module>
+                <module>lib-p2</module>
+                <module>maven-plugin</module>
+                <module>plugins</module>
+                <module>rap</module>
+                <module>rcp</module>
+                <module>ui</module>
+            </modules>
+        </profile>
+        <profile>
+            <id>assemblies</id>
+            <activation>
+                <property>
+                    <name>assemblies</name>
+                    <value>!false</value>
+                </property>
+            </activation>
+            <modules>
+                <module>assemblies</module>
+            </modules>
+        </profile>
+        <!-- Regenerates the configuration perspective's option tables in docs/ from the
+             @ConfigPlugin and @GuiWidgetElement annotations, so a build that changes an option
+             also updates the page describing it. Separate from the assemblies profile because
+             the CI build switches that one off. Disable with -Dconfig-doc=false. The module
+             depends on every module declaring a @ConfigPlugin, so the reactor builds it after
+             them and the incremental build pulls it in whenever one of them changes. -->
+        <profile>
+            <id>config-doc</id>
+            <activation>
+                <property>
+                    <name>config-doc</name>
+                    <value>!false</value>
+                </property>
+            </activation>
+            <modules>
+                <module>config-doc</module>
+            </modules>
+        </profile>
+        <!-- Selenium tests that drive Hop Web in a container. The module is always in the
+             reactor so that version bumps and releases update it with the rest of Hop; its
+             tests are skipped unless asked for, because they need Docker and take minutes.
+             Run them with mvn -Dwebtest -pl web-tests test (see web-tests/pom.xml). -->
+        <profile>
+            <id>web-tests</id>
+            <activation>
+                <property>
+                    <name>web-tests</name>
+                    <value>!false</value>
+                </property>
+            </activation>
+            <modules>
+                <module>web-tests</module>
+            </modules>
+        </profile>
+        <profile>
+            <id>assembly</id>
+            <activation>
+                <property>
+                    <name>module.zips</name>
+                    <value>!false</value>
+                </property>
+                <file>
+                    <exists>${basedir}/src/assembly/assembly.xml</exists>
+                </file>
+            </activation>
+            <build>
+                <plugins>
+                    <plugin>
+                        <artifactId>maven-assembly-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>assembly_package</id>
+                                <goals>
+                                    <goal>single</goal>
+                                </goals>
+                                <phase>${assembly_package-phase}</phase>
+                                <configuration>
+                                    <descriptorSourceDirectory>${basedir}/src/assembly</descriptorSourceDirectory>
+                                    <appendAssemblyId>${assembly_appendId}</appendAssemblyId>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <!-- Plugin manifest (plugin-manifest.json, see org.apache.hop.core.plugins.manifest):
+                         inspect the finished zip and add a manifest of every file it installs, with
+                         Maven coordinates, scope and sha256. Aggregate assemblies set
+                         hop.manifest.skip=true. -->
+                    <plugin>
+                        <groupId>org.apache.hop</groupId>
+                        <artifactId>hop-maven-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>plugin-manifest</id>
+                                <goals>
+                                    <goal>manifest</goal>
+                                </goals>
+                                <phase>${assembly_package-phase}</phase>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <profile>
+            <id>filtered-resources</id>
+            <activation>
+                <file>
+                    <exists>${basedir}/src/main/resources-filtered</exists>
+                </file>
+            </activation>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>build-helper-maven-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>add-filtered-resources</id>
+                                <goals>
+                                    <goal>add-resource</goal>
+                                </goals>
+                                <configuration>
+                                    <resources>
+                                        <resource>
+                                            <directory>src/main/resources-filtered</directory>
+                                            <filtering>true</filtering>
+                                        </resource>
+                                    </resources>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <profile>
+            <id>swt-unix</id>
+            <activation>
+                <os>
+                    <name>Linux</name>
+                    <family>unix</family>
+                </os>
+            </activation>
+            <properties>
+                <env>linux</env>
+                <swt.artifactId>org.eclipse.swt.gtk.linux.x86_64</swt.artifactId>
+            </properties>
+            <dependencyManagement>
+                <dependencies>
+                    <dependency>
+                        <groupId>org.eclipse.platform</groupId>
+                        <artifactId>${swt.artifactId}</artifactId>
+                        <version>${org.eclipse.platform.version}</version>
+                        <exclusions>
+                            <exclusion>
+                                <groupId>*</groupId>
+                                <artifactId>*</artifactId>
+                            </exclusion>
+                        </exclusions>
+                    </dependency>
+                </dependencies>
+            </dependencyManagement>
+        </profile>
+        <profile>
+            <id>swt-mac</id>
+            <activation>
+                <os>
+                    <family>mac</family>
+                </os>
+            </activation>
+            <properties>
+                <env>mac</env>
+                <swt.artifactId>org.eclipse.swt.cocoa.macosx.aarch64</swt.artifactId>
+                <ui.test.argLine>-XstartOnFirstThread</ui.test.argLine>
+            </properties>
+            <dependencyManagement>
+                <dependencies>
+                    <dependency>
+                        <groupId>org.eclipse.platform</groupId>
+                        <artifactId>${swt.artifactId}</artifactId>
+                        <version>${org.eclipse.platform.version}</version>
+                        <exclusions>
+                            <exclusion>
+                                <groupId>*</groupId>
+                                <artifactId>*</artifactId>
+                            </exclusion>
+                        </exclusions>
+                    </dependency>
+                </dependencies>
+            </dependencyManagement>
+        </profile>
+        <!-- uitest: run ONLY @Tag("uitest") classes (needs a display).
+             skip-uitest: exclude them from the reactor run.
+             Default (neither): run them whenever a display is available, in the
+             ui-test execution after the other tests.
+             On a desktop wrap Maven with tools/with-isolated-display.sh so the
+             shells do not steal the interactive session. -->
+        <profile>
+            <id>uitest</id>
+            <properties>
+                <maven-surefire-plugin.forkedProcessTimeoutInSeconds>1200</maven-surefire-plugin.forkedProcessTimeoutInSeconds>
+            </properties>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>default-test</id>
+                                <phase>none</phase>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <profile>
+            <id>skip-uitest</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>ui-test</id>
+                                <phase>none</phase>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <profile>
+            <id>apache-release</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.cyclonedx</groupId>
+                        <artifactId>cyclonedx-maven-plugin</artifactId>
+                        <version>${cyclonedx-maven-plugin.version}</version>
+                        <configuration>
+                            <projectType>library</projectType>
+                            <schemaVersion>1.5</schemaVersion>
+                            <includeBomSerialNumber>true</includeBomSerialNumber>
+                            <includeCompileScope>true</includeCompileScope>
+                            <includeProvidedScope>true</includeProvidedScope>
+                            <includeRuntimeScope>true</includeRuntimeScope>
+                            <includeSystemScope>true</includeSystemScope>
+                            <includeTestScope>false</includeTestScope>
+                            <includeLicenseText>false</includeLicenseText>
+                            <outputReactorProjects>true</outputReactorProjects>
+                            <outputFormat>json</outputFormat>
+                            <outputName>bom</outputName>
+                            <outputDirectory>${project.build.directory}</outputDirectory>
+                            <verbose>false</verbose>
+                        </configuration>
+                        <executions>
+                            <execution>
+                                <goals>
+                                    <goal>makeAggregateBom</goal>
+                                </goals>
+                                <phase>package</phase>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <profile>
+            <id>swt-windows</id>
+            <activation>
+                <os>
+                    <family>windows</family>
+                </os>
+            </activation>
+            <properties>
+                <env>windows</env>
+                <swt.artifactId>org.eclipse.swt.win32.win32.x86_64</swt.artifactId>
+            </properties>
+            <dependencyManagement>
+                <dependencies>
+                    <dependency>
+                        <groupId>org.eclipse.platform</groupId>
+                        <artifactId>${swt.artifactId}</artifactId>
+                        <version>${org.eclipse.platform.version}</version>
+                        <exclusions>
+                            <exclusion>
+                                <groupId>*</groupId>
+                                <artifactId>*</artifactId>
+                            </exclusion>
+                        </exclusions>
+                    </dependency>
+                </dependencies>
+            </dependencyManagement>
+        </profile>
+        <profile>
+            <!--
+           This profile is used to deploy all the artifacts in the
+           'local-snapshots-dir' to Apache's SNAPSHOT repo.
+
+           Plugin zips under hop-plugins/** are intentionally included so the
+           marketplace can install SNAPSHOT optional plugins from
+           repository.apache.org (needed for ongoing marketplace testing).
+           hop-assemblies* products (client/web) stay excluded.
+            -->
+            <id>deploy-snapshots</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>wagon-maven-plugin</artifactId>
+                        <configuration>
+                            <fromDir>${project.basedir}/local-snapshots-dir</fromDir>
+                            <includes>**</includes>
+                            <!-- Comma-separated Ant patterns (single excludes element). -->
+                            <excludes>**/hop-assemblies*/**,hop-ui-rap/**/*.zip,**/org.eclipse.tm4e.core/**</excludes>
+                            <serverId>apache.snapshots.https</serverId>
+                            <url>${distMgmtSnapshotsUrl}</url>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
+</project>

@@ -1,0 +1,48 @@
+.DS_Store
+node_modules
+.astro/
+dist/
+.test-tmp/
+stats.html
+prerender-demo.html
+
+# local env files
+.env.local
+.env.*.local
+
+# Log files
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.yarn/**
+!.yarn/releases
+!.yarn/plugins
+!.yarn/sdks
+!.yarn/versions
+.pnp.*
+
+# Editor directories and files
+.idea
+.vscode
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw*
+# Claude Code personal settings
+.claude/settings.local.json
+
+# Portal layout baseline screenshots (npm run layout:baseline in packages/rapidoc-portal)
+packages/rapidoc-portal/tests/layout/screenshots/
+
+# RapiDoc Portal working folders (rapidoc dev and build write them next to the site)
+.rapidoc-temp/
+
+# The RapiMock site's spec check, built from sites/rapi-mock/spec-check (npm run build:spec-check)
+sites/rapi-mock/public/spec-check/
+
+# rapidocui.com /docs/compare: the comparison tables as Markdown, generated from page-data before every preview and build (sites/rapidoc/scripts/compare-markdown.mjs)
+sites/rapidoc/docs/compare.md
+
+# rapidocui.com /blog/rss.xml, generated from the posts before every preview and build (sites/rapidoc/scripts/blog-feed.mjs)
+sites/rapidoc/public/blog/rss.xml

@@ -1,0 +1,81 @@
+{
+  "@eslint/css": {
+    "commands": {
+      "build": ["npm", "run", "build"],
+      "install": ["npm", "install"],
+      "test": ["npm", "run", "test"]
+    },
+    "commit": "6e2978b7ad0490bfd41ccdaf5bc164286fe3e3a0",
+    "repository": "https://github.com/eslint/css"
+  },
+  "@eslint/docker": {
+    "commands": {
+      "build": ["npm", "run", "build"],
+      "install": ["npm", "install"],
+      "test": ["npm", "run", "test"]
+    },
+    "commit": "43d0276c4b42154e303158d5e06a4a27d4092159",
+    "repository": "https://github.com/eslint/docker"
+  },
+  "@eslint/json": {
+    "commands": {
+      "build": ["npm", "run", "build"],
+      "install": ["npm", "install"],
+      "test": ["npm", "run", "test"]
+    },
+    "commit": "39629a258ee252f261a632784e7a9821c0142732",
+    "repository": "https://github.com/eslint/json"
+  },
+  "@eslint/markdown": {
+    "commands": {
+      "build": ["npm", "run", "build"],
+      "install": ["npm", "install"],
+      "test": ["npm", "run", "test"]
+    },
+    "commit": "b156a4193c00039a43a76bf5fd3c7ad0c3b51085",
+    "repository": "https://github.com/eslint/markdown"
+  },
+  "@eslint/shell": {
+    "commands": {
+      "build": ["npm", "run", "build"],
+      "install": ["npm", "install"],
+      "test": ["npm", "run", "test"]
+    },
+    "commit": "acab5dbdf34b5a6a6251891651801632b3211d1a",
+    "repository": "https://github.com/eslint/shell"
+  },
+  "@eslint-community/eslint-plugin-eslint-comments": {
+    "commands": {
+      "install": ["npm", "install"],
+      "test": ["npm", "run", "test"]
+    },
+    "commit": "de11b0e6db111ca9b605661f38521777e99d52bd",
+    "repository": "https://github.com/eslint-community/eslint-plugin-eslint-comments"
+  },
+  "@typescript-eslint/typescript-eslint": {
+    "commands": {
+      "build": ["pnpm", "run", "build"],
+      "install": ["pnpm", "install"],
+      "test": ["pnpm", "run", "test"]
+    },
+    "commit": "923f347781ebedf7ef0b0745ebea452bbece34e8",
+    "repository": "https://github.com/typescript-eslint/typescript-eslint"
+  },
+  "eslint-plugin-unicorn": {
+    "commands": {
+      "install": ["npm", "install"],
+      "test": ["npm", "run", "test"]
+    },
+    "commit": "8feeda3adf30ff982d4ea561f3c33a116b624e3d",
+    "repository": "https://github.com/sindresorhus/eslint-plugin-unicorn"
+  },
+  "eslint-plugin-vue": {
+    "commands": {
+      "build": ["npm", "run", "build"],
+      "install": ["npm", "install"],
+      "test": ["npm", "run", "test"]
+    },
+    "commit": "562383325b29b9ce1bea09bc742e9ee6bd0e401e",
+    "repository": "https://github.com/vuejs/eslint-plugin-vue"
+  }
+}

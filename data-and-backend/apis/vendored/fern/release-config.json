@@ -1,0 +1,17 @@
+{
+  "$schema": "./release-config.schema.json",
+  "software": {
+    "cli": {
+      "name": "Fern CLI",
+      "versionsFile": "packages/cli/cli/versions.yml",
+      "changelogFolder": "packages/cli/cli/changes",
+      "softwareDirectory": "packages/cli"
+    },
+    "generator-cli": {
+      "name": "Generator CLI",
+      "versionsFile": "packages/generator-cli/versions.yml",
+      "changelogFolder": "packages/generator-cli/changes",
+      "softwareDirectory": "packages/generator-cli"
+    }
+  }
+}

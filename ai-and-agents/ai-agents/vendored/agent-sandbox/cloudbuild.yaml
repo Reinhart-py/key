@@ -1,0 +1,42 @@
+# Timeout set to 7200s (2 hours) to allow sufficient time for build and push operations. 
+timeout: 7200s
+steps:
+  # This step runs the python script to build and push the Docker image.
+  # We use the gcloud builder because it comes with python and the docker client.
+  - name: "gcr.io/k8s-staging-test-infra/gcb-docker-gcloud"
+    entrypoint: "python3"
+    args:
+      - "./dev/tools/push-images"
+      # Assuming the script accepts project and tag arguments.
+      # Using standard Cloud Build substitutions.
+      - "--image-prefix=${_IMAGE_PREFIX}/"
+      - "--extra-image-tag=${_GIT_TAG}-${_CONFIG}"
+      - "--extra-image-tag=latest-${_CONFIG}"
+      # Publish only the images that the project releases or that documents
+      # pull from the staging registry. The other example images are not
+      # published. Building them would add about 30 two-architecture builds to
+      # every merge, and one broken example would fail the lane.
+      - "--published-only"
+  # Packages and pushes the Helm chart as an OCI artifact to the staging
+  # Artifact Registry on stable vX.Y.Z release tags only; other refs skip
+  # immediately inside push-helm-chart without downloading Helm.
+  - name: "gcr.io/k8s-staging-test-infra/gcb-docker-gcloud"
+    entrypoint: "python3"
+    args:
+      - "./dev/tools/push-helm-chart"
+      - "--image-prefix=${_IMAGE_PREFIX}/"
+      - "--tag=${_PULL_BASE_REF}"
+      - "--push"
+
+options:
+  enableStructuredLogging: true
+  # Using a more powerful machine type can speed up docker builds.
+  machineType: "E2_HIGHCPU_32"
+  substitution_option: "ALLOW_LOOSE"
+substitutions:
+  _GIT_TAG: "12345"
+  _CONFIG: main
+  # Populated by Prow via --env-passthrough=PULL_BASE_REF; empty falls back to
+  # detecting an exact stable tag on HEAD.
+  _PULL_BASE_REF: ""
+  _IMAGE_PREFIX: "us-central1-docker.pkg.dev/k8s-staging-images/agent-sandbox"

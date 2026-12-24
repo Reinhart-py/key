@@ -1,0 +1,17 @@
+node_modules/
+bower_components/
+.idea
+.DS_Store
+.env
+bin
+*.map
+!lib
+test_cache/
+.nyc_output
+out/
+coverage
+# contains temporary cloudianry_url for test accounts
+tools/cloudinary_url.sh
+package-lock.json
+npm-debug.log
+.vscode/

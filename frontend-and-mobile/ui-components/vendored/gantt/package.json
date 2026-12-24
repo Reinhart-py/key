@@ -1,0 +1,67 @@
+{
+    "name": "frappe-gantt",
+    "version": "0.0.0-development",
+    "description": "A simple, modern, interactive gantt library for the web",
+    "main": "src/index.js",
+    "type": "module",
+    "scripts": {
+        "dev": "node builder/dev.js",
+        "build": "vite build && vite build -c vite.timeline.config.js && node builder/cjs.js",
+        "lint": "eslint src/**/*.js",
+        "prettier": "prettier --write \"{src/**/*,tests/*,rollup.config}.{js,css}\"",
+        "prettier-check": "prettier --check \"{src/**/*,tests/*,rollup.config}.{js,css}\"",
+        "test:timeline": "node --test tests/timeline_dates.test.js",
+        "test:gantt": "node --test tests/gantt_dates.test.js"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/frappe/gantt.git"
+    },
+    "files": [
+        "src",
+        "dist",
+        "README.md"
+    ],
+    "exports": {
+        ".": {
+            "require": "./dist/frappe-gantt.umd.cjs",
+            "import": "./dist/frappe-gantt.es.js",
+            "style": "./dist/frappe-gantt.css"
+        },
+        "./timeline": {
+            "require": "./dist/frappe-gantt-timeline.umd.cjs",
+            "import": "./dist/frappe-gantt-timeline.es.js",
+            "style": "./dist/frappe-gantt-timeline.css"
+        },
+        "./timeline.css": "./dist/frappe-gantt-timeline.css"
+    },
+    "keywords": [
+        "gantt",
+        "svg",
+        "simple gantt",
+        "project timeline",
+        "interactive gantt",
+        "project management"
+    ],
+    "author": "Faris Ansari",
+    "license": "MIT",
+    "bugs": {
+        "url": "https://github.com/frappe/gantt/issues"
+    },
+    "homepage": "https://github.com/frappe/gantt",
+    "devDependencies": {
+        "eslint": "^9.15.0",
+        "eslint-config-prettier": "^2.9.0",
+        "eslint-plugin-prettier": "^2.6.0",
+        "moment": "^2.31.0",
+        "postcss-nesting": "^12.1.2",
+        "prettier": "3.2.5",
+        "vite": "^5.2.10"
+    },
+    "eslintIgnore": [
+        "dist"
+    ],
+    "sideEffects": [
+        "*.css"
+    ]
+}

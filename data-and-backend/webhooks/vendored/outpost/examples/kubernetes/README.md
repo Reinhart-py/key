@@ -1,0 +1,1 @@
+See https://hookdeck.com/docs/outpost/self-hosting/quickstarts/kubernetes

@@ -1,0 +1,10 @@
+{
+  "files": [],
+  "references": [
+    { "path": "packages/core" },
+    { "path": "packages/respect-core" },
+    { "path": "packages/platform-integration" },
+    { "path": "packages/client-generator" },
+    { "path": "packages/recheck" }
+  ]
+}

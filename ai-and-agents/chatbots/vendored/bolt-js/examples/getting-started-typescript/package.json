@@ -1,0 +1,22 @@
+{
+  "name": "getting-started-typescript",
+  "version": "1.0.0",
+  "description": "Bolt getting started app in TypeScript",
+  "main": "dist/app.js",
+  "scripts": {
+    "build": "tsc -p .",
+    "build:watch": "tsc -w -p .",
+    "start": "npm run build && node dist/app.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@slack/bolt": "^5.2.1",
+    "dotenv": "^18"
+  },
+  "devDependencies": {
+    "@tsconfig/node20": "^20.1.11",
+    "@types/node": "^24",
+    "ts-node": "^10",
+    "typescript": "7.0.2"
+  }
+}

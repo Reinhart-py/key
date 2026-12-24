@@ -1,0 +1,14 @@
+/.claude
+/dist
+/lib
+/node_modules
+
+npm-debug.log
+**.orig
+.idea
+
+# Vitest
+/.vitest
+/coverage
+/test/**/__traces__
+/test/**/screenshots/**/*-win32.png

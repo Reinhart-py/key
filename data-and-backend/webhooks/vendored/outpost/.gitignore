@@ -1,0 +1,45 @@
+# Environment variables
+.env
+.env.ci
+.outpost.yaml
+
+# Built binaries
+/dist
+/bin
+
+# Documentation (local build artifacts; content lives under docs/content/)
+/docs/dist/
+/docs/TEMP-*.md
+/tmp
+
+# Golang test coverage
+/*.out
+
+# Node.js
+node_modules
+
+# Git worktrees (see AGENTS.md — keep local worktree checkouts here)
+.worktrees/
+
+# Terraform
+.terraform/
+terraform.tfstate
+terraform.tfstate.*
+.terraform.tfstate.lock.info
+.terraform.lock.hcl
+*.tf.backup
+
+# Misc
+.DS_Store
+*.log
+cmd/dev
+.ai/
+.bruno/
+.cursor/
+.claude/
+# Per-developer skills CLI lock. Outpost's own skill is committed under .agents/skills/
+# and has no external skill dependencies, so the lock is not committed.
+skills-lock.json
+*.local.*
+bin/
+.envrc

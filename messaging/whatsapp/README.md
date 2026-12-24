@@ -71,6 +71,20 @@ npm install
 
 - [WhatsApp Cloud API Docs](https://developers.facebook.com/documentation/business-messaging/whatsapp/get-started)
 - [WhatsApp Docs llms.txt (AI Agents)](https://developers.facebook.com/documentation/business-messaging/whatsapp/llms.txt)
+<!-- collection:start -->
+## Collected Resources
+
+3 resources from the source collection, 1 with code in this repo. Licences were read from each repo's licence file, not from its description.
+
+### WhatsApp and chatbot platforms
+
+| Project | What it provides | Checked licence | Stars | Local copy | Status |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| [evolution-foundation/evolution-api](https://github.com/evolution-foundation/evolution-api) | WhatsApp API gateway with instances, webhooks, chatbots, and integrations. | `Apache-2.0 + extra conditions` | 10.4k | - | Link only (licence); listed as `EvolutionAPI/evolution-api` |
+| [WhiskeySockets/Baileys](https://github.com/WhiskeySockets/Baileys) | WhatsApp Web protocol library for messaging, media, groups, and presence. | `MIT` | 12.1k | [`vendored/Baileys`](vendored/Baileys/) | **In this repo** |
+| [wppconnect-team/wppconnect](https://github.com/wppconnect-team/wppconnect) | WhatsApp automation with browser-based sessions, messaging, and webhooks. | `LGPL-3.0` | 3.6k | - | Link only (licence) |
+<!-- collection:end -->
+
 
 ---
 [← Back to Master Index](../../README.md) · [Machine Catalog](../../CATALOG.json)

@@ -1,0 +1,23 @@
+{
+  "name": "Arrow Bidirectional Left Right",
+  "size": [
+    28,
+    24,
+    20,
+    16,
+    32
+  ],
+  "style": [
+    "Filled",
+    "Regular",
+    "Light"
+  ],
+  "keyword": "fluent-icon",
+  "description": "Used for measuring width.",
+  "metaphor": [
+    "left",
+    "right",
+    "arrows",
+    "width"
+  ]
+}

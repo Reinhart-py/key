@@ -1,0 +1,35 @@
+:root,
+body {
+  padding: 0;
+  margin: 0;
+  font-family: sans-serif;
+}
+
+:root {
+  &:has([value='light']:checked) {
+    color-scheme: light;
+  }
+
+  &:has([value='dark']:checked) {
+    color-scheme: dark;
+  }
+}
+
+body {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  background-color: light-dark(#fff, hsl(0deg 0% 10%));
+  color: light-dark(#111, #fff);
+}
+
+.fill-grid {
+  block-size: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

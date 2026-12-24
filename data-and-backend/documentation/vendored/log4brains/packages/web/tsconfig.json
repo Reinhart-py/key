@@ -1,0 +1,17 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "declaration": true,
+    "declarationMap": true,
+    "outDir": "dist",
+    "rootDir": ".",
+    "baseUrl": ".",
+    "paths": {
+      "@cli/*": ["cli/*"],
+      "@lib-shared/*": ["nextjs/src/lib-shared/*"]
+    }
+  },
+  "include": ["index.ts", "cli/**/*.ts", "nextjs/src/lib-shared/**/*.ts"],
+  "exclude": ["node_modules"],
+  "ts-node": { "files": true }
+}

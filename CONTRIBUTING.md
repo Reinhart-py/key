@@ -24,7 +24,7 @@ Every category lives at `<domain>/<category>/` and must contain:
 
 **Never vendor code without checking its license first.**
 
-- **Permissive (OK to vendor with `LICENSE` + `ATTRIBUTION.md`)**: `MIT`, `Apache-2.0`, `BSD-2-Clause`, `BSD-3-Clause`, `ISC`, `CC0-1.0`, `CC-BY-4.0`, `Zlib`, Public Domain.
+- **Permissive (OK to vendor with `LICENSE` + `ATTRIBUTION.md`)**: `MIT`, `Apache-2.0`, `BSD-2-Clause`, `BSD-3-Clause`, `ISC`, `CC0-1.0`, `CC-BY-4.0`, `Zlib`, `MIT-0`, `PostgreSQL`, Public Domain.
 - **Copyleft / Source-Available / Unlicensed (Link & Document Only)**: `GPL-*`, `AGPL-*`, `LGPL-*`, `SSPL`, `BSL-*`, `FSL-*`, `CC-BY-NC-*`, `CC-BY-SA-*`, `NOASSERTION` with custom restrictions, or repositories with no `LICENSE` file.
 
 ## Avoiding Duplicates
@@ -38,6 +38,11 @@ Before committing changes, run:
 
 ```bash
 python scripts/validate_repo.py
+python scripts/collection_verify.py
 ```
 
 This verifies that all required category READMEs exist, all vendored directories contain `LICENSE` and `ATTRIBUTION.md`, no duplicate repository slugs exist in `CATALOG.json`, and internal Markdown links resolve cleanly.
+
+## Generated files
+
+After `scripts/build_docs_and_catalog.py`, always run `scripts/collection_build.py`: the first script writes the original 44 categories, the second adds the document collection on top. See [collection/README.md](./collection/README.md).

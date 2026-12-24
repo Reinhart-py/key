@@ -1,0 +1,10 @@
+# Attribution & License Notice
+
+- **Source Repository**: [usebruno/bruno](https://github.com/usebruno/bruno)
+- **Upstream URL**: https://github.com/usebruno/bruno
+- **Pinned Commit**: `4874a453e8977bd5d74451c9a77fb8039473e8fd`
+- **License**: `MIT`
+- **Fetched On**: 2026-12-25
+- **Included**: 102 unmodified files (5 example group(s), deployment and schema files, 9 core source folder(s)). This is a selection, not the full project: get everything at the pinned commit above.
+
+All files in this directory come from the upstream repository above and remain subject to its original license (preserved here).

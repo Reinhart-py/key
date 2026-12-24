@@ -1,0 +1,190 @@
+import com.webauthn4j.gradle.VersionUtils
+import org.asciidoctor.gradle.jvm.AsciidoctorTask
+import java.nio.charset.StandardCharsets
+
+plugins {
+    id("net.sharplab.maven-central-publish")
+    id(libs.plugins.asciidoctor.get().pluginId) version libs.versions.asciidoctor
+    id(libs.plugins.sonarqube.get().pluginId) version libs.versions.sonarqube
+}
+
+private val webAuthn4JVersion: String by project
+private val isSnapshot: Boolean = (findProperty("isSnapshot") as? String)?.toBoolean() ?: true
+private val effectiveVersion = VersionUtils.getEffectiveVersion(isSnapshot, webAuthn4JVersion)
+
+group = "com.webauthn4j"
+version = effectiveVersion
+
+repositories {
+    // Prefer Google's public mirror to avoid Maven Central consumption limits on shared CI egress.
+    // Keep Maven Central as a fallback because the mirror is synchronized periodically and may lag new releases.
+    maven {
+        name = "GoogleMavenCentralMirror"
+        url = uri("https://maven-central.storage-download.googleapis.com/maven2/")
+    }
+    mavenCentral()
+}
+
+tasks.register("bumpPatchVersion"){
+    group = "documentation"
+
+    doLast{
+        val regex = Regex("""^webAuthn4JVersion=.*$""", RegexOption.MULTILINE)
+        val bumpedVersion = VersionUtils.bumpPatchVersion(webAuthn4JVersion)
+        val replacement = "webAuthn4JVersion=${bumpedVersion}"
+
+        val file = file("gradle.properties")
+        val original = file.readText(StandardCharsets.UTF_8)
+        if (!regex.containsMatchIn(original)) {
+            throw GradleException("webAuthn4JVersion property not found in gradle.properties")
+        }
+        val updated = original.replaceFirst(regex, replacement)
+        file.writeText(updated, StandardCharsets.UTF_8)
+    }
+}
+
+tasks.register("updateVersionsInDocuments"){
+    group = "documentation"
+    description = "Update versions in document source code"
+
+    doLast {
+        val regex = Regex("""<webauthn4j\.version>.*</webauthn4j\.version>""")
+        val replacement = "<webauthn4j.version>$effectiveVersion</webauthn4j.version>"
+
+        val files = arrayOf(file("README.md"), file("docs/src/reference/asciidoc/en/introduction.adoc"), file("docs/src/reference/asciidoc/ja/introduction.adoc"), file("docs/src/reference/asciidoc/en/quick-start.adoc"), file("docs/src/reference/asciidoc/ja/quick-start.adoc"))
+        files.forEach { file ->
+            val updated = file.readText(StandardCharsets.UTF_8).replaceFirst(regex, replacement)
+            file.writeText(updated, StandardCharsets.UTF_8)
+        }
+    }
+}
+
+tasks.register("switchToSnapshot"){
+    group = "documentation"
+
+    doLast{
+        val regex = Regex("""^isSnapshot=.*$""", RegexOption.MULTILINE)
+        val replacement = "isSnapshot=true"
+
+        val file = file("gradle.properties")
+        val original = file.readText(StandardCharsets.UTF_8)
+        if (!regex.containsMatchIn(original)) {
+            throw GradleException("isSnapshot property not found in gradle.properties")
+        }
+        val updated = original.replaceFirst(regex, replacement)
+        file.writeText(updated, StandardCharsets.UTF_8)
+    }
+}
+
+tasks.register("switchToRelease"){
+    group = "documentation"
+
+    doLast{
+        val regex = Regex("""^isSnapshot=.*$""", RegexOption.MULTILINE)
+        val replacement = "isSnapshot=false"
+
+        val file = file("gradle.properties")
+        val original = file.readText(StandardCharsets.UTF_8)
+        if (!regex.containsMatchIn(original)) {
+            throw GradleException("isSnapshot property not found in gradle.properties")
+        }
+        val updated = original.replaceFirst(regex, replacement)
+        file.writeText(updated, StandardCharsets.UTF_8)
+    }
+}
+
+
+asciidoctorj{
+    modules{
+        diagram.use()
+        diagram.version(libs.versions.asciidoctorj.diagram.get())
+    }
+    attributes(mapOf("source-highlighter" to "rouge"))
+}
+
+tasks.register<AsciidoctorTask>("generateReferenceJA") {
+    group = "documentation"
+    description = "Generate reference (ja)"
+
+    baseDirFollowsSourceDir()
+    setSourceDir(file("docs/src/reference/asciidoc/ja"))
+    setOutputDir(file("build/docs/asciidoc/html5/ja"))
+    options(mapOf("eruby" to "erubis"))
+    //noinspection GroovyAssignabilityCheck
+    attributes(mapOf(
+        "docinfo" to "",
+        "copycss" to "",
+        "icons" to "font",
+        "source-highlighter" to "prettify",
+        "sectanchors" to "",
+        "toc2" to "",
+        "idprefix" to "",
+        "idseparator" to "-",
+        "doctype" to "book",
+        "numbered" to "",
+        "revnumber" to effectiveVersion
+    ))
+}
+
+tasks.register<AsciidoctorTask>("generateReferenceEN") {
+    group = "documentation"
+    description = "Generate reference (en)"
+
+    baseDirFollowsSourceDir()
+    setSourceDir(file("docs/src/reference/asciidoc/en"))
+    setOutputDir(file("build/docs/asciidoc/html5/en"))
+    options(mapOf("eruby" to "erubis"))
+    //noinspection GroovyAssignabilityCheck
+    attributes(mapOf(
+        "docinfo" to "",
+        "copycss" to "",
+        "icons" to "font",
+        "source-highlighter" to "prettify",
+        "sectanchors" to "",
+        "toc2" to "",
+        "idprefix" to "",
+        "idseparator" to "-",
+        "doctype" to "book",
+        "numbered" to "",
+        "revnumber" to effectiveVersion
+    ))
+}
+
+sonarqube {
+    properties {
+        property("sonar.projectKey", "webauthn4j")
+        property("sonar.issue.ignore.multicriteria", "e1,e2,e3,e4,e5,e6,e7,e8")
+        // Deep inheritance is acceptable for the attestation verifier hierarchy
+        property("sonar.issue.ignore.multicriteria.e1.ruleKey", "java:S110")
+        property("sonar.issue.ignore.multicriteria.e1.resourceKey", "**/*.java")
+        // Generic wildcard types are used intentionally in public API signatures
+        property("sonar.issue.ignore.multicriteria.e2.ruleKey", "java:S1452")
+        property("sonar.issue.ignore.multicriteria.e2.resourceKey", "**/*.java")
+        // Duplicated blocks across sync/async verifier pairs are intentional
+        property("sonar.issue.ignore.multicriteria.e3.ruleKey", "common-java:DuplicatedBlocks")
+        property("sonar.issue.ignore.multicriteria.e3.resourceKey", "**/*.java")
+        // Multiple method invocations in exception tests are acceptable
+        property("sonar.issue.ignore.multicriteria.e4.ruleKey", "java:S5778")
+        property("sonar.issue.ignore.multicriteria.e4.resourceKey", "**/*.java")
+        // @Deprecated since/forRemoval are added only when meaningful, not on every annotation
+        property("sonar.issue.ignore.multicriteria.e5.ruleKey", "java:S6355")
+        property("sonar.issue.ignore.multicriteria.e5.resourceKey", "**/*.java")
+        // Exception classes are not designed for serialization; Serializable inherited from Throwable is not intentionally used
+        property("sonar.issue.ignore.multicriteria.e6.ruleKey", "java:S1948")
+        property("sonar.issue.ignore.multicriteria.e6.resourceKey", "**/*.java")
+        // Nested if statements are kept separate intentionally for readability
+        property("sonar.issue.ignore.multicriteria.e7.ruleKey", "java:S1066")
+        property("sonar.issue.ignore.multicriteria.e7.resourceKey", "**/*.java")
+        // Explicit if-then-else is preferred over single return for clarity
+        property("sonar.issue.ignore.multicriteria.e8.ruleKey", "java:S1126")
+        property("sonar.issue.ignore.multicriteria.e8.resourceKey", "**/*.java")
+    }
+}
+
+val publishedSubprojects = subprojects.filter { it.name.startsWith("webauthn4j-") && !it.path.startsWith(":integration-tests:") }
+
+mavenCentralPublish {
+    targetProjects = publishedSubprojects
+    username = providers.environmentVariable("MAVEN_CENTRAL_USER")
+    password = providers.environmentVariable("MAVEN_CENTRAL_PASSWORD")
+}

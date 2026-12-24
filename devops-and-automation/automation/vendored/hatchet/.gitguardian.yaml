@@ -1,0 +1,7 @@
+version: 2
+
+secret:
+  ignored_paths:
+    - 'frontend/app/e2e/**'
+    - 'pkg/authmode/keyset/**'
+    - '**/*_test.go'

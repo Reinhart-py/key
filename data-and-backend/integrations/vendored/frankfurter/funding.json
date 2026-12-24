@@ -1,0 +1,96 @@
+{
+  "$schema": "https://fundingjson.org/schema/v1.1.1.json",
+  "version": "v1.1.1",
+  "entity": {
+    "type": "organisation",
+    "role": "steward",
+    "name": "Line of Flight B.V.",
+    "email": "funding@lineofflig.ht",
+    "description": "Line of Flight is a small software company in Amsterdam. It hosts and funds Frankfurter, an open-source exchange rate API written and maintained by Hakan Ensari. The public API is free and needs no key.",
+    "webpageUrl": {
+      "url": "https://lineofflig.ht",
+      "wellKnown": "https://lineofflig.ht/.well-known/funding-manifest-urls"
+    }
+  },
+  "projects": [
+    {
+      "guid": "frankfurter",
+      "name": "Frankfurter",
+      "description": "Frankfurter is a free, open-source API for exchange rates. It collects reference rates directly from more than 130 central banks and other official sources, keeps their history back to 1948, and shows which source stands behind every figure. Anyone can use the public API without a key or run their own copy with Docker. It serves about 1.4 billion requests a month and is the example API in many tutorials for developers and AI agents.",
+      "webpageUrl": {
+        "url": "https://frankfurter.dev",
+        "wellKnown": "https://frankfurter.dev/.well-known/funding-manifest-urls"
+      },
+      "repositoryUrl": {
+        "url": "https://github.com/lineofflight/frankfurter"
+      },
+      "licenses": [
+        "spdx:MIT"
+      ],
+      "tags": [
+        "exchange-rates",
+        "currency",
+        "open-data",
+        "api",
+        "finance",
+        "central-banks",
+        "self-hosted",
+        "mcp",
+        "ruby"
+      ]
+    }
+  ],
+  "funding": {
+    "channels": [
+      {
+        "guid": "bank",
+        "type": "bank",
+        "description": "Bank transfer to Line of Flight B.V. Account details on request."
+      },
+      {
+        "guid": "github-sponsors",
+        "type": "payment-provider",
+        "address": "https://github.com/sponsors/lineofflight",
+        "description": "Monthly or one-time sponsorship through GitHub Sponsors."
+      }
+    ],
+    "plans": [
+      {
+        "guid": "upkeep",
+        "status": "active",
+        "name": "A year of upkeep",
+        "description": "Keeps the public API free and running: hosting, fixing source adapters when a central bank changes its site, adding new official sources, and backfilling history.",
+        "amount": 25000,
+        "currency": "USD",
+        "frequency": "yearly",
+        "channels": [
+          "bank"
+        ]
+      },
+      {
+        "guid": "support",
+        "status": "active",
+        "name": "Frankfurter Support",
+        "description": "Answers by email about the API and self-hosting within two business days, notice of breaking changes and provider removals, and a signed letter confirming commercial use. No uptime guarantee. See https://frankfurter.dev/support/.",
+        "amount": 1200,
+        "currency": "EUR",
+        "frequency": "yearly",
+        "channels": [
+          "bank"
+        ]
+      },
+      {
+        "guid": "sponsorship",
+        "status": "active",
+        "name": "Sponsorship",
+        "description": "Any amount, monthly or one-time, through GitHub Sponsors.",
+        "amount": 0,
+        "currency": "USD",
+        "frequency": "monthly",
+        "channels": [
+          "github-sponsors"
+        ]
+      }
+    ]
+  }
+}

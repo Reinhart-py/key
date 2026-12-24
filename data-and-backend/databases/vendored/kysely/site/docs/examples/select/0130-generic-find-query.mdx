@@ -1,0 +1,42 @@
+---
+title: 'Generic find query'
+---
+
+# Generic find query
+
+A generic type-safe helper function for finding a row by a column value:
+
+```ts twoslash playground
+import { SelectType } from 'kysely'
+import { Database } from 'type-editor'
+
+async function getRowByColumn<
+  T extends keyof Database,
+  C extends keyof Database[T] & string,
+  V extends SelectType<Database[T][C]>,
+>(t: T, c: C, v: V) {
+  // We need to use the dynamic module since the table name
+  // is not known at compile time.
+  const { table, ref } = db.dynamic
+
+  return await db
+    .selectFrom(table(t).as('t'))
+    .selectAll()
+    .where(ref(c), '=', v)
+    .orderBy('t.id')
+    .executeTakeFirstOrThrow()
+}
+
+const person = await getRowByColumn('person', 'first_name', 'Arnold')
+```
+
+:::info[More examples]
+The API documentation is packed with examples. The API docs are hosted [here](https://kysely-org.github.io/kysely-apidoc/),
+but you can access the same documentation by hovering over functions/methods/classes in your IDE. The examples are always
+just one hover away!
+
+For example, check out these sections:
+ - [select method](https://kysely-org.github.io/kysely-apidoc/interfaces/SelectQueryBuilder.html#select)
+ - [selectAll method](https://kysely-org.github.io/kysely-apidoc/interfaces/SelectQueryBuilder.html#selectAll)
+ - [selectFrom method](https://kysely-org.github.io/kysely-apidoc/classes/Kysely.html#selectFrom)
+:::

@@ -48,6 +48,18 @@ ls messaging/discord/examples/discordgo-examples/examples
 | [discord-net/Discord.Net](https://github.com/discord-net/Discord.Net) | `MIT` | C# | 3.5k | An unofficial .Net wrapper for the Discord API (https://discord.com/) |
 | [bwmarrin/discordgo](https://github.com/bwmarrin/discordgo) | `BSD-3-Clause` | Go | 6.0k | **Vendored** at [`examples/discordgo-examples/`](./examples/discordgo-examples/) - (Golang) Go bindings for Discord |
 | [jacc/awesome-discord](https://github.com/jacc/awesome-discord) | `CC-BY-NC-4.0` | - | 543 | 🕹 A curated list of awesome things on Discord. |
+<!-- collection:start -->
+## Collected Resources
+
+1 resources from the source collection, 1 with code in this repo. Licences were read from each repo's licence file, not from its description.
+
+### Google, Microsoft, and developer platforms
+
+| Project | What it provides | Checked licence | Stars | Local copy | Status |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| [discordjs/discord.js](https://github.com/discordjs/discord.js) | Discord bot and API client with gateway events, slash commands, and voice support. | `Apache-2.0` | 26.9k | [`vendored/discord.js`](vendored/discord.js/) | **In this repo** |
+<!-- collection:end -->
+
 
 ---
 [← Back to Master Index](../../README.md) · [Machine Catalog](../../CATALOG.json)

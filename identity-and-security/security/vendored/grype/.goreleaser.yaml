@@ -1,0 +1,171 @@
+version: 2
+
+release:
+  prerelease: auto
+  draft: false
+
+env:
+  # required to support multi architecture docker builds
+  - DOCKER_CLI_EXPERIMENTAL=enabled
+  - CGO_ENABLED=0
+
+builds:
+  - id: linux-build
+    dir: ./cmd/grype
+    binary: grype
+    tags: [containers_image_openpgp, exclude_graphdriver_btrfs]
+    goos:
+      - linux
+    goarch:
+      - amd64
+      - arm64
+      - ppc64le
+      - s390x
+    # set the modified timestamp on the output binary to the git timestamp to ensure a reproducible build
+    mod_timestamp: &build-timestamp '{{ .CommitTimestamp }}'
+    ldflags: &build-ldflags |
+      -w
+      -s
+      -extldflags '-static'
+      -X main.version={{.Version}}
+      -X main.gitCommit={{.Commit}}
+      -X main.buildDate={{.Date}}
+      -X main.gitDescription={{.Summary}}
+
+  - id: darwin-build
+    dir: ./cmd/grype
+    binary: grype
+    goos:
+      - darwin
+    goarch:
+      - amd64
+      - arm64
+    mod_timestamp: *build-timestamp
+    ldflags: *build-ldflags
+    hooks:
+      post:
+        - cmd: .tool/quill sign-and-notarize "{{ .Path }}" --dry-run={{ .IsSnapshot }} --ad-hoc={{ .IsSnapshot }} -vv
+          env:
+            - QUILL_LOG_FILE=/tmp/quill-{{ .Target }}.log
+
+  - id: windows-build
+    dir: ./cmd/grype
+    binary: grype
+    goos:
+      - windows
+    goarch:
+      - amd64
+    mod_timestamp: *build-timestamp
+    ldflags: *build-ldflags
+
+archives:
+  - id: linux-archives
+    ids:
+      - linux-build
+
+  - id: darwin-archives
+    ids:
+      - darwin-build
+
+  - id: windows-archives
+    formats: [zip]
+    ids:
+      - windows-build
+
+nfpms:
+  - license: "Apache 2.0"
+    maintainer: "Anchore, Inc"
+    homepage: &website "https://github.com/anchore/grype"
+    description: &description "A vulnerability scanner for container images and filesystems"
+    formats:
+      - rpm
+      - deb
+
+homebrew_casks:
+  - repository:
+      owner: anchore
+      name: homebrew-grype
+      token: "{{.Env.GITHUB_BREW_TOKEN}}"
+    ids:
+      - darwin-archives
+      - linux-archives
+    homepage: *website
+    description: *description
+    license: "Apache License 2.0"
+    conflicts:
+      # claim that the previous grype formula (in the root of homebrew-grype) conflicts with the new cask
+      # see https://goreleaser.com/deprecations/#brews for more information
+      - formula: grype
+
+dockers_v2:
+  # production images (scratch base, root)
+  - id: production
+    dockerfile: Dockerfile
+    # only COPY the linux binaries into the image
+    ids: &docker-ids
+      - linux-build
+    images: &docker-images
+      - anchore/grype
+      - ghcr.io/anchore/grype
+    platforms: &docker-platforms
+      - linux/amd64
+      - linux/arm64
+      - linux/ppc64le
+      - linux/s390x
+    labels: &docker-labels
+      "org.opencontainers.image.created": "{{.Date}}"
+      "org.opencontainers.image.title": "grype"
+      "org.opencontainers.image.description": *description
+      "org.opencontainers.image.source": "{{.GitURL}}"
+      "org.opencontainers.image.revision": "{{.FullCommit}}"
+      "org.opencontainers.image.vendor": "Anchore, Inc."
+      "org.opencontainers.image.version": "{{.Version}}"
+      "org.opencontainers.image.licenses": "Apache-2.0"
+      "io.artifacthub.package.readme-url": "https://raw.githubusercontent.com/anchore/grype/main/README.md"
+      "io.artifacthub.package.logo-url": "https://user-images.githubusercontent.com/5199289/136855393-d0a9eef9-ccf1-4e2b-9d7c-7aad16a567e5.png"
+      "io.artifacthub.package.license": "Apache-2.0"
+    tags:
+      - latest
+      - "{{.Tag}}"
+    # disable provenance attestations to keep the manifest free of unknown/unknown entries
+    flags: &docker-flags
+      - "--provenance=false"
+    # keep image build parity with the legacy dockers config, which did not attach SBOM attestations
+    sbom: &docker-sbom "false"
+
+  # nonroot images
+  - id: nonroot
+    dockerfile: Dockerfile.nonroot
+    ids: *docker-ids
+    images: *docker-images
+    platforms: *docker-platforms
+    labels: *docker-labels
+    tags:
+      - nonroot
+      - "{{.Tag}}-nonroot"
+    flags: *docker-flags
+    sbom: *docker-sbom
+
+  # debug images (nonroot)
+  - id: debug
+    dockerfile: Dockerfile.debug
+    ids: *docker-ids
+    images: *docker-images
+    platforms: *docker-platforms
+    labels: *docker-labels
+    tags:
+      - debug
+      - "{{.Tag}}-debug"
+    flags: *docker-flags
+    sbom: *docker-sbom
+
+# the signature, certificate, and transparency log proof all land in a single sigstore bundle.
+signs:
+  - cmd: .tool/cosign
+    signature: "${artifact}.sigstore.json"
+    args:
+      - "sign-blob"
+      - "--bundle=${signature}"
+      - "${artifact}"
+      - "--yes"
+    artifacts: checksum

@@ -1,0 +1,460 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "openmeter.componentName" (list . "api") }}
+  labels:
+    {{- include "openmeter.componentLabels" (list . "api") | nindent 4 }}
+spec:
+  replicas: {{ .Values.api.replicaCount }}
+  selector:
+    matchLabels:
+    {{- include "openmeter.componentSelectorLabels" (list . "api") | nindent 6 }}
+  template:
+    metadata:
+      annotations:
+        {{- with .Values.podAnnotations }}
+          {{- toYaml . | nindent 8 }}
+        {{- end }}
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+      labels:
+        {{- include "openmeter.componentLabels" (list . "api") | nindent 8 }}
+        {{- with .Values.podLabels }}
+          {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "openmeter.serviceAccountName" . }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      {{- include "openmeter.initContainers" . | nindent 6 }}
+      containers:
+        - name: {{ .Chart.Name }}
+          securityContext:
+            {{- include "openmeter.securityContext" . | nindent 12 }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["openmeter"]
+          args: ["--address", "0.0.0.0:8080", "--telemetry-address", "0.0.0.0:10000", "--config", "/etc/openmeter/config.yaml"]
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+            - name: telemetry-http
+              containerPort: 10000
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /healthz/live
+              port: telemetry-http
+          readinessProbe:
+            httpGet:
+              path: /healthz/ready
+              port: telemetry-http
+          resources:
+            {{- toYaml (.Values.api.resources | default .Values.resources) | nindent 12 }}
+          volumeMounts:
+            - name: config
+              mountPath: /etc/openmeter
+            {{- include "openmeter.caBundleMount" . | nindent 12 }}
+      volumes:
+        - name: config
+          configMap:
+            name: {{ include "openmeter.fullname" . }}
+        {{- include "openmeter.caVolumes" . | nindent 8 }}
+      {{- with (.Values.api.nodeSelector | default .Values.nodeSelector) }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with (.Values.api.affinity | default .Values.affinity) }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with (.Values.api.tolerations | default .Values.tolerations) }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "openmeter.componentName" (list . "balance-worker") }}
+  labels:
+    {{- include "openmeter.componentLabels" (list . "balance-worker") | nindent 4 }}
+spec:
+  replicas: {{ .Values.balanceWorker.replicaCount }}
+  selector:
+    matchLabels:
+    {{- include "openmeter.componentSelectorLabels" (list . "balance-worker") | nindent 6 }}
+  template:
+    metadata:
+      annotations:
+        {{- with .Values.podAnnotations }}
+          {{- toYaml . | nindent 8 }}
+        {{- end }}
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+      labels:
+        {{- include "openmeter.componentLabels" (list . "balance-worker") | nindent 8 }}
+        {{- with .Values.podLabels }}
+          {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "openmeter.serviceAccountName" . }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      {{- include "openmeter.initContainers" . | nindent 6 }}
+      containers:
+        - name: {{ .Chart.Name }}
+          securityContext:
+            {{- include "openmeter.securityContext" . | nindent 12 }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["openmeter-balance-worker"]
+          args: ["--telemetry-address", "0.0.0.0:10000", "--config", "/etc/openmeter/config.yaml"]
+          ports:
+            - name: telemetry-http
+              containerPort: 10000
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /healthz/live
+              port: telemetry-http
+          readinessProbe:
+            httpGet:
+              path: /healthz/ready
+              port: telemetry-http
+          resources:
+            {{- toYaml (.Values.balanceWorker.resources | default .Values.resources) | nindent 12 }}
+          volumeMounts:
+            - name: config
+              mountPath: /etc/openmeter
+            {{- include "openmeter.caBundleMount" . | nindent 12 }}
+      volumes:
+        - name: config
+          configMap:
+            name: {{ include "openmeter.fullname" . }}
+        {{- include "openmeter.caVolumes" . | nindent 8 }}
+      {{- with (.Values.balanceWorker.nodeSelector | default .Values.nodeSelector) }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with (.Values.balanceWorker.affinity | default .Values.affinity) }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with (.Values.balanceWorker.tolerations | default .Values.tolerations) }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+{{- if (.Values.config.rte | default dict).enabled }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "openmeter.componentName" (list . "rte") }}
+  labels:
+    {{- include "openmeter.componentLabels" (list . "rte") | nindent 4 }}
+spec:
+  replicas: {{ .Values.rte.replicaCount }}
+  selector:
+    matchLabels:
+    {{- include "openmeter.componentSelectorLabels" (list . "rte") | nindent 6 }}
+  template:
+    metadata:
+      annotations:
+        {{- with .Values.podAnnotations }}
+          {{- toYaml . | nindent 8 }}
+        {{- end }}
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+      labels:
+        {{- include "openmeter.componentLabels" (list . "rte") | nindent 8 }}
+        {{- with .Values.podLabels }}
+          {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "openmeter.serviceAccountName" . }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      {{- include "openmeter.initContainers" . | nindent 6 }}
+      containers:
+        - name: {{ .Chart.Name }}
+          securityContext:
+            {{- include "openmeter.securityContext" . | nindent 12 }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["openmeter-rte"]
+          args: ["--telemetry-address", "0.0.0.0:10000", "--config", "/etc/openmeter/config.yaml"]
+          ports:
+            - name: telemetry-http
+              containerPort: 10000
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /healthz/live
+              port: telemetry-http
+          readinessProbe:
+            httpGet:
+              path: /healthz/ready
+              port: telemetry-http
+          resources:
+            {{- toYaml (.Values.rte.resources | default .Values.resources) | nindent 12 }}
+          volumeMounts:
+            - name: config
+              mountPath: /etc/openmeter
+            {{- include "openmeter.caBundleMount" . | nindent 12 }}
+      volumes:
+        - name: config
+          configMap:
+            name: {{ include "openmeter.fullname" . }}
+        {{- include "openmeter.caVolumes" . | nindent 8 }}
+      {{- with (.Values.rte.nodeSelector | default .Values.nodeSelector) }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with (.Values.rte.affinity | default .Values.affinity) }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with (.Values.rte.tolerations | default .Values.tolerations) }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+{{- end }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "openmeter.componentName" (list . "notification-service") }}
+  labels:
+    {{- include "openmeter.componentLabels" (list . "notification-service") | nindent 4 }}
+spec:
+  replicas: {{ .Values.notificationService.replicaCount }}
+  selector:
+    matchLabels:
+    {{- include "openmeter.componentSelectorLabels" (list . "notification-service") | nindent 6 }}
+  template:
+    metadata:
+      annotations:
+        {{- with .Values.podAnnotations }}
+          {{- toYaml . | nindent 8 }}
+        {{- end }}
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+      labels:
+        {{- include "openmeter.componentLabels" (list . "notification-service") | nindent 8 }}
+        {{- with .Values.podLabels }}
+          {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "openmeter.serviceAccountName" . }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      {{- include "openmeter.initContainers" . | nindent 6 }}
+      containers:
+        - name: {{ .Chart.Name }}
+          securityContext:
+            {{- include "openmeter.securityContext" . | nindent 12 }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["openmeter-notification-service"]
+          args: ["--telemetry-address", "0.0.0.0:10000", "--config", "/etc/openmeter/config.yaml"]
+          ports:
+            - name: telemetry-http
+              containerPort: 10000
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /healthz/live
+              port: telemetry-http
+          readinessProbe:
+            httpGet:
+              path: /healthz/ready
+              port: telemetry-http
+          resources:
+            {{- toYaml (.Values.notificationService.resources | default .Values.resources) | nindent 12 }}
+          volumeMounts:
+            - name: config
+              mountPath: /etc/openmeter
+            {{- include "openmeter.caBundleMount" . | nindent 12 }}
+      volumes:
+        - name: config
+          configMap:
+            name: {{ include "openmeter.fullname" . }}
+        {{- include "openmeter.caVolumes" . | nindent 8 }}
+      {{- with (.Values.notificationService.nodeSelector | default .Values.nodeSelector) }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with (.Values.notificationService.affinity | default .Values.affinity) }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with (.Values.notificationService.tolerations | default .Values.tolerations) }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "openmeter.componentName" (list . "sink-worker") }}
+  labels:
+    {{- include "openmeter.componentLabels" (list . "sink-worker") | nindent 4 }}
+spec:
+  replicas: {{ .Values.sinkWorker.replicaCount }}
+  selector:
+    matchLabels:
+    {{- include "openmeter.componentSelectorLabels" (list . "sink-worker") | nindent 6 }}
+  template:
+    metadata:
+      annotations:
+        {{- with .Values.podAnnotations }}
+          {{- toYaml . | nindent 8 }}
+        {{- end }}
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+      labels:
+        {{- include "openmeter.componentLabels" (list . "sink-worker") | nindent 8 }}
+        {{- with .Values.podLabels }}
+          {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "openmeter.serviceAccountName" . }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      {{- include "openmeter.initContainers" . | nindent 6 }}
+      containers:
+        - name: {{ .Chart.Name }}
+          securityContext:
+            {{- include "openmeter.securityContext" . | nindent 12 }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["openmeter-sink-worker"]
+          args: ["--telemetry-address", "0.0.0.0:10000", "--config", "/etc/openmeter/config.yaml"]
+          ports:
+            - name: telemetry-http
+              containerPort: 10000
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /healthz/live
+              port: telemetry-http
+          readinessProbe:
+            httpGet:
+              path: /healthz/ready
+              port: telemetry-http
+          resources:
+            {{- toYaml (.Values.sinkWorker.resources | default .Values.resources) | nindent 12 }}
+          volumeMounts:
+            - name: config
+              mountPath: /etc/openmeter
+            {{- include "openmeter.caBundleMount" . | nindent 12 }}
+      volumes:
+        - name: config
+          configMap:
+            name: {{ include "openmeter.fullname" . }}
+        {{- include "openmeter.caVolumes" . | nindent 8 }}
+      {{- with (.Values.sinkWorker.nodeSelector | default .Values.nodeSelector) }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with (.Values.sinkWorker.affinity | default .Values.affinity) }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with (.Values.sinkWorker.tolerations | default .Values.tolerations) }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "openmeter.componentName" (list . "billing-worker") }}
+  labels:
+    {{- include "openmeter.componentLabels" (list . "billing-worker") | nindent 4 }}
+spec:
+  replicas: {{ .Values.billingWorker.replicaCount }}
+  selector:
+    matchLabels:
+    {{- include "openmeter.componentSelectorLabels" (list . "billing-worker") | nindent 6 }}
+  template:
+    metadata:
+      annotations:
+        {{- with .Values.podAnnotations }}
+          {{- toYaml . | nindent 8 }}
+        {{- end }}
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+      labels:
+        {{- include "openmeter.componentLabels" (list . "billing-worker") | nindent 8 }}
+        {{- with .Values.podLabels }}
+          {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "openmeter.serviceAccountName" . }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      {{- include "openmeter.initContainers" . | nindent 6 }}
+      containers:
+        - name: {{ .Chart.Name }}
+          securityContext:
+            {{- include "openmeter.securityContext" . | nindent 12 }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["openmeter-billing-worker"]
+          args: ["--telemetry-address", "0.0.0.0:10000", "--config", "/etc/openmeter/config.yaml"]
+          ports:
+            - name: telemetry-http
+              containerPort: 10000
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /healthz/live
+              port: telemetry-http
+          readinessProbe:
+            httpGet:
+              path: /healthz/ready
+              port: telemetry-http
+          resources:
+            {{- toYaml (.Values.billingWorker.resources | default .Values.resources) | nindent 12 }}
+          volumeMounts:
+            - name: config
+              mountPath: /etc/openmeter
+            {{- include "openmeter.caBundleMount" . | nindent 12 }}
+      volumes:
+        - name: config
+          configMap:
+            name: {{ include "openmeter.fullname" . }}
+        {{- include "openmeter.caVolumes" . | nindent 8 }}
+      {{- with (.Values.billingWorker.nodeSelector | default .Values.nodeSelector) }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with (.Values.billingWorker.affinity | default .Values.affinity) }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with (.Values.billingWorker.tolerations | default .Values.tolerations) }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

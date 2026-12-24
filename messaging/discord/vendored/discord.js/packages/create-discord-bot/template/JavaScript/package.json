@@ -1,0 +1,26 @@
+{
+	"$schema": "https://json.schemastore.org/package.json",
+	"name": "@discordjs/template-javascript",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"lint": "oxfmt --check && oxlint src",
+		"format": "oxfmt && oxlint src --fix --fix-suggestions",
+		"start": "node --env-file=.env src/index.js",
+		"deploy": "node --env-file=.env src/util/deploy.js"
+	},
+	"dependencies": {
+		"@discordjs/core": "^2.6.0",
+		"discord.js": "^14.28.1"
+	},
+	"devDependencies": {
+		"eslint-config-neon": "^0.5.4",
+		"oxfmt": "^0.78.0",
+		"oxlint": "^1.93.0",
+		"zod": "^4.5.4"
+	},
+	"engines": {
+		"node": ">=24.17.0"
+	}
+}

@@ -1,0 +1,35 @@
+{
+  "name": "stripe",
+  "displayName": "Stripe",
+  "version": "0.3.7",
+  "description": "Accept payments and manage your business with Stripe. Build and debug integrations with help from the Docs. Set up hosting, domains, and databases. Incorporate your company with Stripe Atlas.",
+  "author": {
+    "name": "Stripe",
+    "url": "https://stripe.com"
+  },
+  "repository": "https://github.com/stripe/ai",
+  "homepage": "https://docs.stripe.com",
+  "license": "MIT",
+  "keywords": [
+    "stripe",
+    "payments",
+    "subscriptions",
+    "webhooks",
+    "api",
+    "security"
+  ],
+  "skills": [
+    "./skills/connect-recommend/SKILL.md",
+    "./skills/connect-required-verification-information/SKILL.md",
+    "./skills/metronome/SKILL.md",
+    "./skills/stripe-apps/SKILL.md",
+    "./skills/stripe-best-practices/SKILL.md",
+    "./skills/stripe-bfcm-dashboard/SKILL.md",
+    "./skills/stripe-directory/SKILL.md",
+    "./skills/stripe-docs/SKILL.md",
+    "./skills/stripe-implementation-planner/SKILL.md",
+    "./skills/stripe-pay/SKILL.md",
+    "./skills/stripe-projects/SKILL.md"
+  ],
+  "mcpServers": "./.mcp.json"
+}

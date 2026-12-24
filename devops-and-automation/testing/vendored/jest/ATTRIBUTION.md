@@ -1,0 +1,10 @@
+# Attribution & License Notice
+
+- **Source Repository**: [jestjs/jest](https://github.com/jestjs/jest)
+- **Upstream URL**: https://github.com/jestjs/jest
+- **Pinned Commit**: `5df842d1f1809d0ad7fdd00b47c659c4b328dff3`
+- **License**: `MIT`
+- **Fetched On**: 2026-12-25
+- **Included**: 100 unmodified files (11 example group(s), 10 core source folder(s)). This is a selection, not the full project: get everything at the pinned commit above.
+
+All files in this directory come from the upstream repository above and remain subject to its original license (preserved here).

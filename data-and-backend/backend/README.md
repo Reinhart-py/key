@@ -51,6 +51,25 @@ uvicorn main:app --app-dir data-and-backend/backend/examples/fastapi-starter --r
 | [laravel/laravel](https://github.com/laravel/laravel) | `Unlicensed / Check Upstream` | Blade | 85.6k | Laravel is a web application framework with expressive, elegant syntax. We’ve already laid the foundat... |
 | [spring-projects/spring-boot](https://github.com/spring-projects/spring-boot) | `Apache-2.0` | Java | 82.0k | Spring Boot helps you to create Spring-powered, production-grade applications and services with absolu... |
 | [honojs/hono](https://github.com/honojs/hono) | `MIT` | TypeScript | 33.5k | **Vendored** at [`examples/hono-examples/`](./examples/hono-examples/) - Web framework built on Web Standards |
+<!-- collection:start -->
+## Collected Resources
+
+8 resources from the source collection, 7 with code in this repo. Licences were read from each repo's licence file, not from its description.
+
+### Backend frameworks and runtimes
+
+| Project | What it provides | Checked licence | Stars | Local copy | Status |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| [nestjs/nest](https://github.com/nestjs/nest) | TypeScript, Node.js. Dependency injection, modules, guards, interceptors, REST, GraphQL, WebSockets, and microservice transports. | `MIT` | 77.4k | [`vendored/nest`](vendored/nest/) | **In this repo** |
+| [fastify/fastify](https://github.com/fastify/fastify) | Node.js. Schema-based validation, plugin encapsulation, hooks, logging, HTTP/2, and TypeScript support. | `MIT` | 37.6k | [`vendored/fastify`](vendored/fastify/) | **In this repo** |
+| [honojs/hono](https://github.com/honojs/hono) | TypeScript, multi-runtime: Cloudflare Workers, Bun, Deno, and Node.js. Routers, middleware, validation, and typed RPC client. | `MIT` | 33.6k | [`examples/hono-examples`](examples/hono-examples/) | **In this repo** |
+| [fastapi/fastapi](https://github.com/fastapi/fastapi) | Python async framework. Pydantic validation, dependency injection, OpenAPI generation, WebSockets, and background tasks. | `MIT` | 105.6k | [`vendored/fastapi`](vendored/fastapi/) | **In this repo** |
+| [django/django](https://github.com/django/django) | Python. ORM, migrations, authentication, admin, forms, security middleware, and a mature ecosystem including DRF. | `BSD-3-Clause` | 90.2k | [`vendored/django`](vendored/django/) | **In this repo** |
+| [laravel/laravel](https://github.com/laravel/laravel) | PHP. Eloquent ORM, queues, events, broadcasting, scheduler, validation, Sanctum, and Blade. | `No licence file` | 85.6k | - | Link only (licence) |
+| [gofiber/fiber](https://github.com/gofiber/fiber) | Go. Express-inspired routing, middleware, WebSockets, templates, and low memory usage. | `MIT` | 41.2k | [`vendored/fiber`](vendored/fiber/) | **In this repo** |
+| [oven-sh/bun](https://github.com/oven-sh/bun) | JavaScript runtime, package manager, bundler, test runner, HTTP server, and SQLite client. | `MIT` | 97.5k | [`vendored/bun`](vendored/bun/) | **In this repo** |
+<!-- collection:end -->
+
 
 ---
 [← Back to Master Index](../../README.md) · [Machine Catalog](../../CATALOG.json)

@@ -1,0 +1,56 @@
+{
+  "pluginsConfig": {
+    "@nx/js": {
+      "analyzeSourceFiles": false
+    }
+  },
+  "extends": "nx/presets/npm.json",
+  "namedInputs": {
+    "testExtras": []
+  },
+  "targetDefaults": {
+    "build": {
+      "dependsOn": ["^build"],
+      "cache": true,
+      "//": "outputs = nx's defaults (dist/build/public) plus lib/, which tsdown emits; without it a cache hit reports success without restoring lib/ to disk",
+      "outputs": ["{projectRoot}/lib", "{projectRoot}/dist", "{projectRoot}/build", "{projectRoot}/public"],
+      "//inputs": "the shared tsdown config and the tsconfig.base.json that every package's tsconfig.lib.json extends live outside project roots; without it a warm cache serves stale output when it changes",
+      "inputs": ["default", "^default", "{workspaceRoot}/tsdown.base.mts", "{workspaceRoot}/tsconfig.base.json"]
+    },
+    "test": {
+      "cache": true,
+      "//test": "the shared vitest base/setup live outside project roots; without these inputs a warm cache serves stale results when they change. testExtras is empty here; a project whose tests read files outside its root names them in its own namedInputs (see packages/core/project.json)",
+      "inputs": ["default", "^default", "{workspaceRoot}/testing/*", "{workspaceRoot}/vitest.config.mts", "testExtras"]
+    },
+    "test:update": {
+      "cache": true,
+      "inputs": ["default", "^default", "{workspaceRoot}/testing/*", "{workspaceRoot}/vitest.config.mts", "testExtras"]
+    },
+    "test:watch": {
+      "cache": true
+    },
+    "publish-to-npm": {
+      "cache": true
+    },
+    "test-coverage": {
+      "cache": true,
+      "inputs": ["default", "^default", "{workspaceRoot}/testing/*", "{workspaceRoot}/vitest.config.mts", "testExtras"]
+    },
+    "publish-to-gh-pages": {
+      "cache": true
+    }
+  },
+  "useInferencePlugins": false,
+  "defaultBase": "main",
+  "useLegacyCache": true,
+  "release": {
+    "projects": ["*"],
+    "version": {
+      "generatorOptions": {
+        "updateDependents": "always"
+      }
+    }
+  },
+  "analytics": true,
+  "neverConnectToCloud": true
+}

@@ -1,0 +1,68 @@
+{
+  "version": "0.2",
+  "gitignoreRoot": ".",
+  "useGitignore": true,
+  "dictionaries": [
+    "css",
+    "html",
+    "fonts",
+    "typescript",
+    "softwareTerms",
+    "companies",
+    "lorem-ipsum",
+    "project-words"
+  ],
+  "dictionaryDefinitions": [
+    {
+      "name": "project-words",
+      "path": "./project-words.txt",
+      "noSuggest": true
+    }
+  ],
+  "ignorePaths": [
+    ".claude",
+    ".codex",
+    // pnpm briefly writes it during parallel CI lint steps: CSpell can fail to read it
+    // See https://github.com/meta/docusaurus/pull/13230
+    "_tmp_*",
+    "**/dist/**",
+    "**/lib/**",
+    "**/build/**",
+    "**/.docusaurus/**",
+    "**/__fixtures__/**",
+    "CHANGELOG.md",
+    "CHANGELOG-v*.md",
+    "patches",
+    "packages/docusaurus-theme-translations/locales",
+    "packages/docusaurus-plugin-ideal-image/src/theme/IdealImageLegacy",
+    "package.json",
+    "pnpm-lock.yaml",
+    "pnpm-workspace.yaml",
+    "yarn.lock",
+    "project-words.txt",
+    "__snapshots__",
+    "admin/docsearch/evals/questions.ts",
+    "admin/docsearch/evals/report.md",
+    "admin/scripts",
+    "admin/template-dependency-trees",
+    "website/src/data/users.tsx",
+    "website/src/data/tweets.tsx",
+    "website/community/2-resources.mdx",
+    "website/docusaurus.config.localized.json",
+    "website/_dogfooding/_pages tests/diagrams.mdx",
+    "*.xyz",
+    "*.docx",
+    "*.xsl",
+    "*.xslt",
+    "*.gitignore",
+    "versioned_docs",
+    "*.min.*"
+  ],
+  "overrides": [
+    {
+      "filename": "admin/docsearch/evals/**",
+      "words": ["evals", "dans", "vous", "você"]
+    }
+  ],
+  "ignoreRegExpList": ["Email", "Urls", "#[\\w-]*", "\\u\\{[0-9A-F]{4}\\}"]
+}

@@ -1,0 +1,317 @@
+defmodule Realtime.Tenants.SingleBroadcast do
+  @moduledoc """
+  Handles single broadcast messages via the /api/broadcast/:topic/events/:event API.
+
+  Unlike the batch API, this API:
+  - Takes topic and event from URL path
+  - Sends single message (no batching)
+
+  This module supports both JSON and binary payloads via Content-Type header:
+  - application/json
+  - application/octet-stream
+  """
+  use Ecto.Schema
+  import Ecto.Changeset
+
+  alias Realtime.Api.JsonPayload
+  alias Realtime.Api.Tenant
+  alias Realtime.FeatureFlags
+  alias Realtime.GenCounter
+  alias Realtime.Messages
+  alias Realtime.RateCounter
+  alias Realtime.Tenants
+  alias Realtime.Tenants.Authorization
+  alias Realtime.Tenants.Authorization.Policies
+  alias Realtime.Tenants.Authorization.Policies.BroadcastPolicies
+  alias Realtime.Tenants.Connect
+
+  alias RealtimeWeb.Socket.UserBroadcast
+  alias RealtimeWeb.TenantBroadcaster
+
+  # The errors of the tenant database connection that the authorization returns as they are
+  @connection_errors [
+    :missing_partition,
+    :increase_connection_pool,
+    :tenant_database_unavailable,
+    :initializing,
+    :tenant_database_connection_initializing,
+    :tenant_db_too_many_connections,
+    :connect_rate_limit_reached
+  ]
+
+  @primary_key false
+  embedded_schema do
+    field :topic, :string
+    field :event, :string
+    # any JSON value for JSON, binary for binary
+    field :payload, :any, virtual: true
+    field :private, :boolean, default: false
+    # "json" or "binary"
+    field :content_type, :string
+  end
+
+  @type content_type :: :json | :binary
+
+  @doc """
+  Broadcasts a single message to the specified topic.
+
+  Returns `:ok`, or the error as `RealtimeWeb.ErrorCatalog.lookup/1` takes it. It does not log the error.
+
+  ## Parameters
+  - `auth_params` - `%Realtime.Tenants.Authorization{}` struct
+  - `tenant` - Tenant struct
+  - `topic` - Channel topic from URL (e.g., "room:123")
+  - `event` - Event name from URL (e.g., "message")
+  - `payload` - Message payload (any decoded JSON value for JSON, binary for binary)
+  - `content_type` - :json or :binary
+  - `opts`
+    - `:private` - Whether this is a private broadcast (requires authorization). Defaults to `false`
+    - `:persist` - What the sender asked for, parsed by `Realtime.Messages.parse_persist/1`.
+                   Requires `:private` and defaults to `nil` (disabled).
+  """
+  @spec broadcast(
+          Authorization.t(),
+          Tenant.t(),
+          String.t(),
+          String.t(),
+          JsonPayload.t() | binary(),
+          content_type(),
+          keyword()
+        ) :: :ok | {:error, term()} | {:error, atom(), term()}
+  def broadcast(auth_params, tenant, topic, event, payload, content_type, opts \\ [])
+
+  def broadcast(_auth_params, %Tenant{suspend: true}, _topic, _event, _payload, _content_type, _opts) do
+    {:error, :tenant_suspended}
+  end
+
+  def broadcast(auth_params, %Tenant{} = tenant, topic, event, payload, content_type, opts) do
+    private = Keyword.get(opts, :private, false)
+    persist = Keyword.get(opts, :persist)
+
+    with %Ecto.Changeset{valid?: true} <-
+           validate_message(topic, event, private, payload, content_type, persist, tenant),
+         :ok <- check_private_only(tenant, private) do
+      events_per_second_rate = start_events_counter(tenant)
+
+      if private do
+        handle_private_message(
+          tenant,
+          auth_params,
+          topic,
+          event,
+          payload,
+          content_type,
+          events_per_second_rate,
+          persist
+        )
+      else
+        send_message_and_count(tenant, events_per_second_rate, topic, event, payload, content_type, _public? = true)
+        :ok
+      end
+    else
+      %Ecto.Changeset{valid?: false} = changeset -> {:error, changeset}
+      {:error, _} = error -> error
+    end
+  end
+
+  defp start_events_counter(tenant) do
+    events_per_second_rate = Tenants.events_per_second_rate(tenant)
+    RateCounter.get(events_per_second_rate)
+    events_per_second_rate
+  end
+
+  defp check_private_only(%Tenant{private_only: true}, false), do: {:error, :private_only}
+
+  defp check_private_only(_tenant, _private), do: :ok
+
+  defp validate_message(topic, event, private, payload, content_type, persist, tenant) do
+    %__MODULE__{}
+    |> cast(%{topic: topic, event: event, private: private, content_type: to_string(content_type)}, [
+      :topic,
+      :event,
+      :private,
+      :content_type
+    ])
+    |> put_change(:payload, payload)
+    |> validate_required([:topic, :event, :content_type])
+    |> validate_payload_present(content_type, payload)
+    |> validate_inclusion(:content_type, ["json", "binary"])
+    |> validate_payload_size(tenant, content_type)
+    |> validate_persist_is_private(persist)
+  end
+
+  # `:persist` is not a field on this schema, only the name the caller used. The error is reported
+  # under that name so the response points at the parameter they sent.
+  defp validate_persist_is_private(changeset, persist) do
+    if not is_nil(persist) and get_field(changeset, :private) == false do
+      add_error(changeset, :persist, "can only be used on private channels")
+    else
+      changeset
+    end
+  end
+
+  defp validate_payload_present(changeset, content_type, payload) do
+    case {content_type, payload} do
+      # Binary payloads: <<>> is valid, nil is not
+      {:binary, payload} when is_binary(payload) ->
+        changeset
+
+      {:binary, nil} ->
+        add_error(changeset, :payload, "can't be blank")
+
+      # JSON payloads: any JSON value, including null, the same as realtime.send()
+      {:json, _} ->
+        changeset
+
+      _ ->
+        changeset
+    end
+  end
+
+  defp validate_payload_size(changeset, tenant, content_type) do
+    payload = get_change(changeset, :payload)
+
+    if is_nil(payload) do
+      changeset
+    else
+      case content_type do
+        :json ->
+          case Tenants.validate_payload_size(tenant, payload) do
+            :ok -> changeset
+            _ -> add_error(changeset, :payload, "Payload size exceeds tenant limit", validation: :payload_size)
+          end
+
+        :binary when is_binary(payload) ->
+          # For binary, we check the actual byte size plus overhead
+          # to match the behavior of validate_payload_size which uses erlang.external_size
+          # Binary external size is byte_size + some overhead for the term encoding
+          max_payload_size = tenant.max_payload_size_in_kb * 1000 + 500
+          payload_size = :erlang.external_size(payload)
+
+          if payload_size > max_payload_size do
+            add_error(changeset, :payload, "Payload size exceeds tenant limit", validation: :payload_size)
+          else
+            changeset
+          end
+
+        :binary ->
+          # Not a binary, will fail validation
+          changeset
+      end
+    end
+  end
+
+  defp handle_private_message(tenant, auth_params, topic, event, payload, content_type, rate_counter, persist) do
+    persist = if FeatureFlags.enabled?("broadcast_persistence", tenant.external_id), do: persist
+
+    with {:ok, db_conn} <- Connect.lookup_or_start_connection(tenant.external_id),
+         {:ok, %Policies{broadcast: %BroadcastPolicies{write: true}} = policies} <-
+           permissions_for_message(db_conn, auth_params, topic, persist) do
+      send_message_and_count(tenant, rate_counter, topic, event, payload, content_type, false)
+
+      maybe_persist(
+        policies: policies,
+        db_conn: db_conn,
+        tenant_id: tenant.external_id,
+        topic: topic,
+        event: event,
+        payload: {content_type, payload},
+        persist: persist
+      )
+
+      :ok
+    else
+      {:ok, %Policies{}} -> {:error, :unauthorized, "You do not have permissions to write to this Channel topic"}
+      {:error, reason, _} = error when reason in [:rls_policy_error, :query_canceled, :rpc_error] -> error
+      {:error, reason} = error when reason in @connection_errors -> error
+      {:error, error} -> {:error, :unable_to_set_policies, error}
+    end
+  end
+
+  # Saves the message when the policy allows it and the sender asked for it.
+  #
+  # This API has no ACK, so it only enqueues the message. Messages that are not persisted are logged by
+  # `Realtime.Messages`.
+  #
+  # ## Options
+  #
+  #   * `:policies` - the policy answer for this request
+  #   * `:db_conn` - the tenant database connection
+  #   * `:tenant_id` - the tenant the message belongs to
+  #   * `:topic` - the channel topic, used as the row's topic
+  #   * `:event` - the event name
+  #   * `:payload` - the message payload tagged with its content type
+  #   * `:persist` - what the sender asked for, or `nil` to not save the message
+  #
+  # All are required.
+  @spec maybe_persist(keyword()) :: :ok
+  defp maybe_persist(opts) do
+    persist = Keyword.fetch!(opts, :persist)
+
+    with %Policies{broadcast: %BroadcastPolicies{persist: true}} <- Keyword.fetch!(opts, :policies),
+         true <- is_map(persist) do
+      Messages.persist(
+        Keyword.fetch!(opts, :db_conn),
+        Keyword.fetch!(opts, :tenant_id),
+        Keyword.fetch!(opts, :topic),
+        Keyword.fetch!(opts, :event),
+        Keyword.fetch!(opts, :payload),
+        expires_at: Messages.expires_at(persist.ttl)
+      )
+    end
+
+    :ok
+  end
+
+  defp permissions_for_message(db_conn, auth_params, topic, persist) do
+    auth_params = %{auth_params | topic: topic}
+    extensions = if is_nil(persist), do: [:broadcast], else: [:broadcast, :persistence]
+
+    Authorization.get_write_authorizations(db_conn, auth_params, extensions)
+  end
+
+  defp send_message_and_count(tenant, events_per_second_rate, topic, event, payload, content_type, public?) do
+    tenant_topic = Tenants.tenant_topic(tenant, topic, public?)
+
+    broadcast =
+      case content_type do
+        :json ->
+          build_json_broadcast(tenant_topic, event, payload)
+
+        :binary ->
+          build_binary_broadcast(tenant_topic, event, payload)
+      end
+
+    GenCounter.add(events_per_second_rate.id)
+
+    TenantBroadcaster.pubsub_broadcast(
+      Realtime.Telemetry.tenant_metadata(tenant),
+      tenant_topic,
+      broadcast,
+      :broadcast
+    )
+  end
+
+  defp build_json_broadcast(topic, event, payload) do
+    %UserBroadcast{
+      topic: topic,
+      user_event: event,
+      # We don't use Jason.encode_to_iodata because this message will be sent through gen_rpc which will
+      # call term_to_iovec and then binary_to_term from the remote peer. All of this is more expensive on an
+      # iolist compared to a single binary. Reconstructing a single binary is cheaper than an iolist
+      user_payload: Jason.encode!(payload),
+      user_payload_encoding: :json,
+      metadata: nil
+    }
+  end
+
+  defp build_binary_broadcast(topic, event, binary) do
+    %UserBroadcast{
+      topic: topic,
+      user_event: event,
+      user_payload: binary,
+      user_payload_encoding: :binary,
+      metadata: nil
+    }
+  end
+end

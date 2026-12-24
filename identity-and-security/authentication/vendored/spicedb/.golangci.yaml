@@ -1,0 +1,145 @@
+---
+version: "2"
+run:
+  allow-parallel-runners: true
+  build-tags:
+    - "ci" # enables runtime debug assertions (swaps assert_off.go for assert_on.go); not a test category
+    - "datastore" # datastore tests that run against real databases (crdb, postgres, spanner, mysql); needs Docker
+    - "datastoreconsistency" # cross-datastore consistency tests; needs Docker
+    - "image" # tests that run against the built SpiceDB Docker image; needs the image to be built
+    - "integration" # integration tests; explicit opt-in so they don't run during unit tests
+    - "mage" # marks files as belonging to the mage build system (magefiles/)
+    - "memoryprotection" # feature flag: swaps no-op for go-rtml memory usage provider (needs -ldflags=-checklinkname=0)
+    - "steelthread" # steel thread / golden-file tests against a real SpiceDB instance
+    - "pgbouncer" # pgbouncer-specific postgres datastore tests (subset of datastore)
+    - "postgres" # postgres-specific datastore tests (subset of datastore, excludes pgbouncer)
+#    - wasm
+linters:
+  enable:
+    - "bidichk"
+    - "bodyclose"
+    - "depguard"
+    - "errcheck"
+    - "errname"
+    - "errorlint"
+    - "gocritic"
+    - "goprintffuncname"
+    - "gosec"
+    - "govet"
+    - "importas"
+    - "ineffassign"
+    - "lll"
+    - "makezero"
+    - "perfsprint"
+    - "prealloc"
+    - "predeclared"
+    - "promlinter"
+    - "revive"
+    - "rowserrcheck"
+    - "spancheck"
+    - "staticcheck"
+    - "tagalign"
+    - "testifylint"
+    - "unparam"
+    - "unconvert"
+    - "usetesting"
+    - "wastedassign"
+    - "whitespace"
+    - "unused"
+  settings:
+    lll:
+      line-length: 140
+      tab-width: 4
+    depguard:
+      rules:
+        main:
+          deny:
+            - pkg: "k8s.io/utils/strings/slices$"
+              desc: "use github.com/samber/lo"
+            - pkg: "gopkg.in/yaml.v2"
+              desc: "use go.yaml.in/yaml/v3"
+            - pkg: "gopkg.in/yaml.v3"
+              desc: "use go.yaml.in/yaml/v3"
+    staticcheck:
+      checks:
+        - "all"
+    revive:
+      rules:
+        - name: "unused-parameter"
+          disabled: true
+    rowserrcheck:
+      packages:
+        - "github.com/jackc/pgx/v5"
+  exclusions:
+    generated: "lax"
+    presets:
+      - "comments"
+      - "common-false-positives"
+      - "legacy"
+      - "std-error-handling"
+    rules:
+      # Enforce readable lines in the signal/hint pipeline without imposing
+      # a new limit on unrelated legacy code. Tests in these packages are included.
+      - linters:
+          - "lll"
+        path-except: '^(pkg/query/(signals/|planhint/|queryopt/(arrowdirection/|applybranchorder/|optimization/|pipeline[^/]*\.go$)|statistical_identity[^/]*\.go$|observer_execution[^/]*\.go$)|internal/(querysignals/|querysignalstest/|queryopttest/))'
+      - linters:
+          - "errcheck"
+        text: "tx.Rollback()"
+      - linters:
+          - "staticcheck"
+        path: "internal/services/"
+        text: "SA1019"
+      - linters:
+          - "staticcheck"
+        path: "internal/middleware/consistency/"
+        text: "SA1019"
+      - linters:
+          - "staticcheck"
+        path: "pkg/proto/core/v1/core.pb.validate.manual.go"
+        text: "ST1003"
+      - linters:
+          - "revive"
+        path: "pkg/proto/core/v1/core.pb.validate.manual.go"
+        text: "var-naming"
+      - linters:
+          - "revive"
+        text: 'receiver-naming: receiver name \S+ should be consistent with previous receiver name \S+ for invalid-type'
+      - linters:
+          - "perfsprint"
+        path: '(.+)_test\.go'
+      - linters:
+          - "unparam"
+        text: "result .* is always|result .* is never used|always receives"
+    paths:
+      - "third_party$"
+      - "builtin$"
+      - "examples$"
+formatters:
+  enable:
+    - "gci"
+    - "gofmt"
+    - "gofumpt"
+    - "goimports"
+  settings:
+    gofmt:
+      rewrite-rules:
+        - pattern: "interface{}"
+          replacement: "any"
+        - pattern: "a[b:len(a)]"
+          replacement: "a[b:]"
+    gci:
+      sections:
+        - "standard"
+        - "default"
+        - "prefix(github.com/authzed)"
+        - "localmodule"
+    goimports:
+      local-prefixes:
+        - "github.com/authzed/spicedb"
+  exclusions:
+    generated: "lax"
+    paths:
+      - "third_party$"
+      - "builtin$"
+      - "examples$"

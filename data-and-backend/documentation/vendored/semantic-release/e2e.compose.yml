@@ -1,0 +1,19 @@
+services:
+  gitbox:
+    image: semanticrelease/docker-gitbox:latest@sha256:c0c2a595740e070c4b4dbe5bcd389da21e670008958967e74cd1a9ba8bcb3afa
+    tty: true
+    stdin_open: true
+    ports:
+      - "80"
+
+  npm-registry:
+    image: verdaccio/verdaccio:6.11.3@sha256:8c9cd40d28ef134140f4f6c4cef2032ac58bd554cce56757048f81b72717c09c
+    ports:
+      - "4873"
+    volumes:
+      - ./config.yaml:/verdaccio/conf/config.yaml:ro
+
+  mockserver:
+    image: mockserver/mockserver:9.4.1@sha256:26fbb78c1b86815981867bcf202f5c9d35ab4b6aa8102e7a786f8ba21b6799f2
+    ports:
+      - "1080"

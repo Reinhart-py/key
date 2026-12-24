@@ -1,0 +1,56 @@
+# Local agent instructions (kept locally, never committed)
+/AGENTS.md
+
+# Generated folders
+/static
+/build*
+/logs
+node_modules/
+/.pnpm-store
+/localsettings*
+/test/*/output.*.xml
+.vs
+.pnpm-store
+/freppledb/common/static/doc
+
+# Unminified vue bundles, generated when the DEBUG_JS setting is enabled
+/freppledb/forecast/static/forecast/*.debug.js*
+/freppledb/input/static/input/*.debug.js*
+
+.*Zone.Identifier
+
+# Executables
+*.exe
+*.dll
+
+# Python
+*.pyc
+*.pyo
+*.pyd
+dist
+build
+venv
+
+# Log files
+*.log
+*.out
+*.stackdump
+
+# Visual Studio Code
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# Other editors
+.idea/*
+!.idea/prettier.xml
+!.idea/codeStyles/
+
+# Packaging
+*.deb
+*.tar.gz
+*.tgz
+*.egg-info
+*vue-messages.pot

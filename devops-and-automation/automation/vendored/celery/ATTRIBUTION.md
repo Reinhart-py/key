@@ -1,0 +1,11 @@
+# Attribution & License Notice
+
+- **Source Repository**: [celery/celery](https://github.com/celery/celery)
+- **Upstream URL**: https://github.com/celery/celery
+- **Pinned Commit**: `e24fb61da5c4f12feb76c4480422cbde993db64d`
+- **License**: `BSD-3-Clause`
+- **Fetched On**: 2026-12-25
+- **Included**: 98 unmodified files (15 example group(s), deployment and schema files, 3 core source folder(s)). This is a selection, not the full project: get everything at the pinned commit above.
+- **Left out**: `docs/` (other licence terms)
+
+All files in this directory come from the upstream repository above and remain subject to its original license (preserved here).

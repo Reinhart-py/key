@@ -1,0 +1,15 @@
+/dist
+/node_modules
+/tmp
+/.cache
+/visual-tests/test-results/
+/visual-tests/playwright-report/
+/playwright-report/
+
+# PHPantom wasm (downloaded via npm run build:wasm)
+src/js/phpantom/pkg-wasi/*.wasm
+functional-tests/test-results/
+
+# PHPStan stub shells (fetched via npm run build:stubs)
+src/js/phpantom/stubs/
+scripts/stubs/vendor/

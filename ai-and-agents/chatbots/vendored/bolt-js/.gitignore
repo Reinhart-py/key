@@ -1,0 +1,15 @@
+# node / npm stuff
+/node_modules
+
+# build products
+/dist
+*.tgz
+
+# coverage
+/lcov.info
+
+# macOS
+.DS_Store
+
+# WebStorm
+.idea/

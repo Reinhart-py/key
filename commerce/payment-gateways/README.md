@@ -79,6 +79,57 @@ cat commerce/payment-gateways/examples/webhook-verification.ts
 ## Official Docs & Design Resources
 
 - [PayU Developer Docs](https://docs.payu.in/)
+<!-- collection:start -->
+## Collected Resources
+
+30 resources from the source collection, 10 with code in this repo. Licences were read from each repo's licence file, not from its description.
+
+### Payment gateways and processors
+
+| Project | What it provides | Checked licence | Stars | Local copy | Status |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| [Stripe](https://stripe.com/) | Excellent REST API, official SDKs for most languages, CLI, test mode, and webhook tooling. | - | - | - | Hosted service or external site |
+| [Razorpay](https://razorpay.com/) | REST API, official Node, Python, PHP, Java, Go, and mobile SDKs. Test mode available. | - | - | - | Hosted service or external site |
+| [PayPal](https://developer.paypal.com/) | REST APIs, JavaScript SDK, server SDKs, sandbox, and webhooks. | - | - | - | Hosted service or external site |
+| [Adyen](https://www.adyen.com/) | Unified REST API, official SDKs, test environment, and strong local-method support. | - | - | - | Hosted service or external site |
+| [Paddle](https://www.paddle.com/) | REST API, SDKs, sandbox, webhooks, and merchant-of-record billing. | - | - | - | Hosted service or external site |
+| [Lemon Squeezy](https://www.lemonsqueezy.com/) | REST API, JavaScript overlay, webhooks, and test mode. | - | - | - | Hosted service or external site |
+| [Cashfree](https://www.cashfree.com/) | REST API, SDKs, sandbox, and webhook verification tools. | - | - | - | Hosted service or external site |
+| [PhonePe](https://developer.phonepe.com/) | Payment Gateway API, SDKs, sandbox, and callback verification. | - | - | - | Hosted service or external site |
+| [PayU](https://payu.in/) | REST APIs, SDKs, test environment, and hosted checkout. | - | - | - | Hosted service or external site |
+| [CCAvenue](https://www.ccavenue.com/) | API, SDKs, hosted checkout, and test account. | - | - | - | Hosted service or external site |
+| [Paystack](https://paystack.com/) | REST API, official SDKs, test mode, webhooks, and checkout components. | - | - | - | Hosted service or external site |
+| [Flutterwave](https://flutterwave.com/) | REST API, SDKs, sandbox, payment links, and webhooks. | - | - | - | Hosted service or external site |
+| [Mollie](https://www.mollie.com/) | REST API, official SDKs, test mode, and hosted checkout. | - | - | - | Hosted service or external site |
+| [Square](https://developer.squareup.com/) | REST APIs, SDKs, sandbox, webhooks, and in-person SDKs. | - | - | - | Hosted service or external site |
+| [Braintree](https://developer.paypal.com/braintree/) | REST API, client and server SDKs, sandbox, and recurring billing. | - | - | - | Hosted service or external site |
+| [Authorize.Net](https://developer.authorize.net/) | XML and REST APIs, SDKs, sandbox, and hosted payment pages. | - | - | - | Hosted service or external site |
+| [2Checkout](https://www.2checkout.com/) | REST API, hosted checkout, sandbox, and webhooks. | - | - | - | Hosted service or external site |
+| [Wise](https://wise.com/developers/) | REST API, sandbox, webhooks, and multi-currency account APIs. | - | - | - | Hosted service or external site |
+| [Airwallex](https://www.airwallex.com/) | REST API, SDKs, sandbox, and webhooks. | - | - | - | Hosted service or external site |
+| [Plaid](https://plaid.com/) | REST API, official SDKs, sandbox, and webhooks. | - | - | - | Hosted service or external site |
+
+### Payment orchestration and routing
+
+| Project | What it provides | Checked licence | Stars | Local copy | Status |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| [juspay/hyperswitch](https://github.com/juspay/hyperswitch) | Open-source payment orchestration with 100+ connectors, intelligent routing, failover, vaulting, fraud tools, payouts, and reconciliation. | `Apache-2.0` | 47.1k | [`vendored/hyperswitch`](vendored/hyperswitch/) | **In this repo** |
+| [velixio/paymux](https://github.com/velixio/paymux) | Self-hosted orchestration for Razorpay, Stripe, Cashfree, PayU, Zoho Payments, and Whop. Unified API, ledger, webhooks, GST invoices, and UPI AutoPay. | `Apache-2.0` | 7 | [`vendored/paymux`](vendored/paymux/) | **In this repo** |
+
+### Official SDKs and checkout components
+
+| Project | What it provides | Checked licence | Stars | Local copy | Status |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| [stripe/stripe-js](https://github.com/stripe/stripe-js) | Stripe.js loader for Elements, Payment Requests, and hosted checkout. | `MIT` | 760 | [`vendored/stripe-js`](vendored/stripe-js/) | **In this repo** |
+| [stripe/react-stripe-js](https://github.com/stripe/react-stripe-js) | React components and hooks for Stripe Elements and Payment Element. | `MIT` | 2.1k | [`vendored/react-stripe-js`](vendored/react-stripe-js/) | **In this repo** |
+| [razorpay/razorpay-node](https://github.com/razorpay/razorpay-node) | Official Razorpay Node.js SDK with orders, payments, refunds, subscriptions, and webhooks. | `MIT` | 245 | [`examples/razorpay-node`](examples/razorpay-node/) | **In this repo** |
+| [paypal/paypal-js](https://github.com/paypal/paypal-js) | Official PayPal JavaScript SDK loader for buttons, checkout, and subscriptions. | `Apache-2.0` | 349 | [`vendored/paypal-js`](vendored/paypal-js/) | **In this repo** |
+| [Adyen/adyen-node-api-library](https://github.com/Adyen/adyen-node-api-library) | Official Adyen Node.js library for payments, checkout, payouts, and webhooks. | `MIT` | 141 | [`vendored/adyen-node-api-library`](vendored/adyen-node-api-library/) | **In this repo** |
+| [mollie/mollie-api-node](https://github.com/mollie/mollie-api-node) | Official Mollie Node.js client for payments, customers, subscriptions, and refunds. | `BSD-3-Clause` | 297 | [`vendored/mollie-api-node`](vendored/mollie-api-node/) | **In this repo** |
+| [square/square-nodejs-sdk](https://github.com/square/square-nodejs-sdk) | Official Square SDK for payments, orders, customers, invoices, and terminals. | `MIT` | 117 | [`vendored/square-nodejs-sdk`](vendored/square-nodejs-sdk/) | **In this repo** |
+| [braintree/braintree-web](https://github.com/braintree/braintree-web) | Braintree client SDK for hosted fields, PayPal, Venmo, and card tokenization. | `MIT` | 461 | [`vendored/braintree-web`](vendored/braintree-web/) | **In this repo** |
+<!-- collection:end -->
+
 
 ---
 [← Back to Master Index](../../README.md) · [Machine Catalog](../../CATALOG.json)

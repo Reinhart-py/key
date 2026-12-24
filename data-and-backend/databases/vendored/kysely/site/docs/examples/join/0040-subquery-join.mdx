@@ -1,0 +1,34 @@
+---
+title: 'Subquery join'
+---
+
+# Subquery join
+
+You can join a subquery by providing two callbacks:
+
+```ts twoslash playground
+const result = await db.selectFrom('person')
+  .innerJoin(
+    (eb) => eb
+      .selectFrom('pet')
+      .select(['owner_id as owner', 'name'])
+      .where('name', '=', 'Doggo')
+      .as('doggos'),
+    (join) => join
+      .onRef('doggos.owner', '=', 'person.id'),
+  )
+  .selectAll('doggos')
+  .execute()
+```
+
+:::info[More examples]
+The API documentation is packed with examples. The API docs are hosted [here](https://kysely-org.github.io/kysely-apidoc/),
+but you can access the same documentation by hovering over functions/methods/classes in your IDE. The examples are always
+just one hover away!
+
+For example, check out these sections:
+ - [innerJoin method](https://kysely-org.github.io/kysely-apidoc/interfaces/SelectQueryBuilder.html#innerJoin)
+ - [leftJoin method](https://kysely-org.github.io/kysely-apidoc/interfaces/SelectQueryBuilder.html#leftJoin)
+ - [rightJoin method](https://kysely-org.github.io/kysely-apidoc/interfaces/SelectQueryBuilder.html#rightJoin)
+ - [fullJoin method](https://kysely-org.github.io/kysely-apidoc/interfaces/SelectQueryBuilder.html#fullJoin)
+:::

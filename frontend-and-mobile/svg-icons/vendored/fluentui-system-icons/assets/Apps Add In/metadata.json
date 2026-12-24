@@ -1,0 +1,22 @@
+{
+  "name": "Apps Add In",
+  "size": [
+    24,
+    20,
+    28,
+    16,
+    48,
+    32
+  ],
+  "style": [
+    "Regular",
+    "Filled"
+  ],
+  "keyword": "fluent-icon",
+  "description": "Used for plugins, apps, tools.",
+  "metaphor": [
+    "plugin",
+    "square",
+    "stack"
+  ]
+}

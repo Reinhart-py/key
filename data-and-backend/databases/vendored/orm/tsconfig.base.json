@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": ["@repo/tsconfig/base"],
+  "references": [
+    { "path": "./packages/1-framework/0-foundation/contract" },
+    { "path": "./packages/1-framework/0-foundation/utils" },
+    { "path": "./packages/1-framework/1-core/config" },
+    { "path": "./packages/1-framework/1-core/operations" },
+    { "path": "./packages/1-framework/1-core/framework-components" },
+    { "path": "./packages/1-framework/1-core/ts-render" },
+
+    { "path": "./packages/1-framework/2-authoring/contract" },
+    { "path": "./packages/1-framework/2-authoring/psl-parser" },
+
+    { "path": "./packages/1-framework/3-tooling/cli" },
+    { "path": "./packages/1-framework/3-tooling/emitter" },
+    { "path": "./packages/1-framework/3-tooling/eslint-plugin" },
+
+    { "path": "./packages/2-sql-family/1-core/contract" },
+    { "path": "./packages/2-sql-family/1-core/errors" },
+    { "path": "./packages/2-sql-family/1-core/operations" },
+    { "path": "./packages/2-sql-family/1-core/schema-ir" },
+
+    { "path": "./packages/2-sql-family/2-authoring/contract-ts" },
+
+    { "path": "./packages/2-sql-family/3-tooling/emitter" },
+
+    { "path": "./packages/2-sql-family/4-lanes/relational-core" },
+    { "path": "./packages/2-sql-family/4-lanes/sql-builder" },
+
+    { "path": "./packages/2-sql-family/5-runtime" },
+
+    { "path": "./packages/3-extensions/pgvector" },
+
+    { "path": "./packages/3-targets/0-shared/type-implementations" },
+    { "path": "./packages/3-targets/postgres/1-target" },
+    { "path": "./packages/3-targets/postgres/2-adapter" },
+    { "path": "./packages/3-targets/postgres/3-driver" },
+    { "path": "./packages/3-targets/postgres/9-facade" }
+  ]
+}

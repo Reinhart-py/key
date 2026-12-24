@@ -1,0 +1,18 @@
+import { config, prismaPostgres, service } from '@prisma/composer-prisma-cloud/control';
+import { defineConfig as orm } from '@prisma/orm-postgres/config';
+import { definePrismaConfig } from 'prisma/config';
+
+export default definePrismaConfig({
+  deploy: config('cli-telemetry', {
+    database: prismaPostgres({
+      migrate: 'pnpm run migrate',
+    }),
+    events: service({
+      dir: '.',
+      install: 'pnpm install --frozen-lockfile',
+      build: 'pnpm run bundle',
+      start: 'TRUST_FORWARDED_FOR=1 bun dist/server.js',
+    }),
+  }),
+  orm: orm({ contract: './src/prisma/contract.prisma' }),
+});

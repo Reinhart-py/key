@@ -51,6 +51,26 @@ ls business-operations/pdf-and-esignature/examples/pdfkit-examples/examples
 | [OpenSignLabs/OpenSign](https://github.com/OpenSignLabs/OpenSign) | `AGPL-3.0 / Custom EE` | JavaScript | 7.5k | 🔥 The free & Open Source DocuSign alternative |
 | [documenso/documenso](https://github.com/documenso/documenso) | `AGPL-3.0` | TypeScript | 16.2k | The Open Source DocuSign Alternative. |
 | [LibreSign/libresign](https://github.com/LibreSign/libresign) | `AGPL-3.0` | PHP | 850 | Control how your documents get signed |
+<!-- collection:start -->
+## Collected Resources
+
+4 resources from the source collection, 4 with code in this repo. Licences were read from each repo's licence file, not from its description.
+
+### Documents, meetings, tax, shipping, and identity
+
+| Project | What it provides | Checked licence | Stars | Local copy | Status |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| [Stirling-Tools/Stirling-PDF](https://github.com/Stirling-Tools/Stirling-PDF) | Self-hosted PDF processing: merge, split, convert, OCR, sign, and redact. | `MIT` | 99.7k | [`vendored/Stirling-PDF`](../../data-and-backend/integrations/vendored/Stirling-PDF/) | **In this repo** |
+
+### Documents, files and PDFs
+
+| Project | What it provides | Checked licence | Stars | Local copy | Status |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| [docling-project/docling](https://github.com/docling-project/docling) | Document parsing to structured output. | `MIT` | 72.4k | [`vendored/docling`](vendored/docling/) | **In this repo** |
+| [Unstructured-IO/unstructured](https://github.com/Unstructured-IO/unstructured) | Extraction from PDFs, Office files and HTML for AI pipelines. | `Apache-2.0` | 16.0k | [`vendored/unstructured`](vendored/unstructured/) | **In this repo** |
+| [apache/tika](https://github.com/apache/tika) | Content and metadata extraction from many file types. | `Apache-2.0` | 4.2k | [`vendored/tika`](vendored/tika/) | **In this repo** |
+<!-- collection:end -->
+
 
 ---
 [← Back to Master Index](../../README.md) · [Machine Catalog](../../CATALOG.json)

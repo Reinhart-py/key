@@ -1,0 +1,14 @@
+{
+  "name": "root",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "libs/*"
+  ],
+  "dependencies": {},
+  "devDependencies": {
+    "lerna": "^8.2.3",
+    "typescript": "~5.8.0",
+    "@types/node": "^22.0.0"
+  }
+}

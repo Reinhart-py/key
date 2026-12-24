@@ -1,0 +1,27 @@
+---
+title: 'Aliased inner join'
+---
+
+# Aliased inner join
+
+You can give an alias for the joined table like this:
+
+```ts twoslash playground
+await db.selectFrom('person')
+  .innerJoin('pet as p', 'p.owner_id', 'person.id')
+  .where('p.name', '=', 'Doggo')
+  .selectAll()
+  .execute()
+```
+
+:::info[More examples]
+The API documentation is packed with examples. The API docs are hosted [here](https://kysely-org.github.io/kysely-apidoc/),
+but you can access the same documentation by hovering over functions/methods/classes in your IDE. The examples are always
+just one hover away!
+
+For example, check out these sections:
+ - [innerJoin method](https://kysely-org.github.io/kysely-apidoc/interfaces/SelectQueryBuilder.html#innerJoin)
+ - [leftJoin method](https://kysely-org.github.io/kysely-apidoc/interfaces/SelectQueryBuilder.html#leftJoin)
+ - [rightJoin method](https://kysely-org.github.io/kysely-apidoc/interfaces/SelectQueryBuilder.html#rightJoin)
+ - [fullJoin method](https://kysely-org.github.io/kysely-apidoc/interfaces/SelectQueryBuilder.html#fullJoin)
+:::

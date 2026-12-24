@@ -1,0 +1,32 @@
+{
+  "extends": "@total-typescript/tsconfig/bundler/dom/app",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "types": ["vite/client"],
+    // Imports of the server's source: the server bundles these views, so
+    // depending on its build would be a cycle. All are type-only but
+    // `apps-meta-keys` and `apps-telemetry-config`, which `vite.config.ts`
+    // also aliases so that they are bundled into the views.
+    "paths": {
+      "@supabase/mcp-server-supabase/apps-meta-keys": [
+        "../mcp-server-supabase/src/apps/meta-keys.ts"
+      ],
+      "@supabase/mcp-server-supabase/apps-telemetry": [
+        "../mcp-server-supabase/src/apps/telemetry.ts"
+      ],
+      "@supabase/mcp-server-supabase/apps-telemetry-config": [
+        "../mcp-server-supabase/src/apps/telemetry-config.ts"
+      ],
+      "@supabase/mcp-server-supabase/platform": [
+        "../mcp-server-supabase/src/platform/index.ts"
+      ],
+      "@supabase/mcp-server-supabase/show-issues": [
+        "../mcp-server-supabase/src/apps/show-issues.ts"
+      ],
+      "@supabase/mcp-server-supabase/show-query": [
+        "../mcp-server-supabase/src/apps/show-query.ts"
+      ]
+    }
+  },
+  "include": ["src", "test", "vite.config.ts", "vitest.config.ts"]
+}

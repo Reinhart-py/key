@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PSL Playground</title>
+    <style>
+      html, body { margin: 0; height: 100%; font-family: ui-sans-serif, system-ui, sans-serif; }
+      body { display: flex; flex-direction: column; }
+      #header {
+        padding: 8px 12px;
+        background: #1e1e2e;
+        color: #cdd6f4;
+        font-size: 13px;
+        border-bottom: 1px solid #313244;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      #header .actions { display: flex; align-items: center; gap: 12px; min-width: 0; }
+      #format-document {
+        border: 1px solid #45475a;
+        border-radius: 4px;
+        background: #313244;
+        color: #cdd6f4;
+        cursor: pointer;
+        font: inherit;
+        padding: 3px 8px;
+      }
+      #format-document:hover { background: #45475a; }
+      /* Below the header: a file-picker sidebar (left) beside the editor
+         (right, filling the rest). Selecting a file's entry opens its
+         document (and sends didOpen) only the first time it is selected. */
+      #main {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        align-items: stretch;
+      }
+      #file-picker {
+        flex: none;
+        width: 180px;
+        background: #181825;
+        border-right: 1px solid #313244;
+        overflow-y: auto;
+      }
+      #file-picker .file-entry {
+        display: block;
+        width: 100%;
+        border: none;
+        border-left: 2px solid transparent;
+        background: transparent;
+        color: #a6adc8;
+        cursor: pointer;
+        font: inherit;
+        font-size: 12px;
+        text-align: left;
+        padding: 6px 12px;
+        white-space: nowrap;
+      }
+      #file-picker .file-entry:hover { background: #313244; color: #cdd6f4; }
+      #file-picker .file-entry.active {
+        background: #313244;
+        color: #cdd6f4;
+        border-left-color: #45475a;
+      }
+      /* Monaco editor container */
+      #editor {
+        flex: 1;
+        min-height: 0;
+        position: relative;
+        overflow: hidden;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="header">
+      <span>PSL Playground — live diagnostics from <code>prisma lsp</code></span>
+      <div class="actions">
+        <button type="button" id="format-document">Format</button>
+      </div>
+    </div>
+    <div id="main">
+      <div id="file-picker"></div>
+      <div id="editor"></div>
+    </div>
+    <script type="module" src="/src/client/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,95 @@
+/*
+ * SPDX-FileCopyrightText: 2026 frePPLe bv
+ * SPDX-License-Identifier: MIT
+ */
+
+#include "forecast/forecast.h"
+#include "frepple/cache.h"
+#include "frepple/database.h"
+#include "frepple/json.h"
+#include "frepple/model.h"
+#include "frepple/solver.h"
+
+namespace frepple {
+
+using namespace utils;
+
+void initializeFrepple() {
+  static bool initialized = false;
+  if (initialized) return;
+  initialized = true;
+
+  // Initialize the libraries
+  LibraryUtils::initialize();
+  LibraryModel::initialize();
+  LibrarySolver::initialize();
+  Cache::initialize();
+
+  PyGILState_STATE state = PyGILState_Ensure();
+  try {
+    PythonInterpreter::registerGlobalMethod(
+        "readJSONdata", readJSONdata, METH_VARARGS,
+        "Processes a JSON string passed as argument.");
+    PythonInterpreter::registerGlobalMethod("readJSONfile", readJSONfile,
+                                            METH_VARARGS, "Read a JSON file.");
+    PythonInterpreter::registerGlobalMethod("saveJSONfile", saveJSONfile,
+                                            METH_VARARGS,
+                                            "Save the model to a JSON file.");
+    PythonInterpreter::registerGlobalMethod(
+        "runDatabaseThread", runDatabaseThread, METH_VARARGS,
+        "Start a thread to persist data in a PostgreSQL database.");
+
+    int nok = 0;
+    nok += ForecastBucket::initialize();
+    nok += Forecast::initialize();
+    nok += ForecastSolver::initialize();
+    nok += ForecastMeasure::initialize();
+    nok += ForecastMeasureAggregated::initialize();
+    nok += ForecastMeasureAggregatedPlanned::initialize();
+    nok += ForecastMeasureLocal::initialize();
+    nok += ForecastMeasureComputed::initialize();
+    nok += ForecastMeasureComputedPlanned::initialize();
+    nok += ForecastMeasureTemp::initialize();
+    if (nok) throw RuntimeException("Error registering forecasting module");
+
+    Measures::forecasttotal = new ForecastMeasureComputed(
+        "forecasttotal",
+        "if(forecastoverride == -1, forecastbaseline, forecastoverride)");
+    Measures::forecastnet =
+        new ForecastMeasureAggregatedPlanned("forecastnet", 0);
+    Measures::forecastconsumed =
+        new ForecastMeasureAggregatedPlanned("forecastconsumed", 0);
+    Measures::forecastbaseline =
+        new const ForecastMeasureAggregated("forecastbaseline", 0);
+    Measures::forecastoverride = new ForecastMeasureAggregated(
+        "forecastoverride", -1, false, Measures::forecastbaseline);
+    Measures::orderstotal = new ForecastMeasureAggregated("orderstotal", 0);
+    Measures::ordersadjustment =
+        new ForecastMeasureAggregated("ordersadjustment", 0);
+    Measures::ordersopen = new ForecastMeasureAggregated("ordersopen", 0);
+    Measures::forecastplanned =
+        new ForecastMeasureAggregatedPlanned("forecastplanned", 0);
+    Measures::ordersplanned = new ForecastMeasureAggregated("ordersplanned", 0);
+    auto tmp = new ForecastMeasureLocal("outlier", 0);
+    tmp->setStored(false);
+    Measures::outlier = tmp;
+    tmp = new ForecastMeasureLocal("leaf", 0);
+    Measures::leaf = tmp;
+    tmp->setStored(false);
+    tmp = new ForecastMeasureLocal("outlier", 0);
+    tmp->setStored(false);
+    Measures::outlier = tmp;
+    Measures::nodata = new ForecastMeasureLocal("nodata", 0);
+    ForecastMeasureComputed::compileMeasures();
+
+    PyGILState_Release(state);
+  } catch (const exception& e) {
+    PyGILState_Release(state);
+    logger << "Error: " << e.what() << '\n';
+  } catch (...) {
+    PyGILState_Release(state);
+    logger << "Error: unknown exception\n";
+  }
+}
+
+}  // namespace frepple

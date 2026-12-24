@@ -1,0 +1,23 @@
+packages:
+  - docs
+  - __tests__/*
+
+allowBuilds:
+  playwright-chromium: true
+  simple-git-hooks: true
+
+autoInstallPeers: false
+
+ignoreWorkspaceRootCheck: true
+
+minimumReleaseAge: 1440
+
+minimumReleaseAgeExclude:
+  - tinyexec@1.5.1
+
+shellEmulator: true
+
+skills:
+  dirs: []
+
+strictPeerDependencies: true

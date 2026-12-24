@@ -1,0 +1,133 @@
+version: 2
+before:
+  hooks:
+    - go mod tidy
+builds:
+  - id: bruin-darwin
+    binary: bruin
+    ldflags:
+      - -s -w -X main.version={{ .Env.VERSION }} -X main.commit={{ .Env.COMMIT_SHA }} -X main.telemetryKey={{ .Env.TELEMETRY_KEY }}
+    main: ./
+    goarch:
+      - amd64
+      - arm64
+    goos:
+      - darwin
+    env:
+      - CC=o64-clang
+      - CXX=o64-clang++
+      - CGO_ENABLED=1
+      - MACOSX_DEPLOYMENT_TARGET=10.15
+    flags:
+      - -trimpath
+ 
+  - id: bruin-linux-amd64
+    binary: bruin
+    main: ./
+    env:
+      - CC=x86_64-linux-gnu-gcc
+      - CXX=x86_64-linux-gnu-g++
+      - CGO_ENABLED=1
+    goarch:
+      - amd64
+    goos:
+      - linux
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X main.version={{ .Env.VERSION }} -X main.commit={{ .Env.COMMIT_SHA }} -X main.telemetryKey={{ .Env.TELEMETRY_KEY }}
+  - id: bruin-linux-arm64
+    binary: bruin
+    main: ./
+    goarch:
+      - arm64
+    goos:
+      - linux
+    env:
+      - CC=aarch64-linux-gnu-gcc
+      - CXX=aarch64-linux-gnu-g++
+      - CGO_ENABLED=1
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X main.version={{ .Env.VERSION }} -X main.commit={{ .Env.COMMIT_SHA }} -X main.telemetryKey={{ .Env.TELEMETRY_KEY }}
+  - id: bruin-windows-amd64
+    binary: bruin
+    main: ./
+    goarch:
+      - amd64
+    goos:
+      - windows
+    env:
+      - CC=x86_64-w64-mingw32-gcc
+      - CXX=x86_64-w64-mingw32-g++
+      - CGO_ENABLED=1
+      - CGO_LDFLAGS=-static-libgcc -static-libstdc++ -Wl,-Bstatic -lstdc++ -lwinpthread -Wl,-Bdynamic
+    ldflags:
+      - -s -w -X main.version={{ .Env.VERSION }} -X main.commit={{ .Env.COMMIT_SHA }} -X main.telemetryKey={{ .Env.TELEMETRY_KEY }} -extldflags=-static
+    flags:
+      - -trimpath
+      - -buildmode=exe
+
+release:
+  make_latest: false
+  prerelease: true
+
+archives:
+  - format: tar.gz
+    builds:
+      - bruin-linux-arm64
+      - bruin-linux-amd64
+      - bruin-darwin
+      - bruin-windows-amd64
+    name_template: >-
+      {{ .ProjectName }}_
+      {{- title .Os }}_
+      {{- if eq .Arch "amd64" }}x86_64
+      {{- else }}{{ .Arch }}{{ end }}
+      {{- if .Arm }}v{{ .Arm }}{{ end }}
+    # use zip for windows archives
+    format_overrides:
+      - goos: windows
+        format: zip
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+
+# .goreleaser.yaml
+brews:
+  - name: bruin
+
+    # The release workflow publishes the formula as a signed commit.
+    skip_upload: true
+
+    # Folder inside the repository to put the formula.
+    directory: Formula
+
+    # Your app's homepage.
+    homepage: "https://getbruin.com"
+    description: "Bruin is a command-line tool for validating and running data transformations on SQL and Python."
+
+    dependencies:
+      - name: git
+
+    repository:
+      owner: bruin-data
+      name: homebrew-tap
+
+nfpms:
+  - package_name: bruin
+    homepage: https://getbruin.com
+    maintainer: Burak Karakan <burak.karakan@getbruin.com>
+    description: "Bruin is a command-line tool for validating and running data transformations on SQL and Python."
+    vendor: Bruin Data
+    license: MIT
+    formats:
+      - apk
+      - deb
+    dependencies:
+      - git

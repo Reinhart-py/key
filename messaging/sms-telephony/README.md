@@ -44,6 +44,30 @@ ls messaging/sms-telephony/examples/twilio-examples/examples
 | [Vonage/vonage-node-sdk](https://github.com/Vonage/vonage-node-sdk) | `Apache-2.0` | TypeScript | 400 | Vonage API client for Node.js. API support for SMS, Voice, Text-to-Speech, Numbers, Verify (2FA) and m... |
 | [Wireload/smsg91-php](https://github.com/Wireload/smsg91-php) | `Unavailable (gh: Not Found (HTTP 404))` | - | - | Upstream check failed: `gh: Not Found (HTTP 404)` |
 | [gupshup/gupshup-node](https://github.com/gupshup/gupshup-node) | `Unavailable (gh: Not Found (HTTP 404))` | - | - | Upstream check failed: `gh: Not Found (HTTP 404)` |
+<!-- collection:start -->
+## Collected Resources
+
+8 resources from the source collection, 5 with code in this repo. Licences were read from each repo's licence file, not from its description.
+
+### SMS, push, and notification infrastructure
+
+| Project | What it provides | Checked licence | Stars | Local copy | Status |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| [twilio/twilio-python](https://github.com/twilio/twilio-python) | Official Twilio SDK for SMS, WhatsApp, voice, and Verify. | `MIT` | 2.1k | [`vendored/twilio-python`](vendored/twilio-python/) | **In this repo** |
+| [kannel/kannel](https://github.com/kannel/kannel) | SMS gateway and WAP gateway with SMPP, HTTP, and SMTP interfaces. | - | - | - | **Unavailable**: the listed GitHub repo returns 404 |
+| [jookies/jasmin](https://github.com/jookies/jasmin) | SMS gateway with SMPP, HTTP API, routing, and billing. | `Apache-2.0` | 1.2k | [`vendored/jasmin`](vendored/jasmin/) | **In this repo** |
+| [web-push-libs/web-push](https://github.com/web-push-libs/web-push) | Web Push protocol implementation for browsers. | `MPL-2.0` | 3.6k | - | Link only (licence) |
+| [firebase/firebase-admin-node](https://github.com/firebase/firebase-admin-node) | Firebase Admin SDK for FCM push, auth, and Firestore. | `Apache-2.0` | 1.7k | [`vendored/firebase-admin-node`](vendored/firebase-admin-node/) | **In this repo** |
+| [binwiederhier/ntfy](https://github.com/binwiederhier/ntfy) | Self-hosted push notifications over HTTP and mobile apps. | `Apache-2.0` | 36.3k | [`vendored/ntfy`](vendored/ntfy/) | **In this repo** |
+| [OneSignal/onesignal-node-api](https://github.com/OneSignal/onesignal-node-api) | OneSignal push, email, SMS, and in-app messaging SDK. | `Modified MIT (OneSignal use only)` | 53 | - | Link only (licence) |
+
+### CRM, support, and customer engagement
+
+| Project | What it provides | Checked licence | Stars | Local copy | Status |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| [novuhq/novu](https://github.com/novuhq/novu) | Notification infrastructure across email, SMS, push, chat, and in-app inboxes. | `MIT` | 40.5k | [`vendored/novu`](vendored/novu/) | **In this repo** |
+<!-- collection:end -->
+
 
 ---
 [← Back to Master Index](../../README.md) · [Machine Catalog](../../CATALOG.json)

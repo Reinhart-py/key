@@ -1,0 +1,9 @@
+FROM alpine:3.24@sha256:71e9b7bae160ba167fa17414401b94cbcdaf3c32feeab9298bd794a2a0614c35 AS base
+RUN apk add -U --no-cache ca-certificates && update-ca-certificates
+
+FROM scratch
+ARG TARGETPLATFORM
+ENTRYPOINT ["/cerbosctl"]
+COPY --from=base /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/
+COPY ${TARGETPLATFORM}/cerbosctl /cerbosctl
+

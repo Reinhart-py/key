@@ -1,0 +1,66 @@
+// Copyright 2018 Google LLC
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//      http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+import * as execa from 'execa';
+import * as fs from 'fs';
+import * as nunjucks from 'nunjucks';
+import * as path from 'path';
+import {promisify} from 'util';
+
+const rootPath = path.join(__dirname, '../../..');
+const srcPath = path.join(rootPath, 'src');
+const apiPath = path.join(srcPath, 'apis');
+const templatePath = path.join(srcPath, 'generator/templates/index.html.njk');
+const docsPath = path.join(rootPath, 'docs');
+const indexPath = path.join(docsPath, 'index.html');
+
+export const gfs = {
+  mkdir: fs.mkdirSync,
+  exists: fs.existsSync,
+  writeFile: promisify(fs.writeFile),
+  readdir: promisify(fs.readdir),
+  execa,
+};
+
+/**
+ * Generate reference documentation for all built APIs with JSDoc in the
+ * `docs` folder. This folder is ignored in git, so a publish must be done with
+ * `npm run publish-docs`.
+ *
+ * To use this, run `npm run docs`.
+ */
+export async function main() {
+  if (!gfs.exists(docsPath)) {
+    gfs.mkdir(docsPath);
+  }
+  const children = await gfs.readdir(apiPath);
+  const dirs = children.filter(x => {
+    return !x.endsWith('.ts');
+  });
+  const contents = nunjucks.render(templatePath, {apis: dirs});
+  await gfs.writeFile(indexPath, contents);
+  console.log(`Generating docs for ${dirs.length} APIs...`);
+  await gfs.execa(process.execPath, [
+    '--max-old-space-size=4096',
+    './node_modules/.bin/jsdoc',
+    '-c',
+    '.jsdoc.js',
+  ]);
+}
+
+if (require.main === module) {
+  main().catch(err => {
+    throw err;
+  });
+}

@@ -1,0 +1,60 @@
+services:
+  postgres:
+    image: postgres:18.4
+    ports:
+      - 5432:5432
+    restart: always
+    environment:
+      POSTGRES_PASSWORD: ''
+      POSTGRES_HOST_AUTH_METHOD: trust
+  redis:
+    image: redis:8.8-alpine
+    ports:
+      - 6379:6379
+    restart: always
+  mongo:
+    image: mongo:8.3.4
+    ports:
+      - 27017:27017
+    restart: always
+  mysql:
+    image: mysql:9.7.1
+    ports:
+      - 3307:3306
+    restart: always
+    environment:
+      MYSQL_DATABASE: mysql
+      MYSQL_ROOT_PASSWORD: mysql
+  maria:
+    image: mariadb:12.3.2
+    ports:
+      - 3306:3306
+    restart: always
+    environment:
+      MARIADB_DATABASE: mysql
+      MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: 'yes'
+  mssql:
+    image: mcr.microsoft.com/mssql/server:2025-latest
+    platform: linux/amd64
+    ports:
+      - 1433:1433
+    restart: always
+    environment:
+      ACCEPT_EULA: 'Y'
+      SA_PASSWORD: '123ABabc!'
+  dynamodb-local:
+    command: '-jar DynamoDBLocal.jar -sharedDb -dbPath ./data'
+    image: 'amazon/dynamodb-local:3.3.0'
+    container_name: dynamodb-local
+    ports:
+      - '8000:8000'
+    volumes:
+      - './docker/dynamodb:/home/dynamodblocal/data'
+    working_dir: /home/dynamodblocal
+  cockroachdb:
+    image: cockroachdb/cockroach:latest-v25.4
+    platform: linux/amd64
+    ports:
+      - '26257:26257'
+      - '8081:8080'
+    command: start-single-node --insecure

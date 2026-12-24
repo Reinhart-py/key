@@ -1,0 +1,35 @@
+---
+title: 'Insert subquery'
+---
+
+# Insert subquery
+
+You can create an `INSERT INTO SELECT FROM` query using the `expression` method.
+This API doesn't follow our WYSIWYG principles and might be a bit difficult to
+remember. The reasons for this design stem from implementation difficulties.
+
+```ts twoslash playground
+const result = await db.insertInto('person')
+  .columns(['first_name', 'last_name', 'age'])
+  .expression((eb) => eb
+    .selectFrom('pet')
+    .select((eb) => [
+      'pet.name',
+      eb.val('Petson').as('last_name'),
+      eb.lit(7).as('age'),
+    ])
+  )
+  .execute()
+```
+
+:::info[More examples]
+The API documentation is packed with examples. The API docs are hosted [here](https://kysely-org.github.io/kysely-apidoc/),
+but you can access the same documentation by hovering over functions/methods/classes in your IDE. The examples are always
+just one hover away!
+
+For example, check out these sections:
+ - [values method](https://kysely-org.github.io/kysely-apidoc/classes/InsertQueryBuilder.html#values)
+ - [onConflict method](https://kysely-org.github.io/kysely-apidoc/classes/InsertQueryBuilder.html#onConflict)
+ - [returning method](https://kysely-org.github.io/kysely-apidoc/classes/InsertQueryBuilder.html#returning)
+ - [insertInto method](https://kysely-org.github.io/kysely-apidoc/classes/Kysely.html#insertInto)
+:::

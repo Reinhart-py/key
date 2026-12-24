@@ -45,6 +45,32 @@ ls business-operations/marketing-and-social/configs
 | [gitroomhq/postiz-app](https://github.com/gitroomhq/postiz-app) | `AGPL-3.0` | TypeScript | 44.3k | 📨 The ultimate agentic social media scheduling tool 🤖 |
 | [inovector/mixpost](https://github.com/inovector/mixpost) | `AGPL-3.0` | Vue | 4.1k | Open source, self-hosted social media management and scheduler. Publish to Facebook, X, Mastodon, Blue... |
 | [postmill-ai/postmill-app](https://github.com/postmill-ai/postmill-app) | `AGPL-3.0` | TypeScript | 379 | Open-source social media management platform with an integrated Creative Suite. Design, publish, sched... |
+<!-- collection:start -->
+## Collected Resources
+
+10 resources from the source collection, 4 with code in this repo. Licences were read from each repo's licence file, not from its description.
+
+### Social media scheduling and publishing
+
+| Project | What it provides | Checked licence | Stars | Local copy | Status |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| [gitroomhq/postiz-app](https://github.com/gitroomhq/postiz-app) | Open-source social scheduler with multiple networks, queues, analytics, and AI assistance. | `AGPL-3.0` | 44.5k | - | Link only (licence) |
+| [inovector/mixpost](https://github.com/inovector/mixpost) | Self-hosted social media management for scheduling, publishing, and analytics. | `AGPL-3.0` | 4.1k | - | Link only (licence) |
+| [civicrm/civicrm-core](https://github.com/civicrm/civicrm-core) | Nonprofit CRM with contacts, email campaigns, events, donations, and segmentation. | `AGPL-3.0` | 801 | - | Link only (licence) |
+| [huginn/huginn](https://github.com/huginn/huginn) | Automation agents that monitor sites, send alerts, and connect APIs. | `MIT` | 50.9k | [`vendored/huginn`](vendored/huginn/) | **In this repo** |
+
+### Social platform APIs and advertising
+
+| Project | What it provides | Checked licence | Stars | Local copy | Status |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| [meta/facebook-nodejs-business-sdk](https://github.com/meta/facebook-nodejs-business-sdk) | Meta Graph API for Facebook, Instagram, ads, pages, and catalogs. | `Meta Platform licence` | 630 | - | Link only (licence); listed as `facebook/facebook-nodejs-business-sdk` |
+| [googleads/google-ads-python](https://github.com/googleads/google-ads-python) | Official Google Ads API client for campaigns, keywords, and reporting. | `Apache-2.0` | 769 | [`vendored/google-ads-python`](vendored/google-ads-python/) | **In this repo** |
+| [googleapis/google-api-nodejs-client](https://github.com/googleapis/google-api-nodejs-client) | Official Node client for YouTube, Gmail, Drive, Calendar, and other Google APIs. | `Apache-2.0` | 12.3k | [`vendored/google-api-nodejs-client`](vendored/google-api-nodejs-client/) | **In this repo** |
+| [xdevplatform/twitter-api-typescript-sdk](https://github.com/xdevplatform/twitter-api-typescript-sdk) | Official X API TypeScript SDK for posts, users, search, and analytics. | `Apache-2.0` | 992 | [`vendored/twitter-api-typescript-sdk`](vendored/twitter-api-typescript-sdk/) | **In this repo** |
+| [Ayrshare](https://www.ayrshare.com/) | Unified social posting API for X, Facebook, Instagram, LinkedIn, TikTok, and YouTube. | - | - | - | Hosted service or external site |
+| [LinkedIn API](https://learn.microsoft.com/en-us/linkedin/) | Official LinkedIn APIs for profiles, organizations, posts, and advertising. | - | - | - | Hosted service or external site |
+<!-- collection:end -->
+
 
 ---
 [← Back to Master Index](../../README.md) · [Machine Catalog](../../CATALOG.json)

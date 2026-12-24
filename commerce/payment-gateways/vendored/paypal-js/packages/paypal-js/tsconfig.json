@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "allowJs": false,
+    "allowSyntheticDefaultImports": true,
+    "forceConsistentCasingInFileNames": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "target": "es5",
+    "strict": true,
+    // This config includes test files so editors and the test typecheck see them.
+    // Vitest's declarations fail type checking (@vitest/expect chai assertion clash,
+    // and #private fields under target es5), so library checks are skipped here.
+    // Published code (src + hand-written types/*.d.ts) is checked with
+    // skipLibCheck disabled via tsconfig.lib.json.
+    "skipLibCheck": true,
+
+    // these are overridden by the Rollup plugin
+    "outDir": "./dist",
+    "rootDir": "./"
+  },
+  "include": ["src", "types"]
+}

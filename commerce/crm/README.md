@@ -49,6 +49,24 @@ psql "$DATABASE_URL" -f commerce/crm/schemas/crm-core.sql
 | [krayin/laravel-crm](https://github.com/krayin/laravel-crm) | `MIT` | PHP | 24.4k | Krayin CRM is Free & Open Source CRM Built with Laravel for Customer, Lead, and Sales Management. |
 | [salesagility/SuiteCRM](https://github.com/SuiteCRM/SuiteCRM) | `AGPL-3.0` | PHP | 5.9k | SuiteCRM - Open source CRM for the world |
 | [espocrm/espocrm](https://github.com/espocrm/espocrm) | `AGPL-3.0` | PHP | 3.7k | EspoCRM – Open Source CRM Application |
+<!-- collection:start -->
+## Collected Resources
+
+7 resources from the source collection, 1 with code in this repo. Licences were read from each repo's licence file, not from its description.
+
+### CRM, support, and customer engagement
+
+| Project | What it provides | Checked licence | Stars | Local copy | Status |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| [freescout-help-desk/freescout](https://github.com/freescout-help-desk/freescout) | Shared email inbox, ticketing, knowledge base, and workflows. | `AGPL-3.0` | 4.7k | - | Link only (licence) |
+| [zammad/zammad](https://github.com/zammad/zammad) | Omnichannel help desk with email, chat, telephony, SLA, and reporting. | `AGPL-3.0` | 6.2k | - | Link only (licence) |
+| [erxes/erxes](https://github.com/erxes/erxes) | Marketing, sales, and support CRM with inbox, pipelines, and automation. | `No licence file` | 4.1k | - | Link only (licence) |
+| [twentyhq/twenty](https://github.com/twentyhq/twenty) | Modern CRM with contacts, companies, pipelines, workflows, and custom objects. | `AGPL-3.0 + Commercial` | 62.7k | - | Link only (licence) |
+| [SuiteCRM/SuiteCRM](https://github.com/SuiteCRM/SuiteCRM) | CRM with accounts, contacts, leads, campaigns, and email marketing. | `AGPL-3.0` | 5.9k | - | Link only (licence); listed as `salesagility/SuiteCRM` |
+| [espocrm/espocrm](https://github.com/espocrm/espocrm) | CRM with contacts, leads, opportunities, email, and workflow automation. | `AGPL-3.0` | 3.8k | - | Link only (licence) |
+| [krayin/laravel-crm](https://github.com/krayin/laravel-crm) | Laravel CRM with leads, quotes, activities, and email. | `MIT` | 24.4k | [`vendored/laravel-crm`](vendored/laravel-crm/) | **In this repo** |
+<!-- collection:end -->
+
 
 ---
 [← Back to Master Index](../../README.md) · [Machine Catalog](../../CATALOG.json)

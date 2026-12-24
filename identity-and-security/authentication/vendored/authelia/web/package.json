@@ -1,0 +1,98 @@
+{
+  "name": "authelia",
+  "version": "4.39.28",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.22.0",
+    "pnpm": "12"
+  },
+  "dependencies": {
+    "@base-ui/react": "1.10.0",
+    "@simplewebauthn/browser": "14.2.0",
+    "@tanstack/react-form": "1.33.6",
+    "@tanstack/react-query": "5.108.9",
+    "@tanstack/react-router": "1.171.0",
+    "@tanstack/react-table": "9.3.6",
+    "axios": "1.23.0",
+    "broadcast-channel": "7.4.0",
+    "class-variance-authority": "0.7.1",
+    "cn": "0.5.2",
+    "i18next": "27.2.16",
+    "i18next-browser-languagedetector": "8.3.2",
+    "i18next-http-backend": "4.1.3",
+    "lucide-react": "1.96.0",
+    "qrcode.react": "4.2.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-i18next": "18.0.4",
+    "zxcvbn": "4.4.2"
+  },
+  "scripts": {
+    "prepare": "lefthook install",
+    "start": "vite --host",
+    "build": "vite build",
+    "coverage": "VITE_COVERAGE=true vite build",
+    "lint": "eslint --format visualstudio --no-warn-ignored --fix",
+    "test": "vitest run --coverage",
+    "test:watch": "vitest --coverage --ui",
+    "test:preview": "vitest-preview",
+    "report": "nyc report -r clover -r json -r lcov -r text"
+  },
+  "eslintConfig": {
+    "extends": "react-app"
+  },
+  "browserslist": {
+    "production": [
+      ">0.2%",
+      "not dead",
+      "not op_mini all"
+    ],
+    "development": [
+      ">0.2%",
+      "not dead",
+      "not op_mini all",
+      "last 1 chrome version",
+      "last 1 firefox version",
+      "last 1 safari version"
+    ]
+  },
+  "devDependencies": {
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
+    "@eslint-react/eslint-plugin": "5.30.9",
+    "@limegrass/eslint-plugin-import-alias": "1.6.1",
+    "@tailwindcss/vite": "4.3.5",
+    "@tanstack/router-plugin": "1.170.1",
+    "@testing-library/jest-dom": "8.0.0",
+    "@testing-library/react": "16.3.3",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@types/zxcvbn": "4.4.5",
+    "@typescript-eslint/eslint-plugin": "8.77.0",
+    "@typescript-eslint/parser": "8.77.0",
+    "@typescript/native": "npm:typescript@7.1.2",
+    "@vitejs/plugin-react": "6.4.0",
+    "@vitest/coverage-istanbul": "5.1.2",
+    "@vitest/ui": "5.1.2",
+    "eslint": "10.17.0",
+    "eslint-config-prettier": "10.2.0",
+    "eslint-formatter-rdjson": "1.0.6",
+    "eslint-formatter-visualstudio": "9.0.1",
+    "eslint-import-resolver-typescript": "4.4.6",
+    "eslint-plugin-import": "2.32.0",
+    "eslint-plugin-perfectionist": "5.14.0",
+    "eslint-plugin-prettier": "5.5.7",
+    "happy-dom": "21.0.4",
+    "lefthook": "2.3.3",
+    "prettier": "3.10.3",
+    "tailwindcss": "4.3.5",
+    "typescript": "npm:@typescript/typescript6@6.0.2",
+    "vite": "8.4.5",
+    "vite-plugin-checker": "1.1.0",
+    "vite-plugin-istanbul": "9.0.1",
+    "vite-plugin-svgr": "5.2.0",
+    "vitest": "5.1.2",
+    "vitest-preview": "0.0.3"
+  }
+}

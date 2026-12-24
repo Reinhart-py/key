@@ -46,6 +46,23 @@ psql "$DATABASE_URL" -f commerce/inventory-and-wms/schemas/wms-core.sql
 | [fjykTec/ModernWMS](https://github.com/fjykTec/ModernWMS) | `Apache-2.0` | Vue | 1.8k | The open source simple and complete warehouse management system is derived from our many years of expe... |
 | [GreaterWMS/GreaterWMS](https://github.com/GreaterWMS/GreaterWMS) | `Apache-2.0` | Python | 4.5k | This Inventory management system is the currently Ford Asia Pacific after-sales logistics warehousing ... |
 | [openboxes/openboxes](https://github.com/openboxes/openboxes) | `EPL-1.0` | Groovy | 948 | OpenBoxes is a warehouse management system designed to manage inventory and track stock movements for ... |
+<!-- collection:start -->
+## Collected Resources
+
+6 resources from the source collection, 2 with code in this repo. Licences were read from each repo's licence file, not from its description.
+
+### PIM, inventory, warehouse, and planning
+
+| Project | What it provides | Checked licence | Stars | Local copy | Status |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| [akeneo/pim-community-dev](https://github.com/akeneo/pim-community-dev) | Product information management with attributes, families, variants, imports, and exports. | `OSL-3.0` | 1.1k | - | Link only (licence) |
+| [pimcore/pimcore](https://github.com/pimcore/pimcore) | PIM, MDM, DAM, and digital commerce data platform. | `Pimcore Open Core licence` | 3.9k | - | Link only (licence) |
+| [atrocore/atrocore](https://github.com/atrocore/atrocore) | PIM with catalogs, attributes, variants, imports, and exports. | `GPL-3.0` | 253 | - | Link only (licence) |
+| [openboxes/openboxes](https://github.com/openboxes/openboxes) | Inventory and warehouse management with stock movements, locations, and purchase orders. | `EPL-1.0` | 950 | - | Link only (licence) |
+| [inventree/InvenTree](https://github.com/inventree/InvenTree) | Inventory management with parts, stock, suppliers, purchase orders, and barcodes. | `MIT` | 8.2k | [`vendored/InvenTree`](vendored/InvenTree/) | **In this repo** |
+| [frePPLe/frepple](https://github.com/frePPLe/frepple) | Supply-chain planning, demand forecasting, production, and distribution. | `MIT` | 802 | [`vendored/frepple`](vendored/frepple/) | **In this repo** |
+<!-- collection:end -->
+
 
 ---
 [← Back to Master Index](../../README.md) · [Machine Catalog](../../CATALOG.json)

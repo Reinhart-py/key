@@ -1,0 +1,71 @@
+# SPDX-FileCopyrightText: 2026 Authelia
+#
+# SPDX-License-Identifier: Apache-2.0
+
+# ========================================
+# ===== Build image for the frontend =====
+# ========================================
+FROM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS builder-frontend
+
+WORKDIR /node/src/app
+
+ENV \
+    SHELL="/bin/sh" \
+    PNPM_HOME="/usr/local"
+
+COPY --link web ./
+
+RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
+	wget -qO /tmp/pnpm-install.sh https://raw.githubusercontent.com/pnpm/get.pnpm.io/03bd13d9583430df07092e0d7090dbfb43150a02/install.sh && \
+    ENV="/root/.profile" sh /tmp/pnpm-install.sh && \
+	pnpm install --frozen-lockfile --ignore-scripts --store-dir /pnpm/store && \
+	pnpm coverage
+
+# =======================================
+# ===== Build image for the backend =====
+# =======================================
+FROM golang:1.27.5-bookworm@sha256:d545147393d9f53226bb60624f0f53a6173493c9d3eb456ec800e15b9152036e AS builder-backend
+
+WORKDIR /go/src/app
+
+COPY --link go.mod go.sum ./
+
+RUN \
+	echo ">> Downloading go modules..." && \
+	go mod download
+
+COPY --link / ./
+
+# Prepare static files to be embedded in Go binary
+COPY --link --from=builder-frontend /node/src/internal/server/public_html internal/server/public_html
+
+ARG LDFLAGS_EXTRA
+
+RUN \
+	mv api internal/server/public_html/api && \
+	./internal/suites/example/compose/authelia/resources/swagger-ui.sh && \
+	echo ">> Starting go build..." && \
+	CGO_ENABLED=1 CGO_CPPFLAGS="-D_FORTIFY_SOURCE=2 -fstack-protector-strong" CGO_LDFLAGS="-Wl,-z,relro,-z,now" go build \
+	-tags dev -ldflags "-linkmode=external -s -w ${LDFLAGS_EXTRA}" -trimpath -buildmode=pie -o authelia ./cmd/authelia
+
+# ===================================
+# ===== Authelia official image =====
+# ===================================
+FROM authelia/base:latest@sha256:9b5054334425e51b760a8dfa7660553c3f35a2a73288fb451edfbb0a318bb1f2
+
+WORKDIR /app
+
+ENV \
+	PATH="/app:${PATH}" \
+	PUID=0 \
+	PGID=0 \
+	X_AUTHELIA_CONFIG="/config/configuration.yml"
+
+COPY --link --from=builder-backend /go/src/app/authelia /go/src/app/LICENSE /go/src/app/entrypoint.sh /go/src/app/healthcheck.sh ./
+
+COPY --link	--from=builder-backend --chmod=666 /go/src/app/.healthcheck.env ./
+
+EXPOSE 9091
+
+ENTRYPOINT ["/app/entrypoint.sh"]
+HEALTHCHECK --interval=30s --timeout=3s --start-period=1m CMD /app/healthcheck.sh

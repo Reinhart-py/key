@@ -1,0 +1,86 @@
+{
+  "name": "firecrawl-mcp",
+  "version": "3.47.0",
+  "description": "Firecrawl MCP server. Search, scrape and interact with the web, plus Firecrawl Alexandria, our library of everything else. Works with Firecrawl Cloud or a self-hosted instance.",
+  "type": "module",
+  "mcpName": "io.github.firecrawl/firecrawl-mcp-server",
+  "bin": {
+    "firecrawl-mcp": "dist/index.js"
+  },
+  "exports": {
+    "./server": {
+      "types": "./dist/server.d.ts",
+      "import": "./dist/server.js"
+    },
+    "./dist/*": "./dist/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsup && node -e \"require('fs').chmodSync('dist/index.js', '755')\"",
+    "test": "npm run build && node --test --test-concurrency=1 tests/*.test.mjs",
+    "start": "node dist/index.js",
+    "start:cloud": "CLOUD_SERVICE=true node dist/index.js",
+    "lint": "eslint src/**/*.ts",
+    "lint:fix": "eslint src/**/*.ts --fix",
+    "format": "prettier --write .",
+    "prepare": "npm run build",
+    "publish-prod": "npm run build && npm publish",
+    "publish-beta": "npm run build && npm publish --tag beta"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.6.0",
+    "firecrawl": "4.61.0",
+    "hono": "^4.13.27",
+    "xsschema": "^0.4.4",
+    "zod": "~4.6.7"
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "keywords": [
+    "mcp",
+    "firecrawl",
+    "ai-agents",
+    "knowledge-infrastructure",
+    "alexandria",
+    "data-providers",
+    "web-search",
+    "web-data",
+    "web-interaction",
+    "research",
+    "paper-search",
+    "literature-search",
+    "biomedical",
+    "pubmed",
+    "arxiv"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/firecrawl/firecrawl-mcp-server.git"
+  },
+  "author": "firecrawl",
+  "bugs": {
+    "url": "https://github.com/firecrawl/firecrawl-mcp-server/issues"
+  },
+  "homepage": "https://github.com/firecrawl/firecrawl-mcp-server#readme",
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@modelcontextprotocol/client": "2.6.0",
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "@types/node": "^24.19.5",
+    "@typescript-eslint/eslint-plugin": "8.75.0",
+    "@typescript-eslint/parser": "8.75.0",
+    "eslint": "10.17.0",
+    "eslint-config-prettier": "10.2.0",
+    "globals": "17.15.0",
+    "tsup": "^9.0.0",
+    "typescript": "^5.9.3"
+  }
+}

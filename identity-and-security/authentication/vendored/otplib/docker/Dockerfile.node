@@ -1,0 +1,16 @@
+ARG IMAGE_TAG=24.14.1-alpine3.22
+FROM node:${IMAGE_TAG}
+
+# Install pnpm
+RUN npm install -g pnpm@11.26.0
+
+WORKDIR /workspace
+
+# Copy everything (including pre-built dist/)
+COPY . .
+
+# Install dependencies (for running tests)
+RUN pnpm install --frozen-lockfile
+
+# Default command (can be overridden)
+CMD ["pnpm", "test:ci"]

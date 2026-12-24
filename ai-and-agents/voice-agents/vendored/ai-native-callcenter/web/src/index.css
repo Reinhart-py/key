@@ -1,0 +1,137 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import '@fontsource-variable/inter';
+
+/*
+ * Design tokens. The visual system is fixed (docs/design/05-frontend.md):
+ * a 13px base scale, one 6px radius, a single accent, borders instead of
+ * shadows, and seven semantic state colors used only as dots, pills and thin
+ * bars — never as filled backgrounds.
+ */
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  /* Inter carries no CJK glyphs, so Chinese would fall back to whatever the
+     OS picks. Naming the CJK families keeps zh rendering predictable across
+     macOS, Windows and Linux instead of platform-dependent. */
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Source Han Sans SC',
+    sans-serif;
+
+  /* Line heights are absolute, not ratios. Tailwind's defaults are ratios
+     tuned to a 14px `sm`; against a 13px base they land on 18.57px and every
+     row in the product ends up 1.5px short of the reference. Measured against
+     the reference implementation: 12→16, 13→20, 14→20, 16→24, 20→28. */
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 13px;
+  --text-sm--line-height: 20px;
+  --text-base: 14px;
+  --text-base--line-height: 20px;
+  --text-lg: 16px;
+  --text-lg--line-height: 24px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+
+  --radius-sm: var(--radius);
+  --radius-md: var(--radius);
+  --radius-lg: var(--radius);
+  --radius-xl: var(--radius);
+  --radius-2xl: var(--radius);
+  --radius-3xl: var(--radius);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
+:root {
+  --radius: 6px;
+
+  --background: #fafafa;
+  --foreground: #18181b;
+  --card: #ffffff;
+  --card-foreground: #18181b;
+  --popover: #ffffff;
+  --popover-foreground: #18181b;
+  --primary: #4f46e5;
+  --primary-foreground: #ffffff;
+  /* Measured against the reference implementation: the recessive surface is
+     the app background, not a darker grey, so a hover never reads as a filled
+     chip. */
+  --muted: #fafafa;
+  --muted-foreground: #71717a;
+  --accent: #fafafa;
+  --accent-foreground: #18181b;
+  --destructive: #dc2626;
+  --border: #e5e7eb;
+  --input: #e5e7eb;
+  --ring: #4f46e5;
+
+  /* Agent and call states. Referenced as var(--state-*) so one token drives
+     the dot, the pill and the chart series alike. */
+  --state-available: #16a34a;
+  --state-oncall: #4f46e5;
+  --state-ringing: #f59e0b;
+  --state-acw: #8b5cf6;
+  --state-aux: #71717a;
+  --state-offline: #d4d4d8;
+  --state-breach: #dc2626;
+
+  --chart-1: #4f46e5;
+  --chart-2: #16a34a;
+  --chart-3: #f59e0b;
+  --chart-4: #8b5cf6;
+  --chart-5: #dc2626;
+}
+
+/* The default border colour must sit in a layer. Unlayered rules beat every
+   layered one regardless of specificity, so as bare `*` this silently overrode
+   `border-transparent` (and every other border-colour utility) on every
+   element in the product. */
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  body {
+    margin: 0;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    /* Preflight's 1.5 ratio would give 19.5px here and leave every plain
+       container half a pixel short of the 13/20 scale. */
+    line-height: 20px;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+/* Numbers are compared column-wise everywhere in this product: timers, KPIs,
+   extensions, phone numbers. */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+ * min-w-upto-N: a content-limited floor, min(the value's natural width, N * 4px).
+ * calc-size() reads max-content as a number, so a short value's min-content
+ * equals its max-content (its column never shrinks) and a long one floors at N.
+ * A browser without calc-size drops the declaration: no floor, never overflow.
+ */
+@utility min-w-upto-* {
+  min-width: calc-size(max-content, min(size, --spacing(--value(integer))));
+}

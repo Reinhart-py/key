@@ -1,0 +1,180 @@
+defmodule RealtimeWeb.Router do
+  use RealtimeWeb, :router
+
+  require Logger
+
+  alias RealtimeWeb.JwtVerification
+
+  pipeline :browser do
+    plug(:accepts, ["html"])
+    plug(:fetch_session)
+    plug(:fetch_live_flash)
+    plug(:put_root_layout, {RealtimeWeb.LayoutView, :root})
+    plug(:protect_from_forgery)
+    plug(:put_secure_browser_headers)
+  end
+
+  pipeline :api do
+    plug(:accepts, ["json"])
+    plug(:check_auth, [:api_jwt_secret, :api_blocklist])
+    plug(:set_span_request_id)
+  end
+
+  pipeline :open_cors do
+    plug(Corsica, origins: "*")
+  end
+
+  pipeline :tenant_api do
+    plug(:accepts, ["json"])
+    plug(RealtimeWeb.Plugs.AssignTenant)
+    plug(:set_span_request_id)
+  end
+
+  pipeline :secure_tenant_api do
+    plug(RealtimeWeb.AuthTenant)
+    plug(:set_span_request_id)
+  end
+
+  pipeline :broadcast_single do
+    plug(:accepts, ["json", "octet-stream"])
+    plug(RealtimeWeb.Plugs.ValidateBroadcastContentType)
+    plug(RealtimeWeb.Plugs.AssignTenant)
+    plug(:set_span_request_id)
+  end
+
+  pipeline :dashboard_admin do
+    plug(RealtimeWeb.Plugs.DashboardAuth)
+  end
+
+  pipeline :dashboard_on_this_listener do
+    plug(:reject_if_admin_port_set)
+  end
+
+  pipeline :metrics do
+    plug(:check_auth, [:metrics_jwt_secret, :metrics_blocklist])
+  end
+
+  pipeline :openapi do
+    plug(OpenApiSpex.Plug.PutApiSpec, module: RealtimeWeb.ApiSpec)
+  end
+
+  scope "/", RealtimeWeb do
+    get("/healthcheck", PageController, :healthcheck)
+  end
+
+  scope "/", RealtimeWeb do
+    pipe_through(:browser)
+
+    live("/", InspectorLive.Index, :index)
+    live("/status", StatusLive.Index, :index)
+    get("/inspector", PageController, :redirect_to_root)
+    get("/inspector/new", PageController, :redirect_to_root)
+  end
+
+  scope "/swaggerui" do
+    pipe_through(:browser)
+    get("/", OpenApiSpex.Plug.SwaggerUI, path: "/api/openapi")
+  end
+
+  scope "/metrics", RealtimeWeb do
+    pipe_through(:metrics)
+
+    get("/", MetricsController, :index)
+    get("/:region", MetricsController, :region)
+  end
+
+  scope "/api" do
+    pipe_through(:openapi)
+
+    get("/openapi", OpenApiSpex.Plug.RenderSpec, [])
+  end
+
+  scope "/api", RealtimeWeb do
+    pipe_through(:api)
+
+    resources("/tenants", TenantController, param: "tenant_id", except: [:edit, :new])
+    post("/tenants/:tenant_id/reload", TenantController, :reload)
+    post("/tenants/:tenant_id/shutdown", TenantController, :shutdown)
+    get("/tenants/:tenant_id/health", TenantController, :health)
+    post("/tenants/health", TenantController, :bulk_health)
+  end
+
+  scope "/api", RealtimeWeb do
+    pipe_through(:tenant_api)
+
+    get("/ping", PingController, :ping)
+  end
+
+  # Pipelines only run once a route matches, so :open_cors never sees the browser's OPTIONS preflight
+  @preflight [
+    origins: "*",
+    allow_methods: ["POST"],
+    allow_headers: :all,
+    max_age: 600,
+    passthrough_non_cors_requests: true
+  ]
+
+  scope "/api" do
+    options("/broadcast", Corsica, @preflight)
+    options("/broadcast/:topic/events/:event", Corsica, @preflight)
+  end
+
+  scope "/api", RealtimeWeb do
+    pipe_through([:open_cors, :tenant_api, :secure_tenant_api])
+
+    post("/broadcast", BroadcastController, :broadcast)
+  end
+
+  scope "/api", RealtimeWeb do
+    pipe_through([:open_cors, :broadcast_single, :secure_tenant_api])
+
+    post("/broadcast/:topic/events/:event", BroadcastSingleController, :broadcast)
+  end
+
+  # When ADMIN_PORT is set, RealtimeWeb.AdminEndpoint serves the dashboard and this listener answers 404.
+  scope "/admin" do
+    pipe_through [:dashboard_on_this_listener, :browser, :dashboard_admin]
+
+    live_dashboard("/dashboard", RealtimeWeb.Dashboard.live_dashboard_options())
+  end
+
+  defp check_auth(conn, [secret_key, blocklist_key]) do
+    secrets = :realtime |> Application.fetch_env!(secret_key) |> List.wrap()
+    blocklist = Application.get_env(:realtime, blocklist_key, [])
+
+    with ["Bearer " <> token] <- get_req_header(conn, "authorization"),
+         token <- Regex.replace(~r/\s|\n/, URI.decode(token), ""),
+         false <- token in blocklist,
+         {:ok, _claims} <- authorize_any(token, secrets) do
+      conn
+    else
+      _ ->
+        conn
+        |> send_resp(403, "")
+        |> halt()
+    end
+  end
+
+  defp authorize_any(token, secrets) do
+    Enum.find_value(secrets, {:error, :unauthorized}, fn secret ->
+      case JwtVerification.verify(token, secret, nil) do
+        {:ok, claims} -> {:ok, claims}
+        _ -> nil
+      end
+    end)
+  end
+
+  defp reject_if_admin_port_set(conn, _opts) do
+    if RealtimeWeb.Dashboard.admin_port(), do: conn |> send_resp(404, "") |> halt(), else: conn
+  end
+
+  defp set_span_request_id(conn, _) do
+    # Must have been set by BaggageRequestId
+    # We can't set the span attribute there because the phoenix span only starts after it reaches the Router
+    if request_id = Logger.metadata()[:request_id] do
+      OpenTelemetry.Tracer.set_attribute(:request_id, request_id)
+    end
+
+    conn
+  end
+end

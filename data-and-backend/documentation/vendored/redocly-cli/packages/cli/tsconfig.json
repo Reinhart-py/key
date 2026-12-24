@@ -1,0 +1,15 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "lib"
+  },
+  "references": [
+    { "path": "../core" },
+    { "path": "../respect-core" },
+    { "path": "../platform-integration" },
+    { "path": "../client-generator" }
+  ],
+  "include": ["src/**/*.ts"],
+  "exclude": ["lib/*", "**/__tests__", "**/*.test.ts"]
+}

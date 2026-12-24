@@ -1,0 +1,47 @@
+repos:
+  - repo: local
+    hooks:
+      - id: sync-python-changelog
+        name: sync python changelog docs
+        entry: bash hack/docs/sync-changelog.sh sdks/python/CHANGELOG.md frontend/docs/content/docs/reference/changelog/python.mdx
+        language: system
+        pass_filenames: false
+        files: ^sdks/python/CHANGELOG\.md$
+      - id: sync-typescript-changelog
+        name: sync typescript changelog docs
+        entry: bash hack/docs/sync-changelog.sh sdks/typescript/CHANGELOG.md frontend/docs/content/docs/reference/changelog/typescript.mdx
+        language: system
+        pass_filenames: false
+        files: ^sdks/typescript/CHANGELOG\.md$
+      - id: sync-ruby-changelog
+        name: sync ruby changelog docs
+        entry: bash hack/docs/sync-changelog.sh sdks/ruby/src/CHANGELOG.md frontend/docs/content/docs/reference/changelog/ruby.mdx
+        language: system
+        pass_filenames: false
+        files: ^sdks/ruby/src/CHANGELOG\.md$
+      - id: v2-schema-format
+        name: v2 schema formatting
+        entry: python3 hack/v2-schema/format.py --check
+        language: system
+        files: ^sql/(schema/v2.*\.sql|migrations/v2/.*\.sql)$
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-merge-conflict
+        exclude: ^examples/
+      - id: mixed-line-ending
+        args: ["--fix=lf"]
+        exclude: (^examples/|^pkg/authmode/keyset/)
+      - id: end-of-file-fixer
+        exclude: (^examples/|^pkg/authmode/keyset/)
+      - id: trailing-whitespace
+        exclude: (^examples/|^pkg/authmode/keyset/)
+      - id: check-yaml
+        exclude: (^examples/|^cmd/hatchet-cli/cli/templates/)
+  - repo: https://github.com/golangci/golangci-lint
+    rev: v2.15.0
+    hooks:
+      - id: golangci-lint
+        entry: bash hack/dev/golangci-lint-changed-packages.sh
+        pass_filenames: true
+        exclude: ^(examples/|sdks/guides/go/|sdks/go/examples/)

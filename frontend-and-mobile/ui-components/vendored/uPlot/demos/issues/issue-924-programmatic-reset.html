@@ -1,0 +1,27 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>uPlot #924: reset both scales from a button</title>
+
+<script src="issue-build.js"></script>
+
+<body>
+<button id="zoom">1. Zoom X and Y</button>
+<button id="reset">2. Reset via X</button>
+<p>After reset, all three points should be visible again, starting at x = 0.</p>
+<script type="module">
+const uPlot = await loadIssueBuild('1.6.32');
+
+const u = new uPlot({
+  width: 480, height: 240,
+  legend: {show: false},
+  scales: {x: {time: false}, volts: {auto: true}},
+  axes: [{}, {scale: 'volts'}],
+  series: [{}, {scale: 'volts', stroke: 'blue', points: {show: true}}],
+}, [[0, 1, 2], [2, 3, 5]], document.body);
+
+document.querySelector('#zoom').onclick = () => {
+  u.setScale('x', {min: 1, max: 2});
+  u.setScale('volts', {min: 2.5, max: 4});
+};
+document.querySelector('#reset').onclick = () => u.setScale('x', {min: null, max: null});
+</script>

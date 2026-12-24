@@ -1,0 +1,33 @@
+{{- if .Values.global.host_path }}
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: {{ .Values.global.entry_name | quote }}
+  labels:
+    app.kubernetes.io/name: {{ .Values.global.entry_name | quote }}
+    app.kubernetes.io/managed-by: dokku
+    {{- range $k, $v := .Values.global.labels }}
+    {{ $k }}: {{ $v | quote }}
+    {{- end }}
+  annotations:
+    dokku.com/managed: "true"
+    {{- range $k, $v := .Values.global.annotations }}
+    {{ $k }}: {{ $v | quote }}
+    {{- end }}
+spec:
+  capacity:
+    storage: {{ .Values.global.size | quote }}
+  accessModes:
+  - {{ .Values.global.access_mode | default "ReadWriteOnce" | quote }}
+  persistentVolumeReclaimPolicy: {{ .Values.global.reclaim_policy | default "Retain" | quote }}
+  hostPath:
+    path: {{ .Values.global.host_path | quote }}
+  storageClassName: ""
+  {{- with .Values.global.node_affinity }}
+  nodeAffinity:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  claimRef:
+    namespace: {{ .Values.global.namespace | quote }}
+    name: {{ .Values.global.entry_name | quote }}
+{{- end }}

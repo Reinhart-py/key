@@ -1,0 +1,27 @@
+{
+  "ignore": [
+    "apigee:v1",
+    "artifactregistry:v1beta2",
+    "monitoring:v1",
+    "identitytoolkit:v1",
+    "integrations:v1",
+    "integrations:v1alpha",
+    "baremetalsolution:v2",
+    "policysimulator:v1alpha",
+    "policysimulator:v1beta",
+    "datalineage:v1",
+    "healthcare:v1",
+    "healthcare:v1beta1",
+    "connectors:v2",
+    "poly:v1",
+    "aiplatform:v1",
+    "aiplatform:v1beta1",
+    "analytics:v3",
+    "apigeeregistry:v1",
+    "videointelligence:v1",
+    "videointelligence:v1beta2",
+    "videointelligence:v1p1beta1",
+    "videointelligence:v1p2beta1",
+    "videointelligence:v1p3beta1"
+  ]
+}

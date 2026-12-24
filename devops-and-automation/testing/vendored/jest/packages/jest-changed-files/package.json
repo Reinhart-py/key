@@ -1,0 +1,32 @@
+{
+  "name": "jest-changed-files",
+  "version": "30.5.1",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jestjs/jest.git",
+    "directory": "packages/jest-changed-files"
+  },
+  "license": "MIT",
+  "main": "./build/index.js",
+  "types": "./build/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./build/index.d.ts",
+      "require": "./build/index.js",
+      "import": "./build/index.mjs",
+      "default": "./build/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "execa": "^5.1.1",
+    "jest-util": "workspace:*",
+    "p-limit": "^3.1.0"
+  },
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

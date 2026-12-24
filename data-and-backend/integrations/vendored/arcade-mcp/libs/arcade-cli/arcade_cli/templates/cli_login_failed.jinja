@@ -1,0 +1,35 @@
+{% extends "base.jinja" %}
+
+{% block title %}Arcade.dev - Authorization failed{% endblock %}
+
+{% block content %}
+<div class="error-header">
+    <h2>Authorization failed</h2>
+    <p>{{ message if message else 'Something went wrong. Please close this window and try again.' }}</p>
+</div>
+
+<div class="branding">
+    <p class="branding-text">Powered by <a href="https://arcade.dev" class="docs-link" target="_blank" rel="noopener">Arcade.dev</a></p>
+</div>
+
+{% if error %}
+<div class="developer-section">
+    <button class="developer-toggle">
+        Show developer info
+    </button>
+    <div class="developer-details" id="developerDetails">
+        <div class="developer-details-inner">
+            <div class="developer-prompt" title="Click to copy">
+                <div class="developer-prompt-header">
+                    <span>Paste into your AI assistant to debug</span>
+                    <button type="button" class="developer-prompt-copy">Copy</button>
+                </div>
+<pre class="developer-prompt-text monospace">I hit an error while signing in with `arcade login` (the Arcade CLI, arcade.dev). Help me debug it.
+
+Error: {{ error }}</pre>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

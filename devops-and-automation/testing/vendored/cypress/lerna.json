@@ -1,0 +1,12 @@
+{
+  "npmClient": "yarn",
+  "packages": [
+    "cli",
+    "packages/*",
+    "npm/*",
+    "system-tests",
+    "scripts"
+  ],
+  "version": "0.0.0",
+  "$schema": "node_modules/lerna/schemas/lerna-schema.json"
+}

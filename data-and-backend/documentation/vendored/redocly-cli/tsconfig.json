@@ -1,0 +1,18 @@
+{
+  "compilerOptions": {
+    "types": ["vitest/globals", "node"],
+    "composite": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "module": "nodenext",
+    "target": "es2023",
+    "noImplicitReturns": true,
+    "resolveJsonModule": true,
+    "lib": ["ESNext", "DOM", "dom.iterable"],
+    "skipLibCheck": true
+  },
+  "exclude": [
+    "packages/client-generator/examples",
+    "packages/client-generator/tests/e2e/**/consumer*"
+  ]
+}

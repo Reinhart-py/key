@@ -1,0 +1,15 @@
+{
+  "name": "@bp-templates/empty-plugin",
+  "pluginName": "empty-plugin",
+  "scripts": {
+    "check:type": "tsc --noEmit"
+  },
+  "private": true,
+  "dependencies": {
+    "@botpress/sdk": "7.2.16"
+  },
+  "devDependencies": {
+    "@types/node": "^22.16.4",
+    "typescript": "^6.0.0"
+  }
+}

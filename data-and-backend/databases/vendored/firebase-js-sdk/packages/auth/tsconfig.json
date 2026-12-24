@@ -1,0 +1,8 @@
+{
+  "extends": "../../config/tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "dist",
+    "types": ["node", "trusted-types", "../../node_modules/vitest/globals"]
+  },
+  "exclude": ["dist/**/*", "demo/**/*", "vitest.config.mjs"]
+}

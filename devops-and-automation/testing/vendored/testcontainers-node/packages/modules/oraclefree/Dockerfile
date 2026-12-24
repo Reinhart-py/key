@@ -1,0 +1,1 @@
+FROM gvenzl/oracle-free:23.26.4-slim-faststart

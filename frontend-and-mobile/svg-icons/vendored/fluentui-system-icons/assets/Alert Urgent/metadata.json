@@ -1,0 +1,22 @@
+{
+  "name": "Alert Urgent",
+  "size": [
+    24,
+    20,
+    16
+  ],
+  "style": [
+    "Regular",
+    "Filled",
+    "Color"
+  ],
+  "keyword": "fluent-icon",
+  "description": "Used for alerts or notifications.",
+  "metaphor": [
+    "bell",
+    "alarm",
+    "chime",
+    "loud",
+    "important"
+  ]
+}

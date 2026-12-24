@@ -45,6 +45,25 @@ ls ai-and-agents/chatbots/examples/rasa-examples/examples
 | [botpress/botpress](https://github.com/botpress/botpress) | `MIT` | TypeScript | 15.0k | The open-source hub to build & deploy GPT/LLM Agents ⚡️ |
 | [baptisteArno/typebot.io](https://github.com/baptisteArno/typebot.io) | `FSL-1.1-Apache-2.0` | TypeScript | 10.8k | 💬 Typebot is a powerful chatbot builder that you can self-host. |
 | [chatwoot/chatwoot](https://github.com/chatwoot/chatwoot) | `MIT / EE License` | Ruby | 41.8k | Open-source live-chat, email support, omni-channel desk. An alternative to Intercom, Zendesk, Salesfor... |
+<!-- collection:start -->
+## Collected Resources
+
+3 resources from the source collection, 3 with code in this repo. Licences were read from each repo's licence file, not from its description.
+
+### WhatsApp and chatbot platforms
+
+| Project | What it provides | Checked licence | Stars | Local copy | Status |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| [botpress/botpress](https://github.com/botpress/botpress) | Conversational AI platform with visual flows, channels, knowledge, and integrations. | `MIT` | 15.0k | [`vendored/botpress`](vendored/botpress/) | **In this repo** |
+
+### Slack, Discord, and support bots
+
+| Project | What it provides | Checked licence | Stars | Local copy | Status |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| [slackapi/bolt-js](https://github.com/slackapi/bolt-js) | Official Slack app framework with events, slash commands, modals, and OAuth. | `MIT` | 3.0k | [`vendored/bolt-js`](vendored/bolt-js/) | **In this repo** |
+| [RasaHQ/rasa](https://github.com/RasaHQ/rasa) | Open-source conversational AI with intents, stories, actions, and channel connectors. | `Apache-2.0` | 21.4k | [`examples/rasa-examples`](examples/rasa-examples/) | **In this repo** |
+<!-- collection:end -->
+
 
 ---
 [← Back to Master Index](../../README.md) · [Machine Catalog](../../CATALOG.json)

@@ -1,0 +1,25 @@
+node_modules
+dist
+*.log
+.DS_Store
+
+# Playwright artifacts
+playwright-report/
+playwright-report/index.html
+test-results/
+
+dist
+.DS_Store
+node_modules
+coverage
+temp
+*.log
+.vscode
+/.aws/credentials
+.yalc
+.idea
+.nuxt
+*.local.json
+.pnpm-store/
+.node_modules_tmp
+*.tsbuildinfo

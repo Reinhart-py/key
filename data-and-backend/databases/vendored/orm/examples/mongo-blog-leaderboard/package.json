@@ -1,0 +1,37 @@
+{
+  "name": "mongo-blog-leaderboard",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "emit": "prisma contract emit",
+    "migration:plan": "prisma migration plan",
+    "migration:apply": "prisma db migrate",
+    "db:seed": "tsx scripts/seed.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --project tsconfig.json --noEmit",
+    "lint": "biome check . --error-on-warnings"
+  },
+  "dependencies": {
+    "@prisma/orm-family-mongo": "workspace:*",
+    "@prisma/orm-framework": "workspace:*",
+    "@prisma/orm-mongo": "workspace:*",
+    "@prisma/orm-target-mongo": "workspace:*",
+    "@prisma/orm-toolchain": "workspace:*",
+    "mongodb": "catalog:"
+  },
+  "devDependencies": {
+    "@prisma/cli-engine": "0.12.5",
+    "@repo/prisma-bin": "workspace:8.0.1",
+    "@repo/tsconfig": "workspace:8.0.1",
+    "@types/node": "catalog:",
+    "mongodb-memory-server": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  },
+  "version": "8.0.1"
+}

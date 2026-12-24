@@ -1,0 +1,81 @@
+import { InternalError } from "@changesets/errors";
+import type { PackageGroup, VersionType, Package } from "@changesets/types";
+import semverGt from "semver/functions/gt.js";
+import type { InternalRelease } from "./types.ts";
+
+export function getHighestReleaseType(
+  releases: InternalRelease[],
+): VersionType {
+  if (releases.length === 0) {
+    throw new Error(
+      `Large internal Changesets error when calculating highest release type in the set of releases. Please contact the maintainers`,
+    );
+  }
+
+  let highestReleaseType: VersionType = "none";
+
+  for (const release of releases) {
+    switch (release.type) {
+      case "major":
+        return "major";
+      case "minor":
+        highestReleaseType = "minor";
+        break;
+      case "patch":
+        if (highestReleaseType === "none") {
+          highestReleaseType = "patch";
+        }
+        break;
+    }
+  }
+
+  return highestReleaseType;
+}
+
+export function getCurrentHighestVersion(
+  packageGroup: PackageGroup,
+  packagesByName: Map<string, Package>,
+): string {
+  let highestVersion: string | undefined;
+
+  for (const pkgName of packageGroup) {
+    const pkg = mapGetOrThrowInternal(
+      packagesByName,
+      pkgName,
+      `We were unable to version for package group: ${pkgName} in package group: ${packageGroup.toString()}`,
+    );
+
+    if (
+      highestVersion == null ||
+      semverGt(pkg.packageJson.version, highestVersion)
+    ) {
+      highestVersion = pkg.packageJson.version;
+    }
+  }
+
+  return highestVersion!;
+}
+
+export function mapGetOrThrow<V>(
+  map: Map<string, V>,
+  key: string,
+  errorMessage: string,
+): V {
+  const value = map.get(key);
+  if (value == null) {
+    throw new Error(errorMessage);
+  }
+  return value;
+}
+
+export function mapGetOrThrowInternal<V>(
+  map: Map<string, V>,
+  key: string,
+  errorMessage: string,
+): V {
+  const value = map.get(key);
+  if (value == null) {
+    throw new InternalError(errorMessage);
+  }
+  return value;
+}

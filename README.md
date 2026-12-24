@@ -16,9 +16,9 @@ If you're using an **AI coding agent**: point it at [`CATALOG.json`](./CATALOG.j
 
 ## What you get
 
-- **44 organized categories** across 10 everyday domains - messaging, payments, CRM/ERP, auth, databases, SaaS, UI, DevOps, AI, and business ops
-- **312 checked GitHub repos** - every repo audited for its real license, language, stars, and status ([`CATALOG.md`](./CATALOG.md))
-- **61 ready-to-use local packages** copied with their original `LICENSE` and `ATTRIBUTION.md` ([`THIRD_PARTY_LICENSES.md`](./THIRD_PARTY_LICENSES.md))
+- **59 organized categories** across 10 everyday domains - messaging, payments, CRM/ERP, auth, databases, SaaS, UI, DevOps, AI, and business ops
+- **949 checked GitHub repos** - every repo audited for its real license, language, stars, and status ([`CATALOG.md`](./CATALOG.md))
+- **589 local packages** copied with their original `LICENSE` and `ATTRIBUTION.md` ([`THIRD_PARTY_LICENSES.md`](./THIRD_PARTY_LICENSES.md))
 - **4,815+ searchable self-hosted apps** offline via `python awesome-indexes/scripts/search_apps.py <word>`
 - **Drop-in database schemas** for CRM, ERP, HR & India payroll, WMS, India GST POS, billing, project management, LMS, helpdesk, and booking
 - **Ready Docker Compose & config files** - Mailpit, PostgreSQL + Valkey + ClickHouse, SeaweedFS, Paperless-ngx, Umami, Ollama, Caddyfile, multi-stage Dockerfiles, and GitHub Actions workflows
@@ -45,6 +45,65 @@ python scripts/validate_repo.py
 > It will reuse proven code from this warehouse instead of writing boilerplate from scratch.
 
 ---
+<!-- collection:start -->
+## Department index
+
+| Department | Categories | Repos with local code |
+| :-- | :-- | --: |
+| **[Messaging & Social Platforms](./messaging/README.md)** | [discord](./messaging/discord/README.md), [email](./messaging/email/README.md), [facebook](./messaging/facebook/README.md), [instagram](./messaging/instagram/README.md), [meta](./messaging/meta/README.md), [sms-telephony](./messaging/sms-telephony/README.md), [telegram](./messaging/telegram/README.md), [whatsapp](./messaging/whatsapp/README.md) | 33 |
+| **[Commerce & Business Apps](./commerce/README.md)** | [crm](./commerce/crm/README.md), [ecommerce](./commerce/ecommerce/README.md), [erp](./commerce/erp/README.md), [hr-and-payroll](./commerce/hr-and-payroll/README.md), [inventory-and-wms](./commerce/inventory-and-wms/README.md), [payment-gateways](./commerce/payment-gateways/README.md), [pos-and-billing](./commerce/pos-and-billing/README.md) | 42 |
+| **[Business Operations](./business-operations/README.md)** | [analytics](./business-operations/analytics/README.md), [booking](./business-operations/booking/README.md), [document-management](./business-operations/document-management/README.md), [helpdesk](./business-operations/helpdesk/README.md), [lms](./business-operations/lms/README.md), [marketing-and-social](./business-operations/marketing-and-social/README.md), [pdf-and-esignature](./business-operations/pdf-and-esignature/README.md), [project-management](./business-operations/project-management/README.md) | 10 |
+| **[Identity & Security](./identity-and-security/README.md)** | [authentication](./identity-and-security/authentication/README.md), [security](./identity-and-security/security/README.md) | 39 |
+| **[Data & Backend](./data-and-backend/README.md)** | [apis](./data-and-backend/apis/README.md), [architecture-patterns](./data-and-backend/architecture-patterns/README.md), [backend](./data-and-backend/backend/README.md), [data-pipelines](./data-and-backend/data-pipelines/README.md), [databases](./data-and-backend/databases/README.md), [documentation](./data-and-backend/documentation/README.md), [integrations](./data-and-backend/integrations/README.md), [realtime-and-platform](./data-and-backend/realtime-and-platform/README.md), [search-and-vector](./data-and-backend/search-and-vector/README.md), [webhooks](./data-and-backend/webhooks/README.md) | 130 |
+| **[SaaS & Billing](./saas-and-billing/README.md)** | [billing](./saas-and-billing/billing/README.md), [ledgers-and-accounting](./saas-and-billing/ledgers-and-accounting/README.md), [saas](./saas-and-billing/saas/README.md) | 21 |
+| **[Frontend & Mobile](./frontend-and-mobile/README.md)** | [admin-dashboards](./frontend-and-mobile/admin-dashboards/README.md), [desktop-apps](./frontend-and-mobile/desktop-apps/README.md), [frontend](./frontend-and-mobile/frontend/README.md), [mobile-apps](./frontend-and-mobile/mobile-apps/README.md), [motion-and-visuals](./frontend-and-mobile/motion-and-visuals/README.md), [svg-icons](./frontend-and-mobile/svg-icons/README.md), [ui-components](./frontend-and-mobile/ui-components/README.md) | 114 |
+| **[DevOps & Automation](./devops-and-automation/README.md)** | [automation](./devops-and-automation/automation/README.md), [code-quality](./devops-and-automation/code-quality/README.md), [deployment](./devops-and-automation/deployment/README.md), [monitoring](./devops-and-automation/monitoring/README.md), [testing](./devops-and-automation/testing/README.md) | 89 |
+| **[AI, Voice & Chatbots](./ai-and-agents/README.md)** | [ai-agents](./ai-and-agents/ai-agents/README.md), [browser-agents](./ai-and-agents/browser-agents/README.md), [chatbots](./ai-and-agents/chatbots/README.md), [coding-agents](./ai-and-agents/coding-agents/README.md), [mcp](./ai-and-agents/mcp/README.md), [memory-and-evals](./ai-and-agents/memory-and-evals/README.md), [speech-models](./ai-and-agents/speech-models/README.md), [voice-agents](./ai-and-agents/voice-agents/README.md) | 109 |
+| **[Awesome Indexes](./awesome-indexes/README.md)** | Offline search over 4,815+ self-hosted apps | 2 |
+
+## Folder structure
+
+```text
+<department>/README.md                    department index
+<department>/<category>/README.md         selection guide, diagram, resource tables
+<department>/<category>/examples|vendored upstream code, each with LICENSE and ATTRIBUTION.md
+<department>/<category>/configs|schemas   ready-made configs and database schemas
+collection/                               what was collected, what was not, and why
+CATALOG.json / CATALOG.md                 master index for machines / for people
+scripts/                                  audit, fetch, build and validation tools
+```
+
+## Integration guides
+
+| Task | Guide |
+| :-- | :-- |
+| Connect SaaS APIs with OAuth and per-tenant tokens | [integrations](./data-and-backend/integrations/README.md) |
+| Receive and verify webhooks | [webhooks](./data-and-backend/webhooks/README.md) |
+| Take payments | [payment-gateways](./commerce/payment-gateways/README.md) |
+| Send WhatsApp messages | [whatsapp](./messaging/whatsapp/README.md) |
+| Give an AI agent tools through MCP | [mcp](./ai-and-agents/mcp/README.md) |
+| Build a voice agent | [voice-agents](./ai-and-agents/voice-agents/README.md) |
+| Add login and access control | [authentication](./identity-and-security/authentication/README.md) |
+| Add search or RAG | [search-and-vector](./data-and-backend/search-and-vector/README.md) |
+
+## Find and reuse code
+
+```bash
+# Search the master index: words, then optional filters
+python scripts/find.py queue postgres --local
+python scripts/find.py --category ai-and-agents/mcp --license MIT
+
+# On Windows, allow long paths when you clone
+git clone -c core.longpaths=true https://github.com/Reinhart-py/key.git
+```
+
+1. Find a package, then open its `README.md` and `ATTRIBUTION.md`.
+2. Copy what you need, and keep its `LICENSE` file with it.
+3. For the full project, clone upstream at the pinned commit.
+
+Local copies are selections of upstream code. They have not been built or security-reviewed here. See [collection status](./collection/README.md).
+<!-- collection:end -->
+
 
 ## Browse by domain
 
@@ -112,6 +171,11 @@ python scripts/validate_repo.py
 | **REST & GraphQL API Design** | `schemas/rest-api-standards.openapi.yaml` | [data-and-backend/apis](./data-and-backend/apis/README.md) |
 | **Reliable Webhooks & Event Delivery** | `examples/standard-webhooks/` | [data-and-backend/webhooks](./data-and-backend/webhooks/README.md) |
 | **API Specifications & Developer Documentation** | `examples/openapi-3.1/` | [data-and-backend/documentation](./data-and-backend/documentation/README.md) |
+| **Architecture Patterns** | 11 packages in `vendored/` | [data-and-backend/architecture-patterns](./data-and-backend/architecture-patterns/README.md) |
+| **Realtime & Platform Infrastructure** | 6 packages in `vendored/` | [data-and-backend/realtime-and-platform](./data-and-backend/realtime-and-platform/README.md) |
+| **SaaS Integrations & Connectors** | 16 packages in `vendored/` | [data-and-backend/integrations](./data-and-backend/integrations/README.md) |
+| **Data Pipelines & ETL** | 10 packages in `vendored/` | [data-and-backend/data-pipelines](./data-and-backend/data-pipelines/README.md) |
+| **Search Engines & Vector Databases** | 7 packages in `vendored/` | [data-and-backend/search-and-vector](./data-and-backend/search-and-vector/README.md) |
 
 ### SaaS & Billing
 
@@ -119,6 +183,7 @@ python scripts/validate_repo.py
 | :-- | :-- | :-- |
 | **Multi-Tenant SaaS Starters & Reference Apps** | `examples/nextjs-saas-starter-kit/` | [saas-and-billing/saas](./saas-and-billing/saas/README.md) |
 | **Subscription & Usage-Based Billing** | `schemas/subscription-metering.sql` | [saas-and-billing/billing](./saas-and-billing/billing/README.md) |
+| **Ledgers & Accounting** | 3 packages in `vendored/` | [saas-and-billing/ledgers-and-accounting](./saas-and-billing/ledgers-and-accounting/README.md) |
 
 ### Frontend & Mobile
 
@@ -129,6 +194,8 @@ python scripts/validate_repo.py
 | **Admin Dashboards & Back-Office Templates** | `examples/coreui-react-admin/`, `examples/shadcn-dashboard/`, `examples/tremor-dashboard/` | [frontend-and-mobile/admin-dashboards](./frontend-and-mobile/admin-dashboards/README.md) |
 | **SVG Icons & Icon Libraries** | `vendored/heroicons/` | [frontend-and-mobile/svg-icons](./frontend-and-mobile/svg-icons/README.md) |
 | **Mobile Apps, PWA, File Uploads & Object Storage** | `configs/docker-compose.seaweedfs.yml`, `examples/pwa-service-worker.js` | [frontend-and-mobile/mobile-apps](./frontend-and-mobile/mobile-apps/README.md) |
+| **Desktop Applications** | 13 packages in `vendored/` | [frontend-and-mobile/desktop-apps](./frontend-and-mobile/desktop-apps/README.md) |
+| **Animation, Diagrams & Visual Assets** | 25 packages in `vendored/` | [frontend-and-mobile/motion-and-visuals](./frontend-and-mobile/motion-and-visuals/README.md) |
 
 ### DevOps & Automation
 
@@ -137,6 +204,8 @@ python scripts/validate_repo.py
 | **Deployment, Containers, CI/CD & Reverse Proxies** | `workflows/github-starter-workflows/`, `configs/Caddyfile`, `configs/Dockerfile.node-multistage` | [devops-and-automation/deployment](./devops-and-automation/deployment/README.md) |
 | **Unit, Integration, E2E & Load Testing** | `examples/vitest-examples/`, `examples/locust-examples/` | [devops-and-automation/testing](./devops-and-automation/testing/README.md) |
 | **Workflow Automation & Orchestration** | `configs/docker-compose.automation.yml`, `workflows/webhook-to-crm-blueprint.json` | [devops-and-automation/automation](./devops-and-automation/automation/README.md) |
+| **Monitoring, Incidents & Backups** | 7 packages in `vendored/` | [devops-and-automation/monitoring](./devops-and-automation/monitoring/README.md) |
+| **Code Quality & Review** | 7 packages in `vendored/` | [devops-and-automation/code-quality](./devops-and-automation/code-quality/README.md) |
 
 ### AI, Voice & Chatbots
 
@@ -145,6 +214,11 @@ python scripts/validate_repo.py
 | **AI Agents, LLM Frameworks, MCP & Local Serving** | `examples/mcp-reference-servers/`, `examples/vercel-ai-tool-agent.ts`, `configs/docker-compose.ollama.yml` | [ai-and-agents/ai-agents](./ai-and-agents/ai-agents/README.md) |
 | **Real-Time Voice Agents** | `examples/livekit-agents-examples/`, `examples/pipecat-quickstart/` | [ai-and-agents/voice-agents](./ai-and-agents/voice-agents/README.md) |
 | **Chatbots & Customer Support Platforms** | `examples/rasa-examples/` | [ai-and-agents/chatbots](./ai-and-agents/chatbots/README.md) |
+| **Coding Agents** | 9 packages in `vendored/` | [ai-and-agents/coding-agents](./ai-and-agents/coding-agents/README.md) |
+| **Browser & Computer-Use Agents** | 4 packages in `vendored/` | [ai-and-agents/browser-agents](./ai-and-agents/browser-agents/README.md) |
+| **Agent Memory, Evaluation & Tracing** | 8 packages in `vendored/` | [ai-and-agents/memory-and-evals](./ai-and-agents/memory-and-evals/README.md) |
+| **Speech Models (ASR, TTS, S2S)** | 13 packages in `vendored/` | [ai-and-agents/speech-models](./ai-and-agents/speech-models/README.md) |
+| **MCP Servers, SDKs & Gateways** | 39 packages in `vendored/` | [ai-and-agents/mcp](./ai-and-agents/mcp/README.md) |
 
 ### Business Operations
 

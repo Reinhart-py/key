@@ -1,0 +1,14 @@
+# Used by Qodo Review v2
+
+[github_app]
+pr_commands = [
+    "/agentic_describe",
+    "/agentic_review",
+]
+handle_push_trigger = true
+push_commands = [
+    "/agentic_review",
+]
+
+[review_agent]
+enable_review_md = true

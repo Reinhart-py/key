@@ -1,0 +1,110 @@
+import { StrictMode } from "react";
+import ReactDOM from "react-dom/client";
+import { setWasmUrl } from "@lottiefiles/dotlottie-react";
+import lottieWasmUrl from "@lottiefiles/dotlottie-web/dist/dotlottie-player.wasm?url";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { createRouter, type ParsedLocation, RouterProvider } from "@tanstack/react-router";
+import NProgress from "nprogress";
+
+import { registerAnalyticsRouteResolver } from "./components/analytics/posthog";
+import { initializeTheme } from "./context/ThemeContext";
+import { clearRetiredUiPreferences } from "./helpers/retiredUiPreferences";
+import { queryClient } from "./hooks/api/reactQuery";
+import { initializePlatform } from "./lib/fn/platform";
+// Import the generated route tree
+import { routeTree } from "./routeTree.gen";
+
+import "@fontsource/ibm-plex-sans/400.css";
+import "@fontsource/ibm-plex-sans/400-italic.css";
+import "@fontsource/ibm-plex-sans/500.css";
+import "@fontsource/ibm-plex-sans/600.css";
+import "@fontsource/ibm-plex-sans/700.css";
+import "@fontsource/jetbrains-mono/400.css";
+import "@fontsource/jetbrains-mono/400-italic.css";
+import "@fontsource/jetbrains-mono/500.css";
+import "@fontsource/jetbrains-mono/600.css";
+import "@xyflow/react/dist/style.css";
+import "nprogress/nprogress.css";
+import "@fortawesome/fontawesome-svg-core/styles.css";
+import "./index.css";
+
+import "./translation";
+// don't want to use this?
+// have a look at the Quick start guide
+// for passing in lng and translations on init/
+
+initializePlatform();
+initializeTheme();
+clearRetiredUiPreferences();
+
+// Configure Lottie player to use local WASM file
+setWasmUrl(lottieWasmUrl);
+
+// Create a new router instance
+NProgress.configure({ showSpinner: false });
+
+// Preventing default makes the failed import resolve to undefined, so only do it when a reload replaces the page.
+window.addEventListener("vite:preloadError", async (event) => {
+  if (!navigator.onLine) return;
+  const reloadCount = parseInt(sessionStorage.getItem("vitePreloadErrorCount") || "0", 10);
+  if (reloadCount >= 2) {
+    console.warn("Vite preload has failed multiple times. Stopping automatic reload.");
+    return;
+  }
+  event.preventDefault();
+
+  try {
+    if ("caches" in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map((key) => caches.delete(key)));
+    }
+  } catch (cleanupError) {
+    console.error(cleanupError);
+  }
+  sessionStorage.setItem("vitePreloadErrorCount", (reloadCount + 1).toString());
+
+  console.log(`Reloading page (attempt ${reloadCount + 1} of 2)...`);
+  window.location.reload(); // for example, refresh the page
+});
+
+const router = createRouter({
+  routeTree,
+  context: { serverConfig: null, queryClient }
+});
+registerAnalyticsRouteResolver(
+  (pathname) => router.getMatchedRoutes({ pathname } as ParsedLocation).foundRoute?.id
+);
+
+const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+router.subscribe("onBeforeLoad", ({ pathChanged }) => {
+  if (pathChanged) {
+    NProgress.configure({ trickle: !prefersReducedMotion.matches });
+    NProgress.start();
+    const timer = setTimeout(() => {
+      clearTimeout(timer);
+      NProgress.done();
+    }, 2000);
+  }
+});
+router.subscribe("onLoad", () => NProgress.done());
+
+// Register the router instance for type safety
+declare module "@tanstack/react-router" {
+  interface Register {
+    router: typeof router;
+  }
+}
+
+const rootElement = document.getElementById("root")!;
+if (!rootElement.innerHTML) {
+  const root = ReactDOM.createRoot(rootElement);
+  document.getElementById("initial-document-title")?.remove();
+  root.render(
+    <StrictMode>
+      <QueryClientProvider client={queryClient}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>
+    </StrictMode>
+  );
+}

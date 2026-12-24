@@ -1,0 +1,1267 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "almond",
+  "name": "mcp-use",
+  "colors": {
+    "primary": "#0C0C0C",
+    "light": "#ffffff",
+    "dark": "#0C0C0C"
+  },
+  "background": {
+    "decoration": "grid",
+    "color": {
+      "light": "#ffffff",
+      "dark": "#0C0C0C"
+    }
+  },
+  "favicon": "/favicon.svg",
+  "contextual": {
+    "options": [
+      "copy",
+      "view",
+      "chatgpt",
+      "claude",
+      "perplexity",
+      "mcp",
+      "cursor",
+      "vscode"
+    ]
+  },
+  "icons": {
+    "library": "lucide"
+  },
+  "navigation": {
+    "products": [
+      {
+        "product": "TypeScript SDK",
+        "description": "TypeScript SDK documentation for V1 and V2",
+        "icon": "/images/typescriptlogo.svg",
+        "versions": [
+          {
+            "version": "V1",
+            "tabs": [
+              {
+                "tab": "Docs",
+                "icon": "book",
+                "groups": [
+                  {
+                    "group": "Get Started",
+                    "pages": [
+                      "v1/typescript/getting-started/welcome",
+                      "v1/typescript/getting-started/quickstart",
+                      "v1/typescript/getting-started/installation",
+                      "v1/typescript/changelog/changelog",
+                      "inspector/changelog"
+                    ]
+                  },
+                  {
+                    "group": "MCP Server",
+                    "icon": "server",
+                    "pages": [
+                      "v1/typescript/server/index",
+                      "v1/typescript/server/examples",
+                      {
+                        "group": "Core Components",
+                        "icon": "box",
+                        "pages": [
+                          "v1/typescript/server/tools",
+                          "v1/typescript/server/resources",
+                          "v1/typescript/server/prompts",
+                          "v1/typescript/server/response-helpers"
+                        ]
+                      },
+                      {
+                        "group": "Session Management",
+                        "icon": "key-round",
+                        "pages": [
+                          "v1/typescript/server/session-management/memory-storage",
+                          "v1/typescript/server/session-management/filesystem-storage",
+                          "v1/typescript/server/session-management/redis-storage"
+                        ]
+                      },
+                      {
+                        "group": "Authorization",
+                        "icon": "shield",
+                        "pages": [
+                          "v1/typescript/server/authentication/index",
+                          "v1/typescript/server/authentication/user-context",
+                          {
+                            "group": "OAuth Providers",
+                            "icon": "plug",
+                            "pages": [
+                              "v1/typescript/server/authentication/providers/auth0",
+                              "v1/typescript/server/authentication/providers/better-auth",
+                              "v1/typescript/server/authentication/providers/clerk",
+                              "v1/typescript/server/authentication/providers/keycloak",
+                              "v1/typescript/server/authentication/providers/supabase",
+                              "v1/typescript/server/authentication/providers/workos",
+                              "v1/typescript/server/authentication/providers/oauth-proxy",
+                              "v1/typescript/server/authentication/providers/custom"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "group": "Deployment",
+                        "icon": "rocket",
+                        "pages": [
+                          "v1/typescript/server/deployment/mcp-use",
+                          "v1/typescript/server/deployment/google",
+                          "v1/typescript/server/deployment/supabase"
+                        ]
+                      },
+                      "v1/typescript/server/proxy",
+                      "v1/typescript/server/openapi",
+                      "v1/typescript/server/nextjs-drop-in",
+                      {
+                        "group": "Advanced Features",
+                        "icon": "sparkle",
+                        "pages": [
+                          "v1/typescript/server/middleware",
+                          "v1/typescript/server/elicitation",
+                          "v1/typescript/server/sampling",
+                          "v1/typescript/server/subscriptions",
+                          "v1/typescript/server/notifications"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "group": "MCP Apps",
+                    "icon": "app-window-mac",
+                    "pages": [
+                      "v1/typescript/mcp-apps",
+                      "v1/typescript/mcp-apps/quickstart",
+                      "v1/typescript/mcp-apps/widgets",
+                      "v1/typescript/mcp-apps/model-context",
+                      "v1/typescript/mcp-apps/interactivity",
+                      "v1/typescript/mcp-apps/apps-sdk-compatibility",
+                      "v1/typescript/mcp-apps/content-security-policy"
+                    ]
+                  },
+                  {
+                    "group": "MCP Client",
+                    "icon": "router",
+                    "pages": [
+                      "v1/typescript/client/index",
+                      "v1/typescript/client/environments",
+                      {
+                        "group": "Core Components",
+                        "icon": "box",
+                        "pages": [
+                          "v1/typescript/client/tools",
+                          "v1/typescript/client/resources",
+                          "v1/typescript/client/prompts"
+                        ]
+                      },
+                      {
+                        "group": "Advanced Features",
+                        "icon": "sparkle",
+                        "pages": [
+                          "v1/typescript/client/sampling",
+                          "v1/typescript/client/elicitation",
+                          "v1/typescript/client/completion",
+                          "v1/typescript/client/notifications"
+                        ]
+                      },
+                      "v1/typescript/client/authentication",
+                      "v1/typescript/client/usemcp",
+                      "v1/typescript/client/code-mode"
+                    ]
+                  },
+                  {
+                    "group": "MCP Agent",
+                    "icon": "brain",
+                    "pages": [
+                      "v1/typescript/agent/index",
+                      "v1/typescript/agent/llm-integration",
+                      "v1/typescript/agent/memory-management",
+                      "v1/typescript/agent/server-manager",
+                      "v1/typescript/agent/structured-output",
+                      "v1/typescript/agent/streaming",
+                      "v1/typescript/agent/observability"
+                    ]
+                  },
+                  {
+                    "group": "Tooling",
+                    "icon": "wrench",
+                    "pages": [
+                      "v1/typescript/tooling/client-cli",
+                      {
+                        "group": "Inspector",
+                        "icon": "bug-play",
+                        "pages": [
+                          "inspector/index",
+                          "inspector/cli",
+                          "inspector/connection-settings",
+                          "inspector/url-parameters",
+                          "inspector/keyboard-shortcuts",
+                          "inspector/command-palette",
+                          "inspector/integration",
+                          "inspector/self-hosting",
+                          "inspector/debugging-chatgpt-apps",
+                          "inspector/webmcp-inspector"
+                        ]
+                      },
+                      "tunneling/index"
+                    ]
+                  }
+                ]
+              },
+              {
+                "tab": "API Reference",
+                "icon": "terminal",
+                "groups": [
+                  {
+                    "group": "Overview",
+                    "pages": [
+                      "v1/typescript/api-reference/overview",
+                      "v1/typescript/api-reference/cli-reference"
+                    ]
+                  },
+                  {
+                    "group": "Server",
+                    "icon": "server",
+                    "pages": [
+                      "v1/typescript/api-reference/server/mcp-server",
+                      "v1/typescript/api-reference/server/server-config",
+                      {
+                        "group": "Tools, resources & prompts",
+                        "icon": "box",
+                        "pages": [
+                          "v1/typescript/api-reference/server/tools",
+                          "v1/typescript/api-reference/server/resources",
+                          "v1/typescript/api-reference/server/prompts"
+                        ]
+                      },
+                      "v1/typescript/api-reference/server/tool-context",
+                      "v1/typescript/api-reference/server/response-helpers",
+                      "v1/typescript/api-reference/server/elicitation-schemas",
+                      {
+                        "group": "Authentication",
+                        "icon": "shield",
+                        "pages": [
+                          "v1/typescript/api-reference/server/auth",
+                          "v1/typescript/api-reference/server/auth-providers"
+                        ]
+                      },
+                      "v1/typescript/api-reference/server/sessions",
+                      "v1/typescript/api-reference/server/middleware",
+                      "v1/typescript/api-reference/server/widgets"
+                    ]
+                  },
+                  {
+                    "group": "React",
+                    "icon": "atom",
+                    "pages": [
+                      "v1/typescript/api-reference/react/usewidget",
+                      "v1/typescript/api-reference/react/usecalltool",
+                      "v1/typescript/api-reference/react/usefiles",
+                      "v1/typescript/api-reference/react/mcpuseprovider",
+                      "v1/typescript/api-reference/react/widgetcontrols",
+                      "v1/typescript/api-reference/react/themeprovider",
+                      "v1/typescript/api-reference/react/errorboundary",
+                      "v1/typescript/api-reference/react/image",
+                      "v1/typescript/api-reference/react/modelcontext"
+                    ]
+                  },
+                  {
+                    "group": "Client",
+                    "icon": "router",
+                    "pages": [
+                      "v1/typescript/api-reference/client/mcp-client",
+                      "v1/typescript/api-reference/client/mcp-session",
+                      "v1/typescript/api-reference/client/code-mode",
+                      "v1/typescript/api-reference/client/react-client",
+                      "v1/typescript/api-reference/client/inspector-chat-components"
+                    ]
+                  },
+                  {
+                    "group": "Agent",
+                    "icon": "brain",
+                    "pages": [
+                      "v1/typescript/api-reference/agent/mcp-agent"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "version": "V2",
+            "default": true,
+            "tabs": [
+              {
+                "tab": "Docs",
+                "icon": "book",
+                "groups": [
+                  {
+                    "group": "Get Started",
+                    "pages": [
+                      "typescript/getting-started/welcome",
+                      "typescript/getting-started/quickstart",
+                      "typescript/getting-started/templates",
+                      "typescript/changelog",
+                      "inspector/changelog"
+                    ]
+                  },
+                  {
+                    "group": "MCP Server",
+                    "icon": "server",
+                    "pages": [
+                      "typescript/server/index",
+                      "typescript/server/migration",
+                      "typescript/server/examples",
+                      "typescript/server/landing-page",
+                      "typescript/server/skills",
+                      "typescript/server/events",
+                      {
+                        "group": "Core Components",
+                        "icon": "box",
+                        "pages": [
+                          "typescript/server/tools",
+                          "typescript/server/resources",
+                          "typescript/server/prompts"
+                        ]
+                      },
+                      {
+                        "group": "Authorization",
+                        "icon": "shield",
+                        "pages": [
+                          "typescript/server/authentication/index",
+                          "typescript/server/authentication/user-context",
+                          "typescript/server/authentication/mixed-auth",
+                          {
+                            "group": "OAuth Proxy",
+                            "icon": "shuffle",
+                            "pages": [
+                              "typescript/server/authentication/providers/oauth-proxy",
+                              "typescript/server/authentication/providers/oauth-proxy-storage"
+                            ]
+                          },
+                          {
+                            "group": "OAuth Providers",
+                            "icon": "plug",
+                            "pages": [
+                              "typescript/server/authentication/providers/auth0",
+                              "typescript/server/authentication/providers/better-auth",
+                              "typescript/server/authentication/providers/clerk",
+                              "typescript/server/authentication/providers/convex",
+                              "typescript/server/authentication/providers/keycloak",
+                              "typescript/server/authentication/providers/supabase",
+                              "typescript/server/authentication/providers/workos",
+                              "typescript/server/authentication/providers/scalekit",
+                              "typescript/server/authentication/providers/custom"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "group": "Deployment",
+                        "icon": "rocket",
+                        "pages": [
+                          "typescript/server/deployment/mcp-use",
+                          "typescript/server/deployment/self-hosted"
+                        ]
+                      },
+                      "typescript/server/proxy",
+                      "typescript/server/openapi",
+                      "typescript/server/nextjs-drop-in",
+                      {
+                        "group": "Advanced Features",
+                        "icon": "sparkle",
+                        "pages": [
+                          "typescript/server/middleware",
+                          "typescript/server/elicitation",
+                          "typescript/server/sampling",
+                          "typescript/server/subscriptions",
+                          "typescript/server/notifications"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "group": "MCP Apps",
+                    "icon": "app-window-mac",
+                    "pages": [
+                      "typescript/mcp-apps",
+                      "typescript/mcp-apps/quickstart",
+                      "typescript/mcp-apps/chatgpt-extensions",
+                      "typescript/mcp-apps/generative-ui",
+                      "typescript/mcp-apps/interactivity",
+                      "typescript/mcp-apps/model-context",
+                      "typescript/mcp-apps/content-security-policy"
+                    ]
+                  },
+                  {
+                    "group": "MCP Client",
+                    "icon": "router",
+                    "pages": [
+                      "typescript/client/index",
+                      "typescript/client/migration",
+                      "typescript/client/environments",
+                      {
+                        "group": "Core Components",
+                        "icon": "box",
+                        "pages": [
+                          "typescript/client/tools",
+                          "typescript/client/resources",
+                          "typescript/client/prompts"
+                        ]
+                      },
+                      {
+                        "group": "Advanced Features",
+                        "icon": "sparkle",
+                        "pages": [
+                          "typescript/client/sampling",
+                          "typescript/client/elicitation",
+                          "typescript/client/completion",
+                          "typescript/client/notifications"
+                        ]
+                      },
+                      "typescript/client/authentication",
+                      "typescript/client/usemcp",
+                      "typescript/client/code-mode"
+                    ]
+                  },
+                  {
+                    "group": "MCP Agent",
+                    "icon": "brain",
+                    "pages": [
+                      "typescript/agent/index",
+                      "typescript/agent/llm-providers",
+                      "typescript/agent/memory-management",
+                      "typescript/agent/streaming",
+                      {
+                        "group": "LangChain integration",
+                        "pages": [
+                          "typescript/agent/langchain/index",
+                          "typescript/agent/langchain/structured-output",
+                          "typescript/agent/langchain/server-manager",
+                          "typescript/agent/langchain/observability"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "group": "Tooling",
+                    "icon": "wrench",
+                    "pages": [
+                      "typescript/tooling/client-cli",
+                      "typescript/api-reference/cli-reference",
+                      {
+                        "group": "Inspector",
+                        "icon": "bug-play",
+                        "pages": [
+                          "inspector/index",
+                          "inspector/cli",
+                          "inspector/connection-settings",
+                          "inspector/url-parameters",
+                          "inspector/keyboard-shortcuts",
+                          "inspector/command-palette",
+                          "inspector/integration",
+                          "inspector/self-hosting",
+                          "inspector/debugging-chatgpt-apps",
+                          "inspector/webmcp-inspector"
+                        ]
+                      },
+                      "tunneling/index"
+                    ]
+                  }
+                ]
+              },
+              {
+                "tab": "Cookbook",
+                "icon": "book-open",
+                "groups": [
+                  {
+                    "group": "Recipes",
+                    "pages": [
+                      "typescript/cookbook/index",
+                      "typescript/cookbook/daytona",
+                      "typescript/cookbook/nextjs",
+                      "typescript/cookbook/tanstack-start",
+                      "typescript/cookbook/upstash",
+                      "typescript/cookbook/sentry",
+                      "typescript/cookbook/a2ui",
+                      "typescript/cookbook/property-search"
+                    ]
+                  }
+                ]
+              },
+              {
+                "tab": "API Reference",
+                "icon": "terminal",
+                "href": "https://api-reference.mcp-use.com"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "product": "Python SDK",
+        "description": "Python SDK description",
+        "icon": "/images/pythonlogo.svg",
+        "tabs": [
+          {
+            "tab": "Docs",
+            "icon": "book",
+            "groups": [
+              {
+                "group": "Get Started",
+                "pages": [
+                  "python/getting-started/welcome",
+                  "python/getting-started/quickstart",
+                  "python/getting-started/installation"
+                ]
+              },
+              {
+                "group": "MCP Server",
+                "icon": "server",
+                "pages": [
+                  "python/server/index",
+                  {
+                    "group": "Overview",
+                    "icon": "globe",
+                    "pages": [
+                      "python/server/compatibility",
+                      "python/server/running",
+                      "python/server/sessions",
+                      "python/server/fastapi_mount"
+                    ]
+                  },
+                  {
+                    "group": "Features",
+                    "icon": "list-plus",
+                    "pages": [
+                      "python/server/tools",
+                      "python/server/resources",
+                      "python/server/prompts",
+                      "python/server/sampling",
+                      "python/server/elicitation",
+                      "python/server/roots",
+                      "python/server/notifications"
+                    ]
+                  },
+                  {
+                    "group": "Authentication",
+                    "icon": "shield",
+                    "pages": [
+                      "python/server/auth/bearer"
+                    ]
+                  },
+                  "python/server/middleware",
+                  "python/server/router",
+                  "python/server/inspector",
+                  "python/server/logging",
+                  "python/server/openmcp"
+                ]
+              },
+              {
+                "group": "MCP Client",
+                "icon": "router",
+                "pages": [
+                  {
+                    "group": "Overview",
+                    "icon": "globe",
+                    "pages": [
+                      "python/client/client-configuration",
+                      "python/client/connection-types",
+                      "python/client/sandbox",
+                      "python/client/direct-tool-calls"
+                    ]
+                  },
+                  {
+                    "group": "Core Features",
+                    "icon": "list-plus",
+                    "pages": [
+                      "python/client/multi-server-setup",
+                      "python/client/tools",
+                      "python/client/resources",
+                      "python/client/prompts"
+                    ]
+                  },
+                  {
+                    "group": "Advanced Features",
+                    "icon": "sparkle",
+                    "pages": [
+                      "python/client/middleware",
+                      "python/client/sampling",
+                      "python/client/elicitation",
+                      "python/client/roots",
+                      "python/client/notifications",
+                      "python/client/logging"
+                    ]
+                  },
+                  {
+                    "group": "Authentication",
+                    "icon": "key",
+                    "pages": [
+                      "python/client/authentication/index",
+                      "python/client/authentication/oauth",
+                      "python/client/authentication/bearer",
+                      "python/client/authentication/custom"
+                    ]
+                  },
+                  "python/client/code-mode"
+                ]
+              },
+              {
+                "group": "MCP Agents",
+                "icon": "brain",
+                "pages": [
+                  {
+                    "group": "Overview",
+                    "icon": "globe",
+                    "pages": [
+                      "python/agent/agent-configuration",
+                      "python/agent/llm-integration"
+                    ]
+                  },
+                  {
+                    "group": "Core Features",
+                    "icon": "list-plus",
+                    "pages": [
+                      "python/agent/memory-management",
+                      "python/agent/structured-output",
+                      "python/agent/streaming",
+                      "python/agent/interactive-chat-patterns"
+                    ]
+                  },
+                  {
+                    "group": "LLM Adapters",
+                    "icon": "plug-2",
+                    "pages": [
+                      "python/integration/langchain",
+                      "python/integration/openai",
+                      "python/integration/anthropic",
+                      "python/integration/google"
+                    ]
+                  },
+                  "python/agent/server-manager",
+                  "python/agent/building-custom-agents",
+                  "python/agent/observability"
+                ]
+              },
+              {
+                "group": "Development",
+                "icon": "sparkle",
+                "pages": [
+                  "python/development/development",
+                  "python/development/logging",
+                  "python/development/security",
+                  "python/development/telemetry",
+                  "tunneling/index"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "API Reference",
+            "icon": "terminal",
+            "groups": [
+              {
+                "group": "Agents",
+                "icon": "code",
+                "pages": [
+                  {
+                    "group": "Adapters",
+                    "icon": "plug-2",
+                    "pages": [
+                      "python/api-reference/mcp_use_agents_adapters_anthropic",
+                      "python/api-reference/mcp_use_agents_adapters_base",
+                      "python/api-reference/mcp_use_agents_adapters_google",
+                      "python/api-reference/mcp_use_agents_adapters_langchain_adapter",
+                      "python/api-reference/mcp_use_agents_adapters_openai"
+                    ]
+                  },
+                  "python/api-reference/mcp_use_agents_base",
+                  "python/api-reference/mcp_use_agents_display",
+                  {
+                    "group": "Managers",
+                    "icon": "users",
+                    "pages": [
+                      "python/api-reference/mcp_use_agents_managers_base",
+                      "python/api-reference/mcp_use_agents_managers_server_manager",
+                      "python/api-reference/mcp_use_agents_managers_tools_base_tool",
+                      "python/api-reference/mcp_use_agents_managers_tools_connect_server",
+                      "python/api-reference/mcp_use_agents_managers_tools_disconnect_server",
+                      "python/api-reference/mcp_use_agents_managers_tools_get_active_server",
+                      "python/api-reference/mcp_use_agents_managers_tools_list_servers_tool",
+                      "python/api-reference/mcp_use_agents_managers_tools_search_tools"
+                    ]
+                  },
+                  "python/api-reference/mcp_use_agents_mcpagent",
+                  "python/api-reference/mcp_use_agents_middleware_tool_error_middleware",
+                  {
+                    "group": "Observability",
+                    "icon": "eye",
+                    "pages": [
+                      "python/api-reference/mcp_use_agents_observability_callbacks_manager",
+                      "python/api-reference/mcp_use_agents_observability_laminar",
+                      "python/api-reference/mcp_use_agents_observability_langfuse"
+                    ]
+                  },
+                  {
+                    "group": "Prompts",
+                    "icon": "volume-2",
+                    "pages": [
+                      "python/api-reference/mcp_use_agents_prompts_system_prompt_builder",
+                      "python/api-reference/mcp_use_agents_prompts_templates"
+                    ]
+                  },
+                  "python/api-reference/mcp_use_agents_remote"
+                ]
+              },
+              {
+                "group": "Client",
+                "icon": "router",
+                "pages": [
+                  {
+                    "group": "Auth",
+                    "icon": "key",
+                    "pages": [
+                      "python/api-reference/mcp_use_client_auth_bearer",
+                      "python/api-reference/mcp_use_client_auth_oauth",
+                      "python/api-reference/mcp_use_client_auth_oauth_callback"
+                    ]
+                  },
+                  "python/api-reference/mcp_use_client_client",
+                  "python/api-reference/mcp_use_client_code_executor",
+                  "python/api-reference/mcp_use_client_config",
+                  {
+                    "group": "Connectors",
+                    "icon": "cable",
+                    "pages": [
+                      "python/api-reference/mcp_use_client_connectors_base",
+                      "python/api-reference/mcp_use_client_connectors_code_mode",
+                      "python/api-reference/mcp_use_client_connectors_http",
+                      "python/api-reference/mcp_use_client_connectors_sandbox",
+                      "python/api-reference/mcp_use_client_connectors_stdio",
+                      "python/api-reference/mcp_use_client_connectors_utils",
+                      "python/api-reference/mcp_use_client_connectors_websocket"
+                    ]
+                  },
+                  "python/api-reference/mcp_use_client_exceptions",
+                  {
+                    "group": "Middleware",
+                    "icon": "layers",
+                    "pages": [
+                      "python/api-reference/mcp_use_client_middleware_logging",
+                      "python/api-reference/mcp_use_client_middleware_metrics",
+                      "python/api-reference/mcp_use_client_middleware_middleware"
+                    ]
+                  },
+                  "python/api-reference/mcp_use_client_prompts",
+                  "python/api-reference/mcp_use_client_session",
+                  {
+                    "group": "Task Managers",
+                    "icon": "tasks",
+                    "pages": [
+                      "python/api-reference/mcp_use_client_task_managers_base",
+                      "python/api-reference/mcp_use_client_task_managers_sse",
+                      "python/api-reference/mcp_use_client_task_managers_stdio",
+                      "python/api-reference/mcp_use_client_task_managers_streamable_http",
+                      "python/api-reference/mcp_use_client_task_managers_websocket"
+                    ]
+                  }
+                ]
+              },
+              {
+                "group": "Core",
+                "icon": "package",
+                "pages": [
+                  "python/api-reference/mcp_use_client",
+                  "python/api-reference/mcp_use_logging",
+                  "python/api-reference/mcp_use_utils"
+                ]
+              },
+              {
+                "group": "Errors",
+                "icon": "triangle-alert",
+                "pages": [
+                  "python/api-reference/mcp_use_errors_error_formatting"
+                ]
+              },
+              {
+                "group": "Server",
+                "icon": "server",
+                "pages": [
+                  {
+                    "group": "Auth",
+                    "icon": "key",
+                    "pages": [
+                      "python/api-reference/mcp_use_server_auth_bearer",
+                      "python/api-reference/mcp_use_server_auth_dependencies",
+                      "python/api-reference/mcp_use_server_auth_middleware",
+                      "python/api-reference/mcp_use_server_auth_models"
+                    ]
+                  },
+                  "python/api-reference/mcp_use_server_context",
+                  {
+                    "group": "Logging",
+                    "icon": "logs",
+                    "pages": [
+                      "python/api-reference/mcp_use_server_logging_config",
+                      "python/api-reference/mcp_use_server_logging_formatters",
+                      "python/api-reference/mcp_use_server_logging_middleware",
+                      "python/api-reference/mcp_use_server_logging_startup",
+                      "python/api-reference/mcp_use_server_logging_state"
+                    ]
+                  },
+                  {
+                    "group": "Middleware",
+                    "icon": "layers",
+                    "pages": [
+                      "python/api-reference/mcp_use_server_middleware_middleware",
+                      "python/api-reference/mcp_use_server_middleware_server_session"
+                    ]
+                  },
+                  "python/api-reference/mcp_use_server_router",
+                  "python/api-reference/mcp_use_server_runner",
+                  "python/api-reference/mcp_use_server_server",
+                  "python/api-reference/mcp_use_server_templates_cli",
+                  "python/api-reference/mcp_use_server_types",
+                  {
+                    "group": "Utils",
+                    "icon": "tool",
+                    "pages": [
+                      "python/api-reference/mcp_use_server_utils_inspector",
+                      "python/api-reference/mcp_use_server_utils_json_schema",
+                      "python/api-reference/mcp_use_server_utils_openmcp",
+                      "python/api-reference/mcp_use_server_utils_routes",
+                      "python/api-reference/mcp_use_server_utils_utils"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "Changelog",
+            "icon": "history",
+            "groups": [
+              {
+                "group": "Changelog",
+                "pages": [
+                  "python/changelog/changelog"
+                ]
+              },
+              {
+                "group": "Versions",
+                "pages": [
+                  "python/changelog/1_7_0",
+                  "python/changelog/1_6_0",
+                  "python/changelog/1_5_2",
+                  "python/changelog/1_5_0",
+                  "python/changelog/1_4_1",
+                  "python/changelog/1_4_0",
+                  "python/changelog/1_3_13",
+                  "python/changelog/1_3_12",
+                  "python/changelog/1_3_11"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "Community",
+            "icon": "users",
+            "groups": [
+              {
+                "group": "Community",
+                "pages": [
+                  "python/community/showcase"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "redirects": [
+    {
+      "source": "/v1/typescript/client/migration",
+      "destination": "/typescript/client/migration"
+    },
+    {
+      "source": "/v1",
+      "destination": "/v1/typescript/getting-started/welcome"
+    },
+    {
+      "source": "/v2",
+      "destination": "/typescript/getting-started/welcome"
+    },
+    {
+      "source": "/home",
+      "destination": "/typescript/getting-started/welcome"
+    },
+    {
+      "source": "/home/index",
+      "destination": "/typescript/getting-started/welcome"
+    },
+    {
+      "source": "/home/templates",
+      "destination": "/typescript/getting-started/templates"
+    },
+    {
+      "source": "/typescript/agent/llm-integration",
+      "destination": "/typescript/agent/llm-providers"
+    },
+    {
+      "source": "/v2/typescript/agent/llm-integration",
+      "destination": "/typescript/agent/llm-providers"
+    },
+    {
+      "source": "/typescript/agent/structured-output",
+      "destination": "/typescript/agent/langchain/structured-output"
+    },
+    {
+      "source": "/v2/typescript/agent/structured-output",
+      "destination": "/typescript/agent/langchain/structured-output"
+    },
+    {
+      "source": "/typescript/agent/server-manager",
+      "destination": "/typescript/agent/langchain/server-manager"
+    },
+    {
+      "source": "/v2/typescript/agent/server-manager",
+      "destination": "/typescript/agent/langchain/server-manager"
+    },
+    {
+      "source": "/typescript/agent/observability",
+      "destination": "/typescript/agent/langchain/observability"
+    },
+    {
+      "source": "/v2/typescript/agent/observability",
+      "destination": "/typescript/agent/langchain/observability"
+    },
+    {
+      "source": "/v1/typescript/getting-started",
+      "destination": "/v1/typescript/getting-started/quickstart"
+    },
+    {
+      "source": "/changelog",
+      "destination": "/python/changelog/changelog"
+    },
+    {
+      "source": "/typescript/changelog/changelog",
+      "destination": "/typescript/changelog"
+    },
+    {
+      "source": "/v2/typescript/changelog/changelog",
+      "destination": "/typescript/changelog"
+    },
+    {
+      "source": "/v2/inspector/changelog",
+      "destination": "/inspector/changelog"
+    },
+    {
+      "source": "/v1/typescript/server/ui-widgets",
+      "destination": "/v1/typescript/mcp-apps"
+    },
+    {
+      "source": "/v1/typescript/server/mcp-ui-resources",
+      "destination": "/v1/typescript/mcp-apps"
+    },
+    {
+      "source": "/v1/typescript/server/mcp-apps",
+      "destination": "/v1/typescript/mcp-apps"
+    },
+    {
+      "source": "/v1/typescript/server/creating-mcp-apps-server",
+      "destination": "/v1/typescript/mcp-apps/quickstart"
+    },
+    {
+      "source": "/v1/typescript/server/build-widgets",
+      "destination": "/v1/typescript/mcp-apps/widgets"
+    },
+    {
+      "source": "/v1/typescript/server/model-context",
+      "destination": "/v1/typescript/mcp-apps/model-context"
+    },
+    {
+      "source": "/v1/typescript/server/interactivity",
+      "destination": "/v1/typescript/mcp-apps/interactivity"
+    },
+    {
+      "source": "/v1/typescript/server/apps-sdk-compatibility",
+      "destination": "/v1/typescript/mcp-apps/apps-sdk-compatibility"
+    },
+    {
+      "source": "/v1/typescript/server/content-security-policy",
+      "destination": "/v1/typescript/mcp-apps/content-security-policy"
+    },
+    {
+      "source": "/typescript/mcp-apps/widgets",
+      "destination": "/typescript/mcp-apps/quickstart"
+    },
+    {
+      "source": "/v2/typescript/mcp-apps/widgets",
+      "destination": "/typescript/mcp-apps/quickstart"
+    },
+    {
+      "source": "/guides/chatgpt-apps-flow",
+      "destination": "/v1/typescript/mcp-apps/apps-sdk-compatibility"
+    },
+    {
+      "source": "/v1/typescript/server/comparison-with-other-implementations",
+      "destination": "/v1/typescript/server"
+    },
+    {
+      "source": "/v1/typescript/server/api-reference",
+      "destination": "/v1/typescript/api-reference/overview"
+    },
+    {
+      "source": "/v1/typescript/server/cli-reference",
+      "destination": "/v1/typescript/api-reference/cli-reference"
+    },
+    {
+      "source": "/v1/typescript/server/widget-components/usewidget",
+      "destination": "/v1/typescript/api-reference/react/usewidget"
+    },
+    {
+      "source": "/v1/typescript/server/widget-components/usecalltool",
+      "destination": "/v1/typescript/api-reference/react/usecalltool"
+    },
+    {
+      "source": "/v1/typescript/server/widget-components/usefiles",
+      "destination": "/v1/typescript/api-reference/react/usefiles"
+    },
+    {
+      "source": "/v1/typescript/server/widget-components/mcpuseprovider",
+      "destination": "/v1/typescript/api-reference/react/mcpuseprovider"
+    },
+    {
+      "source": "/v1/typescript/server/widget-components/widgetcontrols",
+      "destination": "/v1/typescript/api-reference/react/widgetcontrols"
+    },
+    {
+      "source": "/v1/typescript/server/widget-components/modelcontext",
+      "destination": "/v1/typescript/api-reference/react/modelcontext"
+    },
+    {
+      "source": "/v1/typescript/server/widget-components/themeprovider",
+      "destination": "/v1/typescript/api-reference/react/themeprovider"
+    },
+    {
+      "source": "/v1/typescript/server/widget-components/image",
+      "destination": "/v1/typescript/api-reference/react/image"
+    },
+    {
+      "source": "/v1/typescript/server/widget-components/errorboundary",
+      "destination": "/v1/typescript/api-reference/react/errorboundary"
+    },
+    {
+      "source": "/v1/typescript/react/usewidget",
+      "destination": "/v1/typescript/api-reference/react/usewidget"
+    },
+    {
+      "source": "/v1/typescript/react/usecalltool",
+      "destination": "/v1/typescript/api-reference/react/usecalltool"
+    },
+    {
+      "source": "/v1/typescript/react/usefiles",
+      "destination": "/v1/typescript/api-reference/react/usefiles"
+    },
+    {
+      "source": "/v1/typescript/react/mcpuseprovider",
+      "destination": "/v1/typescript/api-reference/react/mcpuseprovider"
+    },
+    {
+      "source": "/v1/typescript/react/widgetcontrols",
+      "destination": "/v1/typescript/api-reference/react/widgetcontrols"
+    },
+    {
+      "source": "/v1/typescript/react/modelcontext",
+      "destination": "/v1/typescript/api-reference/react/modelcontext"
+    },
+    {
+      "source": "/v1/typescript/react/themeprovider",
+      "destination": "/v1/typescript/api-reference/react/themeprovider"
+    },
+    {
+      "source": "/v1/typescript/react/image",
+      "destination": "/v1/typescript/api-reference/react/image"
+    },
+    {
+      "source": "/v1/typescript/react/errorboundary",
+      "destination": "/v1/typescript/api-reference/react/errorboundary"
+    },
+    {
+      "source": "/v1/typescript/development/security",
+      "destination": "/python/development/security"
+    },
+    {
+      "source": "/python/blog/middleware",
+      "destination": "/python/server/middleware"
+    },
+    {
+      "source": "/python/server/auth",
+      "destination": "/python/server/auth/bearer"
+    },
+    {
+      "source": "/v1/typescript/blog/client-vs-sdk",
+      "destination": "/v1/typescript/client/index"
+    },
+    {
+      "source": "/v1/typescript/blog/client_side",
+      "destination": "/inspector/index"
+    },
+    {
+      "source": "/v2/typescript/:slug*",
+      "destination": "/typescript/:slug*"
+    }
+  ],
+  "logo": {
+    "light": "/logo/light.svg",
+    "dark": "/logo/dark.svg",
+    "href": "https://mcp-use.com/docs"
+  },
+  "navbar": {
+    "links": [
+      {
+        "label": "Examples",
+        "href": "https://github.com/mcp-use/mcp-use/tree/main/examples"
+      },
+      {
+        "label": "Blog",
+        "href": "https://mcp-use.com/blog"
+      },
+      {
+        "label": "Discord",
+        "icon": "discord",
+        "href": "https://discord.gg/XkNkSkMz3V"
+      },
+      {
+        "label": "",
+        "icon": "x-twitter",
+        "href": "https://x.com/manufact"
+      }
+    ],
+    "primary": {
+      "type": "github",
+      "label": "Github",
+      "href": "https://github.com/mcp-use/mcp-use"
+    }
+  },
+  "footer": {
+    "socials": {
+      "x": "https://x.com/manufact",
+      "linkedin": "https://www.linkedin.com/company/mcp-use",
+      "github": "https://github.com/mcp-use",
+      "discord": "https://discord.gg/XkNkSkMz3V"
+    },
+    "links": [
+      {
+        "header": "Linktree",
+        "items": [
+          {
+            "label": "Website",
+            "href": "https://mcp-use.com"
+          },
+          {
+            "label": "Manufact Cloud",
+            "href": "https://manufact.com"
+          },
+          {
+            "label": "GitHub",
+            "href": "https://github.com/mcp-use"
+          }
+        ]
+      },
+      {
+        "header": "Resources",
+        "items": [
+          {
+            "label": "TypeScript Docs",
+            "href": "https://mcp-use.com/docs/typescript/server"
+          },
+          {
+            "label": "Python Docs",
+            "href": "https://mcp-use.com/docs/python/getting-started/quickstart"
+          },
+          {
+            "label": "Examples",
+            "href": "https://github.com/mcp-use/mcp-use/tree/main/examples"
+          },
+          {
+            "label": "Blog",
+            "href": "https://manufact.com/blog"
+          }
+        ]
+      },
+      {
+        "header": "Community",
+        "items": [
+          {
+            "label": "GitHub Discussions",
+            "href": "https://github.com/mcp-use/mcp-use/discussions"
+          },
+          {
+            "label": "Issues",
+            "href": "https://github.com/mcp-use/mcp-use/issues"
+          },
+          {
+            "label": "Contribute",
+            "href": "https://github.com/mcp-use/mcp-use/blob/main/CONTRIBUTING.md"
+          },
+          {
+            "label": "Discord",
+            "href": "https://discord.gg/XkNkSkMz3V"
+          }
+        ]
+      }
+    ]
+  },
+  "integrations": {
+    "posthog": {
+      "apiKey": "phc_lyTtbYwvkdSbrcMQNPiKiiRWrrM1seyKIMjycSvItEI",
+      "apiHost": "https://eu.i.posthog.com",
+      "sessionRecording": true
+    }
+  },
+  "seo": {
+    "metatags": {
+      "charset": "UTF-8",
+      "viewport": "width=device-width, initial-scale=1.0",
+      "description": "The fullstack MCP framework to develop MCP Apps for ChatGPT / Claude and MCP Servers for AI Agents.",
+      "keywords": "MCP, Model Context Protocol, LLM, AI agents, open source, API integration, Claude, ChatGPT, artificial intelligence, tool access",
+      "author": "Manufact Team",
+      "robots": "index, follow",
+      "googlebot": "index, follow",
+      "google": "notranslate",
+      "google-site-verification": "verification_token_here",
+      "generator": "mcp-use",
+      "theme-color": "#1a1a1a",
+      "color-scheme": "light dark",
+      "format-detection": "telephone=no",
+      "referrer": "origin",
+      "language": "en",
+      "copyright": "Copyright 2026 Manufact",
+      "reply-to": "dev@manufact.com",
+      "distribution": "global",
+      "coverage": "Worldwide",
+      "category": "Technology",
+      "target": "developers",
+      "HandheldFriendly": "True",
+      "MobileOptimized": "320",
+      "apple-mobile-web-app-capable": "yes",
+      "apple-mobile-web-app-status-bar-style": "black-translucent",
+      "apple-mobile-web-app-title": "mcp-use",
+      "application-name": "mcp-use",
+      "msapplication-TileColor": "#1a1a1a",
+      "msapplication-TileImage": "/images/mstile-144x144.png",
+      "msapplication-config": "/browserconfig.xml",
+      "og:type": "website",
+      "og:image": "https://cdn.mcp-use.com/og-image.png",
+      "og:site_name": "mcp-use",
+      "og:locale": "en_US",
+      "twitter:card": "summary_large_image",
+      "twitter:site": "@manufact",
+      "twitter:creator": "@manufact",
+      "twitter:image": "https://cdn.mcp-use.com/og-image.png",
+      "twitter:image:alt": "mcp-use logo and interface showing MCP Apps for ChatGPT / Claude and MCP Servers for AI Agents."
+    }
+  }
+}

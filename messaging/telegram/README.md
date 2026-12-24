@@ -54,6 +54,25 @@ ls messaging/telegram/examples/telegraf-examples/docs/examples
 ## Official Docs & Design Resources
 
 - [Telegram Bot API Docs](https://core.telegram.org/bots/api)
+<!-- collection:start -->
+## Collected Resources
+
+3 resources from the source collection, 2 with code in this repo. Licences were read from each repo's licence file, not from its description.
+
+### Google, Microsoft, and developer platforms
+
+| Project | What it provides | Checked licence | Stars | Local copy | Status |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| [python-telegram-bot/python-telegram-bot](https://github.com/python-telegram-bot/python-telegram-bot) | Telegram Bot API client with async support, webhooks, and conversation handlers. | `GPL-3.0` | 29.7k | - | Link only (licence) |
+
+### WhatsApp and chatbot platforms
+
+| Project | What it provides | Checked licence | Stars | Local copy | Status |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| [telegraf/telegraf](https://github.com/telegraf/telegraf) | Telegram bot framework with middleware, sessions, inline queries, and webhooks. | `MIT` | 9.2k | [`examples/telegraf-examples`](examples/telegraf-examples/) | **In this repo** |
+| [grammyjs/grammY](https://github.com/grammyjs/grammY) | Modern Telegram bot framework with typed contexts and plugins. | `MIT` | 3.8k | [`vendored/grammY`](vendored/grammY/) | **In this repo** |
+<!-- collection:end -->
+
 
 ---
 [← Back to Master Index](../../README.md) · [Machine Catalog](../../CATALOG.json)

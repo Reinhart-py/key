@@ -1,0 +1,53 @@
+var EXPERIENCE_URL = {
+  sandbox:
+    "https://www.sandbox.paypal.com/openfinance/v1/bank/payment-method/create",
+  production:
+    "https://www.paypal.com/openfinance/v1/bank/payment-method/create",
+};
+
+// removeIf(production)
+if (process.env.BRAINTREE_JS_ENV === "development") {
+  EXPERIENCE_URL.development =
+    // open-banking to be fixed to instant-verification here once we update the web-sdk-playground
+    "https://localhost:5173/src/client/workflows/open-banking/fake-experience.html";
+}
+// endRemoveIf(production)
+
+var ACH_MANDATE_DETAILS_QUERY =
+  "query AchMandateDetails($id: ID!) { " +
+  "node(id: $id) { " +
+  "id " +
+  "... on PaymentMethod { " +
+  "id " +
+  "legacyId " +
+  "usage " +
+  "createdAt " +
+  "verifications { " +
+  "edges { " +
+  "node { " +
+  "status " +
+  "} " +
+  "} " +
+  "} " +
+  "details { " +
+  "__typename " +
+  "... on UsBankAccountDetails { " +
+  "accountholderName " +
+  "accountType " +
+  "ownershipType " +
+  "bankName " +
+  "last4 " +
+  "routingNumber " +
+  "verified " +
+  "} " +
+  "} " +
+  "} " +
+  "} " +
+  "}";
+
+export { EXPERIENCE_URL, ACH_MANDATE_DETAILS_QUERY };
+
+export default {
+  EXPERIENCE_URL,
+  ACH_MANDATE_DETAILS_QUERY,
+};

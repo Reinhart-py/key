@@ -1,0 +1,99 @@
+defmodule Realtime.Tenants.EncryptionReconciler do
+  @moduledoc """
+  Moves a tenant's stored secrets from the legacy AES-128-ECB cipher to AES-256-GCM.
+
+  Removed once no tenant is left on AES-128-ECB, see `Realtime.Tenants.Encryption`.
+  """
+
+  use Realtime.Logs
+
+  alias Realtime.Api
+  alias Realtime.Api.Tenant
+  alias Realtime.Crypto
+  alias Realtime.Extensions
+  alias Realtime.Telemetry
+  alias Realtime.Tenants.Encryption
+
+  @event [:realtime, :tenants, :encryption, :reconcile]
+
+  @doc """
+  Re-encrypts a tenant's AES-128-ECB values with AES-256-GCM in a detached task.
+
+  Runs in a task so a slow or failing write never blocks the caller. Sets `gcm_migrated_at` once every
+  write succeeds.
+
+  Uses the same rollout flag as upserts, through `Realtime.Tenants.Encryption.cipher_for/1`. The flag
+  is checked inside the task: this function runs from the tenant cache's fallback, and `cipher_for/1`
+  reads that cache, so checking it here would wait on the fetch that is running it.
+  """
+  @spec reconcile(Tenant.t()) :: :ok
+  def reconcile(tenant) do
+    if Crypto.write_gcm?() and needs_reconciliation?(tenant) do
+      Task.Supervisor.start_child(Realtime.TaskSupervisor, fn ->
+        if Encryption.cipher_for(tenant.external_id) == :gcm, do: reconcile_now(tenant)
+      end)
+    end
+
+    :ok
+  end
+
+  defp needs_reconciliation?(tenant) do
+    is_nil(tenant.gcm_migrated_at) and
+      (legacy_jwt_secret?(tenant) or Enum.any?(tenant.extensions, &legacy_settings?/1))
+  end
+
+  defp legacy_jwt_secret?(%Tenant{jwt_secret: jwt_secret}) when is_binary(jwt_secret),
+    do: not Crypto.gcm?(jwt_secret)
+
+  defp legacy_jwt_secret?(_tenant), do: false
+
+  defp legacy_settings?(extension),
+    do: Crypto.legacy_settings?(extension.settings, Extensions.encrypted_settings_keys(extension.type))
+
+  defp reconcile_now(%Tenant{external_id: external_id, extensions: extensions} = tenant) do
+    # Every write is attempted before the results are inspected: one failure shouldn't leave the rest
+    # of the tenant's values on the legacy cipher until the next read.
+    results = [reconcile_jwt_secret(tenant) | Enum.map(extensions, &reconcile_settings(external_id, &1))]
+
+    if Enum.all?(results, &(&1 == :ok)), do: Api.update_tenant_gcm_migrated_at(external_id)
+
+    :ok
+  end
+
+  defp reconcile_jwt_secret(%Tenant{jwt_secret: jwt_secret, external_id: external_id} = tenant) do
+    if legacy_jwt_secret?(tenant) do
+      measure(external_id, "jwt_secret", fn ->
+        Api.reencrypt_tenant_jwt_secret(external_id, jwt_secret, Crypto.re_encrypt!(jwt_secret))
+      end)
+    else
+      :ok
+    end
+  end
+
+  defp reconcile_settings(external_id, %{settings: settings, type: type, id: id} = extension) do
+    if legacy_settings?(extension) do
+      measure(external_id, "settings:#{type}", fn ->
+        re_encrypted = Crypto.re_encrypt_settings!(settings, Extensions.encrypted_settings_keys(type))
+        Api.reencrypt_extension_settings(external_id, id, settings, re_encrypted)
+      end)
+    else
+      :ok
+    end
+  end
+
+  defp measure(external_id, field, write_fun) do
+    metadata = %{external_id: external_id, field: field}
+    start_time = Telemetry.start(@event, metadata)
+
+    case write_fun.() do
+      {:ok, _record} ->
+        Telemetry.stop(@event, start_time, metadata)
+        :ok
+
+      {:error, reason} ->
+        Telemetry.exception(@event, start_time, :error, reason, [], metadata)
+        log_error("EncryptionReconcileFailed", reason, external_id: external_id, field: field)
+        :error
+    end
+  end
+end

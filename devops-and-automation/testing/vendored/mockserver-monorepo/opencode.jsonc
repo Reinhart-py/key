@@ -1,0 +1,153 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  // MockServer opencode configuration.
+  // Provider-neutral: no provider or model is pinned here, so it works with
+  // whatever provider each contributor has configured. Model routing is an opt-in
+  // profile or a contributor's global config (see the comment above "agent").
+  "compaction": {
+    "auto": true,
+    "prune": true
+  },
+  "share": "manual",
+  "default_agent": "plan",
+  "instructions": [
+    "AGENTS.md"
+  ],
+  "watcher": {
+    "ignore": [
+      "vendor/**",
+      "**/node_modules/**",
+      ".git/**",
+      ".tmp/**",
+      "**/target/**",
+      ".idea/**",
+      "*.class",
+      "*.jar",
+      "**/_site/**",
+      "**/.sass-cache/**",
+      "terraform/**/.terraform/**",
+      "terraform/**/*.tfstate",
+      "terraform/**/*.tfstate.backup",
+      "terraform/**/*.tfvars",
+      "build-*/**"
+    ]
+  },
+  // Deny-only: whether other commands run or ask is each contributor's own
+  // opencode setting. Project config overrides global config, so an allow or a
+  // "*" default here would override it; the agent-config scan flags one as drift.
+  "permission": {
+    "bash": {
+      "git push --force*": "deny",
+      "git reset --hard*": "deny",
+      "git clean -fd*": "deny",
+      "rm -rf .": "deny",
+      "rm -rf ..": "deny",
+      "rm -rf ~": "deny",
+      "rm -rf /": "deny",
+      "rm -rf /*": "deny"
+    }
+  },
+  // Observability & inference cost:
+  //   - Metric definitions live in `.opencode/rules/metrics.md`.
+  //   - Per-unit telemetry is recorded in the decision-log telemetry block
+  //     (`.opencode/rules/decision-log.md`) and aggregated by
+  //     `.opencode/scripts/aggregate-telemetry.sh`.
+  //   - Per-agent model routing, the primary inference-cost lever (spec §9,
+  //     OP5), lives in opt-in profiles under `.opencode/profiles/`, e.g.
+  //     `OPENCODE_CONFIG=.opencode/profiles/openai.jsonc opencode`, or in each
+  //     contributor's global `agent.<name>.model`. An agent pinned by neither
+  //     runs on the session's model; `.opencode/scripts/check-model-routing.sh`
+  //     reports it as unrouted.
+  //   - Each agent's prompt is `.opencode/agents/<name>.md` (opencode loads it
+  //     by filename); the entries below add description, temperature and the
+  //     tool restrictions the agent-config scan enforces.
+  "agent": {
+    "test-runner": {
+      "description": "Runs Maven tests for changed modules and reports results",
+      "temperature": 0,
+      "tools": {
+        "write": false,
+        "edit": false,
+        "skill": false
+      }
+    },
+    "code-reviewer": {
+      "description": "Pre-commit code reviewer — checks for correctness, security, and conventions",
+      "temperature": 0.1,
+      "tools": {
+        "write": false,
+        "edit": false,
+        "skill": false
+      }
+    },
+    "security-auditor": {
+      "description": "Security-focused code auditor for Java applications",
+      "temperature": 0.1,
+      "tools": {
+        "write": false,
+        "edit": false,
+        "skill": false
+      }
+    },
+    "docs-writer": {
+      "description": "Technical writer for architecture docs, ADRs, and READMEs",
+      "temperature": 0.4
+    },
+    "simplifier": {
+      "description": "Code simplification specialist — reduces code to smallest correct form",
+      "temperature": 0.1
+    },
+    "implementer": {
+      "description": "Implementation specialist — writes production code and tests",
+      "temperature": 0.2
+    },
+    "review-cheap": {
+      "description": "Intermediate deep reviewer on cheaper model — non-authoritative PASS",
+      "temperature": 0.1,
+      "tools": {
+        "write": false,
+        "edit": false
+      }
+    },
+    "review-final": {
+      "description": "Authoritative final reviewer — binding PASS/BLOCK verdict",
+      "temperature": 0.1,
+      "tools": {
+        "write": false,
+        "edit": false
+      }
+    },
+    "debugger": {
+      "description": "Production debugger — investigates issues using logs, metrics, and CI data",
+      "temperature": 0.2,
+      "tools": {
+        "write": false,
+        "edit": false,
+        "skill": true
+      }
+    },
+    "pipeline-investigator": {
+      "description": "Buildkite pipeline failure investigator",
+      "temperature": 0.2,
+      "tools": {
+        "write": false,
+        "edit": false,
+        "skill": true
+      }
+    },
+    "taskify-agent": {
+      "description": "Task decomposition specialist — breaks specs into structured task graphs",
+      "temperature": 0.3
+    },
+    "council-seat": {
+      "description": "Read-only design council seat for parallel fan-out debates",
+      "temperature": 0.7,
+      "tools": {
+        "write": false,
+        "edit": false,
+        "bash": false,
+        "skill": false
+      }
+    }
+  }
+}

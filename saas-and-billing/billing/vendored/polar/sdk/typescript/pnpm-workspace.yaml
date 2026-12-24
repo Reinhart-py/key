@@ -1,0 +1,7 @@
+allowBuilds:
+  "@biomejs/biome": true
+  esbuild: true
+minimumReleaseAge: 10080
+
+overrides:
+  "tinypool@<2.1.2": "2.1.2"

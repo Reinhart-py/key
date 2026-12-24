@@ -1,0 +1,30 @@
+.idea
+.vscode
+.DS_Store
+npm-debug.log
+
+lib/
+.tmp/
+temp/
+typings/
+coverage/
+node_modules/
+.nyc_output/
+
+# Real key file should not be checked in
+test/resources/key.json
+test/resources/apikey.txt
+test/resources/appid.txt
+
+# Release tarballs should not be checked in
+firebase-admin-*.tgz
+
+docgen/markdown/
+
+# Integration test artifacts should not be checked in
+**/database-debug.log
+**/firestore-debug.log
+test/integration/dataconnect/dataconnect/.dataconnect
+**/dataconnect-debug.log
+**/pglite-debug.log
+

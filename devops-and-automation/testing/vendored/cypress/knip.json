@@ -1,0 +1,949 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "workspaces": {
+    ".": {
+      "entry": [
+        "gulpfile.js",
+        "scripts/after-pack-hook.js",
+        "scripts/after-sign-hook.ts",
+        "scripts/gulp/tasks/gulpGraphql.ts",
+        "scripts/add-install-comment.mts",
+        "scripts/semantic-commits/get-binary-release-data.js"
+      ],
+      "ignoreDependencies": [
+        "@electron/fuses",
+        "@electron/notarize",
+        "@graphql-codegen/add",
+        "@graphql-codegen/cli",
+        "@graphql-codegen/plugin-helpers",
+        "@graphql-codegen/typed-document-node",
+        "@graphql-codegen/typescript",
+        "@graphql-codegen/typescript-operations",
+        "@graphql-codegen/typescript-resolvers",
+        "@graphql-codegen/typescript-urql-graphcache",
+        "@graphql-tools/delegate",
+        "@graphql-tools/utils",
+        "@graphql-tools/wrap",
+        "@octokit/auth-app",
+        "@octokit/core",
+        "@percy/cli",
+        "chai-as-promised",
+        "mobx",
+        "mocha-banner",
+        "mocha-junit-reporter",
+        "mocha-multi-reporters",
+        "mock-fs",
+        "node-gyp",
+        "playwright-webkit",
+        "proxyquire",
+        "react-dom",
+        "semantic-release-monorepo",
+        "shelljs",
+        "sinon-chai",
+        "tar",
+        "term-to-html",
+        "through",
+        "yaml",
+        "yarn-deduplicate"
+      ]
+    },
+    "cli": {
+      "entry": [
+        "bin/cypress",
+        "lib/bin/cypress.ts",
+        "lib/index.ts",
+        "lib/cli.ts",
+        "lib/exec/xvfb.ts",
+        "lib/exec/spawn.ts",
+        "scripts/**/*.{ts,js}",
+        "types/tests/**/*.ts"
+      ],
+      "project": [
+        "lib/**/*.{ts,js}",
+        "scripts/**/*.{ts,js}",
+        "types/**/*.ts"
+      ],
+      "ignoreDependencies": [
+        "buffer",
+        "process"
+      ]
+    },
+    "packages/agent-info": {
+      "project": [
+        "lib/**/*.{ts,tsx,js,jsx}"
+      ]
+    },
+    "packages/app": {
+      "entry": [
+        "src/main.ts",
+        "src/router/router.ts",
+        "src/pages/**/*.vue",
+        "src/layouts/**/*.vue",
+        "src/**/*.cy.{ts,tsx,js,jsx}",
+        "src/generated/**/*.ts",
+        "cypress/**/*.{ts,tsx,js,jsx}",
+        "cypress.config.ts"
+      ],
+      "project": [
+        "src/**/*.{ts,tsx,js,jsx,vue}",
+        "cypress/**/*.{ts,tsx,js,jsx}",
+        "*.{ts,tsx,js,jsx,mjs}"
+      ],
+      "ignoreDependencies": [
+        "@graphql-typed-document-node/core"
+      ]
+    },
+    "packages/frontend-shared": {
+      "entry": [
+        "index.js",
+        "src/index.ts",
+        "src/**/*.cy.{ts,tsx,js,jsx}",
+        "src/utils/**/*.ts",
+        "src/graphql/urqlDetailedDebugExchange.ts",
+        "cypress/**/*.{ts,tsx,js,jsx}",
+        "script/**/*.{ts,tsx,js,jsx}",
+        "cypress.config.ts"
+      ],
+      "project": [
+        "src/**/*.{ts,tsx,js,jsx,vue}",
+        "cypress/**/*.{ts,tsx,js,jsx}",
+        "script/**/*.{ts,tsx,js,jsx}",
+        "*.{ts,tsx,js,jsx,mjs}"
+      ]
+    },
+    "packages/server": {
+      "vitest": {
+        "config": [
+          "vitest.config.ts",
+          "vitest.integration.config.ts",
+          "vitest.performance.config.ts"
+        ]
+      },
+      "entry": [
+        "start-cypress.js",
+        "lib/cypress.ts",
+        "lib/modes/**/*.ts",
+        "lib/browsers/**/*.ts",
+        "lib/capture.ts",
+        "lib/cloud/artifacts/upload_artifacts.ts",
+        "lib/network-runtime.ts",
+        "lib/privileged-commands/privileged-channel.js",
+        "lib/util/**/*.{ts,js}",
+        "test/**/*.{ts,js}"
+      ],
+      "project": [
+        "lib/**/*.{ts,tsx,js,jsx}",
+        "test/**/*.{ts,tsx,js,jsx}",
+        "*.{ts,tsx,js,jsx}"
+      ],
+      "ignoreDependencies": [
+        "tslib",
+        "xvfb-maybe",
+        "ts-loader",
+        "tsconfig-paths",
+        "@babel/core",
+        "@babel/preset-env",
+        "babel-loader",
+        "playwright-core",
+        "playwright-webkit",
+        "tsx",
+        "zod"
+      ]
+    },
+    "packages/launchpad": {
+      "entry": [
+        "src/main.ts",
+        "src/Main.vue",
+        "src/**/*.cy.{ts,tsx,js,jsx}",
+        "src/generated/**/*.ts",
+        "cypress/**/*.{ts,tsx,js,jsx}",
+        "cypress.config.ts"
+      ],
+      "project": [
+        "src/**/*.{ts,tsx,js,jsx,vue}",
+        "cypress/**/*.{ts,tsx,js,jsx}",
+        "*.{ts,tsx,js,jsx,mjs}"
+      ],
+      "ignoreDependencies": [
+        "@graphql-typed-document-node/core",
+        "react",
+        "react-dom"
+      ]
+    },
+    "packages/example": {
+      "entry": [
+        "gulpfile.js",
+        "lib/example.ts",
+        "bin/convert.ts"
+      ],
+      "project": [
+        "lib/**/*.{ts,tsx,js,jsx}",
+        "bin/**/*.{ts,tsx,js,jsx}",
+        "*.{ts,tsx,js,jsx}"
+      ],
+      "ignoreDependencies": [
+        "cypress-example-kitchensink"
+      ]
+    },
+    "packages/icons": {
+      "project": [
+        "scripts/**/*.{ts,tsx,js,jsx}",
+        "*.{ts,tsx,js,jsx}"
+      ]
+    },
+    "packages/root": {
+      "project": [
+        "*.{ts,tsx,js,jsx,mjs}"
+      ]
+    },
+    "packages/ts": {
+      "project": [
+        "*.{ts,tsx,js,jsx}"
+      ]
+    },
+    "packages/extension": {
+      "entry": [
+        "gulpfile.ts",
+        "app/v3/**/*.ts"
+      ],
+      "project": [
+        "lib/**/*.{ts,tsx,js,jsx}",
+        "app/**/*.{ts,tsx,js,jsx}",
+        "*.{ts,tsx,js,jsx}"
+      ]
+    },
+    "packages/web-config": {
+      "entry": [
+        "webpack.config.base.ts"
+      ],
+      "project": [
+        "**/*.{ts,tsx,js,jsx}",
+        "*.{ts,tsx,js,jsx}"
+      ],
+      "ignoreDependencies": [
+        "@svgr/webpack",
+        "assert",
+        "buffer",
+        "process",
+        "url"
+      ]
+    },
+    "packages/reporter": {
+      "entry": [
+        "src/**/*.cy.{ts,tsx,js,jsx}",
+        "cypress.config.ts"
+      ],
+      "project": [
+        "src/**/*.{ts,tsx,js,jsx}",
+        "*.{ts,tsx,js,jsx}"
+      ],
+      "ignoreDependencies": [
+        "@fontsource/open-sans",
+        "@reach/dialog",
+        "cypress-multi-reporters",
+        "webpack-cli"
+      ]
+    },
+    "packages/config": {
+      "project": [
+        "src/**/*.{ts,tsx,js,jsx}"
+      ],
+      "ignoreDependencies": [
+        "@babel/parser",
+        "@babel/plugin-syntax-typescript",
+        "@babel/plugin-transform-typescript"
+      ]
+    },
+    "packages/driver": {
+      "entry": [
+        "src/main.ts",
+        "src/cypress/commands.ts",
+        "cypress/plugins/server.ts",
+        "cypress/plugins/index.ts",
+        "cypress.config.ts",
+        "cypress/**/*.{ts,tsx,js,jsx}"
+      ],
+      "project": [
+        "src/**/*.{ts,tsx,js,jsx}",
+        "cypress/**/*.{ts,tsx,js,jsx}",
+        "*.{ts,tsx,js,jsx}"
+      ],
+      "ignoreDependencies": [
+        "cypress-multi-reporters",
+        "buffer-es6",
+        "process-es6"
+      ]
+    },
+    "packages/runner": {
+      "entry": [
+        "src/native-url.ts"
+      ],
+      "project": [
+        "src/**/*.{ts,tsx,js,jsx}",
+        "*.{ts,tsx,js,jsx}"
+      ],
+      "ignoreDependencies": [
+        "webpack-cli"
+      ]
+    },
+    "packages/errors": {
+      "project": [
+        "src/**/*.{ts,tsx,js,jsx}"
+      ]
+    },
+    "packages/cypress-sessions": {
+      "entry": [
+        "lib/generated/**/*.ts"
+      ],
+      "project": [
+        "lib/**/*.{ts,tsx,js,jsx}"
+      ]
+    },
+    "packages/net-stubbing": {
+      "entry": [
+        "lib/server/index.ts"
+      ],
+      "project": [
+        "lib/**/*.{ts,tsx,js,jsx}"
+      ]
+    },
+    "packages/proxy": {
+      "entry": [
+        "lib/index.ts",
+        "lib/http/util/rewriter.ts",
+        "test/**/*.{ts,tsx,js,jsx}"
+      ],
+      "project": [
+        "lib/**/*.{ts,tsx,js,jsx}",
+        "test/**/*.{ts,tsx,js,jsx}",
+        "*.{ts,tsx,js,jsx}"
+      ]
+    },
+    "packages/data-context": {
+      "entry": [
+        "scripts/**/*.{ts,js}",
+        "test/**/*.{ts,tsx,js,jsx}"
+      ],
+      "project": [
+        "src/**/*.{ts,tsx,js,jsx}",
+        "graphql/**/*.{ts,tsx,js,jsx}",
+        "scripts/**/*.{ts,js}",
+        "test/**/*.{ts,tsx,js,jsx}",
+        "*.{ts,tsx,js,jsx}"
+      ],
+      "ignoreDependencies": [
+        "@graphql-codegen/documents",
+        "@graphql-codegen/<<"
+      ]
+    },
+    "packages/launcher": {
+      "entry": [
+        "index.ts",
+        "lib/detect.ts"
+      ],
+      "project": [
+        "lib/**/*.{ts,tsx,js,jsx}",
+        "*.{ts,tsx,js,jsx}"
+      ]
+    },
+    "packages/https-proxy": {
+      "entry": [
+        "lib/index.ts"
+      ],
+      "project": [
+        "lib/**/*.{ts,tsx,js,jsx}"
+      ],
+      "ignoreDependencies": [
+        "tsx"
+      ]
+    },
+    "packages/network": {
+      "entry": [
+        "lib/index.ts",
+        "test/support/servers.ts",
+        "test/**/*.{ts,tsx,js,jsx}"
+      ],
+      "project": [
+        "lib/**/*.{ts,tsx,js,jsx}",
+        "test/**/*.{ts,tsx,js,jsx}"
+      ]
+    },
+    "packages/scaffold-config": {
+      "project": [
+        "src/**/*.{ts,tsx,js,jsx}"
+      ]
+    },
+    "packages/electron": {
+      "entry": [
+        "src/index.ts",
+        "src/print-node-version.ts"
+      ],
+      "project": [
+        "src/**/*.{ts,tsx,js,jsx}"
+      ],
+      "ignoreDependencies": [
+        "@electron/get",
+        "@electron/packager"
+      ]
+    },
+    "packages/socket": {
+      "entry": [
+        "lib/node/index.ts",
+        "lib/client/index.ts"
+      ],
+      "project": [
+        "lib/**/*.{ts,tsx,js,jsx}"
+      ],
+      "ignoreDependencies": [
+        "engine.io",
+        "engine.io-client",
+        "flatted"
+      ]
+    },
+    "packages/stderr-filtering": {
+      "project": [
+        "lib/**/*.{ts,tsx,js,jsx}"
+      ]
+    },
+    "packages/telemetry": {
+      "project": [
+        "src/**/*.{ts,tsx,js,jsx}"
+      ]
+    },
+    "packages/types": {
+      "project": [
+        "src/**/*.{ts,tsx,js,jsx}"
+      ]
+    },
+    "packages/eslint-config": {
+      "project": [
+        "src/**/*.{ts,tsx,js,jsx}"
+      ]
+    },
+    "packages/vitest-setup": {
+      "project": [
+        "src/**/*.{ts,tsx,js,jsx}"
+      ]
+    },
+    "packages/network-tools": {
+      "entry": [
+        "lib/index.ts"
+      ],
+      "project": [
+        "lib/**/*.{ts,tsx,js,jsx}"
+      ]
+    },
+    "packages/network-interception": {
+      "entry": [
+        "lib/index.ts"
+      ],
+      "project": [
+        "lib/**/*.{ts,tsx,js,jsx}"
+      ]
+    },
+    "packages/resolve-dist": {
+      "entry": [
+        "lib/index.ts"
+      ],
+      "project": [
+        "lib/**/*.{ts,tsx,js,jsx}"
+      ]
+    },
+    "packages/*": {
+      "project": [
+        "src/**/*.{ts,tsx,js,jsx}",
+        "lib/**/*.{ts,tsx,js,jsx}",
+        "*.{ts,tsx,js,jsx}"
+      ]
+    },
+    "npm/webpack-dev-server": {
+      "entry": [
+        "src/browser.ts",
+        "src/loader.ts",
+        "src/aut-runner.ts",
+        "cypress/e2e/webpack-dev-server.cy.ts",
+        "cypress/e2e/react.cy.ts"
+      ],
+      "project": [
+        "src/**/*.{ts,tsx,js,jsx}",
+        "*.{ts,tsx,js,jsx}"
+      ],
+      "ignoreDependencies": [
+        "@angular-devkit/core",
+        "next",
+        "html-webpack-plugin"
+      ]
+    },
+    "npm/cypress-schematic": {
+      "entry": [
+        "src/schematics/**/*.ts",
+        "src/builders/**/*.ts"
+      ],
+      "project": [
+        "src/**/*.{ts,tsx,js,jsx}"
+      ],
+      "ignoreDependencies": [
+        "@angular-devkit/schematics-cli",
+        "@angular/cli",
+        "@schematics/angular"
+      ]
+    },
+    "npm/webpack-batteries-included-preprocessor": {
+      "entry": [
+        "index.ts",
+        "test/**/*.{ts,tsx,js,jsx,mjs,mts}"
+      ],
+      "project": [
+        "**/*.{ts,tsx,js,jsx}",
+        "*.{ts,tsx,js,jsx}"
+      ],
+      "ignoreDependencies": [
+        "buffer",
+        "process",
+        "@babel/plugin-transform-class-properties",
+        "@babel/plugin-transform-object-rest-spread",
+        "babel-plugin-add-module-exports",
+        "@paths/.+"
+      ]
+    },
+    "npm/webpack-preprocessor": {
+      "entry": [
+        "index.ts",
+        "test/**/*.{ts,tsx,js,jsx}"
+      ],
+      "project": [
+        "lib/**/*.{ts,tsx,js,jsx}",
+        "test/**/*.{ts,tsx,js,jsx}",
+        "*.{ts,tsx,js,jsx}"
+      ],
+      "ignoreDependencies": [
+        "@babel/core",
+        "@babel/preset-env",
+        "babel-loader"
+      ]
+    },
+    "npm/vite-dev-server": {
+      "entry": [
+        "cypress/e2e/**/*.{ts,tsx,js,jsx}",
+        "cypress/support/e2e.ts"
+      ],
+      "project": [
+        "src/**/*.{ts,tsx,js,jsx}",
+        "cypress/**/*.{ts,tsx,js,jsx}",
+        "*.{ts,tsx,js,jsx}"
+      ],
+      "ignoreDependencies": [
+        "vite",
+        "tslib"
+      ]
+    },
+    "npm/puppeteer": {
+      "entry": [
+        "src/support/index.ts"
+      ],
+      "project": [
+        "src/**/*.{ts,tsx,js,jsx}"
+      ],
+      "ignoreDependencies": [
+        "express"
+      ]
+    },
+    "npm/svelte": {
+      "project": [
+        "src/**/*.{ts,tsx,js,jsx}"
+      ]
+    },
+    "npm/react": {
+      "entry": [
+        "cypress/support/**/*.{js,jsx,ts,tsx}",
+        "cypress/component/**/*.{jsx,tsx,cy.jsx,cy.tsx}"
+      ],
+      "project": [
+        "src/**/*.{ts,tsx,js,jsx}",
+        "cypress/**/*.{ts,tsx,js,jsx}"
+      ],
+      "ignoreDependencies": [
+        "react-router"
+      ]
+    },
+    "npm/grep": {
+      "project": [
+        "src/**/*.{ts,tsx,js,jsx}"
+      ]
+    },
+    "npm/vue": {
+      "entry": [
+        "cypress/component/**/*.{vue,js,ts,cy.js,cy.ts}"
+      ],
+      "project": [
+        "src/**/*.{ts,tsx,js,jsx}",
+        "cypress/**/*.{vue,ts,tsx,js,jsx}",
+        "*.{ts,tsx,js,jsx}"
+      ]
+    },
+    "npm/angular": {
+      "project": [
+        "src/**/*.{ts,tsx,js,jsx}"
+      ]
+    },
+    "npm/mount-utils": {
+      "project": [
+        "src/**/*.{ts,tsx,js,jsx}",
+        "*.{ts,tsx,js,jsx,mjs}"
+      ],
+      "ignoreDependencies": [
+        "@rollup/plugin-commonjs",
+        "@rollup/plugin-node-resolve",
+        "rollup",
+        "rollup-plugin-dts",
+        "rollup-plugin-typescript2",
+        "eslint"
+      ]
+    },
+    "npm/vite-plugin-cypress-esm": {
+      "entry": [
+        "cypress/component/**/*.{ts,tsx,cy.ts,cy.tsx}",
+        "cypress.config.ts"
+      ],
+      "project": [
+        "src/**/*.{ts,tsx,js,jsx}",
+        "cypress/**/*.{ts,tsx,js,jsx}",
+        "*.{ts,tsx,js,jsx}"
+      ],
+      "ignoreDependencies": [
+        "react-router"
+      ]
+    },
+    "npm/*": {
+      "project": [
+        "src/**/*.{ts,tsx,js,jsx}",
+        "lib/**/*.{ts,tsx,js,jsx}",
+        "*.{ts,tsx,js,jsx}"
+      ]
+    },
+    "system-tests": {
+      "entry": [
+        "test/**/*.{ts,js}",
+        "lib/**/*.{ts,js}",
+        "scripts/**/*.{ts,js}"
+      ],
+      "project": [
+        "test/**/*.{ts,js}",
+        "lib/**/*.{ts,js}",
+        "scripts/**/*.{ts,js}",
+        "projects/**/*.{ts,js}"
+      ],
+      "ignoreDependencies": [
+        "@babel/core",
+        "@babel/preset-env",
+        "babel-loader",
+        "mocha",
+        "mochawesome-7.1.4",
+        "semver",
+        "systeminformation",
+        "https-proxy-agent"
+      ]
+    }
+  },
+  "ignore": [
+    "**/dist/**",
+    "**/build/**",
+    "**/cjs/**",
+    "**/esm/**",
+    "**/browser/**",
+    "**/node_modules/**",
+    "**/__snapshots__/**",
+    "**/cypress.config.{ts,js}",
+    "**/cypress.config-*.{ts,js}",
+    "**/cypress/support/component.{js,jsx,ts,tsx}",
+    "**/cypress/types.d.ts",
+    "**/.releaserc.js",
+    "**/index.d.ts",
+    "**/postcss.config.{js,ts,cjs,mjs}",
+    "**/apollo.config.{js,ts}",
+    "**/webpack.config.{js,ts,mjs}",
+    "**/babel.config.{js,ts,cjs,mjs}",
+    "**/gulpfile.{js,ts}",
+    "scripts/**",
+    "**/patches/**",
+    "packages/frontend-shared/src/components/**/*.vue",
+    "packages/frontend-shared/src/gql-components/**/*.vue",
+    "packages/frontend-shared/src/composables/examples/**/*.vue",
+    "packages/frontend-shared/src/gql-components/composables/useCohorts.ts",
+    "packages/frontend-shared/src/gql-components/composables/usePromptManager.ts",
+    "packages/frontend-shared/src/utils/base64.ts",
+    "packages/frontend-shared/src/utils/isAllowedFeature.ts",
+    "packages/frontend-shared/src/utils/isRunMode.ts",
+    "packages/frontend-shared/src/utils/isWindows.ts",
+    "packages/frontend-shared/src/utils/time.ts",
+    "packages/extension/app/v3/content.ts",
+    "packages/extension/app/v3/service-worker.ts",
+    "**/*.gen.ts",
+    "**/*.gen.js",
+    "**/project-fixtures/**",
+    "**/projects/**",
+    "packages/data-context/test/unit/codegen/files/**",
+    "system-tests/lib/validations/**"
+  ],
+  "ignoreDependencies": [
+    "@types/*",
+    "eslint-*",
+    "prettier",
+    "sinon",
+    "cypress",
+    "@cypress/*",
+    "@packages/*",
+    "@tooling/*",
+    "@iconify-json/mdi",
+    "@iconify-json/logos",
+    "@percy/cypress",
+    "@vue/compiler-core",
+    "@vue/compiler-dom",
+    "@vue/compiler-sfc",
+    "edgedriver",
+    "react-16.0.0",
+    "react-19.1.1",
+    "react-dom-16.0.0",
+    "react-dom-19.1.1",
+    "scheduler-0.26.0",
+    "text-mask-addons",
+    "vanilla-text-mask",
+    "zone.js"
+  ],
+  "ignoreBinaries": [
+    "arch",
+    "awk",
+    "circleci",
+    "cypress",
+    "ditto",
+    "iconutil",
+    "lipo",
+    "openssl",
+    "pgrep",
+    "rm",
+    "tar",
+    "tput",
+    "tslint",
+    "wc",
+    "Xvfb"
+  ],
+  "rules": {
+    "binaries": "error",
+    "catalog": "error",
+    "dependencies": "error",
+    "duplicates": "error",
+    "enumMembers": "error",
+    "exports": "error",
+    "nsExports": "error",
+    "nsTypes": "error",
+    "files": "error",
+    "types": "error",
+    "unlisted": "error",
+    "unresolved": "off"
+  },
+  "ignoreIssues": {
+    "cli/lib/cypress-sessions/index.ts": [
+      "types"
+    ],
+    "cli/lib/cypress-sessions/record.ts": [
+      "types"
+    ],
+    "cli/lib/tap/contract.ts": [
+      "exports",
+      "types"
+    ],
+    "cli/lib/tap/tap-connection.ts": [
+      "exports",
+      "types"
+    ],
+    "cli/lib/tap/types.ts": [
+      "types"
+    ],
+    "packages/cypress-sessions/lib/contracts/command.ts": [
+      "types"
+    ],
+    "packages/server/lib/cypress-sessions.ts": [
+      "types"
+    ],
+    "cli/types/cy-blob-util.d.ts": [
+      "exports"
+    ],
+    "cli/types/cy-bluebird.d.ts": [
+      "exports"
+    ],
+    "cli/types/cy-minimatch.d.ts": [
+      "exports"
+    ],
+    "packages/launcher/lib/darwin/index.ts": [
+      "exports"
+    ],
+    "packages/launcher/lib/windows/index.ts": [
+      "exports"
+    ],
+    "packages/server/lib/cloud/protocol.ts": [
+      "exports"
+    ],
+    "packages/server/lib/video_capture.ts": [
+      "exports"
+    ],
+    "packages/server/lib/plugins/index.ts": [
+      "exports"
+    ],
+    "packages/server/lib/saved_state.ts": [
+      "exports"
+    ],
+    "packages/data-context/graphql/index.ts": [
+      "exports",
+      "types"
+    ],
+    "packages/network-interception/lib/types/external-types.ts": [
+      "exports",
+      "types"
+    ],
+    "packages/network-interception/lib/ports/driven-ports.ts": [
+      "types"
+    ],
+    "packages/network-interception/lib/ports/driving-ports.ts": [
+      "types"
+    ],
+    "packages/network-interception/lib/exchange/network-exchange.ts": [
+      "types"
+    ],
+    "npm/react/cypress/component/advanced/lazy-loaded-suspense/Dog.tsx": [
+      "exports"
+    ],
+    "packages/driver/src/cypress/events.ts": [
+      "exports",
+      "types"
+    ],
+    "packages/app/src/prompt/prompt-app-types.ts": [
+      "types"
+    ],
+    "packages/app/src/tap/commands/pin.ts": [
+      "types"
+    ],
+    "packages/app/src/tap/commands/run-state.ts": [
+      "types"
+    ],
+    "packages/app/src/tap/commands/test-state.ts": [
+      "types"
+    ],
+    "packages/app/src/tap/contract.ts": [
+      "types"
+    ],
+    "packages/app/src/tap/commands/definition.ts": [
+      "exports"
+    ],
+    "packages/app/src/studio/studio-app-types.ts": [
+      "types"
+    ],
+    "packages/driver/src/cy/commands/prompt/prompt-driver-types.ts": [
+      "types"
+    ],
+    "packages/app/src/store/spec-dirty-data-store.ts": [
+      "types"
+    ],
+    "packages/data-context/graphql/stitching/remoteSchemaWrapped.ts": [
+      "types"
+    ],
+    "packages/data-context/src/data/coreDataShape.ts": [
+      "types"
+    ],
+    "packages/data-context/src/sources/ErrorDataSource.ts": [
+      "types"
+    ],
+    "packages/telemetry/src/client.ts": [
+      "types"
+    ],
+    "packages/telemetry/src/node.ts": [
+      "exports"
+    ],
+    "packages/errors/src/errTemplate.ts": [
+      "exports"
+    ],
+    "npm/webpack-dev-server/src/devServer.ts": [
+      "exports"
+    ],
+    "npm/vite-dev-server/cypress/support/commands.ts": [
+      "exports"
+    ],
+    "packages/driver/src/dom/visibility.ts": [
+      "exports"
+    ],
+    "packages/driver/src/config/lodash.ts": [
+      "exports"
+    ],
+    "packages/driver/src/cypress/server.ts": [
+      "exports"
+    ],
+    "packages/driver/src/cy/commands/actions/check.ts": [
+      "exports"
+    ],
+    "packages/driver/src/cy/commands/actions/click.ts": [
+      "exports"
+    ],
+    "packages/driver/src/cy/commands/actions/focus.ts": [
+      "exports"
+    ],
+    "packages/driver/src/cy/commands/actions/hover.ts": [
+      "exports"
+    ],
+    "packages/driver/src/cy/commands/actions/mount.ts": [
+      "exports"
+    ],
+    "packages/driver/src/cy/commands/actions/scroll.ts": [
+      "exports"
+    ],
+    "packages/driver/src/cy/commands/actions/select.ts": [
+      "exports"
+    ],
+    "packages/driver/src/cy/commands/actions/selectFile.ts": [
+      "exports"
+    ],
+    "packages/driver/src/cy/commands/actions/submit.ts": [
+      "exports"
+    ],
+    "packages/driver/src/cy/commands/actions/trigger.ts": [
+      "exports"
+    ],
+    "packages/driver/src/cy/commands/actions/type.ts": [
+      "exports"
+    ],
+    "packages/driver/src/cy/commands/querying/focused.ts": [
+      "exports"
+    ],
+    "packages/driver/src/cy/commands/querying/get_by_role.ts": [
+      "exports"
+    ],
+    "packages/driver/src/cy/commands/querying/get_by_text.ts": [
+      "exports"
+    ],
+    "packages/driver/src/cy/commands/querying/get_by_label_text.ts": [
+      "exports"
+    ],
+    "packages/driver/src/cy/commands/querying/querying.ts": [
+      "exports"
+    ],
+    "packages/driver/src/cy/commands/querying/root.ts": [
+      "exports"
+    ],
+    "packages/driver/src/cy/commands/querying/within.ts": [
+      "exports"
+    ],
+    "npm/react/cypress/component/basic/use-render/my-component.tsx": [
+      "exports"
+    ],
+    "packages/driver/src/cypress/command.ts": [
+      "exports"
+    ],
+    "packages/reporter/src/main-runner.scss.d.ts": [
+      "duplicates"
+    ],
+    "packages/reporter/src/main.scss.d.ts": [
+      "duplicates"
+    ],
+    "packages/runner/src/main.scss.d.ts": [
+      "duplicates"
+    ]
+  }
+}

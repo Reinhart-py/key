@@ -1,0 +1,42 @@
+dist/
+node_modules*/
+npm-debug.log
+.env
+.env.local
+
+.DS_Store
+src/dropin/
+coverage/
+
+.eslintcache
+.idea
+
+*storybook.log
+storybook-static
+.storybook/static
+.storybook/static/local-build
+.storybook/versions.json
+
+cert.pem
+key.pem
+
+.storybook/certs/
+
+.claude/worktrees/
+
+# Playwright
+test-results/
+playwright-report/
+playwright/.auth/
+playwright/.cache/
+blob-report/
+.playwright-mcp/
+hars/
+
+# TypeScript
+*.tsbuildinfo
+
+# Claude
+CLAUDE.md
+.remember/
+.codegraph/
