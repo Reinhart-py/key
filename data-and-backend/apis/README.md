@@ -80,7 +80,7 @@ cat data-and-backend/apis/schemas/rest-api-standards.openapi.yaml
 | [nextauthjs/next-auth](https://github.com/nextauthjs/next-auth) | Authentication for Next.js with OAuth providers, sessions, JWT, and database adapters. | `ISC` | 28.4k | [`vendored/next-auth`](vendored/next-auth/) | **In this repo** |
 | [keycloak/keycloak](https://github.com/keycloak/keycloak) | Identity and access management with OIDC, SAML, social login, RBAC, and user federation. | `Apache-2.0` | 38.7k | [`vendored/keycloak`](vendored/keycloak/) | **In this repo** |
 | [ory/hydra](https://github.com/ory/hydra) | OAuth 2.0 and OpenID Connect server with consent, clients, and token management. | `Apache-2.0` | 17.7k | [`vendored/hydra`](vendored/hydra/) | **In this repo** |
-| [unkeyed/unkey](https://github.com/unkeyed/unkey) | API key management with hashing, scopes, rate limits, and usage analytics. | - | - | - | **Unavailable**: the listed GitHub repo returns 404 |
+| [unkeyed/unkey](https://github.com/unkeyed/sdks) | API key management with hashing, scopes, rate limits, and usage analytics. | - | - | - | **Unavailable**: the listed repo returns 404; link goes to the official source |
 <!-- collection:end -->
 
 

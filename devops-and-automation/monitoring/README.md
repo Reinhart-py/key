@@ -42,7 +42,7 @@ Local copies are selections. To run a full project, clone it at the commit in `A
 <!-- collection:start -->
 ## Collected Resources
 
-14 resources from the source collection, 8 with code in this repo. Licences were read from each repo's licence file, not from its description.
+14 resources from the source collection, 9 with code in this repo. Licences were read from each repo's licence file, not from its description.
 
 ### Secrets management and encryption
 
@@ -61,7 +61,7 @@ Local copies are selections. To run a full project, clone it at the commit in `A
 | [jaegertracing/jaeger](https://github.com/jaegertracing/jaeger) | Distributed tracing. | `Apache-2.0` | 23.6k | [`vendored/jaeger`](vendored/jaeger/) | **In this repo** |
 | [SigNoz/signoz](https://github.com/SigNoz/signoz) | OpenTelemetry-native logs, traces and metrics on ClickHouse. | `MIT` | 32.9k | [`vendored/signoz`](vendored/signoz/) | **In this repo** |
 | [getsentry/sentry](https://github.com/getsentry/sentry) | Error and performance tracking. | `FSL-1.1` | 46.0k | - | Link only (licence) |
-| [glitchtip/glitchtip-backend](https://gitlab.com/glitchtip/glitchtip-backend) | Sentry-compatible error tracking, lighter to host. | - | - | - | Hosted service or external site |
+| [glitchtip/glitchtip-backend](https://gitlab.com/glitchtip/glitchtip-backend) | Sentry-compatible error tracking, lighter to host. | `MIT` | 373 | [`vendored/glitchtip-backend`](vendored/glitchtip-backend/) | **In this repo** |
 | [louislam/uptime-kuma](https://github.com/louislam/uptime-kuma) | Uptime and health-check monitoring with alerts. | `MIT` | 95.9k | [`vendored/uptime-kuma`](vendored/uptime-kuma/) | **In this repo** |
 | [netdata/netdata](https://github.com/netdata/netdata) | Per-second host and resource monitoring. | `GPL-3.0` | 82.0k | - | Link only (licence) |
 

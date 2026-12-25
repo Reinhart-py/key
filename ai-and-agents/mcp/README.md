@@ -79,14 +79,14 @@ Local copies are selections. To run a full project, clone it at the commit in `A
 | [open-webui/mcpo](https://github.com/open-webui/mcpo) | Converts MCP servers into OpenAPI endpoints for clients that only support REST. | `MIT` | 4.5k | [`vendored/mcpo`](vendored/mcpo/) | **In this repo** |
 | [supercorp-ai/supergateway](https://github.com/supercorp-ai/supergateway) | Bridges stdio MCP servers to SSE or Streamable HTTP and back. | `MIT` | 3.1k | [`vendored/supergateway`](vendored/supergateway/) | **In this repo** |
 | [sparfenyuk/mcp-proxy](https://github.com/sparfenyuk/mcp-proxy) | Proxies between stdio, SSE, and Streamable HTTP transports. | `MIT` | 2.9k | [`vendored/mcp-proxy`](vendored/mcp-proxy/) | **In this repo** |
-| [smithery-ai/cli](https://github.com/smithery-ai/cli) | CLI for discovering, installing, and running hosted or local MCP servers from the Smithery registry. | - | - | - | **Unavailable**: the listed GitHub repo returns 404 |
+| [smithery-ai/cli](https://www.npmjs.com/package/@smithery/cli) | CLI for discovering, installing, and running hosted or local MCP servers from the Smithery registry. | - | - | - | **Unavailable**: the listed repo returns 404; link goes to the official source |
 
 ### Code, browser, and database servers
 
 | Project | What it provides | Checked licence | Stars | Local copy | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | [github/github-mcp-server](https://github.com/github/github-mcp-server) | Official GitHub server for repositories, issues, pull requests, Actions, code search, and security alerts. | `MIT` | 35.5k | [`vendored/github-mcp-server`](vendored/github-mcp-server/) | **In this repo** |
-| [gitlab-org/gitlab-mcp](https://github.com/gitlab-org/gitlab-mcp) | Official GitLab MCP server for projects, issues, merge requests, and repository operations. | - | - | - | **Unavailable**: the listed GitHub repo returns 404 |
+| [gitlab-org/gitlab-mcp](https://docs.gitlab.com/user/model_context_protocol/mcp_server/) | Official GitLab MCP server for projects, issues, merge requests, and repository operations. | - | - | - | **Unavailable**: the listed repo returns 404; link goes to the official source |
 | [microsoft/playwright-mcp](https://github.com/microsoft/playwright-mcp) | Official Playwright browser automation through accessibility snapshots rather than screenshots. | `Apache-2.0` | 41.4k | [`vendored/playwright-mcp`](vendored/playwright-mcp/) | **In this repo** |
 | [ChromeDevTools/chrome-devtools-mcp](https://github.com/ChromeDevTools/chrome-devtools-mcp) | Chrome DevTools access for performance traces, network inspection, console, and page automation. | `BSD-3-Clause` | 64.6k | [`vendored/chrome-devtools-mcp`](vendored/chrome-devtools-mcp/) | **In this repo** |
 | [supabase/mcp](https://github.com/supabase/mcp) | Official-community Supabase server for database queries, migrations, edge functions, and project management. | `Apache-2.0` | 3.1k | [`vendored/supabase-mcp`](vendored/supabase-mcp/) | **In this repo**; listed as `supabase-community/supabase-mcp` |
@@ -103,7 +103,7 @@ Local copies are selections. To run a full project, clone it at the commit in `A
 | [SaseQ/discord-mcp](https://github.com/SaseQ/discord-mcp) | Discord server, channel, message, and moderation operations. | `MIT` | 666 | [`vendored/discord-mcp`](vendored/discord-mcp/) | **In this repo** |
 | [lharries/whatsapp-mcp](https://github.com/lharries/whatsapp-mcp) | WhatsApp message search, sending, and media access through a local bridge. | `MIT` | 7.1k | [`vendored/whatsapp-mcp`](vendored/whatsapp-mcp/) | **In this repo** |
 | [stripe/ai](https://github.com/stripe/ai) | Stripe MCP and agent tools for customers, payments, invoices, products, and refunds. | `MIT` | 2.2k | [`vendored/ai`](vendored/ai/) | **In this repo**; listed as `stripe/agent-toolkit` |
-| [Shopify/dev-mcp](https://github.com/Shopify/dev-mcp) | Shopify Dev MCP for documentation search, API schema exploration, and app development. | - | - | - | **Unavailable**: the listed GitHub repo returns 404 |
+| [Shopify/dev-mcp](https://www.npmjs.com/package/@shopify/dev-mcp) | Shopify Dev MCP for documentation search, API schema exploration, and app development. | - | - | - | **Unavailable**: the listed repo returns 404; link goes to the official source |
 | [makenotion/notion-mcp-server](https://github.com/makenotion/notion-mcp-server) | Official Notion server for pages, databases, search, comments, and content updates. | `MIT` | 4.8k | [`vendored/notion-mcp-server`](vendored/notion-mcp-server/) | **In this repo** |
 | [jerhadf/linear-mcp-server](https://github.com/jerhadf/linear-mcp-server) | Linear issues, projects, teams, comments, and status updates. | `MIT` | 347 | [`vendored/linear-mcp-server`](vendored/linear-mcp-server/) | **In this repo** |
 | [sooperset/mcp-atlassian](https://github.com/sooperset/mcp-atlassian) | Jira and Confluence search, issue management, pages, and comments. | `MIT` | 6.2k | [`vendored/mcp-atlassian`](vendored/mcp-atlassian/) | **In this repo** |

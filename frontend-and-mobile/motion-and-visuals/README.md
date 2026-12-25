@@ -43,7 +43,7 @@ Local copies are selections. To run a full project, clone it at the commit in `A
 <!-- collection:start -->
 ## Collected Resources
 
-34 resources from the source collection, 28 with code in this repo. Licences were read from each repo's licence file, not from its description.
+34 resources from the source collection, 29 with code in this repo. Licences were read from each repo's licence file, not from its description.
 
 ### Animation and motion
 
@@ -94,7 +94,7 @@ Local copies are selections. To run a full project, clone it at the commit in `A
 
 | Project | What it provides | Checked licence | Stars | Local copy | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- |
-| [Hero Patterns](https://github.com/steveschoger/hero-patterns) | SVG background patterns with React and Tailwind variants. | - | - | - | **Unavailable**: the listed GitHub repo returns 404 |
+| [lowmess/hero-patterns](https://github.com/lowmess/hero-patterns) | SVG background patterns with React and Tailwind variants. | `MIT` | 70 | [`vendored/hero-patterns`](vendored/hero-patterns/) | **In this repo**; listed as `steveschoger/hero-patterns` |
 | [itmeo/webgradients](https://github.com/itmeo/webgradients) | CSS gradient presets with copyable CSS. | `MIT` | 2.5k | [`vendored/webgradients`](vendored/webgradients/) | **In this repo** |
 | [bansal/pattern.css](https://github.com/bansal/pattern.css) | CSS-only background patterns. | `No licence file` | 3.9k | - | Link only (licence) |
 

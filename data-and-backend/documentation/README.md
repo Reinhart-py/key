@@ -47,7 +47,7 @@ ls data-and-backend/documentation/examples/openapi-3.1/examples/v3.1
 <!-- collection:start -->
 ## Collected Resources
 
-56 resources from the source collection, 35 with code in this repo. Licences were read from each repo's licence file, not from its description.
+56 resources from the source collection, 36 with code in this repo. Licences were read from each repo's licence file, not from its description.
 
 ### Android applications
 
@@ -152,7 +152,7 @@ ls data-and-backend/documentation/examples/openapi-3.1/examples/v3.1
 | [mdx-js/mdx](https://github.com/mdx-js/mdx) | Markdown with embedded JSX components. | `MIT` | 19.9k | [`vendored/mdx`](vendored/mdx/) | **In this repo** |
 | [Milkdown/milkdown](https://github.com/Milkdown/milkdown) | WYSIWYG Markdown editor built on ProseMirror and Remark. | `MIT` | 12.2k | [`vendored/milkdown`](vendored/milkdown/) | **In this repo** |
 | [storybookjs/storybook](https://github.com/storybookjs/storybook) | Component documentation, examples, controls, testing, and visual regression. | `MIT` | 92.1k | [`vendored/storybook`](vendored/storybook/) | **In this repo** |
-| [Code Hike](https://github.com/code-hike/code-hike) | Rich code blocks with annotations, focus, diffs, and scroll-linked explanations. | - | - | - | **Unavailable**: the listed GitHub repo returns 404 |
+| [code-hike/codehike](https://github.com/code-hike/codehike) | Rich code blocks with annotations, focus, diffs, and scroll-linked explanations. | `MIT` | 5.4k | [`vendored/codehike`](vendored/codehike/) | **In this repo**; listed as `code-hike/code-hike` |
 
 ### Best documentation sites to study
 

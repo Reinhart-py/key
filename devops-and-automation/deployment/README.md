@@ -72,7 +72,7 @@ ls devops-and-automation/deployment/workflows/github-starter-workflows/ci
 <!-- collection:start -->
 ## Collected Resources
 
-36 resources from the source collection, 29 with code in this repo. Licences were read from each repo's licence file, not from its description.
+36 resources from the source collection, 30 with code in this repo. Licences were read from each repo's licence file, not from its description.
 
 ### Self-hosted deployment platforms
 
@@ -84,7 +84,7 @@ ls devops-and-automation/deployment/workflows/github-starter-workflows/ci
 | [dokku/dokku](https://github.com/dokku/dokku) | Heroku-style git push with buildpacks on a single host, CLI-only. | `MIT` | 32.3k | [`vendored/dokku`](vendored/dokku/) | **In this repo** |
 | [basecamp/kamal](https://github.com/basecamp/kamal) | Deploys from your own machine with no control plane on the server. | `MIT` | 14.8k | [`vendored/kamal`](vendored/kamal/) | **In this repo** |
 | [portainer/portainer](https://github.com/portainer/portainer) | Docker and Kubernetes management UI. | `Zlib` | 39.1k | [`vendored/portainer`](vendored/portainer/) | **In this repo** |
-| [gitlab-org/gitlab](https://gitlab.com/gitlab-org/gitlab) | Full DevOps suite with SCM, CI, registry and security scanning. | - | - | - | Hosted service or external site |
+| [gitlab-org/gitlab-foss](https://gitlab.com/gitlab-org/gitlab-foss) | Full DevOps suite with SCM, CI, registry and security scanning. | `MIT` | 7.2k | [`vendored/gitlab-foss`](vendored/gitlab-foss/) | **In this repo**; listed as `gitlab-org/gitlab` |
 | [go-gitea/gitea](https://github.com/go-gitea/gitea) | Lightweight Git hosting with Actions CI. | `MIT` | 59.8k | [`vendored/gitea`](vendored/gitea/) | **In this repo** |
 | [easypanel.io](https://easypanel.io/) | Polished commercial PaaS UI. | - | - | - | Hosted service or external site |
 

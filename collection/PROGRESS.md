@@ -28,3 +28,5 @@ Resume rule: run the commands in [README.md](./README.md#rebuild-or-resume). Fin
 | 25 Dec 2026 01:38 | Pushed. A fresh clone from GitHub passed the validator, the hash check and `git fsck`. |
 | 25 Dec 2026 01:43 | GitHub's secret scanner flagged a mock key in two Resend SDK unit tests. All 23 files with it were removed, and that key format added to the filter. |
 | 25 Dec 2026 01:46 | Final push verified against a clone from GitHub. Collection complete. |
+| 25 Dec 2026 10:03 | Reopened to finish the leftovers. Scripts now handle projects hosted outside GitHub. |
+| 25 Dec 2026 10:10 | Added Code Hike, Hero Patterns, GitLab (CI templates) and GlitchTip. Garage (AGPL-3.0) and Conversations (GPL-3.0) are linked to their real homes. Seven listed repos have no public source repo; their official sources are linked. |

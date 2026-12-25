@@ -2679,7 +2679,29 @@
    }
   }
  },
- "code-hike/code-hike": null,
+ "code-hike/code-hike": {
+  "nameWithOwner": "code-hike/codehike",
+  "url": "https://github.com/code-hike/codehike",
+  "description": "Build rich content websites with Markdown and React",
+  "stargazerCount": 5409,
+  "isArchived": false,
+  "isDisabled": false,
+  "pushedAt": "2026-03-17T09:09:59Z",
+  "diskUsage": 28489,
+  "primaryLanguage": {
+   "name": "TypeScript"
+  },
+  "licenseInfo": {
+   "spdxId": "MIT",
+   "name": "MIT License"
+  },
+  "defaultBranchRef": {
+   "name": "next",
+   "target": {
+    "oid": "cd81d8af1c503b699cbf0458d504e4578bcb9c74"
+   }
+  }
+ },
  "codecov/codecov": {
   "nameWithOwner": "codecov/umbrella",
   "url": "https://github.com/codecov/umbrella",
@@ -7099,7 +7121,27 @@
    }
   }
  },
- "inputmice/Conversations": null,
+ "inputmice/Conversations": {
+  "nameWithOwner": "iNPUTmice/Conversations",
+  "url": "https://codeberg.org/iNPUTmice/Conversations",
+  "description": "Conversations is an open source XMPP/Jabber client for Android ",
+  "stargazerCount": 404,
+  "isArchived": false,
+  "isDisabled": false,
+  "pushedAt": "2026-12-23T13:40:54+01:00",
+  "diskUsage": null,
+  "primaryLanguage": null,
+  "licenseInfo": {
+   "spdxId": "GPL-3.0",
+   "name": "GPL-3.0"
+  },
+  "defaultBranchRef": {
+   "name": "master",
+   "target": {
+    "oid": "edb9f06b67c8e70cfbf61b84ac56966202e885ef"
+   }
+  }
+ },
  "invariantlabs-ai/mcp-scan": {
   "nameWithOwner": "snyk/agent-scan",
   "url": "https://github.com/snyk/agent-scan",
@@ -15212,7 +15254,29 @@
    }
   }
  },
- "steveschoger/hero-patterns": null,
+ "steveschoger/hero-patterns": {
+  "nameWithOwner": "lowmess/hero-patterns",
+  "url": "https://github.com/lowmess/hero-patterns",
+  "description": "Use patterns from heropatterns.com in your JavaScript",
+  "stargazerCount": 70,
+  "isArchived": false,
+  "isDisabled": false,
+  "pushedAt": "2023-01-06T22:51:55Z",
+  "diskUsage": 1564,
+  "primaryLanguage": {
+   "name": "JavaScript"
+  },
+  "licenseInfo": {
+   "spdxId": "MIT",
+   "name": "MIT License"
+  },
+  "defaultBranchRef": {
+   "name": "master",
+   "target": {
+    "oid": "4b5e56ece05b3069f8086240a07c76d02b6d67cb"
+   }
+  }
+ },
  "Stirling-Tools/Stirling-PDF": {
   "nameWithOwner": "Stirling-Tools/Stirling-PDF",
   "url": "https://github.com/Stirling-Tools/Stirling-PDF",
@@ -17766,7 +17830,7 @@
   "nameWithOwner": "yeojz/otplib",
   "url": "https://github.com/yeojz/otplib",
   "description": "One Time Password (OTP) / 2FA for Node.js and Browser - Supports HOTP, TOTP and Google Authenticator",
-  "stargazerCount": 2320,
+  "stargazerCount": 2321,
   "isArchived": false,
   "isDisabled": false,
   "pushedAt": "2026-12-16T22:41:29Z",
@@ -18010,6 +18074,69 @@
    "name": "master",
    "target": {
     "oid": "e0270ff2ecb66e0516f39c54536afaaa243a35ab"
+   }
+  }
+ },
+ "gitlab-org/gitlab": {
+  "nameWithOwner": "gitlab-org/gitlab-foss",
+  "url": "https://gitlab.com/gitlab-org/gitlab-foss",
+  "description": "GitLab FOSS is a read-only mirror of GitLab, with all proprietary code removed.\n\nThis project was previously used to host GitLab Community Edition, but all development has now moved to https://gitlab.com/gitlab-org/gitlab.\n",
+  "stargazerCount": 7177,
+  "isArchived": false,
+  "isDisabled": false,
+  "pushedAt": "2026-12-25T03:07:47.484Z",
+  "diskUsage": null,
+  "primaryLanguage": null,
+  "licenseInfo": {
+   "spdxId": "MIT",
+   "name": "MIT"
+  },
+  "defaultBranchRef": {
+   "name": "master",
+   "target": {
+    "oid": "aa506ec706cc70c74c3336305160dde5683e9135"
+   }
+  }
+ },
+ "glitchtip/glitchtip-backend": {
+  "nameWithOwner": "glitchtip/glitchtip-backend",
+  "url": "https://gitlab.com/glitchtip/glitchtip-backend",
+  "description": "Django backend for GlitchTip.",
+  "stargazerCount": 373,
+  "isArchived": false,
+  "isDisabled": false,
+  "pushedAt": "2026-12-25T03:13:37.810Z",
+  "diskUsage": null,
+  "primaryLanguage": null,
+  "licenseInfo": {
+   "spdxId": "MIT",
+   "name": "MIT"
+  },
+  "defaultBranchRef": {
+   "name": "master",
+   "target": {
+    "oid": "056254624811005544d7acab5b8e92204b74247c"
+   }
+  }
+ },
+ "deuxfleurs-org/garage": {
+  "nameWithOwner": "Deuxfleurs/garage",
+  "url": "https://git.deuxfleurs.fr/Deuxfleurs/garage",
+  "description": "S3-compatible object store for small self-hosted geo-distributed deployments",
+  "stargazerCount": 184,
+  "isArchived": false,
+  "isDisabled": false,
+  "pushedAt": "2026-12-21T11:18:25Z",
+  "diskUsage": null,
+  "primaryLanguage": null,
+  "licenseInfo": {
+   "spdxId": "AGPL-3.0",
+   "name": "AGPL-3.0"
+  },
+  "defaultBranchRef": {
+   "name": "main-v2",
+   "target": {
+    "oid": "d6ae3c216bbf584c617bd2afc8e48a3abf173b71"
    }
   }
  }

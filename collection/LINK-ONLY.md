@@ -1,21 +1,18 @@
 # Not Copied, and Why
 
-## Listed URL no longer exists (10)
+## Listed URL no longer exists (7)
 
-No current GitHub repo was found that is clearly the same project.
+No public source repo of the same project was found. The official source is given where there is one.
 
-| Listed repo | Described as |
-| :-- | :-- |
-| inputmice/Conversations |  |
-| smithery-ai/cli | CLI for discovering, installing, and running hosted or local MCP servers from the Smithery registry. |
-| gitlab-org/gitlab-mcp | Official GitLab MCP server for projects, issues, merge requests, and repository operations. |
-| Shopify/dev-mcp | Shopify Dev MCP for documentation search, API schema exploration, and app development. |
-| unkeyed/unkey | API key management with hashing, scopes, rate limits, and usage analytics. |
-| steveschoger/hero-patterns | SVG background patterns with React and Tailwind variants. |
-| code-hike/code-hike | Rich code blocks with annotations, focus, diffs, and scroll-linked explanations. |
-| WCfM/WCfM | WooCommerce multi-vendor marketplace with vendor stores, commissions, and shipping. |
-| cs-cart/cs-cart | Multi-vendor marketplace and eCommerce platform with vendor plans and commissions. |
-| kannel/kannel | SMS gateway and WAP gateway with SMPP, HTTP, and SMTP interfaces. |
+| Listed repo | Described as | Where it is now |
+| :-- | :-- | :-- |
+| smithery-ai/cli | CLI for discovering, installing, and running hosted or local MCP servers from the Smithery registry. | [Published on npm; the package states no licence](https://www.npmjs.com/package/@smithery/cli) |
+| gitlab-org/gitlab-mcp | Official GitLab MCP server for projects, issues, merge requests, and repository operations. | [The MCP server is a feature of GitLab itself](https://docs.gitlab.com/user/model_context_protocol/mcp_server/) |
+| Shopify/dev-mcp | Shopify Dev MCP for documentation search, API schema exploration, and app development. | [Published on npm under ISC, without a source repo link](https://www.npmjs.com/package/@shopify/dev-mcp) |
+| unkeyed/unkey | API key management with hashing, scopes, rate limits, and usage analytics. | [Server repo is not public; the official MIT client SDKs are](https://github.com/unkeyed/sdks) |
+| WCfM/WCfM | WooCommerce multi-vendor marketplace with vendor stores, commissions, and shipping. | [Distributed through the WordPress plugin directory](https://wordpress.org/plugins/wc-multivendor-marketplace/) |
+| cs-cart/cs-cart | Multi-vendor marketplace and eCommerce platform with vendor plans and commissions. | [Commercial product](https://www.cs-cart.com/) |
+| kannel/kannel | SMS gateway and WAP gateway with SMPP, HTTP, and SMTP interfaces. | [Source is in the project's own Subversion server](https://www.kannel.org/download.shtml) |
 
 ## Copy failed (0)
 
@@ -59,7 +56,7 @@ Check these before you rely on the document's licence notes.
 | [inngest/inngest](https://github.com/inngest/inngest) | SSPL v1.0, converting to Apache-2.0 after 3 years. Single Go binary plus Postgres or ... | `SSPL-1.0` |
 | [aboutcode-org/scancode-toolkit](https://github.com/aboutcode-org/scancode-toolkit) | Apache-2.0. | `Apache-2.0 + CC-BY-4.0 (mixed)` |
 
-## Moved or renamed (49)
+## Moved or renamed (53)
 
 | Listed as | Now at |
 | :-- | :-- |
@@ -93,7 +90,9 @@ Check these before you rely on the document's licence notes.
 | frappe/frappe-gantt | [frappe/gantt](https://github.com/frappe/gantt) |
 | facebook/lexical | [meta/lexical](https://github.com/meta/lexical) |
 | pacocoursey/cmdk | [dip/cmdk](https://github.com/dip/cmdk) |
+| steveschoger/hero-patterns | [lowmess/hero-patterns](https://github.com/lowmess/hero-patterns) |
 | facebook/docusaurus | [meta/docusaurus](https://github.com/meta/docusaurus) |
+| code-hike/code-hike | [code-hike/codehike](https://github.com/code-hike/codehike) |
 | drupal-commerce/drupal-commerce | [drupalcommerce/commerce](https://github.com/drupalcommerce/commerce) |
 | wedevs/dokan | [getdokan/dokan](https://github.com/getdokan/dokan) |
 | vendure-ecommerce/storefront | [vendurehq/storefront](https://github.com/vendurehq/storefront) |
@@ -108,12 +107,14 @@ Check these before you rely on the document's licence notes.
 | dbt-labs/dbt-core | [dbt-labs/dbt](https://github.com/dbt-labs/dbt) |
 | get-convex/convex-backend | [convex/convex-backend](https://github.com/convex/convex-backend) |
 | prisma/prisma | [prisma/orm](https://github.com/prisma/orm) |
+| deuxfleurs-org/garage | [Deuxfleurs/garage](https://git.deuxfleurs.fr/Deuxfleurs/garage) |
+| gitlab-org/gitlab | [gitlab-org/gitlab-foss](https://gitlab.com/gitlab-org/gitlab-foss) |
 | grafana/oncall | [grafana-cold-storage/oncall](https://github.com/grafana-cold-storage/oncall) |
 | mock-server/mockserver | [mock-server/mockserver-monorepo](https://github.com/mock-server/mockserver-monorepo) |
 | codecov/codecov | [codecov/umbrella](https://github.com/codecov/umbrella) |
 | qodo-ai/pr-agent | [The-PR-Agent/pr-agent](https://github.com/The-PR-Agent/pr-agent) |
 
-## All link-only repos (234)
+## All link-only repos (236)
 
 | Repo | Licence | Category |
 | :-- | :-- | :-- |
@@ -167,6 +168,7 @@ Check these before you rely on the document's licence notes.
 | [SuiteCRM/SuiteCRM](https://github.com/SuiteCRM/SuiteCRM) | `AGPL-3.0` | [commerce/crm](../commerce/crm/README.md) |
 | [espocrm/espocrm](https://github.com/espocrm/espocrm) | `AGPL-3.0` | [commerce/crm](../commerce/crm/README.md) |
 | [TracecatHQ/tracecat](https://github.com/TracecatHQ/tracecat) | `AGPL-3.0` | [devops-and-automation/automation](../devops-and-automation/automation/README.md) |
+| [Deuxfleurs/garage](https://git.deuxfleurs.fr/Deuxfleurs/garage) | `AGPL-3.0` | [data-and-backend/databases](../data-and-backend/databases/README.md) |
 | [grafana/grafana](https://github.com/grafana/grafana) | `AGPL-3.0` | [devops-and-automation/monitoring](../devops-and-automation/monitoring/README.md) |
 | [grafana/loki](https://github.com/grafana/loki) | `AGPL-3.0` | [devops-and-automation/monitoring](../devops-and-automation/monitoring/README.md) |
 | [grafana-cold-storage/oncall](https://github.com/grafana-cold-storage/oncall) | `AGPL-3.0` | [devops-and-automation/monitoring](../devops-and-automation/monitoring/README.md) |
@@ -226,6 +228,7 @@ Check these before you rely on the document's licence notes.
 | [MariaDB/server](https://github.com/MariaDB/server) | `GPL-2.0` | [data-and-backend/databases](../data-and-backend/databases/README.md) |
 | [percona/percona-xtrabackup](https://github.com/percona/percona-xtrabackup) | `GPL-2.0` | [data-and-backend/databases](../data-and-backend/databases/README.md) |
 | [wazuh/wazuh](https://github.com/wazuh/wazuh) | `GPL-2.0 (mixed)` | [identity-and-security/security](../identity-and-security/security/README.md) |
+| [iNPUTmice/Conversations](https://codeberg.org/iNPUTmice/Conversations) | `GPL-3.0` | [frontend-and-mobile/mobile-apps](../frontend-and-mobile/mobile-apps/README.md) |
 | [briar/briar](https://github.com/briar/briar) | `GPL-3.0` | [frontend-and-mobile/mobile-apps](../frontend-and-mobile/mobile-apps/README.md) |
 | [tuskyapp/Tusky](https://github.com/tuskyapp/Tusky) | `GPL-3.0` | [frontend-and-mobile/mobile-apps](../frontend-and-mobile/mobile-apps/README.md) |
 | [TeamNewPipe/NewPipe](https://github.com/TeamNewPipe/NewPipe) | `GPL-3.0` | [frontend-and-mobile/mobile-apps](../frontend-and-mobile/mobile-apps/README.md) |

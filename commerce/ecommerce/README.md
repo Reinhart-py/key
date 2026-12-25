@@ -105,8 +105,8 @@ npm install
 | [sharetribe/sharetribe](https://github.com/sharetribe/sharetribe) | Peer-to-peer marketplace with listings, bookings, payments, and profiles. | `Sharetribe Community licence` | 2.5k | - | Link only (licence) |
 | [Cocolabs-SAS/cocorico](https://github.com/Cocolabs-SAS/cocorico) | Service marketplace with providers, bookings, commissions, and Stripe payments. | `MIT` | 874 | [`vendored/cocorico`](vendored/cocorico/) | **In this repo** |
 | [getdokan/dokan](https://github.com/getdokan/dokan) | WooCommerce multi-vendor marketplace with seller dashboards, commissions, and withdrawals. | `No licence file` | 285 | - | Link only (licence); listed as `wedevs/dokan` |
-| [WCfM/WCfM](https://github.com/WCfM/WCfM) | WooCommerce multi-vendor marketplace with vendor stores, commissions, and shipping. | - | - | - | **Unavailable**: the listed GitHub repo returns 404 |
-| [cs-cart/cs-cart](https://github.com/cs-cart/cs-cart) | Multi-vendor marketplace and eCommerce platform with vendor plans and commissions. | - | - | - | **Unavailable**: the listed GitHub repo returns 404 |
+| [WCfM/WCfM](https://wordpress.org/plugins/wc-multivendor-marketplace/) | WooCommerce multi-vendor marketplace with vendor stores, commissions, and shipping. | - | - | - | **Unavailable**: the listed repo returns 404; link goes to the official source |
+| [cs-cart/cs-cart](https://www.cs-cart.com/) | Multi-vendor marketplace and eCommerce platform with vendor plans and commissions. | - | - | - | **Unavailable**: the listed repo returns 404; link goes to the official source |
 
 ### Storefronts and headless implementations
 

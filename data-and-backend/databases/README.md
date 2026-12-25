@@ -131,7 +131,7 @@ ls data-and-backend/databases/configs/supabase-docker/docker
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | [rustfs/rustfs](https://github.com/rustfs/rustfs) | MinIO-style server with a web console. | `Apache-2.0` | 37.5k | [`vendored/rustfs`](vendored/rustfs/) | **In this repo** |
 | [seaweedfs/seaweedfs](https://github.com/seaweedfs/seaweedfs) | Distributed file system with an S3 layer, good with millions of small files. | `Apache-2.0` | 36.8k | [`vendored/seaweedfs`](vendored/seaweedfs/) | **In this repo** |
-| [deuxfleurs-org/garage](https://git.deuxfleurs.fr/Deuxfleurs/garage) | Lightweight S3 store for small clusters across locations. | - | - | - | Hosted service or external site |
+| [Deuxfleurs/garage](https://git.deuxfleurs.fr/Deuxfleurs/garage) | Lightweight S3 store for small clusters across locations. | `AGPL-3.0` | 184 | - | Link only (licence); listed as `deuxfleurs-org/garage` |
 | [ceph/ceph](https://github.com/ceph/ceph) | Cluster storage with S3 via RGW. | `LGPL (mixed)` | 17.4k | - | Link only (licence) |
 | [cloudflare R2](https://developers.cloudflare.com/r2/) | S3-compatible managed storage. | - | - | - | Hosted service or external site |
 <!-- collection:end -->

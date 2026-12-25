@@ -4,20 +4,20 @@ This is the record of what the source document listed and what happened to each 
 
 | Result | Count |
 | :-- | --: |
-| Unique GitHub repos listed in the document | 795 |
-| Code included in this repo | 551 |
-| Linked only, because the licence does not allow copying here | 234 |
+| Unique source repos listed in the document (795 on GitHub) | 798 |
+| Code included in this repo | 555 |
+| Linked only, because the licence does not allow copying here | 236 |
 | Copy failed | 0 |
-| Listed URL no longer exists | 10 |
-| Hosted services and external sites (linked) | 64 |
+| Listed URL no longer exists | 7 |
+| Hosted services and external sites (linked) | 61 |
 
-The new local code is 528 packages, 55,524 files, 233 MB. Each file was checked against its Git blob hash at the pinned upstream commit.
+The new local code is 532 packages, 55,968 files, 235 MB. Each file was checked against its Git blob hash at the pinned upstream commit.
 
 ## By document section
 
 | Section | Resources | Local code | Link only | Services | Unavailable | Where it lives |
 | :-- | --: | --: | --: | --: | --: | :-- |
-| Android applications | 50 | 7 | 42 | 0 | 1 | [mobile-apps](../frontend-and-mobile/mobile-apps/README.md) |
+| Android applications | 50 | 7 | 43 | 0 | 0 | [mobile-apps](../frontend-and-mobile/mobile-apps/README.md) |
 | Desktop applications | 50 | 14 | 36 | 0 | 0 | [desktop-apps](../frontend-and-mobile/desktop-apps/README.md) |
 | Full-stack, SaaS and architecture | 50 | 38 | 12 | 0 | 0 | [architecture-patterns](../data-and-backend/architecture-patterns/README.md), [backend](../data-and-backend/backend/README.md), [realtime-and-platform](../data-and-backend/realtime-and-platform/README.md), [saas](../saas-and-billing/saas/README.md) |
 | AI agents | 50 | 46 | 4 | 0 | 0 | [ai-agents](../ai-and-agents/ai-agents/README.md), [browser-agents](../ai-and-agents/browser-agents/README.md), [coding-agents](../ai-and-agents/coding-agents/README.md), [memory-and-evals](../ai-and-agents/memory-and-evals/README.md) |
@@ -27,13 +27,13 @@ The new local code is 528 packages, 55,524 files, 233 MB. Each file was checked 
 | Payments, billing and ledgers | 50 | 20 | 10 | 20 | 0 | [payment-gateways](../commerce/payment-gateways/README.md), [billing](../saas-and-billing/billing/README.md), [ledgers-and-accounting](../saas-and-billing/ledgers-and-accounting/README.md) |
 | Authentication and security | 50 | 39 | 11 | 0 | 0 | [authentication](../identity-and-security/authentication/README.md), [security](../identity-and-security/security/README.md) |
 | Admin and UI | 50 | 44 | 6 | 0 | 0 | [admin-dashboards](../frontend-and-mobile/admin-dashboards/README.md), [ui-components](../frontend-and-mobile/ui-components/README.md) |
-| Visual resources | 50 | 42 | 7 | 0 | 1 | [motion-and-visuals](../frontend-and-mobile/motion-and-visuals/README.md), [svg-icons](../frontend-and-mobile/svg-icons/README.md) |
-| Documentation | 56 | 35 | 8 | 12 | 1 | [documentation](../data-and-backend/documentation/README.md) |
+| Visual resources | 50 | 43 | 7 | 0 | 0 | [motion-and-visuals](../frontend-and-mobile/motion-and-visuals/README.md), [svg-icons](../frontend-and-mobile/svg-icons/README.md) |
+| Documentation | 56 | 36 | 8 | 12 | 0 | [documentation](../data-and-backend/documentation/README.md) |
 | Commerce | 49 | 21 | 24 | 2 | 2 | [analytics](../business-operations/analytics/README.md), [ecommerce](../commerce/ecommerce/README.md), [inventory-and-wms](../commerce/inventory-and-wms/README.md) |
 | Communication, CRM and marketing | 50 | 25 | 22 | 2 | 1 | [chatbots](../ai-and-agents/chatbots/README.md), [marketing-and-social](../business-operations/marketing-and-social/README.md), [crm](../commerce/crm/README.md), [discord](../messaging/discord/README.md), [email](../messaging/email/README.md), [sms-telephony](../messaging/sms-telephony/README.md), [telegram](../messaging/telegram/README.md), [whatsapp](../messaging/whatsapp/README.md) |
 | Automation and workflows | 51 | 39 | 12 | 0 | 0 | [pdf-and-esignature](../business-operations/pdf-and-esignature/README.md), [data-pipelines](../data-and-backend/data-pipelines/README.md), [automation](../devops-and-automation/automation/README.md) |
-| Databases, storage and search | 49 | 36 | 11 | 2 | 0 | [databases](../data-and-backend/databases/README.md), [search-and-vector](../data-and-backend/search-and-vector/README.md) |
-| DevOps and monitoring | 50 | 37 | 9 | 4 | 0 | [deployment](../devops-and-automation/deployment/README.md), [monitoring](../devops-and-automation/monitoring/README.md) |
+| Databases, storage and search | 49 | 36 | 12 | 1 | 0 | [databases](../data-and-backend/databases/README.md), [search-and-vector](../data-and-backend/search-and-vector/README.md) |
+| DevOps and monitoring | 50 | 39 | 9 | 2 | 0 | [deployment](../devops-and-automation/deployment/README.md), [monitoring](../devops-and-automation/monitoring/README.md) |
 | Testing and code quality | 50 | 38 | 11 | 1 | 0 | [code-quality](../devops-and-automation/code-quality/README.md), [testing](../devops-and-automation/testing/README.md) |
 
 A repo listed in several sections is counted in each one, and stored once.

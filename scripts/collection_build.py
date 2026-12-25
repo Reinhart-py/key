@@ -28,7 +28,7 @@ def block(path, text, before=None):
     write(path, s)
 
 def main():
-    res, audit, man = load("resources.json"), load("audit.json"), load("manifest.json")
+    res, audit, man = resources(), load("audit.json"), load("manifest.json")
     low = {k.lower(): v for k, v in audit.items()}
     cat = json.loads(read("CATALOG.json"))
     # restore the original entries, then layer the collection on top
@@ -52,7 +52,7 @@ def main():
             if o:
                 if e["pkg"]: o.update(vendored=True, vendored_path=e["path"], license=e["lic"], collection="vendored")
             else:
-                repos.append(dict(slug=full, category=c, domain=DOMAINS[c.split("/")[0]], url="https://github.com/" + full, license=e["lic"],
+                repos.append(dict(slug=full, category=c, domain=DOMAINS[c.split("/")[0]], url=m["url"], license=e["lic"],
                     language=(m["primaryLanguage"] or {}).get("name"), stars=m["stargazerCount"], description=cell(r["summary"] or m["description"], 300),
                     topics=[], vendored=bool(e["path"]), vendored_path=e["path"], error=None, collection="added", archived=m["isArchived"],
                     **({"listed_as": r["slug"]} if r["slug"].lower() != full.lower() else {})))
@@ -60,7 +60,7 @@ def main():
 
     def status(e):
         if not e["r"]["slug"]: return "Hosted service or external site"
-        if not e["m"]: return "**Unavailable**: the listed GitHub repo returns 404"
+        if not e["m"]: return "**Unavailable**: the listed repo returns 404" + ("; link goes to the official source" if e["r"]["slug"] in OFFICIAL_HOMES else "")
         s = []
         if e["path"]: s.append("**In this repo**")
         elif e["ok"]: s.append("Link only (copy failed)")
@@ -69,7 +69,7 @@ def main():
         if e["r"]["slug"].lower() != e["full"].lower(): s.append(f"listed as `{e['r']['slug']}`")
         return "; ".join(s)
     def row(e, here):
-        r, m = e["r"], e["m"]; url = f"https://github.com/{e['full']}" if m else r["url"]
+        r, m = e["r"], e["m"]; url = m["url"] if m else OFFICIAL_HOMES.get(r["slug"], [r["url"]])[0]
         what = cell(r["summary"] or (m or {}).get("description"))
         local = f"[`{e['path'].split('/', 2)[-1]}`]({os.path.relpath(e['path'], here).replace(os.sep, '/')}/)" if e["path"] else "-"
         return f"| [{cell(e['full'] or r['name'])}]({url}) | {what} | {'`' + e['lic'] + '`' if m else '-'} | {stars(m['stargazerCount']) if m else '-'} | {local} | {status(e)} |"
@@ -149,7 +149,7 @@ Total Categories: **{len(cat['categories'])}** · Total Upstream Repositories: *
 """ + "\n".join(lines))
     P = sorted(man["packages"].values(), key=lambda p: p["dest"].lower())
     block("THIRD_PARTY_LICENSES.md", "## Document Collection\n\nAdded from the source document. Also accepted here, as permissive: `PostgreSQL`, `MIT-0` and public domain.\n\n| Vendored Path | Upstream Repository | License | Pinned Commit | Files | Included |\n| :--- | :--- | :--- | :--- | :--- | :--- |\n" +
-        "\n".join(f"| [`{p['dest']}`](./{p['dest']}) | [{p['slug']}](https://github.com/{p['slug']}) | `{p['license']}` | `{p['sha'][:10]}` | {p['files']} | {p['included']} |" for p in P))
+        "\n".join(f"| [`{p['dest']}`](./{p['dest']}) | [{p['slug']}]({p.get('url') or 'https://github.com/' + p['slug']}) | `{p['license']}` | `{p['sha'][:10]}` | {p['files']} | {p['included']} |" for p in P))
 
     # department READMEs
     for d, t in DOMAINS.items():
@@ -175,7 +175,7 @@ Total Categories: **{len(cat['categories'])}** · Total Upstream Repositories: *
     moved = [e for e in git if e["m"] and e["r"]["slug"].lower() != e["full"].lower()]
     summary = f"""| Result | Count |
 | :-- | --: |
-| Unique GitHub repos listed in the document | {len(git)} |
+| Unique source repos listed in the document ({sum('github.com/' in e['r']['url'] for e in git)} on GitHub) | {len(git)} |
 | Code included in this repo | {len(have)} |
 | Linked only, because the licence does not allow copying here | {len(link)} |
 | Copy failed | {len(failed)} |
@@ -228,27 +228,27 @@ python scripts/collection_verify.py
 
 ## Listed URL no longer exists ({len(gone)})
 
-No current GitHub repo was found that is clearly the same project.
+No public source repo of the same project was found. The official source is given where there is one.
 
-{tbl(gone, lambda e: f"| {e['r']['slug']} | {cell(e['r']['summary'] or e['r']['notes'])} |", "| Listed repo | Described as |" + chr(10) + "| :-- | :-- |")}
+{tbl(gone, lambda e: f"| {e['r']['slug']} | {cell(e['r']['summary'] or e['r']['notes'])} | [{OFFICIAL_HOMES[e['r']['slug']][1]}]({OFFICIAL_HOMES[e['r']['slug']][0]}) |", "| Listed repo | Described as | Where it is now |" + chr(10) + "| :-- | :-- | :-- |")}
 
 ## Copy failed ({len(failed)})
 
-{tbl(failed, lambda e: f"| [{e['full']}](https://github.com/{e['full']}) | {cell(man['failures'].get(e['full'], 'not attempted'))} |", "| Repo | Error |" + chr(10) + "| :-- | :-- |")}
+{tbl(failed, lambda e: f"| [{e['full']}]({e['m']['url']}) | {cell(man['failures'].get(e['full'], 'not attempted'))} |", "| Repo | Error |" + chr(10) + "| :-- | :-- |")}
 
 ## The document calls it permissive, but the licence file does not ({len(wrong)})
 
 Check these before you rely on the document's licence notes.
 
-{tbl(wrong, lambda e: f"| [{e['full']}](https://github.com/{e['full']}) | {cell(e['r']['notes'], 90)} | `{e['lic']}` |", "| Repo | Document says | Licence found |" + chr(10) + "| :-- | :-- | :-- |")}
+{tbl(wrong, lambda e: f"| [{e['full']}]({e['m']['url']}) | {cell(e['r']['notes'], 90)} | `{e['lic']}` |", "| Repo | Document says | Licence found |" + chr(10) + "| :-- | :-- | :-- |")}
 
 ## Moved or renamed ({len(moved)})
 
-{tbl(moved, lambda e: f"| {e['r']['slug']} | [{e['full']}](https://github.com/{e['full']}) |", "| Listed as | Now at |" + chr(10) + "| :-- | :-- |")}
+{tbl(moved, lambda e: f"| {e['r']['slug']} | [{e['full']}]({e['m']['url']}) |", "| Listed as | Now at |" + chr(10) + "| :-- | :-- |")}
 
 ## All link-only repos ({len(link)})
 
-{tbl(sorted(link, key=lambda e: e['lic']), lambda e: f"| [{e['full']}](https://github.com/{e['full']}) | `{e['lic']}` | [{e['cat']}](../{e['cat']}/README.md) |", "| Repo | Licence | Category |" + chr(10) + "| :-- | :-- | :-- |")}""")
+{tbl(sorted(link, key=lambda e: e['lic']), lambda e: f"| [{e['full']}]({e['m']['url']}) | `{e['lic']}` | [{e['cat']}](../{e['cat']}/README.md) |", "| Repo | Licence | Category |" + chr(10) + "| :-- | :-- | :-- |")}""")
 
     # root README + AGENTS
     idx = "\n".join(f"| **[{t}](./{d}/README.md)** | " + ", ".join(f"[{k.split('/')[1]}](./{k}/README.md)" for k in sorted(cat["categories"]) if k.startswith(d + "/")) + f" | {sum(r['vendored'] for r in repos if r['category'].startswith(d + '/'))} |" for d, t in DOMAINS.items())

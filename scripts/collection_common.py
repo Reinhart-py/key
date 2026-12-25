@@ -18,7 +18,38 @@ SUCCESSORS = {
     "vatstack/valvat": "yolk/valvat", "wedevs/dokan": "getdokan/dokan",
     "woonuxt/woonuxt": "scottyzen/woonuxt", "yeoman/otplib": "yeojz/otplib",
     "drupal-commerce/drupal-commerce": "drupalcommerce/commerce", "codecov/codecov": "codecov/umbrella",
+    "code-hike/code-hike": "code-hike/codehike",
+    "steveschoger/hero-patterns": "lowmess/hero-patterns",  # npm package of the same patterns, by another author
 }
+
+# Projects whose source is not on GitHub: listed name -> (repo URL, SPDX id read from the licence file)
+HOSTED = {
+    "gitlab-org/gitlab": ("https://gitlab.com/gitlab-org/gitlab-foss", "MIT"),  # GitLab's own mirror without proprietary code
+    "glitchtip/glitchtip-backend": ("https://gitlab.com/glitchtip/glitchtip-backend", "MIT"),
+    "deuxfleurs-org/garage": ("https://git.deuxfleurs.fr/Deuxfleurs/garage", "AGPL-3.0"),
+    "inputmice/Conversations": ("https://codeberg.org/iNPUTmice/Conversations", "GPL-3.0"),
+}
+
+# Listed repos with no public source repo today: where the project can be found instead (checked 25 Dec 2026).
+OFFICIAL_HOMES = {
+    "smithery-ai/cli": ("https://www.npmjs.com/package/@smithery/cli", "Published on npm; the package states no licence"),
+    "gitlab-org/gitlab-mcp": ("https://docs.gitlab.com/user/model_context_protocol/mcp_server/", "The MCP server is a feature of GitLab itself"),
+    "Shopify/dev-mcp": ("https://www.npmjs.com/package/@shopify/dev-mcp", "Published on npm under ISC, without a source repo link"),
+    "unkeyed/unkey": ("https://github.com/unkeyed/sdks", "Server repo is not public; the official MIT client SDKs are"),
+    "WCfM/WCfM": ("https://wordpress.org/plugins/wc-multivendor-marketplace/", "Distributed through the WordPress plugin directory"),
+    "cs-cart/cs-cart": ("https://www.cs-cart.com/", "Commercial product"),
+    "kannel/kannel": ("https://www.kannel.org/download.shtml", "Source is in the project's own Subversion server"),
+}
+
+# Extra credit lines for ATTRIBUTION.md
+CREDITS = {"lowmess/hero-patterns": "The patterns are by Steve Schoger, from https://heropatterns.com/, licensed CC BY 4.0. The MIT licence covers this package's code."}
+
+def resources():
+    """Listings, with a slug for the projects hosted outside GitHub."""
+    res = load("resources.json")
+    for r in res:
+        if not r["slug"] and r["name"] in HOSTED: r["slug"] = r["name"]
+    return res
 
 PERMISSIVE = {"MIT", "MIT-0", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "CC0-1.0", "CC-BY-4.0",
               "Zlib", "PostgreSQL", "Public-Domain", "MIT OR CC0-1.0", "MIT AND Apache-2.0"}
@@ -26,6 +57,7 @@ PERMISSIVE = {"MIT", "MIT-0", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC
 # GitHub reports NOASSERTION for these; the licence text was read by hand.
 # full_name (lower case) -> (licence, path prefixes under other terms)
 REVIEWED = {k.lower(): v for k, v in {
+    "gitlab-org/gitlab-foss": ("MIT", ["doc/", "doc-locale/", "ee/", "jh/"]),
     "Comcast/react-data-grid": ("MIT", []), "adr/madr": ("MIT OR CC0-1.0", []), "codemirror/dev": ("MIT", []),
     "caprover/caprover": ("Apache-2.0", []), "celery/celery": ("BSD-3-Clause", ["docs/"]), "faker-js/faker": ("MIT", []),
     "firebase/firebase-js-sdk": ("Apache-2.0", []), "golang-migrate/migrate": ("MIT", []),

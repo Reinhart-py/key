@@ -14,6 +14,8 @@ from collection_common import *
 MAX_FILES, MAX_BYTES, MAX_FILE = 100, 900_000, 120_000
 WORK = CACHE / "_work"
 BIG = {"lucide-icons/lucide": (6000, 4_000_000), "lipis/flag-icons": (700, 5_000_000), "aaronfagan/svg-credit-card-payment-icons": (400, 3_000_000)}
+# Very large repos where only one area is reusable on its own
+FOCUS = {"gitlab-org/gitlab-foss": re.compile(r"(README\.md|LICENSE)$|lib/gitlab/ci/templates/")}
 
 # Agent instruction files are never copied: tools would load them as live instructions for this repo.
 SKIP_NAME = re.compile(r"^(agents|claude|gemini|copilot-instructions|skill|warp|conventions)(\..*)?\.md$|^\.(cursorrules|windsurfrules|clinerules|gitattributes|gitmodules|npmrc|pypirc|netrc|mcp\.json)$"
@@ -42,6 +44,7 @@ def usable(path, size, excluded, limit=MAX_FILE):
 
 def choose(full, files, excluded):
     mf, mb = BIG.get(full.lower(), (MAX_FILES, MAX_BYTES))
+    if full in FOCUS: files = [(p, s) for p, s in files if FOCUS[full].match(p)]
     good = {p: s for p, s in files if usable(p, s, excluded)}
     picked, used, note = {}, 0, []
     def add(group, cap=1.0):
@@ -51,7 +54,7 @@ def choose(full, files, excluded):
         for p in new: picked[p] = 1
         used += b; return True
     if len(good) <= mf * 1.6 and sum(good.values()) <= mb * 1.3:
-        return list(good), "complete source (reusable text files)"
+        return list(good), "one self-contained area of a very large repo" if full in FOCUS else "complete source (reusable text files)"
     if full.lower() in BIG:
         add([p for p in good if p.endswith(".svg") or "/" not in p]); return list(picked), "full SVG set"
     for p in sorted((p for p in good if "/" not in p), key=lambda p: (not p.lower().startswith(("readme", "licen", "notice")), good[p])): add([p], .25)
@@ -108,14 +111,14 @@ def make_plan():
     audit, cat = load("audit.json"), json.loads((ROOT / "CATALOG.json").read_text(encoding="utf-8"))
     base = {r["slug"].lower(): r for r in cat["repositories"] if not r.get("collection")}
     jobs, seen = [], set()
-    for r in load("resources.json"):
+    for r in resources():
         m = audit.get(r["slug"] or "") or next((v for k, v in audit.items() if v and r["slug"] and k.lower() == r["slug"].lower()), None)
         if not m or m["nameWithOwner"].lower() in seen: continue
         full = m["nameWithOwner"]; seen.add(full.lower())
         lic, ok, excl = licence(m)
         if not ok: continue
         old = base.get(r["slug"].lower()) or base.get(full.lower())
-        jobs.append(dict(full=full, slug=r["slug"], cat=category(r), lic=lic, excl=excl, already=(old or {}).get("vendored_path") if (old or {}).get("vendored") else None))
+        jobs.append(dict(full=full, url=m["url"], slug=r["slug"], cat=category(r), lic=lic, excl=excl, already=(old or {}).get("vendored_path") if (old or {}).get("vendored") else None))
     with ProcessPoolExecutor(8) as ex: jobs = list(ex.map(select, jobs, chunksize=8))
     names = defaultdict(list)
     for j in jobs: names[(j["cat"], j["full"].split("/")[1].lower())].append(j)
@@ -149,7 +152,7 @@ def fetch(j):
     dest, work = ROOT / j["dest"], WORK / j["full"].replace("/", "__")
     wipe(work); work.mkdir(parents=True)
     git(work, "init", "-q")
-    git(work, "remote", "add", "origin", f"https://github.com/{j['full']}.git")
+    git(work, "remote", "add", "origin", j["url"] + ".git")
     git(work, "config", "remote.origin.promisor", "true"); git(work, "config", "remote.origin.partialclonefilter", "blob:none")
     git(work, "fetch", "-q", "--depth", "1", "--filter=blob:none", "origin", j["sha"])
     tree = {l.split("\t", 1)[1]: l.split()[2] for l in git(work, "ls-tree", "-r", "-z", j["sha"]).split("\0") if l and l.split()[1] == "blob" and not l.startswith("120000")}
@@ -195,18 +198,18 @@ def fetch(j):
         (tmp / "LICENSE").write_text(cached[1], encoding="utf-8", newline="\n")
     (tmp / "ATTRIBUTION.md").write_text(f"""# Attribution & License Notice
 
-- **Source Repository**: [{j['full']}](https://github.com/{j['full']})
-- **Upstream URL**: https://github.com/{j['full']}
+- **Source Repository**: [{j['full']}]({j['url']})
+- **Upstream URL**: {j['url']}
 - **Pinned Commit**: `{j['sha']}`
 - **License**: `{j['lic']}`
 - **Fetched On**: {datetime.date.today()}
 - **Included**: {len(keep)} unmodified files ({j['how']}). This is a selection, not the full project: get everything at the pinned commit above.
-{('- **Left out**: ' + '; '.join(f'`{e}` (other licence terms)' for e in j['excl']) + chr(10)) if j['excl'] else ''}
+{('- **Left out**: ' + '; '.join(f'`{e}` (other licence terms)' for e in j['excl']) + chr(10)) if j['excl'] else ''}{('- **Credit**: ' + CREDITS[j['full']] + chr(10)) if j['full'] in CREDITS else ''}
 All files in this directory come from the upstream repository above and remain subject to its original license (preserved here).
 """, encoding="utf-8", newline="\n")
     wipe(dest); os.rename(lp(tmp), lp(dest))
     wipe(work)
-    return dict(dest=j["dest"], slug=j["full"], listed_as=j["slug"], sha=j["sha"], license=j["lic"], files=len(keep), bytes=size, included=j["how"], dropped=dropped,
+    return dict(dest=j["dest"], slug=j["full"], url=j["url"], listed_as=j["slug"], sha=j["sha"], license=j["lic"], files=len(keep), bytes=size, included=j["how"], dropped=dropped,
                 blobs={"ATTRIBUTION.upstream.md" if p == "ATTRIBUTION.md" else p: tree[p] for p in keep})
 
 def main():

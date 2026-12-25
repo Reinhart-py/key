@@ -54,7 +54,7 @@ ls messaging/sms-telephony/examples/twilio-examples/examples
 | Project | What it provides | Checked licence | Stars | Local copy | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | [twilio/twilio-python](https://github.com/twilio/twilio-python) | Official Twilio SDK for SMS, WhatsApp, voice, and Verify. | `MIT` | 2.1k | [`vendored/twilio-python`](vendored/twilio-python/) | **In this repo** |
-| [kannel/kannel](https://github.com/kannel/kannel) | SMS gateway and WAP gateway with SMPP, HTTP, and SMTP interfaces. | - | - | - | **Unavailable**: the listed GitHub repo returns 404 |
+| [kannel/kannel](https://www.kannel.org/download.shtml) | SMS gateway and WAP gateway with SMPP, HTTP, and SMTP interfaces. | - | - | - | **Unavailable**: the listed repo returns 404; link goes to the official source |
 | [jookies/jasmin](https://github.com/jookies/jasmin) | SMS gateway with SMPP, HTTP API, routing, and billing. | `Apache-2.0` | 1.2k | [`vendored/jasmin`](vendored/jasmin/) | **In this repo** |
 | [web-push-libs/web-push](https://github.com/web-push-libs/web-push) | Web Push protocol implementation for browsers. | `MPL-2.0` | 3.6k | - | Link only (licence) |
 | [firebase/firebase-admin-node](https://github.com/firebase/firebase-admin-node) | Firebase Admin SDK for FCM push, auth, and Firestore. | `Apache-2.0` | 1.7k | [`vendored/firebase-admin-node`](vendored/firebase-admin-node/) | **In this repo** |

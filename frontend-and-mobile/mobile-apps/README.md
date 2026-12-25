@@ -74,7 +74,7 @@ docker compose -f frontend-and-mobile/mobile-apps/configs/docker-compose.seaweed
 | [signalapp/Signal-Android](https://github.com/signalapp/Signal-Android) | A private messenger for Android. | `AGPL-3.0` | 29.9k | - | Link only (licence) |
 | [thunderbird/thunderbird-android](https://github.com/thunderbird/thunderbird-android) | Thunderbird for Android – Open Source Email App for Android (fka K-9 Mail) | `Apache-2.0` | 14.5k | [`vendored/thunderbird-android`](vendored/thunderbird-android/) | **In this repo** |
 | [element-hq/element-android](https://github.com/element-hq/element-android) | A Matrix collaboration client for Android. | `AGPL-3.0` | 3.7k | - | Link only (licence) |
-| [Conversations](https://github.com/inputmice/Conversations) |  | - | - | - | **Unavailable**: the listed GitHub repo returns 404 |
+| [iNPUTmice/Conversations](https://codeberg.org/iNPUTmice/Conversations) | Conversations is an open source XMPP/Jabber client for Android | `GPL-3.0` | 404 | - | Link only (licence) |
 | [briar/briar](https://github.com/briar/briar) | Mirror of https://code.briarproject.org/briar/briar | `GPL-3.0` | 737 | - | Link only (licence) |
 | [simplex-chat/simplex-chat](https://github.com/simplex-chat/simplex-chat) | SimpleX - the first messaging network operating without user identifiers of any kind - 100% private by design! iOS, Android and desktop apps 📱! | `AGPL-3.0` | 19.9k | - | Link only (licence) |
 | [tuskyapp/Tusky](https://github.com/tuskyapp/Tusky) | An Android client for the microblogging server Mastodon | `GPL-3.0` | 2.6k | - | Link only (licence); archived upstream |

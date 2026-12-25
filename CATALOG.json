@@ -2,8 +2,8 @@
   "schema_version": "1.0.0",
   "repository_name": "Universal Developer Resource Library",
   "total_categories": 59,
-  "total_repositories": 949,
-  "total_vendored_packages": 589,
+  "total_repositories": 955,
+  "total_vendored_packages": 593,
   "categories": {
     "awesome-indexes": {
       "title": "Awesome Indexes & Machine-Readable Discovery",
@@ -459,7 +459,7 @@
         "data-and-backend/databases/vendored/"
       ],
       "external_links": [],
-      "repository_count": 36
+      "repository_count": 37
     },
     "data-and-backend/backend": {
       "title": "REST & Web Backend Frameworks",
@@ -546,7 +546,7 @@
         "data-and-backend/documentation/vendored/"
       ],
       "external_links": [],
-      "repository_count": 40
+      "repository_count": 41
     },
     "saas-and-billing/saas": {
       "title": "Multi-Tenant SaaS Starters & Reference Apps",
@@ -736,7 +736,7 @@
         "frontend-and-mobile/mobile-apps/vendored/"
       ],
       "external_links": [],
-      "repository_count": 64
+      "repository_count": 65
     },
     "devops-and-automation/deployment": {
       "title": "Deployment, Containers, CI/CD & Reverse Proxies",
@@ -762,7 +762,7 @@
         "devops-and-automation/deployment/vendored/"
       ],
       "external_links": [],
-      "repository_count": 41
+      "repository_count": 42
     },
     "devops-and-automation/testing": {
       "title": "Unit, Integration, E2E & Load Testing",
@@ -1246,7 +1246,7 @@
         "devops-and-automation/monitoring/vendored/"
       ],
       "external_links": [],
-      "repository_count": 12
+      "repository_count": 13
     },
     "devops-and-automation/code-quality": {
       "title": "Code Quality & Review",
@@ -1282,7 +1282,7 @@
         "frontend-and-mobile/motion-and-visuals/vendored/"
       ],
       "external_links": [],
-      "repository_count": 29
+      "repository_count": 30
     },
     "data-and-backend/search-and-vector": {
       "title": "Search Engines & Vector Databases",
@@ -9205,6 +9205,22 @@
       "archived": false
     },
     {
+      "slug": "iNPUTmice/Conversations",
+      "category": "frontend-and-mobile/mobile-apps",
+      "domain": "Frontend & Mobile",
+      "url": "https://codeberg.org/iNPUTmice/Conversations",
+      "license": "GPL-3.0",
+      "language": null,
+      "stars": 404,
+      "description": "Conversations is an open source XMPP/Jabber client for Android",
+      "topics": [],
+      "vendored": false,
+      "vendored_path": null,
+      "error": null,
+      "collection": "added",
+      "archived": false
+    },
+    {
       "slug": "briar/briar",
       "category": "frontend-and-mobile/mobile-apps",
       "domain": "Frontend & Mobile",
@@ -14303,7 +14319,7 @@
       "url": "https://github.com/yeojz/otplib",
       "license": "MIT",
       "language": "TypeScript",
-      "stars": 2320,
+      "stars": 2321,
       "description": "TOTP and HOTP utilities for JavaScript.",
       "topics": [],
       "vendored": true,
@@ -15743,6 +15759,23 @@
       "archived": false
     },
     {
+      "slug": "lowmess/hero-patterns",
+      "category": "frontend-and-mobile/motion-and-visuals",
+      "domain": "Frontend & Mobile",
+      "url": "https://github.com/lowmess/hero-patterns",
+      "license": "MIT",
+      "language": "JavaScript",
+      "stars": 70,
+      "description": "SVG background patterns with React and Tailwind variants.",
+      "topics": [],
+      "vendored": true,
+      "vendored_path": "frontend-and-mobile/motion-and-visuals/vendored/hero-patterns",
+      "error": null,
+      "collection": "added",
+      "archived": false,
+      "listed_as": "steveschoger/hero-patterns"
+    },
+    {
       "slug": "itmeo/webgradients",
       "category": "frontend-and-mobile/motion-and-visuals",
       "domain": "Frontend & Mobile",
@@ -16429,6 +16462,23 @@
       "error": null,
       "collection": "added",
       "archived": false
+    },
+    {
+      "slug": "code-hike/codehike",
+      "category": "data-and-backend/documentation",
+      "domain": "Data & Backend",
+      "url": "https://github.com/code-hike/codehike",
+      "license": "MIT",
+      "language": "TypeScript",
+      "stars": 5409,
+      "description": "Rich code blocks with annotations, focus, diffs, and scroll-linked explanations.",
+      "topics": [],
+      "vendored": true,
+      "vendored_path": "data-and-backend/documentation/vendored/codehike",
+      "error": null,
+      "collection": "added",
+      "archived": false,
+      "listed_as": "code-hike/code-hike"
     },
     {
       "slug": "Sylius/Sylius",
@@ -18250,6 +18300,23 @@
       "archived": false
     },
     {
+      "slug": "Deuxfleurs/garage",
+      "category": "data-and-backend/databases",
+      "domain": "Data & Backend",
+      "url": "https://git.deuxfleurs.fr/Deuxfleurs/garage",
+      "license": "AGPL-3.0",
+      "language": null,
+      "stars": 184,
+      "description": "Lightweight S3 store for small clusters across locations.",
+      "topics": [],
+      "vendored": false,
+      "vendored_path": null,
+      "error": null,
+      "collection": "added",
+      "archived": false,
+      "listed_as": "deuxfleurs-org/garage"
+    },
+    {
       "slug": "elastic/elasticsearch",
       "category": "data-and-backend/search-and-vector",
       "domain": "Data & Backend",
@@ -18408,6 +18475,23 @@
       "error": null,
       "collection": "added",
       "archived": false
+    },
+    {
+      "slug": "gitlab-org/gitlab-foss",
+      "category": "devops-and-automation/deployment",
+      "domain": "DevOps & Automation",
+      "url": "https://gitlab.com/gitlab-org/gitlab-foss",
+      "license": "MIT",
+      "language": null,
+      "stars": 7177,
+      "description": "Full DevOps suite with SCM, CI, registry and security scanning.",
+      "topics": [],
+      "vendored": true,
+      "vendored_path": "devops-and-automation/deployment/vendored/gitlab-foss",
+      "error": null,
+      "collection": "added",
+      "archived": false,
+      "listed_as": "gitlab-org/gitlab"
     },
     {
       "slug": "go-gitea/gitea",
@@ -18757,6 +18841,22 @@
       "topics": [],
       "vendored": false,
       "vendored_path": null,
+      "error": null,
+      "collection": "added",
+      "archived": false
+    },
+    {
+      "slug": "glitchtip/glitchtip-backend",
+      "category": "devops-and-automation/monitoring",
+      "domain": "DevOps & Automation",
+      "url": "https://gitlab.com/glitchtip/glitchtip-backend",
+      "license": "MIT",
+      "language": null,
+      "stars": 373,
+      "description": "Sentry-compatible error tracking, lighter to host.",
+      "topics": [],
+      "vendored": true,
+      "vendored_path": "devops-and-automation/monitoring/vendored/glitchtip-backend",
       "error": null,
       "collection": "added",
       "archived": false
@@ -19734,22 +19834,10 @@
       "summary": "Official LinkedIn APIs for profiles, organizations, posts, and advertising."
     },
     {
-      "name": "deuxfleurs-org/garage",
-      "url": "https://git.deuxfleurs.fr/Deuxfleurs/garage",
-      "category": "data-and-backend/databases",
-      "summary": "Lightweight S3 store for small clusters across locations."
-    },
-    {
       "name": "cloudflare R2",
       "url": "https://developers.cloudflare.com/r2/",
       "category": "data-and-backend/databases",
       "summary": "S3-compatible managed storage."
-    },
-    {
-      "name": "gitlab-org/gitlab",
-      "url": "https://gitlab.com/gitlab-org/gitlab",
-      "category": "devops-and-automation/deployment",
-      "summary": "Full DevOps suite with SCM, CI, registry and security scanning."
     },
     {
       "name": "easypanel.io",
@@ -19762,12 +19850,6 @@
       "url": "https://github.com/terraform-aws-modules",
       "category": "devops-and-automation/deployment",
       "summary": "Widely used AWS module collection."
-    },
-    {
-      "name": "glitchtip/glitchtip-backend",
-      "url": "https://gitlab.com/glitchtip/glitchtip-backend",
-      "category": "devops-and-automation/monitoring",
-      "summary": "Sentry-compatible error tracking, lighter to host."
     },
     {
       "name": "Robin",
