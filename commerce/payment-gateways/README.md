@@ -4,6 +4,10 @@
 
 Stripe, Razorpay, and PayPal SDK examples plus production HMAC-SHA256 webhook signature verifiers.
 
+<!-- best:start -->
+**Building something? Read [BEST-PARTS.md](./BEST-PARTS.md) first.** It names the exact file and function to reuse from each project, based on reading the code.
+<!-- best:end -->
+
 ## What This Category Contains
 
 - [`examples/webhook-verification.ts`](./examples/webhook-verification.ts) - Unified Razorpay + Stripe HMAC-SHA256 verification helper
@@ -122,7 +126,7 @@ cat commerce/payment-gateways/examples/webhook-verification.ts
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | [stripe/stripe-js](https://github.com/stripe/stripe-js) | Stripe.js loader for Elements, Payment Requests, and hosted checkout. | `MIT` | 760 | [`vendored/stripe-js`](vendored/stripe-js/) | **In this repo** |
 | [stripe/react-stripe-js](https://github.com/stripe/react-stripe-js) | React components and hooks for Stripe Elements and Payment Element. | `MIT` | 2.1k | [`vendored/react-stripe-js`](vendored/react-stripe-js/) | **In this repo** |
-| [razorpay/razorpay-node](https://github.com/razorpay/razorpay-node) | Official Razorpay Node.js SDK with orders, payments, refunds, subscriptions, and webhooks. | `MIT` | 245 | [`examples/razorpay-node`](examples/razorpay-node/) | **In this repo** |
+| [razorpay/razorpay-node](https://github.com/razorpay/razorpay-node) | Official Razorpay Node.js SDK with orders, payments, refunds, subscriptions, and webhooks. | `MIT` | 245 | [`vendored/razorpay-node`](vendored/razorpay-node/) | **In this repo** |
 | [paypal/paypal-js](https://github.com/paypal/paypal-js) | Official PayPal JavaScript SDK loader for buttons, checkout, and subscriptions. | `Apache-2.0` | 349 | [`vendored/paypal-js`](vendored/paypal-js/) | **In this repo** |
 | [Adyen/adyen-node-api-library](https://github.com/Adyen/adyen-node-api-library) | Official Adyen Node.js library for payments, checkout, payouts, and webhooks. | `MIT` | 141 | [`vendored/adyen-node-api-library`](vendored/adyen-node-api-library/) | **In this repo** |
 | [mollie/mollie-api-node](https://github.com/mollie/mollie-api-node) | Official Mollie Node.js client for payments, customers, subscriptions, and refunds. | `BSD-3-Clause` | 297 | [`vendored/mollie-api-node`](vendored/mollie-api-node/) | **In this repo** |

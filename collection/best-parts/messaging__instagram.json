@@ -1,0 +1,161 @@
+{
+ "projects": [
+  {
+   "slug": "amirsarhang/instagram-php-sdk",
+   "verdict": "reuse",
+   "build": [
+    "Instagram business login in PHP",
+    "refresh Instagram long-lived token",
+    "send Instagram DM from PHP",
+    "reply to or hide Instagram comments",
+    "subscribe to Instagram webhooks"
+   ],
+   "does": "Small PHP 8 client for the Instagram API with Instagram Login. It runs the OAuth code to 60-day token flow and wraps comments, direct messages, account and webhook subscription calls over any PSR-18 HTTP client.",
+   "best": [
+    {
+     "what": "Instagram Business Login flow",
+     "file": "src/Auth/OAuth.php",
+     "symbol": "OAuth",
+     "why": "Knows the three different hosts involved, posts the code exchange as a form because Instagram refuses JSON there, swaps the short token for a long-lived one, refreshes it, and checks at each step that a token really came back.",
+     "where": "local",
+     "line": 27
+    },
+    {
+     "what": "HTTP client for Graph calls",
+     "file": "src/Http/GraphClient.php",
+     "symbol": "GraphClient",
+     "why": "Works with any PSR-18 client, merges query strings safely, sends the token as a bearer header, and withToken returns a copy so one customer's token cannot leak into another's calls.",
+     "where": "local",
+     "line": 31
+    },
+    {
+     "what": "Graph error object",
+     "file": "src/Exception/GraphException.php",
+     "symbol": "GraphException",
+     "why": "Exposes Meta's error code, subcode, type and trace id with type checks, falls back to the HTTP status when there is no error object, and shortens long bodies in the message.",
+     "where": "local",
+     "line": 24
+    }
+   ],
+   "copy_with": [
+    "src/Config.php",
+    "src/Environment.php",
+    "src/Exception",
+    "src/Resources",
+    "src/AttachmentType.php"
+   ],
+   "deps": [
+    "php >=8.0",
+    "php-http/discovery",
+    "psr/http-client",
+    "psr/http-factory",
+    "psr/http-message",
+    "a PSR-18 client such as guzzlehttp/guzzle"
+   ],
+   "change": "Install with composer. Add a state value to loginUrl and check it in your callback. Set the Graph version in Config (default v21.0). Write the webhook receiver yourself: GET challenge reply and X-Hub-Signature-256 check.",
+   "risks": "loginUrl has no state parameter, so the login has no CSRF protection. TransportException puts the full request URL in its message; the token exchange and refresh URLs carry client_secret and access_token, so a network failure can write secrets to logs. Webhooks.php also puts the token in the query. No retry, no rate limit handling, no paging helper, no post publishing or insights. Unit tests exist and use a mock HTTP client.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "src/Auth/OAuth.php",
+    "src/Http/GraphClient.php",
+    "src/Exception/GraphException.php",
+    "src/Exception/TransportException.php",
+    "src/Resources/Messages.php",
+    "src/Resources/Comments.php",
+    "src/Resources/Webhooks.php",
+    "composer.json",
+    "README.md"
+   ]
+  },
+  {
+   "slug": "Inoue-AI/Inoue-AI-Instagram-SDK",
+   "verdict": "adapt",
+   "build": [
+    "publish Instagram reel from Python",
+    "post Instagram carousel by API",
+    "poll Instagram media container status",
+    "schedule Instagram posts backend",
+    "map Instagram API errors to exceptions"
+   ],
+   "does": "Async Python client for the Instagram Graph API on aiohttp and Pydantic. It creates media containers, polls them until processed and publishes images, reels, stories and carousels, and also reads media, comments and insights. A small Go client covers only profile and media reads.",
+   "best": [
+    {
+     "what": "Create, wait, publish flow for all Instagram post types",
+     "file": "instagram/apis/publishing.py",
+     "symbol": "PublishingAPI",
+     "why": "wait_for_container stops on FINISHED, raises on ERROR or EXPIRED with Meta's reason and times out after 300 s. Carousels wait for each video child before building the parent and enforce 2 to 10 items.",
+     "where": "local",
+     "line": 29
+    },
+    {
+     "what": "Error code to exception mapping",
+     "file": "instagram/exceptions.py",
+     "symbol": "build_api_error",
+     "why": "Separates expired token (190), missing permission (10, 200), rate limit (4, 17, 32) and not found (803), and treats other 5xx replies as server errors, so callers know what to retry.",
+     "where": "local",
+     "line": 107
+    }
+   ],
+   "copy_with": [
+    "instagram/http/session.py",
+    "instagram/apis/base.py",
+    "instagram/config.py",
+    "instagram/models"
+   ],
+   "deps": [
+    "Python >=3.11",
+    "aiohttp",
+    "pydantic >=2.5"
+   ],
+   "change": "Before sending, turn booleans into 'true'/'false' and JSON-encode user_tags and collaborators in publishing.py. Also call wait_for_container before publishing images and the carousel parent. Catch aiohttp and JSON decode errors in session.py, and add retries for rate limits and 5xx.",
+   "risks": "share_to_feed is passed as a Python bool and user_tags as a list of dicts in the query string; yarl, which aiohttp uses for URLs, raises TypeError for both, so those options should fail (read in code, not run). publish_image, publish_story_image and publish_carousel publish without waiting for the final container. Poll timeout counts only sleep time, not request time. An HTTP error whose JSON has no 'error' key is returned as success. No retry. pyproject points to a tests folder, but the repository has no Python tests, only one Go test file.",
+   "readme_gap": "The quick start publishes a reel with share_to_feed=True, which the code sends as a raw bool that yarl rejects. The README also tells you to run pytest, but there are no Python tests in the repository.",
+   "missing": [
+    "instagram",
+    "pyproject.toml",
+    "LICENSE"
+   ],
+   "read": [
+    "instagram/apis/publishing.py",
+    "instagram/http/session.py",
+    "instagram/exceptions.py",
+    "instagram/client.py",
+    "instagram/config.py",
+    "instagram/apis/insights.py",
+    "instagram/apis/media.py",
+    "instagram/apis/comments.py",
+    "instagram/models/publishing.py",
+    "go/client.go",
+    "pyproject.toml",
+    "README.md"
+   ]
+  }
+ ],
+ "picks": [
+  {
+   "category": "messaging/instagram",
+   "task": "Log in Instagram business accounts and keep tokens fresh",
+   "start": "amirsarhang/instagram-php-sdk",
+   "file": "src/Auth/OAuth.php",
+   "why": "Covers the whole code, short token, long token and refresh chain with unit tests. The Python SDK leaves OAuth out on purpose.",
+   "otherwise": "On other languages, follow the same four calls and add a state check."
+  },
+  {
+   "category": "messaging/instagram",
+   "task": "Publish images, reels, stories and carousels",
+   "start": "Inoue-AI/Inoue-AI-Instagram-SDK",
+   "file": "instagram/apis/publishing.py",
+   "why": "The only one here that creates containers, polls them and publishes.",
+   "otherwise": "In PHP, amirsarhang/instagram-php-sdk has no publishing methods; use its raw get and post and copy this polling logic."
+  },
+  {
+   "category": "messaging/instagram",
+   "task": "Tell expired token, rate limit and permission errors apart",
+   "start": "Inoue-AI/Inoue-AI-Instagram-SDK",
+   "file": "instagram/exceptions.py",
+   "why": "Maps Meta error codes to separate exception classes ready for retry rules.",
+   "otherwise": "In PHP, use GraphException in amirsarhang/instagram-php-sdk and compare errorCode() yourself."
+  }
+ ]
+}

@@ -4,6 +4,10 @@
 
 Shared Meta Graph API authentication, webhook subscription handshakes, and cross-platform SDKs.
 
+<!-- best:start -->
+**Building something? Read [BEST-PARTS.md](./BEST-PARTS.md) first.** It names the exact file and function to reuse from each project, based on reading the code.
+<!-- best:end -->
+
 ## What This Category Contains
 
 - [`examples/facebook-go-sdk/`](./examples/facebook-go-sdk/) - Go Facebook/Meta Graph API SDK core & docs (`MIT`)

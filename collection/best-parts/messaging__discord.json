@@ -1,0 +1,296 @@
+{
+ "projects": [
+  {
+   "slug": "bwmarrin/discordgo",
+   "verdict": "reuse",
+   "build": [
+    "verify discord interaction webhook",
+    "discord bot in go",
+    "discord rate limiter in go"
+   ],
+   "does": "Go bindings for the Discord REST and gateway APIs, with an Ed25519 checker for HTTP interactions and a mutex-based limiter. The local folder holds only examples.",
+   "best": [
+    {
+     "what": "Signature check for HTTP interactions",
+     "file": "interactions.go",
+     "why": "Checks key and signature length, verifies timestamp plus body and restores the request body so the handler can still read it.",
+     "symbol": "VerifyInteraction",
+     "where": "local",
+     "line": 625
+    },
+    {
+     "what": "Per-bucket rate limiter",
+     "file": "ratelimit.go",
+     "why": "Uses the server's Date header to correct clock skew and has a special limit for reactions.",
+     "symbol": "RateLimiter",
+     "where": "local",
+     "line": 21
+    },
+    {
+     "what": "REST call with retry",
+     "file": "restapi.go",
+     "why": "Waits on 429, retries server errors up to a limit and releases the bucket with the response headers.",
+     "symbol": "RequestWithLockedBucket",
+     "where": "local",
+     "line": 196
+    }
+   ],
+   "copy_with": [
+    "structs.go",
+    "endpoints.go",
+    "discord.go"
+   ],
+   "deps": [
+    "github.com/gorilla/websocket"
+   ],
+   "change": "VerifyInteraction stands alone: copy it, limit the body size and reject old timestamps. Use the module for full bots.",
+   "risks": "VerifyInteraction does not check timestamp age and reads an unlimited body. The limiter sleeps while holding a lock and cannot be cancelled. Server errors are retried with no delay. Buckets are never removed. Debug logging prints the authorization header.",
+   "readme_gap": "",
+   "missing": [
+    "interactions.go",
+    "ratelimit.go",
+    "restapi.go",
+    "wsapi.go",
+    "discord.go",
+    "endpoints.go",
+    "structs.go",
+    "state.go",
+    "event.go",
+    "eventhandlers.go",
+    "events.go",
+    "components.go"
+   ],
+   "read": [
+    "ratelimit.go",
+    "interactions.go",
+    "wsapi.go",
+    "restapi.go"
+   ]
+  },
+  {
+   "slug": "discord-net/Discord.Net",
+   "verdict": "reuse",
+   "build": [
+    "discord bot in c#",
+    "discord rate limit in .net"
+   ],
+   "does": "C# Discord library. The part read is its request queue, which holds, redirects and retries calls by Discord rate-limit bucket.",
+   "best": [
+    {
+     "what": "Rate-limit bucket",
+     "file": "src/Discord.Net.Rest/Net/Queue/RequestQueueBucket.cs",
+     "why": "Starts with one request until headers arrive, moves to the real bucket once its hash is known, and respects a per-request timeout and cancel token.",
+     "symbol": "RequestBucket",
+     "where": "local",
+     "line": 16
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    ".NET"
+   ],
+   "change": "Install it as a package (RequestBucket is internal, so it cannot be used directly). Set the retry mode per request if you want 502 and timeouts retried.",
+   "risks": "502 and timeouts are retried only when the request's retry mode asks for it; other server errors throw. Only the queue was read, not the gateway or command framework.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "src/Discord.Net.Rest/Net/Queue/RequestQueueBucket.cs"
+   ]
+  },
+  {
+   "slug": "discordjs/discord.js",
+   "verdict": "reuse",
+   "build": [
+    "discord rest rate limit queue",
+    "discord gateway websocket reconnect",
+    "discord bot command loader",
+    "register discord slash commands"
+   ],
+   "does": "Monorepo of Discord packages: a REST client with rate-limit queues, a sharded gateway client and the main bot library, plus a generator with bot templates.",
+   "best": [
+    {
+     "what": "Rate-limit queue per Discord bucket",
+     "file": "packages/rest/src/lib/handlers/SequentialHandler.ts",
+     "why": "Learns bucket hashes from headers, handles global limits and hidden sub-limits with a second queue, and counts invalid requests to avoid an API ban.",
+     "symbol": "SequentialHandler",
+     "where": "local",
+     "line": 26
+    },
+    {
+     "what": "Gateway connection with resume",
+     "file": "packages/ws/src/ws/WebSocketShard.ts",
+     "why": "Detects dead heartbeats, picks resume or fresh login from the close code, holds sends under the limit and supports compression.",
+     "symbol": "WebSocketShard",
+     "where": "local",
+     "line": 91
+    },
+    {
+     "what": "Folder loader for commands and events",
+     "file": "packages/create-discord-bot/template/TypeScript/src/util/loaders.ts",
+     "why": "Loads each file and checks its shape with a predicate, so a bad file is skipped rather than registered.",
+     "symbol": "loadStructures",
+     "where": "local",
+     "line": 21
+    }
+   ],
+   "copy_with": [
+    "packages/create-discord-bot/template/TypeScript/src/util/deploy.ts",
+    "packages/rest/src/lib/handlers/Shared.ts",
+    "packages/rest/src/lib/utils",
+    "packages/ws/src/utils",
+    "packages/util/src"
+   ],
+   "deps": [
+    "@discordjs/rest",
+    "@discordjs/ws",
+    "discord-api-types",
+    "Node 22+ for the template loader"
+   ],
+   "change": "Install @discordjs/rest or @discordjs/ws rather than copying. Copy the template for a new bot and add an error reply to interactionCreate.",
+   "risks": "The local copy lacks the source of rest, ws, core, builders, voice and the main package; only configs and bot templates are there. The template loader needs fs.promises.glob. The template logs command errors but does not answer the user. Rate limits are tracked per process.",
+   "readme_gap": "",
+   "missing": [
+    "packages/rest/src",
+    "packages/ws/src",
+    "packages/util/src",
+    "packages/core/src",
+    "packages/builders/src",
+    "packages/formatters/src",
+    "packages/voice/src"
+   ],
+   "read": [
+    "packages/rest/src/lib/handlers/SequentialHandler.ts",
+    "packages/rest/src/lib/handlers/Shared.ts",
+    "packages/ws/src/ws/WebSocketShard.ts",
+    "packages/create-discord-bot/template/TypeScript/src/util/loaders.ts",
+    "packages/create-discord-bot/template/TypeScript/src/util/deploy.ts",
+    "packages/create-discord-bot/template/TypeScript/src/events/interactionCreate.ts"
+   ]
+  },
+  {
+   "slug": "Rapptz/discord.py",
+   "verdict": "reuse",
+   "build": [
+    "discord bot in python",
+    "discord buttons that survive restart",
+    "background task loop in asyncio",
+    "discord settings panel",
+    "discord rate limit in python"
+   ],
+   "does": "Async Discord library for Python with a rate-limited HTTP client, gateway, slash commands, UI components and a background-task decorator. The local folder holds its examples.",
+   "best": [
+    {
+     "what": "Buttons that work after a restart",
+     "file": "examples/views/persistent.py",
+     "why": "Rebuilds the button from a pattern in its custom_id and checks who clicked, so no in-memory view is needed.",
+     "symbol": "DynamicButton",
+     "where": "local",
+     "line": 40
+    },
+    {
+     "what": "Background task loop",
+     "file": "discord/ext/tasks/__init__.py",
+     "why": "Runs on an interval or at set times of day, corrects clock drift and backs off on connection errors.",
+     "symbol": "Loop",
+     "where": "local",
+     "line": 138
+    },
+    {
+     "what": "HTTP client with bucket limits",
+     "file": "discord/http.py",
+     "why": "Retries five times on 429 and gateway errors, pauses everything on a global limit and raises on a Cloudflare block instead of looping.",
+     "symbol": "HTTPClient",
+     "where": "local",
+     "line": 515
+    },
+    {
+     "what": "Settings panel from selects and a modal",
+     "file": "examples/views/settings.py",
+     "why": "A layout with a channel select, option select and number modal that redraws in place.",
+     "symbol": "ChannelSetting",
+     "where": "local",
+     "line": 79
+    }
+   ],
+   "copy_with": [
+    "discord/backoff.py",
+    "discord/utils.py",
+    "discord/errors.py"
+   ],
+   "deps": [
+    "aiohttp"
+   ],
+   "change": "Copy the examples and install the package. To lift Loop alone, bring discord/backoff.py and two helpers from discord/utils.py, and replace its other uses of the discord package.",
+   "risks": "The settings example keeps one global in-memory object for all servers. DynamicButton gives no message when the wrong user clicks. The local copy lacks the whole discord package.",
+   "readme_gap": "",
+   "missing": [
+    "discord/http.py",
+    "discord/ext/tasks",
+    "discord/backoff.py",
+    "discord/gateway.py",
+    "discord/ui",
+    "discord/app_commands",
+    "discord/utils.py",
+    "discord/errors.py"
+   ],
+   "read": [
+    "discord/http.py",
+    "discord/ext/tasks/__init__.py",
+    "examples/views/persistent.py",
+    "examples/views/settings.py"
+   ]
+  },
+  {
+   "slug": "jacc/awesome-discord",
+   "verdict": "skip",
+   "build": [
+    "list of discord bots and libraries"
+   ],
+   "does": "A README of links to Discord bots, libraries and communities. It has no code.",
+   "best": [],
+   "copy_with": [],
+   "deps": [],
+   "change": "",
+   "risks": "Nothing to copy. The licence is non-commercial.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "readme.md"
+   ]
+  }
+ ],
+ "picks": [
+  {
+   "category": "messaging/discord",
+   "task": "Call the Discord REST API safely from JavaScript",
+   "start": "discordjs/discord.js",
+   "file": "packages/rest/src/lib/handlers/SequentialHandler.ts",
+   "why": "Handles bucket hashes, global limits and hidden sub-limits.",
+   "otherwise": "Use Rapptz/discord.py in Python, bwmarrin/discordgo in Go and discord-net/Discord.Net in C#."
+  },
+  {
+   "category": "messaging/discord",
+   "task": "Verify Discord interactions sent over HTTP",
+   "start": "bwmarrin/discordgo",
+   "file": "interactions.go",
+   "why": "One small function that also restores the request body.",
+   "otherwise": "For a bot connected by gateway no check is needed; use discord.js or discord.py."
+  },
+  {
+   "category": "messaging/discord",
+   "task": "Buttons that keep working after a restart",
+   "start": "Rapptz/discord.py",
+   "file": "examples/views/persistent.py",
+   "why": "Stores the needed id in the button itself and checks the clicker.",
+   "otherwise": "In discord.js, handle the custom id in the interaction event yourself."
+  },
+  {
+   "category": "messaging/discord",
+   "task": "Start a new bot with command and event folders",
+   "start": "discordjs/discord.js",
+   "file": "packages/create-discord-bot/template/TypeScript/src/util/loaders.ts",
+   "why": "A complete small template that is present locally.",
+   "otherwise": "Start from the discord.py examples if you work in Python."
+  }
+ ]
+}

@@ -4,6 +4,10 @@
 
 Headless commerce engines (Medusa, Saleor, Spree, Bagisto) and Next.js Commerce storefront template.
 
+<!-- best:start -->
+**Building something? Read [BEST-PARTS.md](./BEST-PARTS.md) first.** It names the exact file and function to reuse from each project, based on reading the code.
+<!-- best:end -->
+
 ## What This Category Contains
 
 - [`examples/nextjs-commerce/`](./examples/nextjs-commerce/) - Complete Vercel Next.js Commerce storefront (`MIT`)

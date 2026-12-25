@@ -4,6 +4,10 @@
 
 HR & Payroll PostgreSQL schema (PF/ESI/PT/TDS/Leave) plus Frappe HR, Horilla, and JantaHR references.
 
+<!-- best:start -->
+**Building something? Read [BEST-PARTS.md](./BEST-PARTS.md) first.** It names the exact file and function to reuse from each project, based on reading the code.
+<!-- best:end -->
+
 ## What This Category Contains
 
 - [`schemas/hr-payroll-india.sql`](./schemas/hr-payroll-india.sql) - Employees, Leave, Salary Structures, and India PF/ESI/PT/TDS Payslips schema

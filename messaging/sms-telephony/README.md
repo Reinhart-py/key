@@ -4,6 +4,10 @@
 
 Programmable SMS, OTP, and voice calling SDKs (Twilio, Vonage) with regional gateway notes.
 
+<!-- best:start -->
+**Building something? Read [BEST-PARTS.md](./BEST-PARTS.md) first.** It names the exact file and function to reuse from each project, based on reading the code.
+<!-- best:end -->
+
 ## What This Category Contains
 
 - [`examples/twilio-examples/`](./examples/twilio-examples/) - Twilio Node.js SMS, Voice & webhook examples (`MIT`)

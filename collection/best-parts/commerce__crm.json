@@ -1,0 +1,451 @@
+{
+ "projects": [
+  {
+   "slug": "krayin/laravel-crm",
+   "verdict": "adapt",
+   "build": [
+    "send user-defined webhooks safely",
+    "import CSV in batches with row errors",
+    "build server-side data grids",
+    "run if-this-then-that rules"
+   ],
+   "does": "Laravel CRM with leads, email, workflows, imports and grids.",
+   "best": [
+    {
+     "what": "Webhook sender with SSRF guard",
+     "file": "packages/Webkul/Automation/src/Services/WebhookService.php",
+     "symbol": "resolveSafeEndpoint",
+     "why": "Checks the resolved IP, including IPv4 hidden inside IPv6 forms, re-checks every redirect, and pins the checked address so DNS cannot change between check and call.",
+     "where": "local",
+     "line": 180
+    },
+    {
+     "what": "Batched importer",
+     "file": "packages/Webkul/DataTransfer/src/Helpers/Importers/AbstractImporter.php",
+     "symbol": "AbstractImporter",
+     "why": "Validates rows first, stores batches of 100, then runs import, link and index steps as chained queue batches, with errors kept per row.",
+     "where": "local",
+     "line": 23
+    },
+    {
+     "what": "Server-side data grid",
+     "file": "packages/Webkul/DataGrid/src/DataGrid.php",
+     "symbol": "processRequestedFilters",
+     "why": "One class handles filters, sorting, paging and export from column definitions.",
+     "where": "local",
+     "line": 352
+    },
+    {
+     "what": "Record scoping by user or group",
+     "file": "packages/Webkul/Admin/src/Bouncer.php",
+     "symbol": "scopeToAuthorizedUsers",
+     "why": "Applies global, group or own-records visibility to a query.",
+     "where": "local",
+     "line": 73
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "laravel/framework",
+    "guzzlehttp/guzzle"
+   ],
+   "change": "Pull the SSRF functions into your own HTTP client class; the constructor wants a person repository you will not need. Check grid sort columns against your column list.",
+   "risks": "The local copy lacks the lead, email, automation and import code. DNS pinning works only with curl. No retries or signing on webhooks. Validator.php can return an undefined result for some array comparisons. The grid passes the sort column on unchecked and fails on an unknown filter. Bouncer leaves models without user_id unscoped.",
+   "readme_gap": "",
+   "missing": [
+    "packages/Webkul/Automation/src/Services/WebhookService.php",
+    "packages/Webkul/Automation/src/Helpers/Validator.php",
+    "packages/Webkul/Automation/src/Helpers/Entity",
+    "packages/Webkul/DataTransfer/src/Helpers/Importers",
+    "packages/Webkul/DataTransfer/src/Helpers/Import.php",
+    "packages/Webkul/DataTransfer/src/Helpers/Error.php",
+    "packages/Webkul/Email/src/Helpers/Parser.php",
+    "packages/Webkul/Lead/src/Repositories/LeadRepository.php",
+    "packages/Webkul/Attribute/src/Repositories/AttributeValueRepository.php",
+    "packages/Webkul/WebForm/src/Http/Controllers/WebFormController.php"
+   ],
+   "read": [
+    "packages/Webkul/Automation/src/Services/WebhookService.php",
+    "packages/Webkul/Automation/src/Helpers/Validator.php",
+    "packages/Webkul/DataTransfer/src/Helpers/Importers/AbstractImporter.php",
+    "packages/Webkul/Email/src/Helpers/Parser.php",
+    "packages/Webkul/DataGrid/src/DataGrid.php",
+    "packages/Webkul/Admin/src/Bouncer.php"
+   ]
+  },
+  {
+   "slug": "marmelab/atomic-crm",
+   "verdict": "adapt",
+   "build": [
+    "let an AI agent query Postgres safely",
+    "turn forwarded emails into contact notes",
+    "merge duplicate contacts",
+    "search across CRM tables"
+   ],
+   "does": "React and Supabase CRM. Its strongest reusable parts are the server functions: an SQL guard for AI access, row-level-security query runner, email intake and contact merge.",
+   "best": [
+    {
+     "what": "SQL guard for AI-written queries",
+     "file": "supabase/functions/mcp/validateSql.ts",
+     "symbol": "validateReadOnly",
+     "why": "Parses the SQL to a tree instead of using regex. One statement only, checks the type of each CTE, limits schemas, and blocks set_config and the *_to_xml functions that can run hidden SQL. It walks the raw tree because the library visitor skips DISTINCT ON and OVER.",
+     "where": "local",
+     "line": 148
+    },
+    {
+     "what": "Run a query as the signed-in user",
+     "file": "supabase/functions/mcp/rlsPostgres.ts",
+     "symbol": "createRlsPostgres",
+     "why": "Each query gets its own transaction with JWT claims, the authenticated role, an 8 second timeout and an optional read-only mode. Connections that end in a bad state are dropped rather than returned to the pool.",
+     "where": "local",
+     "line": 106
+    },
+    {
+     "what": "Weighted search over several tables",
+     "file": "supabase/schemas/08_search.sql",
+     "symbol": "global_search",
+     "why": "Generated tsvector columns with GIN indexes, accent folding, prefix matching on every word, per-table caps, and it runs as the caller so row security still applies.",
+     "where": "local",
+     "line": 4
+    },
+    {
+     "what": "Contact merge",
+     "file": "supabase/functions/merge_contacts/index.ts",
+     "symbol": "mergeContacts",
+     "why": "Moves tasks, notes and the contact id arrays on deals to the winner, combines emails, phones and tags, then deletes the loser, all in one transaction under the caller's permissions.",
+     "where": "local",
+     "line": 80
+    }
+   ],
+   "copy_with": [
+    "supabase/functions/mcp/validateSql.test.ts",
+    "supabase/functions/mcp/rlsPostgres.test.ts"
+   ],
+   "deps": [
+    "pgsql-ast-parser",
+    "postgres (via your own client)",
+    "Supabase"
+   ],
+   "change": "The two mcp files stand mostly alone. For search and merge, swap in your own tables. Pass the user id as a parameter in the merge instead of building the SQL string.",
+   "risks": "The statement-type check looks only one CTE level deep, so keep the read-only transaction as the real barrier. The merge puts the user id into SQL text. The kanban reorder (DealListContent.tsx) updates rows one by one without a transaction. The Postmark webhook trusts x-forwarded-for, which may be spoofable behind some proxies.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "supabase/functions/mcp/validateSql.ts",
+    "supabase/functions/mcp/rlsPostgres.ts",
+    "supabase/schemas/08_search.sql",
+    "supabase/functions/merge_contacts/index.ts",
+    "supabase/functions/postmark/index.ts",
+    "src/components/atomic-crm/deals/DealListContent.tsx"
+   ]
+  },
+  {
+   "slug": "erxes/erxes",
+   "verdict": "reference",
+   "build": [
+    "run multi-step automations that survive crashes",
+    "run automations under a user's permissions"
+   ],
+   "does": "Customer platform with a durable automation engine.",
+   "best": [
+    {
+     "what": "Durable workflow engine",
+     "file": "apps/api/src/modules/automations/engine.ts",
+     "symbol": "advanceJob",
+     "why": "Saves each step and queues the next in one transaction under a row lock, calls outside services outside that transaction with an idempotency key, retries 5 times with growing waits, and stops at 500 steps.",
+     "where": "upstream",
+     "line": 309,
+     "sha": "c1d29caeb0ad4bcb85089762d36ac96dcedb7716"
+    },
+    {
+     "what": "Run locking and acting identity",
+     "file": "apps/api/src/modules/automations/runs.ts",
+     "symbol": "lockLiveRun",
+     "why": "Locks only runs that are still live, and the same file resolves the activating member's current permissions instead of permissions saved earlier.",
+     "where": "upstream",
+     "line": 90,
+     "sha": "c1d29caeb0ad4bcb85089762d36ac96dcedb7716"
+    }
+   ],
+   "copy_with": [],
+   "deps": [],
+   "change": "Rebuild the step and job transaction pattern on your own queue.",
+   "risks": "No licence file was found, so do not copy the code.",
+   "readme_gap": "The README calls 4.0 source available and its badge points to an AGPLv3 LICENSE.md, but no licence file was found. Treat the licence as unclear.",
+   "missing": [],
+   "read": [
+    "apps/api/src/modules/automations/engine.ts",
+    "apps/api/src/modules/automations/runs.ts"
+   ]
+  },
+  {
+   "slug": "espocrm/espocrm",
+   "verdict": "reference",
+   "build": [
+    "send bulk email campaigns",
+    "let admins write formulas"
+   ],
+   "does": "PHP CRM with a mass-email engine and its own formula language.",
+   "best": [
+    {
+     "what": "Mass email queue",
+     "file": "application/Espo/Modules/Crm/Tools/MassEmail/SendingProcessor.php",
+     "symbol": "sendQueueItem",
+     "why": "Handles hourly limits, invalid and opted-out addresses, a pause check before each item, per-message bounce addresses and a test mode.",
+     "where": "upstream",
+     "line": 246,
+     "sha": "84e990ee063748cb3958a824dbce07f4bc7daba2"
+    },
+    {
+     "what": "Formula parser",
+     "file": "application/Espo/Core/Formula/Parser.php",
+     "symbol": "Parser",
+     "why": "Turns admin formulas into a tree without eval, and masks strings and comments before splitting on operators.",
+     "where": "upstream",
+     "line": 45,
+     "sha": "84e990ee063748cb3958a824dbce07f4bc7daba2"
+    }
+   ],
+   "copy_with": [],
+   "deps": [],
+   "change": "Copy the queue states and the order of checks.",
+   "risks": "AGPL. The parser is one hand-written file of about 1,650 lines.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "application/Espo/Modules/Crm/Tools/MassEmail/SendingProcessor.php",
+    "application/Espo/Core/Formula/Parser.php"
+   ]
+  },
+  {
+   "slug": "frappe/crm",
+   "verdict": "reference",
+   "build": [
+    "track first-response and resolution deadlines",
+    "show managers only their team's records"
+   ],
+   "does": "Sales CRM on the Frappe framework, with service-level timers and team-based access.",
+   "best": [
+    {
+     "what": "SLA deadlines in working hours",
+     "file": "crm/fcrm/doctype/crm_service_level_agreement/crm_service_level_agreement.py",
+     "symbol": "calc_time",
+     "why": "Moves a deadline across working hours, weekends and holidays, and supports a rolling response target after each customer reply.",
+     "where": "upstream",
+     "line": 269,
+     "sha": "033a9e2fec183464ded75f2f28e14ac5aa95ed0c"
+    },
+    {
+     "what": "Manager-subtree access rule",
+     "file": "crm/permissions/org_hierarchy.py",
+     "symbol": "permission_query_conditions",
+     "why": "Uses nested-set bounds to find everyone below a manager, adds assigned records, and applies the same rule to lists and single records.",
+     "where": "upstream",
+     "line": 17,
+     "sha": "033a9e2fec183464ded75f2f28e14ac5aa95ed0c"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "frappe"
+   ],
+   "change": "Rebuild the ideas in your stack; the code relies on Frappe.",
+   "risks": "AGPL. calc_elapsed_time steps one second at a time, so long spans are slow, and calc_time appears to loop forever if no working day is set.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "crm/fcrm/doctype/crm_service_level_agreement/crm_service_level_agreement.py",
+    "crm/permissions/org_hierarchy.py"
+   ]
+  },
+  {
+   "slug": "freescout-help-desk/freescout",
+   "verdict": "reference",
+   "build": [
+    "turn a mailbox into tickets",
+    "strip quoted text from replies"
+   ],
+   "does": "Laravel help desk with shared inboxes.",
+   "best": [
+    {
+     "what": "Email to conversation matching",
+     "file": "app/Console/Commands/FetchEmails.php",
+     "symbol": "processMessage",
+     "why": "Removes duplicates by Message-ID, copes with one mail landing in several mailboxes, matches replies through headers and a body marker, and detects bounces.",
+     "where": "upstream",
+     "line": 519,
+     "sha": "30dddf7de90a037b56297c5190c243c8e58ef512"
+    },
+    {
+     "what": "Reply separator",
+     "file": "app/Console/Commands/FetchEmails.php",
+     "symbol": "separateReply",
+     "why": "Tries several quote separators and keeps the shortest result, with special cases for Gmail, Proton and Outlook.",
+     "where": "upstream",
+     "line": 2159,
+     "sha": "30dddf7de90a037b56297c5190c243c8e58ef512"
+    }
+   ],
+   "copy_with": [],
+   "deps": [],
+   "change": "Use it as a checklist of real mail quirks for your own parser.",
+   "risks": "AGPL. Everything sits in one 2,600-line command, so parts are hard to lift.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "app/Console/Commands/FetchEmails.php",
+    "app/Console/Commands/FetchEmails.php"
+   ]
+  },
+  {
+   "slug": "salesagility/SuiteCRM",
+   "verdict": "reference",
+   "build": [
+    "share records by security group",
+    "run rules on save and on a schedule"
+   ],
+   "does": "Large PHP CRM descended from SugarCRM.",
+   "best": [
+    {
+     "what": "Workflow runner",
+     "file": "modules/AOW_WorkFlow/AOW_WorkFlow.php",
+     "symbol": "run_bean_flows",
+     "why": "The same conditions run in memory when a record is saved and as SQL when the job is scheduled, with a flag that stops a workflow save from starting itself again.",
+     "where": "upstream",
+     "line": 223,
+     "sha": "2da3c4684c4a7209522f4065b15296e84fb9f150"
+    },
+    {
+     "what": "Group visibility filter",
+     "file": "modules/SecurityGroups/SecurityGroup.php",
+     "symbol": "getGroupWhere",
+     "why": "Limits lists to records shared with the user's groups through an EXISTS subquery, which avoids duplicate rows.",
+     "where": "upstream",
+     "line": 28,
+     "sha": "2da3c4684c4a7209522f4065b15296e84fb9f150"
+    }
+   ],
+   "copy_with": [],
+   "deps": [],
+   "change": "Use the two-mode condition idea; write it with bound parameters.",
+   "risks": "AGPL. SQL is built by joining strings in both files. Old code style.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "modules/AOW_WorkFlow/AOW_WorkFlow.php",
+    "modules/SecurityGroups/SecurityGroup.php"
+   ]
+  },
+  {
+   "slug": "sneg55/awesome-open-source-crm",
+   "verdict": "reference",
+   "build": [
+    "choose a CRM to look at",
+    "check a link list for dead repos"
+   ],
+   "does": "A curated list of CRMs. The only code is one small script that checks the listed GitHub repos for being archived, gone or not pushed for a year.",
+   "best": [
+    {
+     "what": "Stale-repo checker for a README list",
+     "file": "scripts/check_stale.py",
+     "symbol": "main",
+     "why": "Reads GitHub links out of the README, asks the API about each, and exits 1 when any is archived, erroring or has no push in 365 days, so it fits a scheduled CI job.",
+     "where": "upstream",
+     "line": 21,
+     "sha": "a8b9669aa5c068bd9911416f7d9ce5620705ee23"
+    }
+   ],
+   "copy_with": [],
+   "deps": [],
+   "change": "Add rate-limit handling and redirects for renamed repos.",
+   "risks": "No CRM code here. The script only catches HTTP errors, so a network failure stops it.",
+   "readme_gap": "It is a list, not a CRM.",
+   "missing": [],
+   "read": [
+    "scripts/check_stale.py"
+   ]
+  },
+  {
+   "slug": "twentyhq/twenty",
+   "verdict": "reference",
+   "build": [
+    "merge duplicate records of any type",
+    "preview a merge before saving"
+   ],
+   "does": "CRM with user-defined objects. The merge runner works from field metadata, so it covers custom objects too.",
+   "best": [
+    {
+     "what": "Metadata-driven record merge",
+     "file": "packages/twenty-server/src/engine/api/common/common-query-runners/common-merge-many-query-runner.service.ts",
+     "symbol": "performDeepMerge",
+     "why": "Merges field by field with a priority record, offers a dry run, and moves relations to the survivor in one transaction. It refuses the merge if values the user cannot read would be lost without notice.",
+     "where": "upstream",
+     "line": 87,
+     "sha": "44f455a745055112900fcd0a98fc18265639a200"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "NestJS",
+    "TypeORM"
+   ],
+   "change": "Copy the design, not the code: dry run, priority record, refusal on unreadable fields.",
+   "risks": "AGPL. Tied closely to its own metadata and ORM layers.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "packages/twenty-server/src/engine/api/common/common-query-runners/common-merge-many-query-runner.service.ts"
+   ]
+  }
+ ],
+ "picks": [
+  {
+   "category": "commerce/crm",
+   "task": "Let an AI agent read CRM data safely",
+   "start": "marmelab/atomic-crm",
+   "file": "supabase/functions/mcp/validateSql.ts",
+   "why": "The only one read that parses the SQL and also runs it under the user's row security.",
+   "otherwise": "If you do not use Postgres, give the agent fixed API calls instead."
+  },
+  {
+   "category": "commerce/crm",
+   "task": "Merge duplicate contacts",
+   "start": "marmelab/atomic-crm",
+   "file": "supabase/functions/merge_contacts/index.ts",
+   "why": "MIT, short, and runs in one transaction.",
+   "otherwise": "Study twentyhq/twenty for custom objects, previews and hidden fields."
+  },
+  {
+   "category": "commerce/crm",
+   "task": "Send webhooks to addresses users type in",
+   "start": "krayin/laravel-crm",
+   "file": "packages/Webkul/Automation/src/Services/WebhookService.php",
+   "why": "MIT and guards against internal addresses, redirects and DNS changes.",
+   "otherwise": "Study erxes/erxes for retries and idempotency, which this lacks."
+  },
+  {
+   "category": "commerce/crm",
+   "task": "Import contacts or leads from a file",
+   "start": "krayin/laravel-crm",
+   "file": "packages/Webkul/DataTransfer/src/Helpers/Importers/AbstractImporter.php",
+   "why": "Validates first and runs in queued batches with errors per row.",
+   "otherwise": "For a few hundred rows a simple loop is enough."
+  },
+  {
+   "category": "commerce/crm",
+   "task": "Turn incoming email into tickets or notes",
+   "start": "freescout-help-desk/freescout",
+   "file": "app/Console/Commands/FetchEmails.php",
+   "why": "Covers the most mail quirks of those read. Reference only.",
+   "otherwise": "For MIT code and forwarded mail only, use the postmark function in marmelab/atomic-crm."
+  },
+  {
+   "category": "commerce/crm",
+   "task": "Run multi-step automations",
+   "start": "erxes/erxes",
+   "file": "apps/api/src/modules/automations/engine.ts",
+   "why": "Best crash and retry design of those read. Reference only.",
+   "otherwise": "Study salesagility/SuiteCRM for simple on-save rules."
+  }
+ ]
+}

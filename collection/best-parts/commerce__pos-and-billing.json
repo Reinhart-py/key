@@ -1,0 +1,112 @@
+{
+ "projects": [
+  {
+   "slug": "CRIZA-LABS/crizavoise",
+   "verdict": "reference",
+   "build": [
+    "handle credit notes, refunds and store credit",
+    "work out invoice paid and overdue status"
+   ],
+   "does": "Offline desktop billing app in Flutter with SQLite.",
+   "best": [
+    {
+     "what": "Returns, credit and refunds",
+     "file": "lib/database/return_service.dart",
+     "symbol": "ReturnService",
+     "why": "A credit note can reduce the invoice, become store credit or be refunded. Any excess over the open balance becomes credit, oldest credit is used first, refunds cannot exceed what is left, and spent notes cannot be voided.",
+     "where": "upstream",
+     "line": 22,
+     "sha": "ac388830d125ea19069288b096a796a5386fc2f4"
+    },
+    {
+     "what": "Invoice status rules",
+     "file": "lib/domain/invoice_calculator.dart",
+     "symbol": "InvoiceCalculator",
+     "why": "Small functions for balance, paid state and days overdue, with a half-cent tolerance and date-only comparison.",
+     "where": "upstream",
+     "line": 3,
+     "sha": "ac388830d125ea19069288b096a796a5386fc2f4"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "sqflite"
+   ],
+   "change": "Copy the settlement rules, and put the note, settlement and restock in one transaction.",
+   "risks": "AGPL. The note is saved first and settlement and stock run after, so a crash between them leaves the books incomplete. Money is stored as doubles.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "lib/database/return_service.dart",
+    "lib/domain/invoice_calculator.dart"
+   ]
+  },
+  {
+   "slug": "posnic/pos",
+   "verdict": "reference",
+   "build": [
+    "record invoice payments once only",
+    "keep invoice, sale and customer ledger in step"
+   ],
+   "does": "Offline-first POS and billing app with a Node and MongoDB API.",
+   "best": [
+    {
+     "what": "Repeatable invoice payment",
+     "file": "api/src/services/invoice-sync.js",
+     "symbol": "recordPayment",
+     "why": "Each payment has a request id. The sale is updated only if its balance is unchanged, then ledger rows are written with fixed ids, so a crash can be resumed without charging twice. An unfinished payment is completed before a new one starts.",
+     "where": "upstream",
+     "line": 275,
+     "sha": "021afdf0c4d66a3a4486c071b87c4360d6b57486"
+    },
+    {
+     "what": "One place for payment status",
+     "file": "api/src/services/invoice-sync.js",
+     "symbol": "snapshotFromSale",
+     "why": "Reads paid, part paid and unpaid from the sale and copies it to the invoice, so only the sale holds the money. Parked carts are ignored.",
+     "where": "upstream",
+     "line": 48,
+     "sha": "021afdf0c4d66a3a4486c071b87c4360d6b57486"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "mongodb"
+   ],
+   "change": "Copy the claim, finish, resume pattern. In SQL a transaction makes it much shorter.",
+   "risks": "AGPL. Amounts are floats rounded to 2 places, even though currencies may use other digits. sale.repository.js is about 600 KB. I did not read the offline sync code.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "api/src/services/invoice-sync.js",
+    "api/src/services/invoice-sync.js"
+   ]
+  }
+ ],
+ "picks": [
+  {
+   "category": "commerce/pos-and-billing",
+   "task": "Record a payment without charging twice",
+   "start": "posnic/pos",
+   "file": "api/src/services/invoice-sync.js",
+   "why": "Request ids and resume after a crash. Reference only.",
+   "otherwise": "With SQL, adapt the posting key in aureuserp/aureuserp."
+  },
+  {
+   "category": "commerce/pos-and-billing",
+   "task": "Handle returns and store credit",
+   "start": "CRIZA-LABS/crizavoise",
+   "file": "lib/database/return_service.dart",
+   "why": "Covers all three settlement choices with clear limits. Reference only.",
+   "otherwise": "None of the others read here covers returns this fully."
+  },
+  {
+   "category": "commerce/pos-and-billing",
+   "task": "Show invoice paid and overdue status",
+   "start": "CRIZA-LABS/crizavoise",
+   "file": "lib/domain/invoice_calculator.dart",
+   "why": "Tiny functions without database code. Reference only.",
+   "otherwise": "Study posnic/pos if the sale, not the invoice, holds the money."
+  }
+ ]
+}

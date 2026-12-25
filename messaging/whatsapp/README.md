@@ -4,6 +4,10 @@
 
 Official WhatsApp Cloud API reference app (Jasper's Market), SDK examples, and webhook verification.
 
+<!-- best:start -->
+**Building something? Read [BEST-PARTS.md](./BEST-PARTS.md) first.** It names the exact file and function to reuse from each project, based on reading the code.
+<!-- best:end -->
+
 ## What This Category Contains
 
 - [`examples/jaspers-market/`](./examples/jaspers-market/) - Complete official Meta Jasper's Market sample app (`Apache-2.0`)

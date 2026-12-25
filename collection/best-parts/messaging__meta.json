@@ -1,0 +1,178 @@
+{
+ "projects": [
+  {
+   "slug": "huandu/facebook",
+   "verdict": "reuse",
+   "build": [
+    "call Facebook Graph API from Go",
+    "verify Facebook signed_request",
+    "exchange Facebook token for long-lived token",
+    "walk Graph API pages in Go",
+    "read Meta rate limit usage headers"
+   ],
+   "does": "Go Graph API client using only the standard library. An App handles OAuth and signed requests; a Session sends calls to graph.facebook.com, graph-video or graph.instagram.com and returns a map-like Result with typed decoding, paging, batch and usage data.",
+   "best": [
+    {
+     "what": "signed_request verification",
+     "file": "app.go",
+     "symbol": "ParseSignedRequest",
+     "why": "Computes the HMAC over the still-encoded payload rather than the decoded bytes, rejects any algorithm except HMAC-SHA256 and compares with constant-time hmac.Equal.",
+     "where": "local",
+     "line": 59
+    },
+    {
+     "what": "Graph request core",
+     "file": "session.go",
+     "symbol": "sendRequest",
+     "why": "Go puts the full URL in network errors; this strips access_token and input_token from it before returning the error. Also supports context cancellation, bearer header instead of query token, and a swappable HTTP client.",
+     "where": "local",
+     "line": 551
+    },
+    {
+     "what": "Rate limit usage reader",
+     "file": "session.go",
+     "symbol": "addUsageInfo",
+     "why": "Parses five separate Meta headers (app, page, ad account, business use case, ads insights) into one struct attached to every result, so you can slow down before being blocked.",
+     "where": "local",
+     "line": 662
+    },
+    {
+     "what": "Page walker",
+     "file": "paging_result.go",
+     "symbol": "PagingResult",
+     "why": "Follows Meta's next/previous links, re-adds appsecret_proof without repeating the token, clears old links before decoding so the last page does not loop, and stops on an empty page.",
+     "where": "local",
+     "line": 17
+    }
+   ],
+   "copy_with": [
+    "api.go",
+    "app.go",
+    "session.go",
+    "params.go",
+    "result.go",
+    "error.go",
+    "paging_result.go",
+    "batch_result.go",
+    "conversion.go",
+    "filedata.go"
+   ],
+   "deps": [],
+   "change": "Import github.com/huandu/facebook/v2 rather than copying. Set Session.Version (empty by default, so calls are unversioned), give it an http.Client with a timeout (the default client has none), call UseAuthorizationHeader, and set Instagram=true for Instagram Login tokens. Check the OAuth state value yourself.",
+   "risks": "No retry or back-off; it only reports usage. The appsecret_proof cache is written without a lock, so sharing a new Session between goroutines is a data race. Validate puts the full access token in its error text. MakeParams returns nil for the whole struct if one pointer field is nil and lacks omitempty. A nil value in a multipart upload would panic. go.mod says Go 1.13 but the code uses url.Values.Has and StructField.IsExported from Go 1.17. The signed request test skips itself without real credentials.",
+   "readme_gap": "",
+   "missing": [
+    "params.go",
+    "result.go",
+    "error.go",
+    "paging_result.go",
+    "batch_result.go",
+    "conversion.go",
+    "filedata.go",
+    "go.mod",
+    "session_test.go",
+    "result_test.go",
+    "params_test.go"
+   ],
+   "read": [
+    "app.go",
+    "session.go",
+    "api.go",
+    "params.go",
+    "result.go",
+    "paging_result.go",
+    "batch_result.go",
+    "error.go",
+    "go.mod",
+    "app_test.go",
+    "README.md"
+   ]
+  },
+  {
+   "slug": "facebook/facebook-nodejs-business-sdk",
+   "verdict": "reference",
+   "build": [
+    "send Meta Conversions API events from Node",
+    "hash customer data for Meta ads",
+    "manage Facebook ads from JavaScript",
+    "batch server-side pixel events",
+    "paginate Marketing API results"
+   ],
+   "does": "Flow/Babel client for the Marketing API, mostly generated object classes over a small axios core. The hand-written part is src/objects/serverside: it normalises and SHA-256 hashes customer fields, builds Conversions API requests and sends them in batches.",
+   "best": [
+    {
+     "what": "Conversions API request: normalises every event, adds the app secret proof and posts to the pixel",
+     "file": "src/objects/serverside/event-request.js",
+     "symbol": "EventRequest",
+     "why": "Signs the access token with HMAC-SHA256 (appsecret_proof) when an app secret is set, carries test_event_code and offline upload fields, and accepts your own HTTP client through http_service.",
+     "where": "upstream",
+     "line": 24,
+     "sha": "83321d06ba8c38f7f2a16df5dbaa38cca846c551"
+    },
+    {
+     "what": "Bulk event sender with a limit on parallel requests",
+     "file": "src/objects/serverside/batch-processor.js",
+     "symbol": "BatchProcessor",
+     "why": "Slices events by batch size, clones the request settings for each slice and waits for each group of parallel requests before starting the next. Generator versions let the caller handle each group.",
+     "where": "upstream",
+     "line": 14,
+     "sha": "83321d06ba8c38f7f2a16df5dbaa38cca846c551"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "axios",
+    "capi-param-builder-nodejs",
+    "js-sha256",
+    "currency-codes",
+    "iso-3166-1",
+    "email-validator"
+   ],
+   "change": "Install the npm package instead of copying source: the licence only grants use with Facebook services. Pass crash_log=false when you call FacebookAdsApi.init yourself; EventRequest does not offer that switch, so call CrashReporter.disable() if you do not want reports sent. Add your own retry around execute().",
+   "risks": "Every new EventRequest calls FacebookAdsApi.init, which replaces the global default API token and registers an uncaughtException handler that can send SDK crash reports to Meta: risky with several tenants in one process. cloneWithoutEvents drops app_secret and http_service, so BatchProcessor.processEvents sends without appsecret_proof. File upload looks broken: src/http.js deletes options.data whenever files or multipart are used, so VideoUploader would post an empty body; its status checker also reads a promise without awaiting it. FacebookAdsApiBatch puts the constructor callback at index 0, which shifts all per-call callbacks, and does not URL-encode values. No automatic retry of failed events.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "src/objects/serverside/event-request.js",
+    "src/objects/serverside/batch-processor.js",
+    "src/objects/serverside/utils.js",
+    "src/objects/serverside/user-data.js",
+    "src/api.js",
+    "src/http.js",
+    "src/api-batch.js",
+    "src/cursor.js",
+    "src/video-uploader.js",
+    "src/crash-reporter.js",
+    "src/abstract-crud-object.js",
+    "package.json",
+    "LICENSE"
+   ]
+  }
+ ],
+ "picks": [
+  {
+   "category": "messaging/meta",
+   "task": "Send server-side conversion events to Meta",
+   "start": "facebook/facebook-nodejs-business-sdk",
+   "file": "src/objects/serverside/event-request.js",
+   "why": "The only one here with event normalising, customer data hashing and the events endpoint built in.",
+   "otherwise": "In Go, use huandu/facebook and post to the pixel's events edge yourself; you must write the hashing."
+  },
+  {
+   "category": "messaging/meta",
+   "task": "Call the Graph API from a backend service",
+   "start": "huandu/facebook",
+   "file": "session.go",
+   "why": "No dependencies, removes tokens from network errors, reads all usage headers and supports cancellation.",
+   "otherwise": "In Node, or when you need typed ad, campaign and pixel objects, use facebook/facebook-nodejs-business-sdk."
+  },
+  {
+   "category": "messaging/meta",
+   "task": "Verify a Facebook signed_request",
+   "start": "huandu/facebook",
+   "file": "app.go",
+   "why": "Correct HMAC input, algorithm check and constant-time compare. The Node SDK files read here have no such check.",
+   "otherwise": "This is not webhook verification: neither project's code read here checks X-Hub-Signature-256, so write that against the raw request body."
+  }
+ ]
+}

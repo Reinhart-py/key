@@ -4,6 +4,10 @@
 
 India GST POS PostgreSQL schema (HSN/SAC, CGST/SGST/IGST) plus offline-first GST POS references (Posnic, CrizaVoise).
 
+<!-- best:start -->
+**Building something? Read [BEST-PARTS.md](./BEST-PARTS.md) first.** It names the exact file and function to reuse from each project, based on reading the code.
+<!-- best:end -->
+
 ## What This Category Contains
 
 - [`schemas/india-gst-pos.sql`](./schemas/india-gst-pos.sql) - Stores (GSTIN), HSN/SAC Products, and CGST/SGST/IGST Invoice schema

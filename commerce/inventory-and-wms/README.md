@@ -4,6 +4,10 @@
 
 Multi-warehouse bin/lot WMS PostgreSQL schema plus InvenTree, ModernWMS, GreaterWMS, Inventoros, and OpenBoxes.
 
+<!-- best:start -->
+**Building something? Read [BEST-PARTS.md](./BEST-PARTS.md) first.** It names the exact file and function to reuse from each project, based on reading the code.
+<!-- best:end -->
+
 ## What This Category Contains
 
 - [`schemas/wms-core.sql`](./schemas/wms-core.sql) - Warehouses, Bin Locations, SKUs, Lot Quants, and Stock Moves schema

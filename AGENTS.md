@@ -2,6 +2,16 @@
 
 This repository is structured as a **machine-navigable engineering knowledge base and reusable code warehouse** for both human developers and AI coding agents.
 
+## 0. Before You Write Code
+
+**Do not build it from scratch, and do not judge a project by its README.** Look up your task first:
+
+1. `python scripts/find.py --code <what you need>`, for example `--code verify stripe webhook`, or open [`BEST-PARTS.md`](./BEST-PARTS.md).
+2. Open the exact file and function it names. Read the "Watch out" and "Change" notes in that category's `BEST-PARTS.md`.
+3. Copy that code with the files listed under "Copy with it" and its `LICENSE`, then adapt it. For **Reference only** entries, learn from the code or install the package, but do not copy it.
+4. Test it. The entries come from reading the code, not from running it.
+5. Nothing found? Use the discovery steps below, then write it yourself.
+
 ## 1. Fast Discovery Workflow
 
 1. **Read `CATALOG.json` first** to locate any category, technology tag, upstream repository, license status, or vendored example path in one pass without scanning hundreds of files.

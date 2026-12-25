@@ -3,7 +3,7 @@
   "repository_name": "Universal Developer Resource Library",
   "total_categories": 59,
   "total_repositories": 955,
-  "total_vendored_packages": 593,
+  "total_vendored_packages": 618,
   "categories": {
     "awesome-indexes": {
       "title": "Awesome Indexes & Machine-Readable Discovery",
@@ -1427,7 +1427,8 @@
       ],
       "vendored": true,
       "vendored_path": "messaging/whatsapp/examples/whatsapp-api-js",
-      "error": null
+      "error": null,
+      "core_path": "messaging/whatsapp/vendored/whatsapp-api-js"
     },
     {
       "slug": "MarcosNicolau/whatsapp-business-sdk",
@@ -1489,7 +1490,8 @@
       ],
       "vendored": true,
       "vendored_path": "messaging/whatsapp/examples/pywa-examples",
-      "error": null
+      "error": null,
+      "core_path": "messaging/whatsapp/vendored/pywa"
     },
     {
       "slug": "Bindambc/whatsapp-business-java-api",
@@ -1522,9 +1524,10 @@
         "whatsapp-java-sdk",
         "whatsapp-sdk"
       ],
-      "vendored": false,
-      "vendored_path": null,
-      "error": null
+      "vendored": true,
+      "vendored_path": "messaging/whatsapp/vendored/whatsapp-business-java-api",
+      "error": null,
+      "collection": "vendored"
     },
     {
       "slug": "WhiskeySockets/Baileys",
@@ -1573,7 +1576,8 @@
       "vendored": true,
       "vendored_path": "data-and-backend/integrations/vendored/whatsapp-web.js",
       "error": null,
-      "collection": "vendored"
+      "collection": "vendored",
+      "core_path": "messaging/whatsapp/vendored/whatsapp-web.js"
     },
     {
       "slug": "awelist/awesome-whatsapp",
@@ -1640,7 +1644,8 @@
       ],
       "vendored": true,
       "vendored_path": "messaging/meta/examples/facebook-go-sdk",
-      "error": null
+      "error": null,
+      "core_path": "messaging/meta/vendored/facebook"
     },
     {
       "slug": "mobolic/facebook-sdk",
@@ -1764,9 +1769,10 @@
         "python-sdk",
         "social-media"
       ],
-      "vendored": false,
-      "vendored_path": null,
-      "error": null
+      "vendored": true,
+      "vendored_path": "messaging/instagram/vendored/Inoue-AI-Instagram-SDK",
+      "error": null,
+      "collection": "vendored"
     },
     {
       "slug": "grammyjs/grammY",
@@ -1814,7 +1820,8 @@
       ],
       "vendored": true,
       "vendored_path": "messaging/telegram/examples/telegraf-examples",
-      "error": null
+      "error": null,
+      "core_path": "messaging/telegram/vendored/telegraf"
     },
     {
       "slug": "aiogram/aiogram",
@@ -1836,7 +1843,8 @@
       ],
       "vendored": true,
       "vendored_path": "messaging/telegram/examples/aiogram-examples",
-      "error": null
+      "error": null,
+      "core_path": "messaging/telegram/vendored/aiogram"
     },
     {
       "slug": "python-telegram-bot/python-telegram-bot",
@@ -1920,7 +1928,8 @@
       ],
       "vendored": true,
       "vendored_path": "messaging/discord/examples/discord-py-examples",
-      "error": null
+      "error": null,
+      "core_path": "messaging/discord/vendored/discord.py"
     },
     {
       "slug": "discord-net/Discord.Net",
@@ -1940,9 +1949,10 @@
         "dotnet-core",
         "netcore"
       ],
-      "vendored": false,
-      "vendored_path": null,
-      "error": null
+      "vendored": true,
+      "vendored_path": "messaging/discord/vendored/Discord.Net",
+      "error": null,
+      "collection": "vendored"
     },
     {
       "slug": "bwmarrin/discordgo",
@@ -1962,7 +1972,8 @@
       ],
       "vendored": true,
       "vendored_path": "messaging/discord/examples/discordgo-examples",
-      "error": null
+      "error": null,
+      "core_path": "messaging/discord/vendored/discordgo"
     },
     {
       "slug": "jacc/awesome-discord",
@@ -2020,7 +2031,8 @@
       ],
       "vendored": true,
       "vendored_path": "messaging/email/examples/react-email-templates",
-      "error": null
+      "error": null,
+      "core_path": "messaging/email/vendored/react-email"
     },
     {
       "slug": "nodemailer/nodemailer",
@@ -2039,7 +2051,8 @@
       ],
       "vendored": true,
       "vendored_path": "messaging/email/examples/nodemailer-examples",
-      "error": null
+      "error": null,
+      "core_path": "messaging/email/vendored/nodemailer"
     },
     {
       "slug": "axllent/mailpit",
@@ -2080,7 +2093,8 @@
       ],
       "vendored": true,
       "vendored_path": "messaging/sms-telephony/examples/twilio-examples",
-      "error": null
+      "error": null,
+      "core_path": "messaging/sms-telephony/vendored/twilio-node"
     },
     {
       "slug": "Vonage/vonage-node-sdk",
@@ -2106,9 +2120,10 @@
         "voice",
         "vonage"
       ],
-      "vendored": false,
-      "vendored_path": null,
-      "error": null
+      "vendored": true,
+      "vendored_path": "messaging/sms-telephony/vendored/vonage-node-sdk",
+      "error": null,
+      "collection": "vendored"
     },
     {
       "slug": "Wireload/smsg91-php",
@@ -2150,7 +2165,8 @@
       "topics": [],
       "vendored": true,
       "vendored_path": "commerce/payment-gateways/examples/razorpay-node",
-      "error": null
+      "error": null,
+      "core_path": "commerce/payment-gateways/vendored/razorpay-node"
     },
     {
       "slug": "razorpay/razorpay-python",
@@ -2164,7 +2180,8 @@
       "topics": [],
       "vendored": true,
       "vendored_path": "commerce/payment-gateways/examples/razorpay-python",
-      "error": null
+      "error": null,
+      "core_path": "commerce/payment-gateways/vendored/razorpay-python"
     },
     {
       "slug": "stripe/stripe-node",
@@ -2181,7 +2198,8 @@
       ],
       "vendored": true,
       "vendored_path": "commerce/payment-gateways/examples/stripe-node-samples",
-      "error": null
+      "error": null,
+      "core_path": "commerce/payment-gateways/vendored/stripe-node"
     },
     {
       "slug": "stripe/stripe-python",
@@ -2236,7 +2254,8 @@
       "topics": [],
       "vendored": true,
       "vendored_path": "commerce/payment-gateways/examples/stripe-samples/accept-a-payment",
-      "error": null
+      "error": null,
+      "core_path": "commerce/payment-gateways/vendored/accept-a-payment"
     },
     {
       "slug": "stripe-samples/checkout-one-time-payments",
@@ -2364,9 +2383,10 @@
       "stars": 13,
       "description": "Learn how to integrate Stripe Issuing to process real-time authorizations.",
       "topics": [],
-      "vendored": false,
-      "vendored_path": null,
-      "error": null
+      "vendored": true,
+      "vendored_path": "commerce/payment-gateways/vendored/issuing",
+      "error": null,
+      "collection": "vendored"
     },
     {
       "slug": "stripe-samples/identity",
@@ -2392,9 +2412,10 @@
       "stars": 59,
       "description": null,
       "topics": [],
-      "vendored": false,
-      "vendored_path": null,
-      "error": null
+      "vendored": true,
+      "vendored_path": "commerce/payment-gateways/vendored/machine-payments",
+      "error": null,
+      "collection": "vendored"
     },
     {
       "slug": "stripe-samples/crypto-embedded-components-onramp",
@@ -2406,9 +2427,10 @@
       "stars": 4,
       "description": null,
       "topics": [],
-      "vendored": false,
-      "vendored_path": null,
-      "error": null
+      "vendored": true,
+      "vendored_path": "commerce/payment-gateways/vendored/crypto-embedded-components-onramp",
+      "error": null,
+      "collection": "vendored"
     },
     {
       "slug": "stripe-samples/push-provisioning-samples",
@@ -2420,9 +2442,10 @@
       "stars": 5,
       "description": "Sample apps to give Issuing users a pre-certified foundation for developing their own push provisioning apps",
       "topics": [],
-      "vendored": false,
-      "vendored_path": null,
-      "error": null
+      "vendored": true,
+      "vendored_path": "commerce/payment-gateways/vendored/push-provisioning-samples",
+      "error": null,
+      "collection": "vendored"
     },
     {
       "slug": "stripe-samples/terminal-apps-on-devices",
@@ -3026,7 +3049,8 @@
       ],
       "vendored": true,
       "vendored_path": "commerce/erp/examples/aureuserp",
-      "error": null
+      "error": null,
+      "core_path": "commerce/erp/vendored/aureuserp"
     },
     {
       "slug": "frappe/erpnext",
@@ -3374,9 +3398,10 @@
         "warehouse-management-system",
         "wms"
       ],
-      "vendored": false,
-      "vendored_path": null,
-      "error": null
+      "vendored": true,
+      "vendored_path": "commerce/inventory-and-wms/vendored/ModernWMS",
+      "error": null,
+      "collection": "vendored"
     },
     {
       "slug": "GreaterWMS/GreaterWMS",

@@ -95,9 +95,9 @@ Local copies are selections. To run a full project, clone it at the commit in `A
 
 | Project | What it provides | Checked licence | Stars | Local copy | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- |
-| [stripe/stripe-node](https://github.com/stripe/stripe-node) | Official Stripe SDK for payments, subscriptions, invoices, tax, identity, and webhooks. | `MIT` | 4.6k | [`examples/stripe-node-samples`](../../commerce/payment-gateways/examples/stripe-node-samples/) | **In this repo** |
+| [stripe/stripe-node](https://github.com/stripe/stripe-node) | Official Stripe SDK for payments, subscriptions, invoices, tax, identity, and webhooks. | `MIT` | 4.6k | [`vendored/stripe-node`](../../commerce/payment-gateways/vendored/stripe-node/) | **In this repo** |
 | [Shopify/shopify-api-js](https://github.com/Shopify/shopify-api-js) | Official Shopify app SDK with OAuth, sessions, webhooks, and REST/GraphQL clients. | `MIT` | 950 | [`vendored/shopify-api-js`](vendored/shopify-api-js/) | **In this repo**; archived upstream |
-| [twilio/twilio-node](https://github.com/twilio/twilio-node) | Official Twilio SDK for SMS, voice, WhatsApp, Verify, and programmable messaging. | `MIT` | 1.5k | [`examples/twilio-examples`](../../messaging/sms-telephony/examples/twilio-examples/) | **In this repo** |
+| [twilio/twilio-node](https://github.com/twilio/twilio-node) | Official Twilio SDK for SMS, voice, WhatsApp, Verify, and programmable messaging. | `MIT` | 1.5k | [`vendored/twilio-node`](../../messaging/sms-telephony/vendored/twilio-node/) | **In this repo** |
 | [sendgrid/sendgrid-python](https://github.com/sendgrid/sendgrid-python) | Official SendGrid client for transactional email, templates, and webhooks. | `MIT` | 1.6k | [`vendored/sendgrid-python`](vendored/sendgrid-python/) | **In this repo** |
 | [resend/resend-node](https://github.com/resend/resend-node) | Modern email API SDK with React Email support, batch sending, and webhooks. | `MIT` | 996 | [`vendored/resend-node`](vendored/resend-node/) | **In this repo** |
 | [cloudinary/cloudinary_npm](https://github.com/cloudinary/cloudinary_npm) | Image and video upload, transformation, optimization, and delivery. | `MIT` | 673 | [`vendored/cloudinary_npm`](vendored/cloudinary_npm/) | **In this repo** |

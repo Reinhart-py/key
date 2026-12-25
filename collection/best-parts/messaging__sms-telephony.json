@@ -1,0 +1,519 @@
+{
+ "projects": [
+  {
+   "slug": "twilio/twilio-python",
+   "verdict": "reuse",
+   "build": [
+    "verify Twilio webhook in Python",
+    "send SMS or WhatsApp from Python",
+    "validate webhook in Flask or Django"
+   ],
+   "does": "Twilio's Python SDK. The validator, HTTP client and paging code are local.",
+   "best": [
+    {
+     "what": "Webhook validator",
+     "file": "twilio/request_validator.py",
+     "symbol": "RequestValidator",
+     "why": "Tries the URL with and without the port, reads Flask and Django form objects, checks JSON body hashes and supports SHA1 and SHA256",
+     "where": "local",
+     "line": 92
+    },
+    {
+     "what": "HTTP client",
+     "file": "twilio/http/http_client.py",
+     "symbol": "TwilioHttpClient",
+     "why": "Pooled session with optional retries and proxy",
+     "where": "local",
+     "line": 15
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "requests",
+    "PyJWT",
+    "aiohttp"
+   ],
+   "change": "Install the package, or lift the validator file alone. Swap its compare function for hmac.compare_digest.",
+   "risks": "The compare function is a hand-written loop. Port removal breaks URLs with user info or IPv6 hosts. Some generated REST modules and the jwt client and validation modules are missing locally.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "twilio/request_validator.py",
+    "twilio/http/http_client.py",
+    "twilio/base/token_pagination.py"
+   ]
+  },
+  {
+   "slug": "binwiederhier/ntfy",
+   "verdict": "adapt",
+   "build": [
+    "self-hosted push notifications",
+    "manage web push subscriptions",
+    "batch database writes in Go"
+   ],
+   "does": "Go notification server with publish and subscribe over HTTP. Only the client and tools are local; the server is upstream.",
+   "best": [
+    {
+     "what": "Web push delivery and clean-up",
+     "file": "server/server_webpush.go",
+     "symbol": "sendWebPushNotification",
+     "why": "Allows only known push hosts, rechecks read access at send time and removes dead subscriptions",
+     "where": "local",
+     "line": 238
+    },
+    {
+     "what": "Batching queue",
+     "file": "util/batching_queue.go",
+     "symbol": "BatchingQueue",
+     "why": "Generic queue that flushes on size or timeout",
+     "where": "local",
+     "line": 26
+    },
+    {
+     "what": "Go client",
+     "file": "client/client.go",
+     "symbol": "Client",
+     "why": "Local publish, poll and streaming subscribe client that reconnects",
+     "where": "local",
+     "line": 34
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Go"
+   ],
+   "change": "The batching queue lifts out most easily. Run the server as a service for the rest.",
+   "risks": "Subscriptions are also removed on push service 5xx errors, so an outage can delete good ones. The client waits a fixed 10 seconds to reconnect and its own TODO says messages may be lost. It imports util and log packages that are missing locally.",
+   "readme_gap": "",
+   "missing": [
+    "server/server_webpush.go",
+    "server/visitor.go",
+    "util/batching_queue.go",
+    "webpush",
+    "log"
+   ],
+   "read": [
+    "server/server_webpush.go",
+    "util/batching_queue.go",
+    "server/visitor.go",
+    "client/client.go"
+   ]
+  },
+  {
+   "slug": "firebase/firebase-admin-node",
+   "verdict": "adapt",
+   "build": [
+    "send push to many devices with FCM",
+    "remove dead FCM tokens",
+    "HTTP client with retry and Retry-After"
+   ],
+   "does": "Google's server SDK. The messaging code and shared HTTP utilities are local.",
+   "best": [
+    {
+     "what": "Bulk push",
+     "file": "src/messaging/messaging.ts",
+     "symbol": "sendEach",
+     "why": "Up to 500 messages over one HTTP/2 session, with an ordered result per message so one failure does not hide the rest",
+     "where": "local",
+     "line": 162
+    },
+    {
+     "what": "HTTP client with retry",
+     "file": "src/utils/api-request.ts",
+     "symbol": "RequestClient",
+     "why": "Retries 503 up to 4 times by default, reads Retry-After as seconds or a date, and caps the wait",
+     "where": "local",
+     "line": 298
+    },
+    {
+     "what": "FCM error mapping",
+     "file": "src/messaging/messaging-errors-internal.ts",
+     "symbol": "createFirebaseError",
+     "why": "Turns server errors into stable codes, including the one for unregistered tokens",
+     "where": "local",
+     "line": 29
+    }
+   ],
+   "copy_with": [
+    "src/utils",
+    "src/app"
+   ],
+   "deps": [
+    "firebase-admin",
+    "Google service account"
+   ],
+   "change": "Install firebase-admin. Split lists into groups of 500 and delete tokens reported as not registered.",
+   "risks": "The first retry has no delay and there is no jitter. By default only 503 is retried among HTTP statuses, not 429.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "src/messaging/messaging.ts",
+    "src/utils/api-request.ts",
+    "src/messaging/messaging-errors-internal.ts",
+    "src/messaging/messaging-api-request-internal.ts"
+   ]
+  },
+  {
+   "slug": "jookies/jasmin",
+   "verdict": "adapt",
+   "build": [
+    "SMS gateway over SMPP",
+    "route SMS between carriers",
+    "delivery receipts for SMS"
+   ],
+   "does": "Twisted SMS gateway using RabbitMQ and Redis. Queue consumers, routing and receipts are local; the SMPP protocol and HTTP endpoints are missing.",
+   "best": [
+    {
+     "what": "Outbound SMS consumer",
+     "file": "jasmin/managers/listeners.py",
+     "symbol": "SMPPClientSMListener",
+     "why": "Throttles to the carrier rate, drops expired messages, requeues with a delay when the link is down and retries per carrier error code",
+     "where": "local",
+     "line": 29
+    },
+    {
+     "what": "Routing table",
+     "file": "jasmin/routing/RoutingTables.py",
+     "symbol": "RoutingTable",
+     "why": "Ordered routes, first match wins, with a required type for the default route",
+     "where": "local",
+     "line": 15
+    },
+    {
+     "what": "Delivery receipt lookup",
+     "file": "jasmin/managers/dlr.py",
+     "symbol": "DLRLookup",
+     "why": "Matches carrier receipts to sent messages through Redis and retries when the receipt comes first",
+     "where": "local",
+     "line": 31
+    }
+   ],
+   "copy_with": [
+    "jasmin/routing/Routes.py"
+   ],
+   "deps": [
+    "Twisted",
+    "RabbitMQ",
+    "Redis"
+   ],
+   "change": "Run it as a service. The routing table is the easiest part to lift; the consumers are tied to Twisted and the SMPP factory.",
+   "risks": "Queue messages are unpickled, so anyone who can write to RabbitMQ can run code. Retry counts live in memory and reset on restart. The SMPP server writes failed login passwords to the debug log.",
+   "readme_gap": "",
+   "missing": [
+    "jasmin/protocols/smpp",
+    "jasmin/protocols/http/endpoints",
+    "jasmin/protocols/cli"
+   ],
+   "read": [
+    "jasmin/managers/listeners.py",
+    "jasmin/routing/RoutingTables.py",
+    "jasmin/managers/dlr.py",
+    "jasmin/protocols/smpp/protocol.py"
+   ]
+  },
+  {
+   "slug": "novuhq/novu",
+   "verdict": "adapt",
+   "build": [
+    "digest notifications into one message",
+    "throttle notifications per user",
+    "multi-channel notification workflows"
+   ],
+   "does": "NestJS notification platform. The local copy is docs, playground and config; the workers and shared services are upstream.",
+   "best": [
+    {
+     "what": "Digest merge",
+     "file": "apps/worker/src/app/workflow/usecases/add-job/merge-or-create-digest.usecase.ts",
+     "symbol": "MergeOrCreateDigest",
+     "why": "The first event becomes the digest and later ones merge into it with their child steps; backoff mode sends the first alone and digests only what follows",
+     "where": "local",
+     "line": 28
+    },
+    {
+     "what": "Atomic throttle",
+     "file": "libs/application-generic/src/services/throttle/redis-throttle.service.ts",
+     "symbol": "RedisThrottleService",
+     "why": "A Lua script reserves a slot per user and step, and a retried job does not use a second slot",
+     "where": "local",
+     "line": 7
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "NestJS",
+    "MongoDB",
+    "Redis"
+   ],
+   "change": "Lift the Lua throttle with ioredis; remove the provider services. Treat the digest as a design, since its queries live in the job repository.",
+   "risks": "Whether two simultaneous first events can both start a digest depends on repository code that was not read. The local copy cannot run any of this.",
+   "readme_gap": "",
+   "missing": [
+    "apps/worker/src/app/workflow/usecases/add-job",
+    "libs/application-generic/src/services/throttle"
+   ],
+   "read": [
+    "apps/worker/src/app/workflow/usecases/add-job/merge-or-create-digest.usecase.ts",
+    "libs/application-generic/src/services/throttle/redis-throttle.service.ts",
+    "README.md"
+   ]
+  },
+  {
+   "slug": "twilio/twilio-node",
+   "verdict": "adapt",
+   "build": [
+    "verify Twilio webhook in Node",
+    "reply to an SMS",
+    "Twilio API client"
+   ],
+   "does": "Twilio's Node SDK. The local copy has only ten example files; webhook validation and the client are upstream.",
+   "best": [
+    {
+     "what": "Webhook validation",
+     "file": "src/webhooks/webhooks.ts",
+     "symbol": "validateRequest",
+     "why": "Tries the URL with and without the port and with legacy query encoding, supports SHA1 and SHA256, compares in constant time",
+     "where": "local",
+     "line": 288
+    },
+    {
+     "what": "JSON body validation",
+     "file": "src/webhooks/webhooks.ts",
+     "symbol": "validateRequestWithBody",
+     "why": "Also checks the bodySHA256 value for JSON webhooks",
+     "where": "local",
+     "line": 394
+    },
+    {
+     "what": "SMS reply example",
+     "file": "examples/express.js",
+     "symbol": "MessagingResponse",
+     "why": "Local example of a TwiML reply; needs a fix, see risks",
+     "where": "local",
+     "line": 3
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "twilio"
+   ],
+   "change": "Install twilio and use its validators. Behind a proxy, rebuild the public URL before validating.",
+   "risks": "examples/express.js parses only JSON although Twilio posts SMS webhooks as form data, so the message body would be empty. Examples import ../lib, which is not here.",
+   "readme_gap": "",
+   "missing": [
+    "src/webhooks/webhooks.ts",
+    "src/base",
+    "src/jwt",
+    "src/twiml",
+    "src/http"
+   ],
+   "read": [
+    "src/webhooks/webhooks.ts",
+    "examples/express.js",
+    "examples/pkcv.js",
+    "examples/public_oauth.js"
+   ]
+  },
+  {
+   "slug": "Vonage/vonage-node-sdk",
+   "verdict": "adapt",
+   "build": [
+    "sign Vonage SMS requests",
+    "verify Vonage webhook JWT"
+   ],
+   "does": "Vonage's Node SDK, split into packages. The auth package builds every login style the APIs need.",
+   "best": [
+    {
+     "what": "Request signing",
+     "file": "packages/auth/lib/auth.ts",
+     "symbol": "createSignatureHash",
+     "why": "Sorts parameters, adds a timestamp and supports the md5, sha1, sha256 and sha512 variants",
+     "where": "local",
+     "line": 238
+    },
+    {
+     "what": "JWT check",
+     "file": "packages/jwt/lib/verifySignature.ts",
+     "symbol": "verifySignature",
+     "why": "Small check of a webhook token against your signature secret",
+     "where": "local",
+     "line": 6
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "jsonwebtoken"
+   ],
+   "change": "Install the @vonage packages rather than copying.",
+   "risks": "The JWT check allows HS256 and RS256 together, so never give it a public key. It returns only true or false and does not compare the payload hash with the body.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "packages/auth/lib/auth.ts",
+    "packages/jwt/lib/verifySignature.ts"
+   ]
+  },
+  {
+   "slug": "OneSignal/onesignal-node-api",
+   "verdict": "reference",
+   "build": [
+    "retry notifications without duplicates",
+    "send push with OneSignal"
+   ],
+   "does": "Mostly generated OneSignal client, plus a hand-written helper file for safe sending.",
+   "best": [
+    {
+     "what": "Retry with one idempotency key",
+     "file": "helpers.ts",
+     "symbol": "createNotificationWithRetry",
+     "why": "Keeps the same key across retries of 429, 503 and network errors, honours Retry-After and detects a replayed answer",
+     "where": "upstream",
+     "line": 42,
+     "sha": "4f5e4cd23498ddb94d8933df83155e7ca071cf76"
+    },
+    {
+     "what": "Real send check",
+     "file": "helpers.ts",
+     "symbol": "isMessageSent",
+     "why": "Treats a 200 answer with an empty ID as not sent",
+     "where": "upstream",
+     "line": 150,
+     "sha": "4f5e4cd23498ddb94d8933df83155e7ca071cf76"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "OneSignal account"
+   ],
+   "change": "The licence allows use only with OneSignal services, so do not copy the code elsewhere.",
+   "risks": "Retry-After is read only as seconds, not as a date.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "helpers.ts"
+   ]
+  },
+  {
+   "slug": "web-push-libs/web-push",
+   "verdict": "reference",
+   "build": [
+    "send browser push notifications",
+    "encrypt web push payload",
+    "VAPID headers"
+   ],
+   "does": "Node library that encrypts a payload for a browser subscription and signs the request with VAPID.",
+   "best": [
+    {
+     "what": "Request builder and sender",
+     "file": "src/web-push-lib.js",
+     "symbol": "WebPushLib",
+     "why": "Builds headers for both encodings, checks TTL, urgency and topic, and can return the request without sending it",
+     "where": "upstream",
+     "line": 16,
+     "sha": "5cecd530ab2a0fc1ac45210232392c8c6877b01f"
+    },
+    {
+     "what": "Payload encryption",
+     "file": "src/encryption-helper.js",
+     "symbol": "encrypt",
+     "why": "Checks the browser key and secret lengths before encrypting",
+     "where": "upstream",
+     "line": 4,
+     "sha": "5cecd530ab2a0fc1ac45210232392c8c6877b01f"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "web-push",
+    "http_ece"
+   ],
+   "change": "Install the package. MPL applies to its files, so do not paste them into your code.",
+   "risks": "No retry, and it does not remove dead subscriptions: delete them yourself when the push service answers 404 or 410.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "src/web-push-lib.js",
+    "src/encryption-helper.js"
+   ]
+  },
+  {
+   "slug": "gupshup/gupshup-node",
+   "verdict": "skip",
+   "build": [
+    "send SMS with Gupshup",
+    "Gupshup API client"
+   ],
+   "does": "Nothing to describe: no code was available to read.",
+   "best": [],
+   "copy_with": [],
+   "deps": [],
+   "change": "",
+   "risks": "The recorded lookup returned HTTP 404 and the file lookup finds nothing. Use the provider's own HTTP API documentation.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "none: repository not found (HTTP 404)"
+   ]
+  },
+  {
+   "slug": "Wireload/smsg91-php",
+   "verdict": "skip",
+   "build": [
+    "send SMS with MSG91",
+    "MSG91 API client"
+   ],
+   "does": "Nothing to describe: no code was available to read.",
+   "best": [],
+   "copy_with": [],
+   "deps": [],
+   "change": "",
+   "risks": "The recorded lookup returned HTTP 404 and the file lookup finds nothing. Use the provider's own HTTP API documentation.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "none: repository not found (HTTP 404)"
+   ]
+  }
+ ],
+ "picks": [
+  {
+   "category": "messaging/sms-telephony",
+   "task": "Verify Twilio webhooks",
+   "start": "twilio/twilio-python",
+   "file": "twilio/request_validator.py",
+   "why": "The code is local and covers ports, form data and JSON bodies",
+   "otherwise": "twilio-node for Node, where the validator is upstream only"
+  },
+  {
+   "category": "messaging/sms-telephony",
+   "task": "Send push to many mobile devices",
+   "start": "firebase/firebase-admin-node",
+   "file": "src/messaging/messaging.ts",
+   "why": "500 messages per call with a result for each, and clear codes for dead tokens",
+   "otherwise": "OneSignal if you already pay for it"
+  },
+  {
+   "category": "messaging/sms-telephony",
+   "task": "Send browser push notifications",
+   "start": "web-push-libs/web-push",
+   "file": "src/web-push-lib.js",
+   "why": "Does encryption and VAPID; install it as a package",
+   "otherwise": "Add ntfy's subscription clean-up ideas, since web-push does not remove dead subscriptions"
+  },
+  {
+   "category": "messaging/sms-telephony",
+   "task": "Digest and throttle notifications",
+   "start": "novuhq/novu",
+   "file": "libs/application-generic/src/services/throttle/redis-throttle.service.ts",
+   "why": "Atomic per-user throttle that is safe for retried jobs, next to a digest design",
+   "otherwise": "Use ntfy's BatchingQueue for simple in-process batching in Go"
+  },
+  {
+   "category": "messaging/sms-telephony",
+   "task": "Run your own SMS gateway to carriers",
+   "start": "jookies/jasmin",
+   "file": "jasmin/managers/listeners.py",
+   "why": "Only SMPP gateway here, with carrier throttling, retries and receipts",
+   "otherwise": "Use a Twilio or Vonage SDK unless you have direct carrier contracts"
+  }
+ ]
+}

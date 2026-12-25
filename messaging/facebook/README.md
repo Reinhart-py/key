@@ -4,6 +4,10 @@
 
 Facebook Graph API Python SDK, Page publishing, and Messenger webhook patterns.
 
+<!-- best:start -->
+**Building something? Read [BEST-PARTS.md](./BEST-PARTS.md) first.** It names the exact file and function to reuse from each project, based on reading the code.
+<!-- best:end -->
+
 ## What This Category Contains
 
 - [`examples/facebook-sdk-python/`](./examples/facebook-sdk-python/) - Python Facebook Graph SDK & examples (`Apache-2.0`)

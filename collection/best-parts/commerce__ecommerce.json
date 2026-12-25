@@ -1,0 +1,1911 @@
+{
+ "projects": [
+  {
+   "slug": "Sylius/Sylius",
+   "verdict": "reuse",
+   "build": [
+    "split a discount across order lines to the cent",
+    "keep discounts above a minimum price",
+    "derive order payment status from payments",
+    "hold and release stock for orders"
+   ],
+   "does": "Symfony shop whose core rules sit in small classes. Distributors split integer amounts over lines; resolvers and operators derive payment state and move stock between on hold and sold.",
+   "best": [
+    {
+     "what": "Proportional split in integer cents",
+     "file": "src/Sylius/Component/Core/Distributor/ProportionalIntegerDistributor.php",
+     "symbol": "distribute",
+     "why": "Parts always add up to the total: leftover cents are handed out one by one. Works for negative amounts and all-zero weights.",
+     "where": "upstream",
+     "line": 20,
+     "sha": "f7e0884f1bb149ea4e3a84097ec377acbb4bad22"
+    },
+    {
+     "what": "Split that respects minimum prices",
+     "file": "src/Sylius/Component/Core/Distributor/MinimumPriceDistributor.php",
+     "symbol": "distribute",
+     "why": "Caps each line at its minimum price and spreads the rest over lines that still have room.",
+     "where": "upstream",
+     "line": 27,
+     "sha": "f7e0884f1bb149ea4e3a84097ec377acbb4bad22"
+    },
+    {
+     "what": "Payment status from all payments",
+     "file": "src/Sylius/Component/Core/StateResolver/OrderPaymentStateResolver.php",
+     "symbol": "getTargetTransition",
+     "why": "Tells paid, partly paid, authorised and refunded apart by summing payments, instead of trusting the last one.",
+     "where": "upstream",
+     "line": 45,
+     "sha": "f7e0884f1bb149ea4e3a84097ec377acbb4bad22"
+    },
+    {
+     "what": "Stock hold, sell and release",
+     "file": "src/Sylius/Component/Core/Inventory/Operator/OrderInventoryOperator.php",
+     "symbol": "hold",
+     "why": "Separate on-hold and on-hand counters; cancelling gives stock back if paid, or only releases the hold if not.",
+     "where": "upstream",
+     "line": 39,
+     "sha": "f7e0884f1bb149ea4e3a84097ec377acbb4bad22"
+    }
+   ],
+   "copy_with": [
+    "src/Sylius/Component/Core/Distributor/ProportionalIntegerDistributorInterface.php",
+    "src/Sylius/Component/Core/Distributor/MinimumPriceDistributorInterface.php"
+   ],
+   "deps": [
+    "PHP",
+    "webmozart/assert"
+   ],
+   "change": "The proportional distributor needs only a namespace change. The minimum-price one, the resolver and the operator use Sylius order models, so map them to yours.",
+   "risks": "Leftover cents go to the first lines, even one with zero weight. hold does no locking or stock check itself, so the caller must prevent overselling.",
+   "readme_gap": "",
+   "missing": [
+    "src/Sylius/Component/Core/Distributor",
+    "src/Sylius/Component/Core/StateResolver",
+    "src/Sylius/Component/Core/Inventory/Operator",
+    "src/Sylius/Component/Core/Promotion/Applicator",
+    "src/Sylius/Component/Promotion"
+   ],
+   "read": [
+    "src/Sylius/Component/Core/Distributor/ProportionalIntegerDistributor.php",
+    "src/Sylius/Component/Core/Distributor/MinimumPriceDistributor.php",
+    "src/Sylius/Component/Core/Distributor/IntegerDistributor.php",
+    "src/Sylius/Component/Core/StateResolver/OrderPaymentStateResolver.php",
+    "src/Sylius/Component/Core/Inventory/Operator/OrderInventoryOperator.php",
+    "src/Sylius/Component/Promotion/Processor/PromotionProcessor.php"
+   ]
+  },
+  {
+   "slug": "yolk/valvat",
+   "verdict": "reuse",
+   "build": [
+    "validate an EU VAT number",
+    "look up a VAT number in VIES",
+    "check a UK VAT number with HMRC",
+    "VAT checksum in Ruby",
+    "Rails model validator for VAT ids"
+   ],
+   "does": "Ruby library that checks VAT numbers in three layers: country patterns, per-country checksums, and live lookups in VIES (EU) or the HMRC API (UK).",
+   "best": [
+    {
+     "what": "VIES lookup client",
+     "file": "lib/valvat/lookup/vies.rb",
+     "symbol": "VIES",
+     "why": "Builds the SOAP call without a SOAP library, sends your own VAT number when given so the reply has a request identifier as proof of the check, and maps each fault to a typed error; an INVALID_INPUT fault counts as \"not valid\".",
+     "where": "local",
+     "line": 11
+    },
+    {
+     "what": "VAT patterns by country",
+     "file": "lib/valvat/syntax.rb",
+     "symbol": "VAT_PATTERNS",
+     "why": "Regexes for the EU states, GB and Northern Ireland (XI) in one small table that is easy to port to another language.",
+     "where": "local",
+     "line": 5
+    },
+    {
+     "what": "Per-country checksum dispatcher",
+     "file": "lib/valvat/checksum.rb",
+     "symbol": "Checksum",
+     "why": "Finds a checksum class for the country and falls back to pattern-only when there is none; the country files hold the awkward rules, such as Dutch old and new numbers and UK forbidden ranges.",
+     "where": "local",
+     "line": 4
+    },
+    {
+     "what": "ActiveModel validator",
+     "file": "lib/active_model/validations/valvat_validator.rb",
+     "symbol": "ValvatValidator",
+     "why": "Can require that the VAT country matches the record's country, and lets you choose whether an unreachable tax service fails the form.",
+     "where": "local",
+     "line": 9
+    }
+   ],
+   "copy_with": [
+    "lib/valvat",
+    "lib/valvat.rb"
+   ],
+   "deps": [
+    "Ruby",
+    "rexml",
+    "activemodel (validator only)"
+   ],
+   "change": "Use the gem as is, or port syntax.rb and the checksum folder. Cache successful lookups and the HMRC access token yourself.",
+   "risks": "Redirects are never followed: lookup/base.rb compares the response object with the Net::HTTPRedirection class using ==. The HMRC token is fetched again for each lookup. A UK lookup without credentials returns false, not nil, so it looks like an invalid number. CZ, LV and SK have no checksum file and pass on syntax alone.",
+   "readme_gap": "README lists 17 countries with checksums; the code also has CY, EE, GB, HR, HU, LT, MT and RO.",
+   "missing": [
+    "lib/valvat/locales"
+   ],
+   "read": [
+    "lib/valvat/lookup/vies.rb",
+    "lib/valvat/syntax.rb",
+    "lib/valvat/checksum.rb",
+    "lib/active_model/validations/valvat_validator.rb",
+    "lib/valvat/lookup.rb",
+    "lib/valvat/lookup/base.rb",
+    "lib/valvat/lookup/hmrc.rb",
+    "lib/valvat/hmrc/access_token.rb",
+    "lib/valvat/checksum/es.rb",
+    "lib/valvat/checksum/gb.rb",
+    "lib/valvat/checksum/nl.rb",
+    "lib/valvat/checksum/de.rb",
+    "lib/valvat/checksum/bg.rb",
+    "lib/valvat/utils.rb"
+   ]
+  },
+  {
+   "slug": "aimeos/aimeos",
+   "verdict": "adapt",
+   "build": [
+    "validate Host header for multi-tenant sites",
+    "rate limit login by IPv6 network",
+    "self-service vendor or shop signup in Laravel"
+   ],
+   "does": "A Laravel application shell around the Aimeos shop packages. Its own code covers sign-up, tenant host checks, rate limits and routes. Catalogue, cart and checkout come from the Composer package aimeos/aimeos-laravel.",
+   "best": [
+    {
+     "what": "Tenant-aware trusted host check",
+     "file": "app/Http/Middleware/TrustHosts.php",
+     "symbol": "shop",
+     "why": "Accepts fixed host patterns first, then looks up an active site for the domain and caches hits for 300 seconds. Resets patterns between requests, which matters on long-running workers.",
+     "where": "local",
+     "line": 77
+    },
+    {
+     "what": "Login rate limiter that understands IPv6",
+     "file": "app/Providers/RouteServiceProvider.php",
+     "symbol": "configureRateLimiting",
+     "why": "Limits only state-changing requests, by user or IP, and groups IPv6 by /64 and /48 so one network cannot rotate addresses.",
+     "where": "local",
+     "line": 68
+    },
+    {
+     "what": "Vendor sign-up that creates a site",
+     "file": "app/Http/Controllers/Auth/RegisteredUserController.php",
+     "symbol": "user",
+     "why": "Creates the site, runs its setup, adds the user and admin group, and deletes the site if a step fails.",
+     "where": "local",
+     "line": 105
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Laravel 13",
+    "aimeos/aimeos-laravel for the shop itself"
+   ],
+   "change": "Replace the site lookup with your own tenant table and drop the Aimeos calls from the sign-up controller. For a full shop, install the Composer package.",
+   "risks": "app/Composer.php, run as a Composer script hook, uses the developer's GitHub token to star a list of repositories without asking: remove it. Unknown hosts are not cached, so each one costs a database query. Sign-up rollback removes the site but not an already created user.",
+   "readme_gap": "The README lists shop features (catalogue, multi-vendor, multi-warehouse), but that code is not in this repository; it is in aimeos/aimeos-laravel and related packages.",
+   "missing": [],
+   "read": [
+    "app/Http/Middleware/TrustHosts.php",
+    "app/Providers/RouteServiceProvider.php",
+    "app/Http/Controllers/Auth/RegisteredUserController.php",
+    "app/Composer.php",
+    "composer.json",
+    "config/shop.php"
+   ]
+  },
+  {
+   "slug": "bagisto/bagisto",
+   "verdict": "adapt",
+   "build": [
+    "create one order from Stripe redirect and webhook",
+    "sync Stripe refunds to orders",
+    "validate a large CSV import in chunks",
+    "cart discount rules",
+    "inclusive and exclusive tax in a cart"
+   ],
+   "does": "Laravel shop built as packages. The Stripe controller creates the order under a cache lock and checks the paid amount; the importer validates CSV rows in resumable chunks; rule and tax helpers price the cart.",
+   "best": [
+    {
+     "what": "Stripe checkout to exactly one order",
+     "file": "packages/Webkul/Stripe/src/Http/Controllers/StripeController.php",
+     "symbol": "placeOrder",
+     "why": "Locks per cart so the redirect and webhook cannot both create an order, returns an existing order, and compares recomputed totals with the session. The same file handles refunds that arrive before the order and cumulative refund amounts.",
+     "where": "local",
+     "line": 179
+    },
+    {
+     "what": "Chunked CSV validation",
+     "file": "packages/Webkul/DataTransfer/src/Helpers/Importers/Concerns/ValidatesInChunks.php",
+     "symbol": "validateChunkRows",
+     "why": "Runs step by step from the browser or as parallel jobs, stores a result per chunk, and still finds duplicate unique values across chunks when merging.",
+     "where": "local",
+     "line": 67
+    },
+    {
+     "what": "Cart discount rules",
+     "file": "packages/Webkul/CartRule/src/Helpers/CartRule.php",
+     "symbol": "process",
+     "why": "Covers percent, fixed, whole-cart and buy-X-get-Y discounts, stop-further-rules, and removes a coupon that did not apply.",
+     "where": "local",
+     "line": 155
+    },
+    {
+     "what": "Cart tax calculation",
+     "file": "packages/Webkul/Checkout/src/Helpers/CartTax.php",
+     "symbol": "calculateItemsTax",
+     "why": "Handles tax-inclusive and exclusive prices, tax before or after discount, and resets tax when an item stops being taxable.",
+     "where": "local",
+     "line": 38
+    }
+   ],
+   "copy_with": [
+    "packages/Webkul/Stripe/src/Payment/Stripe.php",
+    "packages/Webkul/DataTransfer/src/Jobs/Import/ValidateChunk.php",
+    "packages/Webkul/DataTransfer/src/Helpers/Importers/AbstractImporter.php",
+    "packages/Webkul/DataTransfer/src/Helpers/Import.php",
+    "packages/Webkul/DataTransfer/src/Helpers/Error.php"
+   ],
+   "deps": [
+    "Laravel",
+    "stripe/stripe-php",
+    "a cache store with locks",
+    "a queue for parallel validation"
+   ],
+   "change": "Swap the Webkul repositories and Cart facade for your own models. Keep the lock, the existing-order check and the amount check together.",
+   "risks": "If the cart changed after payment, no order is placed though money was taken: no automatic refund was seen, and the webhook answers 200 so Stripe will not retry. Money uses floats, and whole-cart discounts are not corrected for leftover cents. Booking stock is checked with no lock seen.",
+   "readme_gap": "The README headline says multi-vendor marketplace. No marketplace or seller package was found in the source tree; the README links to a separate product for it.",
+   "missing": [
+    "packages/Webkul/Stripe/src",
+    "packages/Webkul/DataTransfer/src/Helpers",
+    "packages/Webkul/DataTransfer/src/Jobs",
+    "packages/Webkul/CartRule/src",
+    "packages/Webkul/CatalogRule/src",
+    "packages/Webkul/Checkout/src",
+    "packages/Webkul/Tax/src/Tax.php"
+   ],
+   "read": [
+    "packages/Webkul/Stripe/src/Http/Controllers/StripeController.php",
+    "packages/Webkul/Stripe/src/Payment/Stripe.php",
+    "packages/Webkul/DataTransfer/src/Helpers/Importers/Concerns/ValidatesInChunks.php",
+    "packages/Webkul/DataTransfer/src/Helpers/Importers/Concerns/DownloadsImages.php",
+    "packages/Webkul/CartRule/src/Helpers/CartRule.php",
+    "packages/Webkul/CatalogRule/src/Helpers/CatalogRuleProductPrice.php",
+    "packages/Webkul/Checkout/src/Helpers/CartTax.php",
+    "packages/Webkul/BookingProduct/src/Helpers/Booking.php"
+   ]
+  },
+  {
+   "slug": "bagisto/nextjs-commerce",
+   "verdict": "adapt",
+   "build": [
+    "work out which product options are still available",
+    "wishlist and compare buttons without a request per card",
+    "accessible image lightbox in React",
+    "cart for booking and bundle products"
+   ],
+   "does": "Next.js storefront for Bagisto's GraphQL API. The best local pieces are small helpers: variant availability, a cached id set for wishlist state, and a keyboard-friendly lightbox.",
+   "best": [
+    {
+     "what": "Variant availability from Bagisto's attribute index",
+     "file": "src/utils/hooks/useVariantInfo.ts",
+     "symbol": "getVariantInfo",
+     "why": "For each attribute it ignores that attribute's own choice and intersects the rest, so shoppers can switch colour without first clearing size; reads the choice from URL parameters and returns the matching variant id.",
+     "where": "local",
+     "line": 20
+    },
+    {
+     "what": "Cached set of wishlist or compare ids",
+     "file": "src/utils/id-set-cache.ts",
+     "symbol": "createIdSetCache",
+     "why": "Shares one load between all product cards, keeps the ids in localStorage with an expiry, and tracks whether they belong to a signed-in customer.",
+     "where": "local",
+     "line": 27
+    },
+    {
+     "what": "Image lightbox",
+     "file": "src/components/common/Lightbox.tsx",
+     "symbol": "Lightbox",
+     "why": "Traps Tab, returns focus to the opener, locks page scroll, supports arrow keys and Escape, flips arrows for right-to-left and respects reduced motion.",
+     "where": "local",
+     "line": 21
+    }
+   ],
+   "copy_with": [
+    "src/utils/helper.ts"
+   ],
+   "deps": [
+    "React",
+    "framer-motion and @heroicons/react (lightbox)",
+    "Next.js",
+    "Apollo Client and Redux (cart hooks)"
+   ],
+   "change": "getVariantInfo needs only safeParse from src/utils/helper.ts. For the lightbox, swap next/image if you are not on Next.js. The cart hooks are tied to Apollo, Redux and Bagisto mutations; rewrite them.",
+   "risks": "getVariantInfo calls a matching combination \"Instock\" but never looks at stock. createIdSetCache hides errors, and clearing it during a load can bring old ids back. src/utils/jwt-cookie.ts makes unsigned tokens (alg none) and the guest cart token sits in a script-readable cookie. Stock warnings are detected by matching English words. src/app/layout.tsx renders an obfuscated String.fromCharCode version marker; remove it. The local copy lacks the cart, catalog, checkout, graphql, store and types folders.",
+   "readme_gap": "README calls authentication secure through NextAuth. NextAuth handles customer login, but the guest cart token is an unsigned, script-readable cookie.",
+   "missing": [
+    "src/components/cart",
+    "src/components/catalog/product",
+    "src/components/checkout",
+    "src/graphql",
+    "src/store",
+    "src/types"
+   ],
+   "read": [
+    "src/utils/hooks/useVariantInfo.ts",
+    "src/utils/id-set-cache.ts",
+    "src/components/common/Lightbox.tsx",
+    "src/utils/hooks/useAddToCart.ts",
+    "src/utils/hooks/useMergeCart.ts",
+    "src/utils/hooks/useGuestCartToken.ts",
+    "src/utils/hooks/useCheckout.ts",
+    "src/utils/jwt-cookie.ts",
+    "src/components/common/ImageZoom.tsx",
+    "src/app/layout.tsx"
+   ]
+  },
+  {
+   "slug": "Cocolabs-SAS/cocorico",
+   "verdict": "adapt",
+   "build": [
+    "booking marketplace fees for both sides",
+    "cancellation refund policy",
+    "accept a booking and refuse overlapping ones",
+    "availability calendar by minute"
+   ],
+   "does": "Older Symfony marketplace for time-based services. Managers compute fees for both sides, take a booking from request to paid, apply refund policies, and merge availability by the minute in MongoDB.",
+   "best": [
+    {
+     "what": "Booking price and two-sided fees",
+     "file": "src/Cocorico/CoreBundle/Model/Manager/BookingManager.php",
+     "symbol": "setBookingAmountsAndFees",
+     "why": "Works in integer cents, handles VAT, per-user fee overrides for each side and a minimum price. The pay method in the same file blocks the calendar and refuses overlapping requests.",
+     "where": "local",
+     "line": 814
+    },
+    {
+     "what": "Refund by cancellation policy",
+     "file": "src/Cocorico/CoreBundle/Model/Manager/BookingPayinRefundManager.php",
+     "symbol": "getFeeAndAmountToRefundToAsker",
+     "why": "Works out refund and kept fee for flexible or strict policies by time before start, including deposit and voucher amounts.",
+     "where": "local",
+     "line": 108
+    },
+    {
+     "what": "Merge availability ranges",
+     "file": "src/Cocorico/CoreBundle/Model/Manager/ListingAvailabilityTimeManager.php",
+     "symbol": "mergeAvailabilityTimes",
+     "why": "Merges status and price per minute, never overwrites booked minutes unless cancelling, then compresses back to ranges.",
+     "where": "local",
+     "line": 49
+    }
+   ],
+   "copy_with": [
+    "src/Cocorico/TimeBundle/Model",
+    "src/Cocorico/CoreBundle/Entity/Booking.php",
+    "src/Cocorico/CoreBundle/Model/BaseBooking.php",
+    "src/Cocorico/CoreBundle/Document",
+    "src/Cocorico/CoreBundle/Repository/BookingRepository.php"
+   ],
+   "deps": [
+    "Symfony (old version)",
+    "Doctrine ORM",
+    "MongoDB ODM (old driver)"
+   ],
+   "change": "Port the calculations into plain services; the framework and MongoDB driver are too old to adopt as is. Supply your own payment step on the BOOKING_PAY event.",
+   "risks": "pay catches every error after the payment event and returns false, so a charge could succeed with the booking left unpaid. No lock was seen against two accepts at once. Voucher, deposit and SMS parts belong to bundles that are not included.",
+   "readme_gap": "Our catalogue says Stripe payments, but no Stripe code was found in the source tree; payment is left to listeners on an event.",
+   "missing": [
+    "src/Cocorico/CoreBundle/Model/Manager",
+    "src/Cocorico/TimeBundle/Model",
+    "src/Cocorico/CoreBundle/Entity/Booking.php",
+    "src/Cocorico/CoreBundle/Model/BaseBooking.php",
+    "src/Cocorico/CoreBundle/Document",
+    "src/Cocorico/CoreBundle/Repository/BookingRepository.php"
+   ],
+   "read": [
+    "src/Cocorico/CoreBundle/Model/Manager/BookingManager.php",
+    "src/Cocorico/CoreBundle/Model/Manager/BookingPayinRefundManager.php",
+    "src/Cocorico/CoreBundle/Model/Manager/ListingAvailabilityTimeManager.php",
+    "src/Cocorico/CoreBundle/Model/Manager/ListingAvailabilityManager.php",
+    "README.md"
+   ]
+  },
+  {
+   "slug": "medusajs/medusa",
+   "verdict": "adapt",
+   "build": [
+    "saga with rollback across services",
+    "durable workflow steps with retries",
+    "price lists and rule-based pricing in SQL",
+    "quantity tier pricing"
+   ],
+   "does": "TypeScript commerce platform made of separate modules. Checkout and other multi-step work runs on its own saga engine; pricing is one SQL query over prices, price lists and rules.",
+   "best": [
+    {
+     "what": "Saga engine: steps, retries, timeouts and undo",
+     "file": "packages/core/orchestration/src/transaction/transaction-orchestrator.ts",
+     "symbol": "TransactionOrchestrator",
+     "why": "Saves a checkpoint after each step, runs undo steps when one fails for good, supports parallel, background and skippable steps, and can resume or cancel a run found by its idempotency key.",
+     "where": "upstream",
+     "line": 74,
+     "sha": "0c7124c3ac0137b92f3383b8711c944126214bcc"
+    },
+    {
+     "what": "Rule-based price lookup in one query",
+     "file": "packages/modules/pricing/src/repositories/pricing.ts",
+     "symbol": "calculatePrices",
+     "why": "Filters active price lists once before joining, requires every rule of a price to match, supports greater/less-than rules and quantity tiers, then sorts by price list, number of rules and lowest amount.",
+     "where": "upstream",
+     "line": 66,
+     "sha": "0c7124c3ac0137b92f3383b8711c944126214bcc"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Node.js",
+    "PostgreSQL, knex, MikroORM (pricing)",
+    "@medusajs/utils and @medusajs/types"
+   ],
+   "change": "Depend on the published orchestration package rather than copying it, and give it a persistent store. For pricing, rebuild the query on your own tables; it relies on stored rules_count columns staying correct.",
+   "risks": "The base in-memory store loses running workflows on restart and cannot schedule retries by itself. With more than 10 context values, pricing drops ones that match no known attribute, using a cached list. Code in the enterprise folders is not covered by MIT: check ENTERPRISE-LICENSE.md.",
+   "readme_gap": "",
+   "missing": [
+    "packages/core/orchestration/src/transaction",
+    "packages/modules/pricing/src/repositories/pricing.ts"
+   ],
+   "read": [
+    "packages/core/orchestration/src/transaction/transaction-orchestrator.ts",
+    "packages/modules/pricing/src/repositories/pricing.ts",
+    "packages/core/orchestration/src/transaction/datastore/base-in-memory-storage.ts",
+    "LICENSE"
+   ]
+  },
+  {
+   "slug": "medusajs/nextjs-starter-medusa",
+   "verdict": "adapt",
+   "build": [
+    "Medusa storefront in Next.js",
+    "country code in the shop URL",
+    "cart server actions in Next.js",
+    "cache cart data per visitor"
+   ],
+   "does": "Next.js App Router storefront for Medusa. Server actions do the cart and checkout work, and middleware sends each visitor to a country-specific URL.",
+   "best": [
+    {
+     "what": "Cart and checkout server actions",
+     "file": "src/lib/data/cart.ts",
+     "symbol": "placeOrder",
+     "why": "The file covers creating a cart for the region, adding lines, addresses, shipping, payment session and order placement, and refreshes cart and shipping caches after each change.",
+     "where": "local",
+     "line": 394
+    },
+    {
+     "what": "Per-visitor cache tags",
+     "file": "src/lib/data/cookies.ts",
+     "symbol": "getCacheTag",
+     "why": "Adds a visitor id to every cache tag, so refreshing one shopper's cart does not clear everyone's; the cart id and login token are httpOnly cookies.",
+     "where": "local",
+     "line": 21
+    },
+    {
+     "what": "Country routing middleware",
+     "file": "src/middleware.ts",
+     "symbol": "getCountryCode",
+     "why": "Picks the country from URL, then the Vercel location header, then the default region, and keeps the region list for an hour.",
+     "where": "local",
+     "line": 70
+    }
+   ],
+   "copy_with": [
+    "src/lib/config.ts",
+    "src/lib/util"
+   ],
+   "deps": [
+    "Next.js 15",
+    "@medusajs/js-sdk",
+    "a Medusa backend"
+   ],
+   "change": "Compare the first path segment with the country exactly. Await getCartId and removeCartId. Replace the Vercel header if you host elsewhere.",
+   "risks": "Middleware uses includes(), so /about-us or /customer counts as having country \"us\". setAddresses tests an un-awaited promise, so its missing-cart check never fires. Gift card and discount removal functions are empty stubs. The visitor cache id lasts 24 hours; without it nothing is refreshed. The local copy lacks the checkout and product-action components.",
+   "readme_gap": "README says the repository is deprecated and points to medusajs/dtc-starter; prefer that for new work.",
+   "missing": [
+    "src/modules/checkout/components",
+    "src/modules/checkout/templates",
+    "src/modules/products/components/product-actions"
+   ],
+   "read": [
+    "src/lib/data/cart.ts",
+    "src/lib/data/cookies.ts",
+    "src/middleware.ts",
+    "README.md"
+   ]
+  },
+  {
+   "slug": "metarank/metarank",
+   "verdict": "adapt",
+   "build": [
+    "re-rank search results from clicks",
+    "build click-through training data",
+    "train a LambdaMART ranking model",
+    "windowed CTR feature",
+    "trending products"
+   ],
+   "does": "Scala service that turns ranking and click events into features, trains a LightGBM or XGBoost ranking model and re-orders result lists with it.",
+   "best": [
+    {
+     "what": "Joins each shown list with its later clicks to make training rows",
+     "file": "src/main/scala/ai/metarank/flow/TrainBuffer.scala",
+     "symbol": "TrainBuffer",
+     "why": "Saves feature values as they were when the list was shown, so later clicks do not leak into training, and closes a session by event time rather than wall clock, which makes replaying old logs behave the same.",
+     "where": "local",
+     "line": 151
+    },
+    {
+     "what": "Click-through and conversion rate feature",
+     "file": "src/main/scala/ai/metarank/feature/RateFeature.scala",
+     "symbol": "RateFeature",
+     "why": "Keeps counts per time period and can pull rare items towards the global rate, so one click on one view does not look like 100%.",
+     "where": "local",
+     "line": 337
+    },
+    {
+     "what": "LambdaMART training and scoring",
+     "file": "src/main/scala/ai/metarank/ml/rank/LambdaMARTRanker.scala",
+     "symbol": "LambdaMARTPredictor",
+     "why": "Splits train and test data, refuses datasets that are too small, reports NDCG, MAP and MRR next to a baseline and a random order, and checks on load that the model matches the configured features.",
+     "where": "local",
+     "line": 99
+    },
+    {
+     "what": "Fills in impressions for logs that only have clicks",
+     "file": "src/main/scala/ai/metarank/flow/ImpressionInject.scala",
+     "symbol": "ImpressionInject",
+     "why": "Assumes the visitor saw everything down to the last clicked position, a sound default when the frontend does not report views.",
+     "where": "local",
+     "line": 7
+    }
+   ],
+   "copy_with": [
+    "src/main/scala/ai/metarank/flow",
+    "src/main/scala/ai/metarank/feature",
+    "src/main/scala/ai/metarank/ml",
+    "src/main/scala/ai/metarank/config",
+    "src/main/scala/ai/metarank/util"
+   ],
+   "deps": [
+    "Scala 3",
+    "cats-effect",
+    "fs2",
+    "circe",
+    "scaffeine",
+    "ltrlib (LightGBM / XGBoost)",
+    "Redis or file store"
+   ],
+   "change": "Run it as a separate service, or copy the join and rate logic into your own language; the Scala classes depend on Metarank's model and store types.",
+   "risks": "The local copy lacks the data model, stores, ranker training, recommenders, matchers and API. TrainBuffer lives in memory, so open sessions are lost on a crash. RateFeature without normalising can divide zero by zero. The trending recommender loads all interactions into memory, and the BM25 matcher divides by zero when no document matched.",
+   "readme_gap": "",
+   "missing": [
+    "src/main/scala/ai/metarank/model",
+    "src/main/scala/ai/metarank/fstore",
+    "src/main/scala/ai/metarank/ml/rank",
+    "src/main/scala/ai/metarank/ml/recommend",
+    "src/main/scala/ai/metarank/ml/onnx",
+    "src/main/scala/ai/metarank/feature/matcher",
+    "src/main/scala/ai/metarank/api",
+    "src/main/scala/ai/metarank/main/command"
+   ],
+   "read": [
+    "src/main/scala/ai/metarank/flow/TrainBuffer.scala",
+    "src/main/scala/ai/metarank/feature/RateFeature.scala",
+    "src/main/scala/ai/metarank/ml/rank/LambdaMARTRanker.scala",
+    "src/main/scala/ai/metarank/flow/ImpressionInject.scala",
+    "src/main/scala/ai/metarank/ml/Ranker.scala",
+    "src/main/scala/ai/metarank/ml/recommend/TrendingRecommender.scala",
+    "src/main/scala/ai/metarank/feature/matcher/BM25Matcher.scala"
+   ]
+  },
+  {
+   "slug": "saleor/saleor",
+   "verdict": "adapt",
+   "build": [
+    "circuit breaker for partner webhooks",
+    "track authorised, charged and refunded amounts",
+    "reserve stock during checkout",
+    "turn a checkout into one order"
+   ],
+   "does": "Django GraphQL shop. Payment totals are rebuilt from an event log, checkout stock holds use ordered row locks, order creation is idempotent, and failing partner webhooks are cut off by a Redis circuit breaker.",
+   "best": [
+    {
+     "what": "Payment totals from events",
+     "file": "saleor/payment/transaction_item_calculations.py",
+     "symbol": "recalculate_transaction_amounts",
+     "why": "Groups events by provider reference and rebuilds authorised, charged, refunded, cancelled and pending sums; a newer failure overrides an earlier success.",
+     "where": "local",
+     "line": 352
+    },
+    {
+     "what": "Timed stock holds",
+     "file": "saleor/warehouse/reservations.py",
+     "symbol": "reserve_stocks",
+     "why": "Locks stock rows in a fixed order, spreads a hold over several warehouses, and ignores the shopper's own earlier holds.",
+     "where": "local",
+     "line": 91
+    },
+    {
+     "what": "Webhook circuit breaker",
+     "file": "saleor/webhook/circuit_breaker/breaker_board.py",
+     "symbol": "BreakerBoard",
+     "why": "Per-app open, half-open and closed states over a sliding window, with separate recovery limits and a dry-run mode. If Redis fails, calls still go out.",
+     "where": "local",
+     "line": 68
+    },
+    {
+     "what": "Checkout to order, once",
+     "file": "saleor/checkout/complete_checkout.py",
+     "symbol": "create_order_from_checkout",
+     "why": "Locks the checkout row, returns the existing order if the checkout is already gone, and counts voucher use under a lock.",
+     "where": "local",
+     "line": 1591
+    }
+   ],
+   "copy_with": [
+    "saleor/webhook/circuit_breaker/storage.py",
+    "saleor/warehouse/lock_objects.py",
+    "saleor/warehouse/models.py",
+    "saleor/checkout/lock_objects.py"
+   ],
+   "deps": [
+    "Django",
+    "PostgreSQL",
+    "Redis",
+    "Celery"
+   ],
+   "change": "The circuit breaker lifts out most easily: replace the App model and settings. Stock and payment code need your own models with the same fields.",
+   "risks": "In allocate_stocks a generator of stock ids appears to be used by two queries, so the second may see none when reservation checks are on (read only, not tested). An on_commit lambda in a loop there keeps only the last allocation. Webhook retries skip all 4xx, including 429, and have no jitter.",
+   "readme_gap": "",
+   "missing": [
+    "saleor/webhook/circuit_breaker",
+    "saleor/webhook/transport",
+    "saleor/payment/transaction_item_calculations.py",
+    "saleor/warehouse/management.py",
+    "saleor/warehouse/reservations.py",
+    "saleor/warehouse/lock_objects.py",
+    "saleor/warehouse/models.py",
+    "saleor/checkout/complete_checkout.py",
+    "saleor/checkout/lock_objects.py",
+    "saleor/discount/utils",
+    "saleor/core/http_client.py"
+   ],
+   "read": [
+    "saleor/payment/transaction_item_calculations.py",
+    "saleor/warehouse/reservations.py",
+    "saleor/warehouse/management.py",
+    "saleor/webhook/circuit_breaker/breaker_board.py",
+    "saleor/webhook/circuit_breaker/storage.py",
+    "saleor/checkout/complete_checkout.py",
+    "saleor/webhook/transport/utils.py",
+    "saleor/webhook/transport/synchronous/transport.py",
+    "saleor/core/http_client.py",
+    "saleor/discount/utils/voucher.py",
+    "saleor/webhook/validators.py"
+   ]
+  },
+  {
+   "slug": "Shopify/hydrogen",
+   "verdict": "adapt",
+   "build": [
+    "cache API calls with stale-while-revalidate on Workers",
+    "Shopify customer login with OAuth",
+    "option picker for products with 2,000 variants",
+    "encrypted cookie session"
+   ],
+   "does": "Shopify's storefront toolkit, now a framework-neutral SDK. It holds a cache wrapper for edge runtimes, customer account login, and product option logic.",
+   "best": [
+    {
+     "what": "Stale-while-revalidate cache for edge runtimes",
+     "file": "packages/hydrogen/src/core/cache/run-with-cache.ts",
+     "symbol": "createRunWithCache",
+     "why": "Serves stale data while refreshing in the background, also serves it when the refresh fails, limits refreshes with a short lock, and lets the caller refuse to cache a bad result. Works on Web Cache or a key-value store.",
+     "where": "local",
+     "line": 142
+    },
+    {
+     "what": "Customer Account login and session",
+     "file": "packages/hydrogen/src/customer-account/session.ts",
+     "symbol": "createCustomerSession",
+     "why": "OAuth with PKCE, state and nonce; expires unfinished logins, shares one token refresh between parallel requests, separates temporary failures from a dead session, and only redirects to the same origin.",
+     "where": "local",
+     "line": 477
+    },
+    {
+     "what": "Product options for very large variant lists",
+     "file": "packages/hydrogen/src/core/product/options.ts",
+     "symbol": "buildProductOptions",
+     "why": "Decodes Shopify's compact existence and availability strings, so it knows which combinations can be bought without loading every variant; handles combined listings.",
+     "where": "local",
+     "line": 96
+    },
+    {
+     "what": "Encrypted cookie session",
+     "file": "examples/shared/customer-session.ts",
+     "symbol": "EncryptedCookieCustomerSession",
+     "why": "AES-GCM encrypted __Host- cookie that refuses to go over the 4096-byte limit and treats a cookie it cannot decrypt as an empty session.",
+     "where": "local",
+     "line": 18
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Shopify Storefront and Customer Account APIs",
+    "Web Crypto",
+    "Web Cache or KV store"
+   ],
+   "change": "Use the package for Shopify work. To lift the cache alone, take the whole core/cache folder. With the cookie session, add an expiry inside the payload.",
+   "risks": "The local copy has only examples, build plugins and config. The cache lock and token refresh sharing work inside one process or isolate only. I saw ID token claims checked but no signature check. The example cookie derives its key with plain SHA-256, has no expiry inside, and its own comment prefers server-side storage. core/cart/cart.ts was only outlined, not read.",
+   "readme_gap": "",
+   "missing": [
+    "packages/hydrogen/src/core/cache",
+    "packages/hydrogen/src/core/product",
+    "packages/hydrogen/src/core/cart",
+    "packages/hydrogen/src/core/request-routing",
+    "packages/hydrogen/src/customer-account"
+   ],
+   "read": [
+    "packages/hydrogen/src/core/cache/run-with-cache.ts",
+    "packages/hydrogen/src/customer-account/session.ts",
+    "packages/hydrogen/src/core/product/options.ts",
+    "examples/shared/customer-session.ts"
+   ]
+  },
+  {
+   "slug": "shopware/shopware",
+   "verdict": "adapt",
+   "build": [
+    "reliable webhook outbox in MySQL",
+    "sequential order and invoice numbers",
+    "limit promotion use under concurrent checkout",
+    "cart tax and rounding"
+   ],
+   "does": "Symfony shop core. Webhooks sit in a MySQL outbox that workers claim by partition; order numbers come from an atomic SQL counter; limited promotions are locked while an order is placed.",
+   "best": [
+    {
+     "what": "Webhook outbox worker lease",
+     "file": "src/Core/Framework/Webhook/Outbox/StreamLockService.php",
+     "symbol": "claimNext",
+     "why": "Workers take one partition each with SKIP LOCKED, serve the least recently claimed first, renew by heartbeat and reclaim work from dead workers.",
+     "where": "local",
+     "line": 40
+    },
+    {
+     "what": "Outbox state changes",
+     "file": "src/Core/Framework/Webhook/Outbox/WebhookOutboxStore.php",
+     "symbol": "markRunning",
+     "why": "Compare-and-set plus an attempt number stops a worker that lost its lease from overwriting a newer attempt.",
+     "where": "local",
+     "line": 171
+    },
+    {
+     "what": "Atomic number range",
+     "file": "src/Core/System/NumberRange/ValueGenerator/Pattern/IncrementStorage/IncrementSqlStorage.php",
+     "symbol": "reserve",
+     "why": "Gets the next number in one upsert, so two orders cannot share it, and respects a raised start value.",
+     "where": "local",
+     "line": 30
+    },
+    {
+     "what": "Promotion redemption lock",
+     "file": "src/Core/Checkout/Promotion/Cart/PromotionRedemptionLocker.php",
+     "symbol": "acquireLocks",
+     "why": "Locks limited promotions or codes during order placement and drops cached promotions so limits are checked again.",
+     "where": "local",
+     "line": 34
+    }
+   ],
+   "copy_with": [
+    "src/Core/Framework/Webhook/Outbox",
+    "src/Core/Framework/Webhook/Transport",
+    "src/Core/Framework/Webhook/Service/WebhookDeliveryService.php",
+    "src/Core/System/NumberRange/ValueGenerator/Pattern/IncrementStorage/AbstractIncrementStorage.php"
+   ],
+   "deps": [
+    "PHP",
+    "Symfony Lock and Messenger",
+    "Doctrine DBAL",
+    "MySQL or MariaDB with SKIP LOCKED"
+   ],
+   "change": "Create the outbox and lease tables from Shopware's migrations, and replace app and webhook entities, health service and feature flags with your own.",
+   "risks": "Numbers can have gaps when an order fails after reserving. Retry delays are fixed (5s, 30s, 5m, 30m, 4h) with no jitter. Promotion locks last 5 seconds and are taken in cart order. Stock is decremented with no floor, so it can go negative. Cart amounts are floats.",
+   "readme_gap": "",
+   "missing": [
+    "src/Core/Framework/Webhook/Outbox",
+    "src/Core/Framework/Webhook/Transport",
+    "src/Core/Framework/Webhook/Service",
+    "src/Core/System/NumberRange/ValueGenerator/Pattern/IncrementStorage",
+    "src/Core/Checkout/Promotion/Cart/PromotionRedemptionLocker.php",
+    "src/Core/Checkout/Cart/Price",
+    "src/Core/Checkout/Cart/Tax"
+   ],
+   "read": [
+    "src/Core/Framework/Webhook/Outbox/StreamLockService.php",
+    "src/Core/Framework/Webhook/Outbox/WebhookOutboxStore.php",
+    "src/Core/Framework/Webhook/Outbox/RetryDelayCalculator.php",
+    "src/Core/Framework/Webhook/Service/WebhookDeliveryService.php",
+    "src/Core/System/NumberRange/ValueGenerator/Pattern/IncrementStorage/IncrementSqlStorage.php",
+    "src/Core/Checkout/Promotion/Cart/PromotionRedemptionLocker.php",
+    "src/Core/Checkout/Cart/Price/AmountCalculator.php",
+    "src/Core/Checkout/Cart/Price/CashRounding.php",
+    "src/Core/Content/Product/Stock/StockStorage.php"
+   ]
+  },
+  {
+   "slug": "solidusio/solidus",
+   "verdict": "adapt",
+   "build": [
+    "split an order into shipments across warehouses",
+    "apply stacked promotions with best discount per lane",
+    "stop two requests changing the same order",
+    "recalculate order totals and payment state",
+    "refund across several payments"
+   ],
+   "does": "Rails commerce engine. The reusable core is plain Ruby service classes for stock allocation, promotions, order totals, locking and reimbursement, most of them replaceable through configuration.",
+   "best": [
+    {
+     "what": "Order to shipments: allocate stock by location, package, split, price delivery",
+     "file": "core/app/models/spree/stock/simple_coordinator.rb",
+     "symbol": "SimpleCoordinator",
+     "why": "Runs location filter, sorter, allocator and a chain of splitters, each a swappable class, and raises InsufficientStock listing what could not be allocated. The default allocator uses on-hand stock everywhere before it backorders anything.",
+     "where": "local",
+     "line": 22
+    },
+    {
+     "what": "Promotion engine step that picks the best discount in each lane",
+     "file": "promotions/app/models/solidus_promotions/order_adjuster/discount_order.rb",
+     "symbol": "DiscountOrder",
+     "why": "Works through promotion lanes in order, so later lanes see earlier discounts; handles line items, shipments and shipping rates, and marks discounts that no longer apply for removal.",
+     "where": "local",
+     "line": 5
+    },
+    {
+     "what": "Order lock that fails fast",
+     "file": "core/app/models/spree/order_mutex.rb",
+     "symbol": "OrderMutex",
+     "why": "Uses a database unique constraint rather than a waiting row lock: a second request gets LockFailed at once, and locks older than a set age are cleared so a crash cannot block an order for ever.",
+     "where": "local",
+     "line": 4
+    },
+    {
+     "what": "Order recalculation with a dry-run mode",
+     "file": "core/app/models/spree/in_memory_order_updater.rb",
+     "symbol": "InMemoryOrderUpdater",
+     "why": "Recomputes prices, shipments, promotions, tax, totals, payment state and shipment state in one order, and can do so without saving.",
+     "where": "local",
+     "line": 6
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Rails / ActiveRecord",
+    "state_machines",
+    "money / monetize",
+    "activemerchant"
+   ],
+   "change": "Take one service at a time and replace Spree::Config lookups and Spree models with yours. SimpleCoordinator also needs the stock allocator, availability, package, estimator and splitter files. OrderMutex needs only a table with a unique order_id.",
+   "risks": "The local copy has only sample data, generators, storefront templates and admin assets. OrderMerger destroys the other order even when currencies differ and its items were not merged. Payment capture! writes the captured amount before it checks the gateway response. OrderAdjuster accepts a persist option and ignores it.",
+   "readme_gap": "",
+   "missing": [
+    "core/app/models/spree/stock/simple_coordinator.rb",
+    "core/app/models/spree/stock/allocator",
+    "core/app/models/spree/stock/availability.rb",
+    "core/app/models/spree/stock/package.rb",
+    "core/app/models/spree/stock/estimator.rb",
+    "core/app/models/spree/stock/splitter_chain.rb",
+    "core/app/models/spree/order_mutex.rb",
+    "core/app/models/spree/in_memory_order_updater.rb",
+    "core/app/models/spree/reimbursement.rb",
+    "core/app/models/spree/reimbursement_type",
+    "core/app/models/spree/payment/processing.rb",
+    "promotions/app/models/solidus_promotions/order_adjuster"
+   ],
+   "read": [
+    "core/app/models/spree/stock/simple_coordinator.rb",
+    "promotions/app/models/solidus_promotions/order_adjuster/discount_order.rb",
+    "core/app/models/spree/order_mutex.rb",
+    "core/app/models/spree/in_memory_order_updater.rb",
+    "core/app/models/spree/stock/allocator/on_hand_first.rb",
+    "core/app/models/spree/reimbursement.rb",
+    "core/app/models/spree/reimbursement_type/reimbursement_helpers.rb",
+    "core/app/models/spree/payment_create.rb",
+    "core/app/models/spree/payment/processing.rb",
+    "core/app/models/spree/order_inventory.rb",
+    "core/app/models/spree/order_merger.rb",
+    "promotions/app/models/solidus_promotions/order_adjuster.rb"
+   ]
+  },
+  {
+   "slug": "spree/spree",
+   "verdict": "adapt",
+   "build": [
+    "hold stock during checkout",
+    "Idempotency-Key support for a REST API",
+    "settle orders from payment webhooks exactly once",
+    "send signed outgoing webhooks",
+    "split one payment across marketplace sellers"
+   ],
+   "does": "Rails headless commerce engine. Its newer service classes cover the parts that go wrong in checkout: timed stock holds, idempotent API calls, payment webhook settlement, signed webhook delivery and exact-cent splits.",
+   "best": [
+    {
+     "what": "Timed stock reservation at checkout",
+     "file": "spree/core/app/services/spree/stock_reservations/reserve.rb",
+     "symbol": "Reserve",
+     "why": "Locks stock rows in id order to avoid deadlocks, re-reads availability minus other shoppers' holds, skips backorderable items, and releases old holds when an order moves to other stock.",
+     "where": "local",
+     "line": 3
+    },
+    {
+     "what": "Idempotency-Key handling for API controllers",
+     "file": "spree/api/app/controllers/concerns/spree/api/v3/idempotent.rb",
+     "symbol": "Idempotent",
+     "why": "Stores the reply for 24 hours per caller and store, answers 409 with Retry-After while the first call runs and 422 when the same key carries a different body, and never stores 5xx, 425 or 429 replies.",
+     "where": "local",
+     "line": 4
+    },
+    {
+     "what": "Payment webhook settlement",
+     "file": "spree/core/app/workflows/spree/payments/handle_webhook.rb",
+     "symbol": "HandleWebhook",
+     "why": "Talks to the provider before taking the order lock, settles once under the lock, completes the order after commit, and cancels or refuses payments that arrive too late.",
+     "where": "local",
+     "line": 9
+    },
+    {
+     "what": "Signed outgoing webhook delivery",
+     "file": "spree/api/app/services/spree/webhooks/deliver_webhook.rb",
+     "symbol": "DeliverWebhook",
+     "why": "Signs timestamp plus body with HMAC-SHA256, blocks private addresses through ssrf_filter, uses 30-second timeouts and records each outcome.",
+     "where": "local",
+     "line": 8
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Rails / ActiveRecord",
+    "ActiveJob",
+    "shared cache such as Redis",
+    "ssrf_filter"
+   ],
+   "change": "Replace Spree models, Spree::Workflow and the current store/user helpers. Reserve needs the StockReservation model, its migration and the expiry job. For cents-exact splitting alone, take spree/core/app/models/spree/adjusters/largest_remainder.rb, which stands almost alone.",
+   "risks": "The local copy has only package examples and template files, not the engine. Idempotent lets requests through when the cache cannot take locks, so it needs a shared cache in production. SSRF protection is off in development and for allow-listed hosts. largest_remainder needs weights that add up to more than zero.",
+   "readme_gap": "",
+   "missing": [
+    "spree/core/app/services/spree/stock_reservations",
+    "spree/core/app/models/spree/stock_reservation.rb",
+    "spree/core/app/jobs/spree/stock_reservations/expire_job.rb",
+    "spree/core/db/migrate/20260501000001_create_spree_stock_reservations.rb",
+    "spree/api/app/controllers/concerns/spree/api/v3/idempotent.rb",
+    "spree/core/app/workflows/spree/payments/handle_webhook.rb",
+    "spree/core/lib/spree/workflow.rb",
+    "spree/api/app/services/spree/webhooks/deliver_webhook.rb",
+    "spree/api/app/jobs/spree/webhook_delivery_job.rb",
+    "spree/core/app/models/spree/webhook_delivery.rb",
+    "spree/core/app/services/spree/order_groups/allocate_payments.rb",
+    "spree/core/app/models/spree/adjusters/largest_remainder.rb"
+   ],
+   "read": [
+    "spree/core/app/services/spree/stock_reservations/reserve.rb",
+    "spree/api/app/controllers/concerns/spree/api/v3/idempotent.rb",
+    "spree/core/app/workflows/spree/payments/handle_webhook.rb",
+    "spree/api/app/services/spree/webhooks/deliver_webhook.rb",
+    "spree/core/app/models/spree/stock_reservation.rb",
+    "spree/api/app/jobs/spree/webhook_delivery_job.rb",
+    "spree/core/app/models/spree/webhook_delivery.rb",
+    "spree/core/app/services/spree/order_groups/allocate_payments.rb",
+    "spree/core/app/models/spree/adjusters/largest_remainder.rb",
+    "spree/core/app/services/spree/commissions/commission_order.rb",
+    "spree/core/app/services/spree/catalogs/resolve_prices.rb"
+   ]
+  },
+  {
+   "slug": "vercel/commerce",
+   "verdict": "adapt",
+   "build": [
+    "instant cart updates in Next.js",
+    "variant picker driven by the URL",
+    "Shopify Storefront API client",
+    "refresh Next.js cache from Shopify webhooks"
+   ],
+   "does": "Next.js and React 19 storefront for Shopify. The cart updates on screen at once with useOptimistic while server actions talk to Shopify.",
+   "best": [
+    {
+     "what": "Optimistic cart",
+     "file": "components/cart/cart-context.tsx",
+     "symbol": "useCart",
+     "why": "Passes the cart as a promise from the server so the page is not blocked, then applies add, plus, minus and delete locally and recomputes quantity and totals until the server answers.",
+     "where": "local",
+     "line": 207
+    },
+    {
+     "what": "URL-driven variant picker",
+     "file": "components/product/variant-selector.tsx",
+     "symbol": "VariantSelector",
+     "why": "Keeps the choice in the URL so it can be shared, and disables combinations that do not exist or are sold out.",
+     "where": "local",
+     "line": 13
+    },
+    {
+     "what": "Shopify client and cached queries",
+     "file": "lib/shopify/index.ts",
+     "symbol": "shopifyFetch",
+     "why": "Typed GraphQL fetch with error wrapping, cached product and collection queries with tags, and a private cache for the cart.",
+     "where": "local",
+     "line": 71
+    }
+   ],
+   "copy_with": [
+    "components/cart/actions.ts",
+    "lib/shopify"
+   ],
+   "deps": [
+    "Next.js with cacheTag/updateTag APIs",
+    "React 19",
+    "clsx",
+    "Shopify Storefront API"
+   ],
+   "change": "Set httpOnly, secure and a lifetime on the cart cookie, check Shopify userErrors, and verify the webhook HMAC instead of a secret in the URL.",
+   "risks": "The cartId cookie is set without httpOnly, secure or an expiry. addToCart assumes the cookie exists. revalidate reads its secret from the query string and answers HTTP 200 even when it is wrong. Money uses floats, and tax shows as zero until the server replies.",
+   "readme_gap": "README says the repository is archived and points to vercel/shop.",
+   "missing": [],
+   "read": [
+    "components/cart/cart-context.tsx",
+    "components/product/variant-selector.tsx",
+    "lib/shopify/index.ts",
+    "components/cart/actions.ts",
+    "README.md"
+   ]
+  },
+  {
+   "slug": "drupalcommerce/commerce",
+   "verdict": "reference",
+   "build": [
+    "split an order discount across items",
+    "refresh cart prices when stale",
+    "sequential order numbers per store"
+   ],
+   "does": "Drupal shop modules. A splitter divides an amount over order items with decimal maths, and draft orders are repriced through ordered processors when they go stale.",
+   "best": [
+    {
+     "what": "Split an amount over order items",
+     "file": "modules/order/src/PriceSplitter.php",
+     "symbol": "split",
+     "why": "Uses decimal strings, not floats, and hands out leftover smallest units so parts add up to the total.",
+     "where": "upstream",
+     "line": 43,
+     "sha": "643bb39620c083f6d52acd41c8170d7f34b40e1c"
+    },
+    {
+     "what": "Reprice draft orders",
+     "file": "modules/order/src/OrderRefresh.php",
+     "symbol": "refresh",
+     "why": "Refreshes on age or day change, clears old adjustments first, and respects prices an admin overrode.",
+     "where": "upstream",
+     "line": 133,
+     "sha": "643bb39620c083f6d52acd41c8170d7f34b40e1c"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Drupal",
+    "PHP bcmath"
+   ],
+   "change": "No licence file, and composer.json says GPL-2.0 or later: do not copy; install the module or write your own.",
+   "risks": "composer.json targets Drupal 8.8 and 9, so this mirror looks old.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "modules/order/src/PriceSplitter.php",
+    "modules/order/src/OrderRefresh.php",
+    "modules/order/src/OrderStorage.php",
+    "modules/number_pattern/src/Plugin/Commerce/NumberPattern/SequentialNumberPatternBase.php",
+    "composer.json"
+   ]
+  },
+  {
+   "slug": "getdokan/dokan",
+   "verdict": "reference",
+   "build": [
+    "split a WooCommerce order by vendor",
+    "marketplace commission by category",
+    "work out who pays for a partial refund",
+    "vendor withdrawal request checks"
+   ],
+   "does": "WordPress plugin that turns WooCommerce into a multi-vendor marketplace. It splits orders per vendor, works out commissions and refunds, and checks withdrawal requests.",
+   "best": [
+    {
+     "what": "Share of a refund between vendor and marketplace",
+     "file": "includes/Commission/OrderRefundCommission.php",
+     "symbol": "OrderRefundCommission",
+     "why": "Splits product, tax, shipping and gateway-fee refunds by who received them, spreads refunds entered only as an amount, and rounds running totals so the credits still add up to the original earning.",
+     "where": "upstream",
+     "line": 21,
+     "sha": "ca0cb3fde0fcf3b9ceab2d663514ebeee1611411"
+    },
+    {
+     "what": "One sub-order per vendor",
+     "file": "includes/Order/Manager.php",
+     "symbol": "maybe_split_orders",
+     "why": "Copies items, shipping and the vendor's share of coupons to each sub-order, avoids counting coupon use twice, and skips orders already split or with only one vendor.",
+     "where": "upstream",
+     "line": 953,
+     "sha": "ca0cb3fde0fcf3b9ceab2d663514ebeee1611411"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "WordPress",
+    "WooCommerce"
+   ],
+   "change": "Learn the money rules and write your own; the repository shows no licence file.",
+   "risks": "Amounts are PHP floats with rounding at the edges. create_sub_order saves the order before adding items and returns an error without removing the half-built order. create_taxes puts the vendor's whole tax on every tax rate line until totals are recalculated. The withdrawal check and insert are separate calls with no lock seen in Withdraw/Manager.php.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "includes/Commission/OrderRefundCommission.php",
+    "includes/Order/Manager.php",
+    "includes/Withdraw/Manager.php",
+    "includes/Commission/Formula/CategoryBased.php"
+   ]
+  },
+  {
+   "slug": "grandnode/grandnode2",
+   "verdict": "reference",
+   "build": [
+    "reserve stock without overselling in MongoDB",
+    "distributed lock on MongoDB",
+    "stock for bundles and attribute combinations"
+   ],
+   "does": "ASP.NET Core shop on MongoDB. Stock changes take a database-backed lock on every product involved, reload the product, then check and reserve inside the lock.",
+   "best": [
+    {
+     "what": "All-or-nothing stock reservation",
+     "file": "src/Business/Grand.Business.Catalog/Services/Products/InventoryManageService.cs",
+     "symbol": "TryReserve",
+     "why": "Locks the product, its bundle parts and associated products together, re-reads stock after locking, and covers warehouses and attribute combinations.",
+     "where": "upstream",
+     "line": 228,
+     "sha": "6a6dbe30aef1e4f85d59a02d8496318c464ad733"
+    },
+    {
+     "what": "Multi-key lock with expiry",
+     "file": "src/Core/Grand.Data/ResourceLockBase.cs",
+     "symbol": "Acquire",
+     "why": "Takes keys in sorted order to avoid deadlock, clears expired holders, gives up after a wait limit, and releases what it took if a later key fails. Release checks the owner.",
+     "where": "upstream",
+     "line": 19,
+     "sha": "6a6dbe30aef1e4f85d59a02d8496318c464ad733"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    ".NET",
+    "MongoDB"
+   ],
+   "change": "GPL-3.0: study the design and write your own; do not copy.",
+   "risks": "The lock lasts 30 seconds by default and is not renewed in the base class, so work that runs longer can lose it. Expiry compares clocks of different servers.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "src/Business/Grand.Business.Catalog/Services/Products/InventoryManageService.cs",
+    "src/Core/Grand.Data/ResourceLockBase.cs",
+    "src/Core/Grand.Data/Mongo/MongoResourceLock.cs"
+   ]
+  },
+  {
+   "slug": "magento/magento2",
+   "verdict": "reference",
+   "build": [
+    "fixed cart discount across items",
+    "carry rounding differences between lines",
+    "stop two requests processing one cart"
+   ],
+   "does": "Large PHP shop. The whole-cart discount rule spreads a fixed sum over items, addresses and shipping, tracking what is left and carrying rounding differences forward.",
+   "best": [
+    {
+     "what": "Fixed cart discount",
+     "file": "app/code/Magento/SalesRule/Model/Rule/Action/Discount/CartFixed.php",
+     "symbol": "calculate",
+     "why": "Tracks the unused part of the discount per rule across items and addresses, and can include shipping.",
+     "where": "upstream",
+     "line": 85,
+     "sha": "8a698c4f04050078bc73ee03877dc550e8522191"
+    },
+    {
+     "what": "Rounding carry-over",
+     "file": "app/code/Magento/SalesRule/Model/DeltaPriceRound.php",
+     "symbol": "round",
+     "why": "Keeps the rounding difference per type and adds it to the next line, so the lines stay close to the exact total.",
+     "where": "upstream",
+     "line": 53,
+     "sha": "8a698c4f04050078bc73ee03877dc550e8522191"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Magento framework",
+    "MySQL"
+   ],
+   "change": "OSL-3.0: read for the approach, do not copy.",
+   "risks": "Amounts are floats, and the rounding carry-over is kept in object state that must be reset between carts.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "app/code/Magento/SalesRule/Model/Rule/Action/Discount/CartFixed.php",
+    "app/code/Magento/SalesRule/Model/DeltaPriceRound.php",
+    "app/code/Magento/Sales/Model/OrderMutex.php",
+    "app/code/Magento/Quote/Model/CartMutex.php"
+   ]
+  },
+  {
+   "slug": "medusajs/examples",
+   "verdict": "reference",
+   "build": [
+    "let ChatGPT or another agent check out a cart",
+    "sell product bundles in Medusa",
+    "send agentic commerce order webhooks",
+    "lock a cart in a Medusa workflow"
+   ],
+   "does": "A folder of separate Medusa sample projects. The two read here add an Agentic Commerce Protocol checkout and product bundles, both as Medusa workflows.",
+   "best": [
+    {
+     "what": "Agent checkout completion as a workflow",
+     "file": "agentic-commerce/src/workflows/complete-checkout-session.ts",
+     "symbol": "completeCheckoutSessionWorkflow",
+     "why": "Takes a cart lock, passes the agent's shared payment token to a payment session, completes the cart, and returns a protocol-shaped error when the region does not offer that provider.",
+     "where": "upstream",
+     "line": 45,
+     "sha": "aae76657952903750dfcaaaf28b6746f20ab1af5"
+    },
+    {
+     "what": "Bundle to cart lines",
+     "file": "bundled-products/src/workflows/steps/prepare-bundle-cart-data.ts",
+     "symbol": "prepareBundleCartDataStep",
+     "why": "Checks that a valid variant was picked for every bundle item, multiplies quantities and tags each line with the bundle id.",
+     "where": "upstream",
+     "line": 22,
+     "sha": "aae76657952903750dfcaaaf28b6746f20ab1af5"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Medusa v2",
+    "Stripe provider (agentic-commerce)"
+   ],
+   "change": "No licence was found at the repository root, so use it as a guide and write your own steps.",
+   "risks": "validateAgenticRequest is fully commented out, so agent routes are open until you write the check; the commented version would also skip signatures whenever a body is present. sendWebhookEvent and sendProductFeed only log. verifySignature signs re-serialised JSON instead of the raw body. Refund amounts are multiplied by 100 for every currency, wrong for yen.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "agentic-commerce/src/workflows/complete-checkout-session.ts",
+    "bundled-products/src/workflows/steps/prepare-bundle-cart-data.ts",
+    "agentic-commerce/src/modules/agentic-commerce/service.ts",
+    "agentic-commerce/src/api/middlewares/validate-agentic-request.ts",
+    "agentic-commerce/src/subscribers/order-webhook.ts",
+    "bundled-products/src/workflows/add-bundle-to-cart.ts",
+    "agentic-commerce/README.md"
+   ]
+  },
+  {
+   "slug": "nopSolutions/nopCommerce",
+   "verdict": "reference",
+   "build": [
+    "order total calculation order",
+    "gift cards and reward points in totals",
+    "run one scheduled task across several servers"
+   ],
+   "does": "ASP.NET shop. The total service applies discounts, shipping, payment fee, tax, gift cards and reward points in a fixed order. A cache-based helper runs long tasks with a heartbeat.",
+   "best": [
+    {
+     "what": "Cart total pipeline",
+     "file": "src/Libraries/Nop.Services/Orders/OrderTotalCalculationService.cs",
+     "symbol": "GetShoppingCartTotalAsync",
+     "why": "Shows the full order of steps, floors totals at zero, optionally rounds between steps, and returns no total when shipping is not known yet.",
+     "where": "upstream",
+     "line": 1326,
+     "sha": "306be34e51faad08213265394a6cb6c4ceb75158"
+    },
+    {
+     "what": "Long task with heartbeat and remote cancel",
+     "file": "src/Libraries/Nop.Core/Caching/DistributedCacheLocker.cs",
+     "symbol": "RunWithHeartbeatAsync",
+     "why": "Keeps the lock alive while work runs and lets another server ask it to stop.",
+     "where": "upstream",
+     "line": 67,
+     "sha": "306be34e51faad08213265394a6cb6c4ceb75158"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    ".NET",
+    "a distributed cache"
+   ],
+   "change": "The licence is GPL-based: use it as a specification for your own totals code, do not copy.",
+   "risks": "The cache lock reads then writes, which is not atomic, so two servers can both enter. It is removed without an owner check. Order placement charges the payment before the order is saved.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "src/Libraries/Nop.Services/Orders/OrderTotalCalculationService.cs",
+    "src/Libraries/Nop.Core/Caching/DistributedCacheLocker.cs",
+    "src/Libraries/Nop.Services/Orders/OrderProcessingService.cs (lines 1500-1700)"
+   ]
+  },
+  {
+   "slug": "opencart/opencart",
+   "verdict": "reference",
+   "build": [
+    "stock changes on order status",
+    "reverse an order's effects on cancel",
+    "tax rates by zone and customer group"
+   ],
+   "does": "PHP shop. Changing an order's status drives stock, coupons or credit, fraud checks and subscriptions, and undoes them when the order leaves the paid states. Tax rates are chosen by address, zone and customer group.",
+   "best": [
+    {
+     "what": "Order status change with side effects",
+     "file": "upload/catalog/model/checkout/order.php",
+     "symbol": "addHistory",
+     "why": "Applies stock and total effects only on entering processing or complete, and reverses them on leaving, so moves between paid states do not count twice.",
+     "where": "upstream",
+     "line": 769,
+     "sha": "edca0405343832a989cb67b7a52bd4d421a5feb0"
+    },
+    {
+     "what": "Tax rates by zone",
+     "file": "upload/system/library/cart/tax.php",
+     "symbol": "getRates",
+     "why": "Combines fixed and percent rates per tax class, chosen by shipping, payment or store address.",
+     "where": "upstream",
+     "line": 205,
+     "sha": "edca0405343832a989cb67b7a52bd4d421a5feb0"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "PHP",
+    "MySQL"
+   ],
+   "change": "GPL-3.0: use the status rules as a checklist, do not copy.",
+   "risks": "No transaction or row lock was seen in addHistory, so two calls at once could subtract stock twice. Stock can go below zero. SQL is built from strings with casts and escaping. Tax uses floats.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "upload/catalog/model/checkout/order.php (lines 330-620, 690-981)",
+    "upload/system/library/cart/tax.php"
+   ]
+  },
+  {
+   "slug": "oroinc/orocommerce",
+   "verdict": "reference",
+   "build": [
+    "B2B price list rules",
+    "combine price lists per customer",
+    "scheduled price lists"
+   ],
+   "does": "PHP B2B shop. Price rules written as expressions are compiled into one database insert-select, and price list schedules are merged into time windows with a prepared combined list for each.",
+   "best": [
+    {
+     "what": "Price rules compiled to SQL",
+     "file": "src/Oro/Bundle/PricingBundle/Compiler/PriceListRuleCompiler.php",
+     "symbol": "compileQueryBuilder",
+     "why": "Prices are computed in the database, not product by product. Guards against division by zero, handles unit precision and currency, and leaves manual prices alone.",
+     "where": "upstream",
+     "line": 104,
+     "sha": "d2bd80628244d6f98592435b4f2eede1bd6024a6"
+    },
+    {
+     "what": "Price list activation windows",
+     "file": "src/Oro/Bundle/PricingBundle/Builder/CombinedPriceListActivationPlanBuilder.php",
+     "symbol": "generateActivationRules",
+     "why": "Merges overlapping schedules into windows, each with its own combined list, and skips expired ones.",
+     "where": "upstream",
+     "line": 124,
+     "sha": "d2bd80628244d6f98592435b4f2eede1bd6024a6"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Symfony",
+    "Doctrine",
+    "Oro platform"
+   ],
+   "change": "OSL-3.0: borrow the design (compile rules, prepare combined lists), do not copy.",
+   "risks": "Tightly tied to Oro's expression language and price list entities.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "src/Oro/Bundle/PricingBundle/Compiler/PriceListRuleCompiler.php",
+    "src/Oro/Bundle/PricingBundle/Builder/CombinedPriceListActivationPlanBuilder.php",
+    "src/Oro/Bundle/PricingBundle/PricingStrategy/MinimalPricesCombiningStrategy.php",
+    "src/Oro/Bundle/PricingBundle/PricingStrategy/MergePricesCombiningStrategy.php"
+   ]
+  },
+  {
+   "slug": "PrestaShop/PrestaShop",
+   "verdict": "reference",
+   "build": [
+    "apply vouchers to a cart",
+    "percent discount on cheapest or chosen products",
+    "fixed discount with tax and currency"
+   ],
+   "does": "PHP shop. One calculator applies each cart rule: free shipping, gift, percent or fixed amount, on the order, one product, the cheapest or a selection.",
+   "best": [
+    {
+     "what": "Cart rule calculator",
+     "file": "src/Core/Cart/CartRuleCalculator.php",
+     "symbol": "applyCartRule",
+     "why": "Covers most voucher types in one place, keeps tax-included and tax-excluded amounts side by side, converts currency and caps the discount at the total.",
+     "where": "upstream",
+     "line": 83,
+     "sha": "a5e366a075bb94fd0093e7ad83096867a71b5552"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "PrestaShop core"
+   ],
+   "change": "OSL-3.0: use as a list of cases to support, do not copy.",
+   "risks": "The order-level percent branch passes tax-excluded first while the AmountImmutable constructor expects tax-included first, so the two look swapped (feature-flagged path). Amounts are floats, with no correction for leftover cents seen.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "src/Core/Cart/CartRuleCalculator.php",
+    "src/Core/Cart/AmountImmutable.php"
+   ]
+  },
+  {
+   "slug": "saleor/saleor-storefront",
+   "verdict": "reference",
+   "build": [
+    "work out which checkout step a shopper may open",
+    "offline fallback for dynamic Next.js pages",
+    "build a sitemap from a GraphQL API"
+   ],
+   "does": "Old Next.js storefront for Saleor with offline support and a separate sitemap builder. Based on Saleor SDK 0.3 and Apollo Client 2, so its ideas last longer than its code.",
+   "best": [
+    {
+     "what": "Checkout step guard",
+     "file": "src/@next/hooks/useCheckoutStepState.ts",
+     "symbol": "useCheckoutStepState",
+     "why": "Works out the furthest allowed step from saved data, skips shipping for digital goods, and sends the shopper back when the cart total no longer equals the created payment.",
+     "where": "upstream",
+     "line": 16,
+     "sha": "52ea1dd236433466b7506c286c2f82488d35d883"
+    },
+    {
+     "what": "Offline pages for dynamic routes",
+     "file": "src/serviceWorker/router.ts",
+     "symbol": "Router",
+     "why": "Matches a requested URL to the precached page of a dynamic Next.js route, so product pages can open offline from one cached shell.",
+     "where": "local",
+     "line": 16
+    },
+    {
+     "what": "Page-by-page GraphQL fetch for the sitemap",
+     "file": "src/sitemap/fetchItems.ts",
+     "symbol": "fetchItems",
+     "why": "Follows cursors until the last page, so large catalogues are not cut off at the first page.",
+     "where": "local",
+     "line": 20
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Next.js (pages router)",
+    "@saleor/sdk 0.3",
+    "Apollo Client 2"
+   ],
+   "change": "Rewrite the ideas on a current stack: the licence allows copying, but the dependencies are long out of date.",
+   "risks": "Deprecated. The runtime cache is never cleared on activation: deleteEntriesForCache returns a function that the service worker does not call. The local copy lacks most hooks, components and page logic, including the checkout step guard.",
+   "readme_gap": "README lists offline mode as beta; the code has it, but the cache-clearing step above does nothing.",
+   "missing": [
+    "src/@next/hooks/useCheckoutStepState.ts",
+    "src/@next/pages/CheckoutPage/utils.tsx",
+    "src/@next/utils/money.ts",
+    "src/@next/utils/misc.ts"
+   ],
+   "read": [
+    "src/@next/hooks/useCheckoutStepState.ts",
+    "src/serviceWorker/router.ts",
+    "src/sitemap/fetchItems.ts",
+    "src/serviceWorker/utils.ts",
+    "src/serviceWorker/index.ts",
+    "src/sitemap/SitemapGenerator.ts",
+    "src/@next/hooks/useSelectableProductVariantsAttributeValues.tsx",
+    "README.md"
+   ]
+  },
+  {
+   "slug": "scottyzen/woonuxt",
+   "verdict": "reference",
+   "build": [
+    "WooCommerce storefront in Nuxt",
+    "queue cart changes so they do not race",
+    "refresh a login token once for many requests"
+   ],
+   "does": "Nuxt storefront for WooCommerce over WPGraphQL. Its cart shows changes at once but sends them to the server one after another.",
+   "best": [
+    {
+     "what": "Queued optimistic cart",
+     "file": "woonuxt_base/app/composables/useCart.ts",
+     "symbol": "enqueueCartMutation",
+     "why": "Runs cart calls in order, merges quick repeat clicks into one request, shows the server cart only when the queue is empty, and reloads the real cart if any call failed.",
+     "where": "upstream",
+     "line": 185,
+     "sha": "141ae308cd5f89d1cba94bb3285be9d079b7dbb0"
+    },
+    {
+     "what": "Login token refresh",
+     "file": "woonuxt_base/app/composables/useAuthTokens.ts",
+     "symbol": "refreshAuthToken",
+     "why": "Shares one refresh between parallel requests, drops the result if the shopper logged in or out meanwhile, times out, and keeps the session on network errors but ends it when the token is rejected.",
+     "where": "upstream",
+     "line": 141,
+     "sha": "141ae308cd5f89d1cba94bb3285be9d079b7dbb0"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Nuxt",
+    "WPGraphQL",
+    "WooGraphQL",
+    "JWT login plugin"
+   ],
+   "change": "GPL-3.0: copy the design, not the code. The same queue is a good fit for any cart API that keeps a server session.",
+   "risks": "The mutation queue is a module-level variable. Optimistic add changes quantities but not totals, so prices wait for the server. useFiltering finds filters by substring, so a filter name contained in another can clash.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "woonuxt_base/app/composables/useCart.ts",
+    "woonuxt_base/app/composables/useAuthTokens.ts",
+    "woonuxt_base/app/composables/useFiltering.ts"
+   ]
+  },
+  {
+   "slug": "sharetribe/sharetribe",
+   "verdict": "reference",
+   "build": [
+    "marketplace escrow with Stripe manual capture",
+    "delayed payout to a seller",
+    "authorise now, capture when the seller accepts",
+    "void payment on a double booking"
+   ],
+   "does": "Rails peer-to-peer marketplace. A transaction is preauthorised, accepted by the seller (capture), confirmed by the buyer, then paid out; gateways sit behind adapters and state changes go through one state machine.",
+   "best": [
+    {
+     "what": "Stripe Connect payment life cycle: hold, capture, cancel, pay out",
+     "file": "app/services/stripe_service/api/payments.rb",
+     "symbol": "Payments",
+     "why": "Covers two Connect money flows: separate charges, where the gateway fee is taken off the later transfer, and destination charges, where the payout uses the real transfer amount. Stores the requires_action client secret for 3-D Secure and records the real fee after capture.",
+     "where": "upstream",
+     "line": 2,
+     "sha": "d4c8c3a0486f88cb56d9452dd8d1bd871a6da0bc"
+    },
+    {
+     "what": "Preauthorise-accept-confirm process that works with any gateway adapter",
+     "file": "app/services/transaction_service/process/preauthorize.rb",
+     "symbol": "Preauthorize",
+     "why": "Only accepts allowed states before finalising, treats a second finalise as success, reports a double-booked date as its own error, and can run in the background behind a process token.",
+     "where": "upstream",
+     "line": 6,
+     "sha": "d4c8c3a0486f88cb56d9452dd8d1bd871a6da0bc"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Rails",
+    "Stripe API",
+    "delayed_job",
+    "statesman"
+   ],
+   "change": "Rebuild the flow in your own code; the community licence is not a normal permissive one. Keep the split between process, gateway adapter and state machine.",
+   "risks": "Written against the old PaymentIntent shape (intent.charges.data), which newer Stripe API versions dropped. payout does not check for a missing payment row and I saw no idempotency key passed at this level (stripe_api_wrapper.rb was not read). The payment is saved after the Stripe call, so a crash in between leaves an unrecorded hold.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "app/services/stripe_service/api/payments.rb",
+    "app/services/transaction_service/process/preauthorize.rb",
+    "app/services/transaction_service/state_machine.rb",
+    "app/services/transaction_service/transaction.rb"
+   ]
+  },
+  {
+   "slug": "vendure-ecommerce/vendure",
+   "verdict": "reference",
+   "build": [
+    "order state machine with guards",
+    "block SSRF when fetching image URLs",
+    "lock stock before payment"
+   ],
+   "does": "NestJS and TypeScript commerce server. Orders, payments, fulfilments and refunds all move through one small typed state machine with replaceable processes.",
+   "best": [
+    {
+     "what": "Order rules on each state change",
+     "file": "packages/core/src/config/order/default-order-process.ts",
+     "symbol": "configureDefaultOrderProcess",
+     "why": "Refuses to move on without enough stock, eligible shipping, payments that cover the total, or matching fulfilments; locks stock rows only when it is about to allocate; the checks can be switched off by option.",
+     "where": "upstream",
+     "line": 164,
+     "sha": "64bb746d684fc1493ab3f315018e93e69086d8be"
+    },
+    {
+     "what": "SSRF check for user-supplied URLs",
+     "file": "packages/core/src/config/asset-import-strategy/assert-public-url.ts",
+     "symbol": "assertPublicUrl",
+     "why": "Checks every address the host resolves to, including IPv6 forms that hide an IPv4 address, and returns the checked address so the download connects to that same one, which defeats DNS rebinding.",
+     "where": "upstream",
+     "line": 125,
+     "sha": "64bb746d684fc1493ab3f315018e93e69086d8be"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "NestJS",
+    "TypeORM",
+    "Node.js net.BlockList"
+   ],
+   "change": "GPL-3.0 or commercial: learn the rules and write your own. The state machine underneath is about 100 lines and simple to rebuild.",
+   "risks": "jumpTo on the state machine skips every check. canTransitionTo throws if the current state is missing from the config. assertPublicUrl protects you only if the caller really connects to the pinned address, and it does not cover redirects itself.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "packages/core/src/config/order/default-order-process.ts",
+    "packages/core/src/config/asset-import-strategy/assert-public-url.ts",
+    "packages/core/src/common/finite-state-machine/finite-state-machine.ts"
+   ]
+  },
+  {
+   "slug": "woocommerce/woocommerce",
+   "verdict": "reference",
+   "build": [
+    "hold stock during checkout in one SQL statement",
+    "split a coupon across cart items",
+    "coupon usage limits per item"
+   ],
+   "does": "WordPress shop plugin. Checkout holds stock with one insert that only succeeds when enough is free; the discount class splits coupons in integer cents.",
+   "best": [
+    {
+     "what": "Stock hold in one statement",
+     "file": "plugins/woocommerce/src/Checkout/Helpers/ReserveStock.php",
+     "symbol": "reserve_stock_for_product",
+     "why": "Checks stock minus live holds and inserts the hold in the same query with a row lock. Holds expire, products are sorted to avoid deadlocks, and failed queries are retried up to 3 times.",
+     "where": "upstream",
+     "line": 294,
+     "sha": "016181a978c1baa7a678976dd9c7132d9d534d0a"
+    },
+    {
+     "what": "Coupon split with leftover cents",
+     "file": "plugins/woocommerce/includes/class-wc-discounts.php",
+     "symbol": "apply_coupon_remainder",
+     "why": "Spreads leftover cents unit by unit, within what each item can still be discounted and its usage limit.",
+     "where": "upstream",
+     "line": 572,
+     "sha": "016181a978c1baa7a678976dd9c7132d9d534d0a"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "WordPress",
+    "MySQL"
+   ],
+   "change": "GPL-2.0: rewrite the idea for your own tables, or use WooCommerce itself.",
+   "risks": "The query relies on MySQL row locking; other databases need a different form.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "plugins/woocommerce/src/Checkout/Helpers/ReserveStock.php",
+    "plugins/woocommerce/includes/class-wc-discounts.php"
+   ]
+  },
+  {
+   "slug": "jluterek/awesome-ecommerce",
+   "verdict": "skip",
+   "build": [
+    "find ecommerce tools and libraries",
+    "browse an ecommerce link list"
+   ],
+   "does": "A README of links plus one CI job that lints the list. There is no program code.",
+   "best": [],
+   "copy_with": [],
+   "deps": [],
+   "change": "",
+   "risks": "Nothing to reuse: it is a link list only.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "README.md",
+    ".github/workflows/main.yml"
+   ]
+  },
+  {
+   "slug": "nopCommerce/nopCommerce",
+   "verdict": "skip",
+   "build": [
+    "ASP.NET shop",
+    "nopCommerce source"
+   ],
+   "does": "The repository address returns not found, so there is no code to read. The live project is nopSolutions/nopCommerce, listed separately.",
+   "best": [],
+   "copy_with": [],
+   "deps": [],
+   "change": "",
+   "risks": "Gone (404). Use the nopSolutions/nopCommerce entry instead.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "README.md (upstream returned not found)"
+   ]
+  },
+  {
+   "slug": "vendurehq/storefront",
+   "verdict": "skip",
+   "build": [
+    "Vendure storefront starter",
+    "Next.js monorepo scaffold"
+   ],
+   "does": "A Next.js monorepo scaffold. The home page renders a test button and a demo component; the only UI part is a stock shadcn button, and the sdk folder has only a package.json.",
+   "best": [],
+   "copy_with": [],
+   "deps": [],
+   "change": "",
+   "risks": "No catalogue, cart or checkout code exists here or upstream. Our catalogue text calls it an Angular storefront with cart and checkout; the code is React/Next.js with neither. Its README says it is not meant to be used yet.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "apps/nextjs-storefront/src/app/page.tsx",
+    "apps/nextjs-storefront/src/app/layout.tsx",
+    "libs/ui/src/components/ui/button.tsx",
+    "libs/sdk/package.json",
+    "libs/ui/registry.json",
+    "README.md"
+   ]
+  }
+ ],
+ "picks": [
+  {
+   "category": "commerce/ecommerce",
+   "task": "Split a discount or fee across order lines to the cent",
+   "start": "Sylius/Sylius",
+   "file": "src/Sylius/Component/Core/Distributor/ProportionalIntegerDistributor.php",
+   "why": "Small, integer-only, permissive licence, and the parts always add up.",
+   "otherwise": "For decimal amounts or per-item coupon limits, study drupalcommerce/commerce or woocommerce/woocommerce (do not copy)."
+  },
+  {
+   "category": "commerce/ecommerce",
+   "task": "Hold stock during checkout without overselling",
+   "start": "saleor/saleor",
+   "file": "saleor/warehouse/reservations.py",
+   "why": "Permissive licence, expiring holds, ordered row locks and several warehouses.",
+   "otherwise": "For one MySQL statement study woocommerce/woocommerce; for MongoDB study grandnode/grandnode2 (do not copy either)."
+  },
+  {
+   "category": "commerce/ecommerce",
+   "task": "Turn a Stripe payment into exactly one order",
+   "start": "bagisto/bagisto",
+   "file": "packages/Webkul/Stripe/src/Http/Controllers/StripeController.php",
+   "why": "Handles the redirect and webhook race, the amount check and early refunds in one file.",
+   "otherwise": "In Python, or for the checkout side without Stripe, use create_order_from_checkout in saleor/saleor."
+  },
+  {
+   "category": "commerce/ecommerce",
+   "task": "Deliver outgoing webhooks reliably",
+   "start": "shopware/shopware",
+   "file": "src/Core/Framework/Webhook/Outbox/StreamLockService.php",
+   "why": "Durable MySQL outbox with leases, fair order and recovery from dead workers.",
+   "otherwise": "To stop calling a failing partner during live requests, use the circuit breaker in saleor/saleor."
+  },
+  {
+   "category": "commerce/ecommerce",
+   "task": "Track authorised, charged and refunded amounts",
+   "start": "saleor/saleor",
+   "file": "saleor/payment/transaction_item_calculations.py",
+   "why": "Rebuilds every total from provider events, so late or failed events are accounted for.",
+   "otherwise": "If you only need an order status from a list of payments, use OrderPaymentStateResolver in Sylius/Sylius."
+  },
+  {
+   "category": "commerce/ecommerce",
+   "task": "Generate sequential order or invoice numbers",
+   "start": "shopware/shopware",
+   "file": "src/Core/System/NumberRange/ValueGenerator/Pattern/IncrementStorage/IncrementSqlStorage.php",
+   "why": "One atomic upsert, so no duplicates under load; gaps are possible.",
+   "otherwise": "For one lock-guarded sequence per store, study drupalcommerce/commerce (do not copy)."
+  },
+  {
+   "category": "commerce/ecommerce",
+   "task": "Compute booking marketplace fees and cancellation refunds",
+   "start": "Cocolabs-SAS/cocorico",
+   "file": "src/Cocorico/CoreBundle/Model/Manager/BookingManager.php",
+   "why": "The only one of these projects read with fees for both sides and cancellation policies.",
+   "otherwise": "For simple bookable products inside a shop, look at the BookingProduct package in bagisto/bagisto."
+  },
+  {
+   "category": "commerce/ecommerce",
+   "task": "Import and validate a large product CSV",
+   "start": "bagisto/bagisto",
+   "file": "packages/Webkul/DataTransfer/src/Helpers/Importers/Concerns/ValidatesInChunks.php",
+   "why": "Resumable chunks, parallel jobs and duplicate checks across chunks.",
+   "otherwise": "No other importer was read in this half of the category."
+  },
+  {
+   "category": "commerce/ecommerce",
+   "task": "Hold stock while a shopper pays",
+   "start": "spree/spree",
+   "file": "spree/core/app/services/spree/stock_reservations/reserve.rb",
+   "why": "The only one here with timed holds that expire, and it locks rows in a fixed order.",
+   "otherwise": "If checking stock at payment is enough, learn from vendure-ecommerce/vendure. To choose warehouses and split shipments, use solidusio/solidus."
+  },
+  {
+   "category": "commerce/ecommerce",
+   "task": "Settle orders from payment webhooks without double processing",
+   "start": "spree/spree",
+   "file": "spree/core/app/workflows/spree/payments/handle_webhook.rb",
+   "why": "Handles repeats, late payments and order completion around one order lock.",
+   "otherwise": "For hold-then-capture payments with seller payouts, study sharetribe/sharetribe."
+  },
+  {
+   "category": "commerce/ecommerce",
+   "task": "Split an order into shipments across stock locations",
+   "start": "solidusio/solidus",
+   "file": "core/app/models/spree/stock/simple_coordinator.rb",
+   "why": "Every step can be replaced and it reports exactly what is short.",
+   "otherwise": "To split by vendor instead of warehouse, study getdokan/dokan."
+  },
+  {
+   "category": "commerce/ecommerce",
+   "task": "Combine promotions and discounts",
+   "start": "solidusio/solidus",
+   "file": "promotions/app/models/solidus_promotions/order_adjuster/discount_order.rb",
+   "why": "Lanes make clear which discounts stack and which compete.",
+   "otherwise": "For customer-group prices and quantity tiers rather than discounts, use medusajs/medusa pricing."
+  },
+  {
+   "category": "commerce/ecommerce",
+   "task": "Validate EU and UK VAT numbers",
+   "start": "yolk/valvat",
+   "file": "lib/valvat/lookup/vies.rb",
+   "why": "Complete in the local copy, with syntax, checksum and official lookups.",
+   "otherwise": "Outside Ruby, port lib/valvat/syntax.rb and the checksum folder, and call VIES yourself."
+  },
+  {
+   "category": "commerce/ecommerce",
+   "task": "Instant cart updates in a React storefront",
+   "start": "vercel/commerce",
+   "file": "components/cart/cart-context.tsx",
+   "why": "Small, complete locally and uses React's own useOptimistic.",
+   "otherwise": "If quick clicks race on a session-based API, study the queue in scottyzen/woonuxt. With a Medusa backend, use medusajs/nextjs-starter-medusa."
+  },
+  {
+   "category": "commerce/ecommerce",
+   "task": "Re-rank search or category results from shopper clicks",
+   "start": "metarank/metarank",
+   "file": "src/main/scala/ai/metarank/flow/TrainBuffer.scala",
+   "why": "The only project here that builds leak-free training data and trains a ranking model.",
+   "otherwise": "With little traffic, start with its RateFeature.scala idea: a smoothed click rate."
+  },
+  {
+   "category": "commerce/ecommerce",
+   "task": "Shopify customer login and edge caching",
+   "start": "Shopify/hydrogen",
+   "file": "packages/hydrogen/src/customer-account/session.ts",
+   "why": "Covers the login edge cases that a quick OAuth flow misses.",
+   "otherwise": "For a simple Next.js Shopify shop without accounts, use vercel/commerce."
+  }
+ ]
+}

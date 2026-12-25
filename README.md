@@ -14,6 +14,8 @@ If you're using an **AI coding agent**: point it at [`CATALOG.json`](./CATALOG.j
 
 ---
 
+> **Building something? Start with [BEST-PARTS.md](./BEST-PARTS.md).** It names the exact file and function to reuse for each task, based on reading the code of each project. AI agents: read [AGENTS.md](./AGENTS.md).
+
 ## What you get
 
 - **59 organized categories** across 10 everyday domains - messaging, payments, CRM/ERP, auth, databases, SaaS, UI, DevOps, AI, and business ops
@@ -50,8 +52,8 @@ python scripts/validate_repo.py
 
 | Department | Categories | Repos with local code |
 | :-- | :-- | --: |
-| **[Messaging & Social Platforms](./messaging/README.md)** | [discord](./messaging/discord/README.md), [email](./messaging/email/README.md), [facebook](./messaging/facebook/README.md), [instagram](./messaging/instagram/README.md), [meta](./messaging/meta/README.md), [sms-telephony](./messaging/sms-telephony/README.md), [telegram](./messaging/telegram/README.md), [whatsapp](./messaging/whatsapp/README.md) | 33 |
-| **[Commerce & Business Apps](./commerce/README.md)** | [crm](./commerce/crm/README.md), [ecommerce](./commerce/ecommerce/README.md), [erp](./commerce/erp/README.md), [hr-and-payroll](./commerce/hr-and-payroll/README.md), [inventory-and-wms](./commerce/inventory-and-wms/README.md), [payment-gateways](./commerce/payment-gateways/README.md), [pos-and-billing](./commerce/pos-and-billing/README.md) | 42 |
+| **[Messaging & Social Platforms](./messaging/README.md)** | [discord](./messaging/discord/README.md), [email](./messaging/email/README.md), [facebook](./messaging/facebook/README.md), [instagram](./messaging/instagram/README.md), [meta](./messaging/meta/README.md), [sms-telephony](./messaging/sms-telephony/README.md), [telegram](./messaging/telegram/README.md), [whatsapp](./messaging/whatsapp/README.md) | 37 |
+| **[Commerce & Business Apps](./commerce/README.md)** | [crm](./commerce/crm/README.md), [ecommerce](./commerce/ecommerce/README.md), [erp](./commerce/erp/README.md), [hr-and-payroll](./commerce/hr-and-payroll/README.md), [inventory-and-wms](./commerce/inventory-and-wms/README.md), [payment-gateways](./commerce/payment-gateways/README.md), [pos-and-billing](./commerce/pos-and-billing/README.md) | 47 |
 | **[Business Operations](./business-operations/README.md)** | [analytics](./business-operations/analytics/README.md), [booking](./business-operations/booking/README.md), [document-management](./business-operations/document-management/README.md), [helpdesk](./business-operations/helpdesk/README.md), [lms](./business-operations/lms/README.md), [marketing-and-social](./business-operations/marketing-and-social/README.md), [pdf-and-esignature](./business-operations/pdf-and-esignature/README.md), [project-management](./business-operations/project-management/README.md) | 10 |
 | **[Identity & Security](./identity-and-security/README.md)** | [authentication](./identity-and-security/authentication/README.md), [security](./identity-and-security/security/README.md) | 39 |
 | **[Data & Backend](./data-and-backend/README.md)** | [apis](./data-and-backend/apis/README.md), [architecture-patterns](./data-and-backend/architecture-patterns/README.md), [backend](./data-and-backend/backend/README.md), [data-pipelines](./data-and-backend/data-pipelines/README.md), [databases](./data-and-backend/databases/README.md), [documentation](./data-and-backend/documentation/README.md), [integrations](./data-and-backend/integrations/README.md), [realtime-and-platform](./data-and-backend/realtime-and-platform/README.md), [search-and-vector](./data-and-backend/search-and-vector/README.md), [webhooks](./data-and-backend/webhooks/README.md) | 131 |

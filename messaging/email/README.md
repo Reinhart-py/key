@@ -4,6 +4,10 @@
 
 Transactional email APIs, React Email templates, Nodemailer SMTP transport, and Mailpit local sandbox.
 
+<!-- best:start -->
+**Building something? Read [BEST-PARTS.md](./BEST-PARTS.md) first.** It names the exact file and function to reuse from each project, based on reading the code.
+<!-- best:end -->
+
 ## What This Category Contains
 
 - [`configs/docker-compose.mailpit.yml`](./configs/docker-compose.mailpit.yml) - Mailpit local SMTP server & web UI (`MIT`)
@@ -65,9 +69,9 @@ docker compose -f messaging/email/configs/docker-compose.mailpit.yml up -d
 | [mettle/sendportal](https://github.com/mettle/sendportal) | Email campaign management with lists, templates, and tracking. | `MIT` | 2.2k | [`vendored/sendportal`](vendored/sendportal/) | **In this repo** |
 | [phpList/phplist3](https://github.com/phpList/phplist3) | Bulk email campaigns, lists, templates, and bounce processing. | `AGPL-3.0` | 885 | - | Link only (licence) |
 | [useplunk/plunk](https://github.com/useplunk/plunk) | Transactional and marketing email with templates, automations, and analytics. | `AGPL-3.0` | 5.7k | - | Link only (licence) |
-| [resend/react-email](https://github.com/resend/react-email) | Build and preview email templates using React components. | `MIT` | 20.1k | [`examples/react-email-templates`](examples/react-email-templates/) | **In this repo** |
+| [resend/react-email](https://github.com/resend/react-email) | Build and preview email templates using React components. | `MIT` | 20.1k | [`vendored/react-email`](vendored/react-email/) | **In this repo** |
 | [mjmlio/mjml](https://github.com/mjmlio/mjml) | Responsive email markup language compiled to HTML. | `MIT` | 18.3k | [`vendored/mjml`](vendored/mjml/) | **In this repo** |
-| [nodemailer/nodemailer](https://github.com/nodemailer/nodemailer) | SMTP and provider-based email sending for Node.js. | `MIT-0` | 17.7k | [`examples/nodemailer-examples`](examples/nodemailer-examples/) | **In this repo** |
+| [nodemailer/nodemailer](https://github.com/nodemailer/nodemailer) | SMTP and provider-based email sending for Node.js. | `MIT-0` | 17.7k | [`vendored/nodemailer`](vendored/nodemailer/) | **In this repo** |
 | [resend/resend-python](https://github.com/resend/resend-python) | Official Resend SDK for transactional email, batch sending, and webhooks. | `MIT` | 134 | [`vendored/resend-python`](vendored/resend-python/) | **In this repo** |
 | [sendgrid/sendgrid-nodejs](https://github.com/sendgrid/sendgrid-nodejs) | Official SendGrid SDK for transactional email, templates, and webhooks. | `MIT` | 3.1k | [`vendored/sendgrid-nodejs`](vendored/sendgrid-nodejs/) | **In this repo** |
 | [mailgun/mailgun-go](https://github.com/mailgun/mailgun-go) | Official Mailgun Go SDK for sending, validation, and events. | `BSD-3-Clause` | 743 | [`vendored/mailgun-go`](vendored/mailgun-go/) | **In this repo** |

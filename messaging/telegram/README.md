@@ -4,6 +4,10 @@
 
 Production Telegram bot frameworks (grammY, Telegraf, aiogram) with async webhook & polling examples.
 
+<!-- best:start -->
+**Building something? Read [BEST-PARTS.md](./BEST-PARTS.md) first.** It names the exact file and function to reuse from each project, based on reading the code.
+<!-- best:end -->
+
 ## What This Category Contains
 
 - [`examples/aiogram-examples/`](./examples/aiogram-examples/) - aiogram 3.x async Python bot examples (`MIT`)
@@ -69,7 +73,7 @@ ls messaging/telegram/examples/telegraf-examples/docs/examples
 
 | Project | What it provides | Checked licence | Stars | Local copy | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- |
-| [telegraf/telegraf](https://github.com/telegraf/telegraf) | Telegram bot framework with middleware, sessions, inline queries, and webhooks. | `MIT` | 9.2k | [`examples/telegraf-examples`](examples/telegraf-examples/) | **In this repo** |
+| [telegraf/telegraf](https://github.com/telegraf/telegraf) | Telegram bot framework with middleware, sessions, inline queries, and webhooks. | `MIT` | 9.2k | [`vendored/telegraf`](vendored/telegraf/) | **In this repo** |
 | [grammyjs/grammY](https://github.com/grammyjs/grammY) | Modern Telegram bot framework with typed contexts and plugins. | `MIT` | 3.8k | [`vendored/grammY`](vendored/grammY/) | **In this repo** |
 <!-- collection:end -->
 

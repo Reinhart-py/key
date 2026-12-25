@@ -1,0 +1,6096 @@
+{
+ "projects_read": 152,
+ "projects_total": 955,
+ "parts": [
+  {
+   "category": "commerce/crm",
+   "slug": "krayin/laravel-crm",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Webhook sender with SSRF guard",
+   "symbol": "resolveSafeEndpoint",
+   "line": 180,
+   "path": "commerce/crm/vendored/laravel-crm/packages/Webkul/Automation/src/Services/WebhookService.php",
+   "upstream": null,
+   "build": [
+    "send user-defined webhooks safely",
+    "import CSV in batches with row errors",
+    "build server-side data grids",
+    "run if-this-then-that rules"
+   ]
+  },
+  {
+   "category": "commerce/crm",
+   "slug": "krayin/laravel-crm",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Batched importer",
+   "symbol": "AbstractImporter",
+   "line": 23,
+   "path": "commerce/crm/vendored/laravel-crm/packages/Webkul/DataTransfer/src/Helpers/Importers/AbstractImporter.php",
+   "upstream": null,
+   "build": [
+    "send user-defined webhooks safely",
+    "import CSV in batches with row errors",
+    "build server-side data grids",
+    "run if-this-then-that rules"
+   ]
+  },
+  {
+   "category": "commerce/crm",
+   "slug": "krayin/laravel-crm",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Server-side data grid",
+   "symbol": "processRequestedFilters",
+   "line": 352,
+   "path": "commerce/crm/vendored/laravel-crm/packages/Webkul/DataGrid/src/DataGrid.php",
+   "upstream": null,
+   "build": [
+    "send user-defined webhooks safely",
+    "import CSV in batches with row errors",
+    "build server-side data grids",
+    "run if-this-then-that rules"
+   ]
+  },
+  {
+   "category": "commerce/crm",
+   "slug": "krayin/laravel-crm",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Record scoping by user or group",
+   "symbol": "scopeToAuthorizedUsers",
+   "line": 73,
+   "path": "commerce/crm/vendored/laravel-crm/packages/Webkul/Admin/src/Bouncer.php",
+   "upstream": null,
+   "build": [
+    "send user-defined webhooks safely",
+    "import CSV in batches with row errors",
+    "build server-side data grids",
+    "run if-this-then-that rules"
+   ]
+  },
+  {
+   "category": "commerce/crm",
+   "slug": "marmelab/atomic-crm",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "SQL guard for AI-written queries",
+   "symbol": "validateReadOnly",
+   "line": 148,
+   "path": "commerce/crm/examples/atomic-crm/supabase/functions/mcp/validateSql.ts",
+   "upstream": null,
+   "build": [
+    "let an AI agent query Postgres safely",
+    "turn forwarded emails into contact notes",
+    "merge duplicate contacts",
+    "search across CRM tables"
+   ]
+  },
+  {
+   "category": "commerce/crm",
+   "slug": "marmelab/atomic-crm",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Run a query as the signed-in user",
+   "symbol": "createRlsPostgres",
+   "line": 106,
+   "path": "commerce/crm/examples/atomic-crm/supabase/functions/mcp/rlsPostgres.ts",
+   "upstream": null,
+   "build": [
+    "let an AI agent query Postgres safely",
+    "turn forwarded emails into contact notes",
+    "merge duplicate contacts",
+    "search across CRM tables"
+   ]
+  },
+  {
+   "category": "commerce/crm",
+   "slug": "marmelab/atomic-crm",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Weighted search over several tables",
+   "symbol": "global_search",
+   "line": 4,
+   "path": "commerce/crm/examples/atomic-crm/supabase/schemas/08_search.sql",
+   "upstream": null,
+   "build": [
+    "let an AI agent query Postgres safely",
+    "turn forwarded emails into contact notes",
+    "merge duplicate contacts",
+    "search across CRM tables"
+   ]
+  },
+  {
+   "category": "commerce/crm",
+   "slug": "marmelab/atomic-crm",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Contact merge",
+   "symbol": "mergeContacts",
+   "line": 80,
+   "path": "commerce/crm/examples/atomic-crm/supabase/functions/merge_contacts/index.ts",
+   "upstream": null,
+   "build": [
+    "let an AI agent query Postgres safely",
+    "turn forwarded emails into contact notes",
+    "merge duplicate contacts",
+    "search across CRM tables"
+   ]
+  },
+  {
+   "category": "commerce/crm",
+   "slug": "erxes/erxes",
+   "license": "No licence file",
+   "verdict": "reference",
+   "what": "Durable workflow engine",
+   "symbol": "advanceJob",
+   "line": 309,
+   "path": null,
+   "upstream": "https://github.com/erxes/erxes/blob/c1d29caeb0ad4bcb85089762d36ac96dcedb7716/apps/api/src/modules/automations/engine.ts#L309",
+   "build": [
+    "run multi-step automations that survive crashes",
+    "run automations under a user's permissions"
+   ]
+  },
+  {
+   "category": "commerce/crm",
+   "slug": "erxes/erxes",
+   "license": "No licence file",
+   "verdict": "reference",
+   "what": "Run locking and acting identity",
+   "symbol": "lockLiveRun",
+   "line": 90,
+   "path": null,
+   "upstream": "https://github.com/erxes/erxes/blob/c1d29caeb0ad4bcb85089762d36ac96dcedb7716/apps/api/src/modules/automations/runs.ts#L90",
+   "build": [
+    "run multi-step automations that survive crashes",
+    "run automations under a user's permissions"
+   ]
+  },
+  {
+   "category": "commerce/crm",
+   "slug": "espocrm/espocrm",
+   "license": "AGPL-3.0",
+   "verdict": "reference",
+   "what": "Mass email queue",
+   "symbol": "sendQueueItem",
+   "line": 246,
+   "path": null,
+   "upstream": "https://github.com/espocrm/espocrm/blob/84e990ee063748cb3958a824dbce07f4bc7daba2/application/Espo/Modules/Crm/Tools/MassEmail/SendingProcessor.php#L246",
+   "build": [
+    "send bulk email campaigns",
+    "let admins write formulas"
+   ]
+  },
+  {
+   "category": "commerce/crm",
+   "slug": "espocrm/espocrm",
+   "license": "AGPL-3.0",
+   "verdict": "reference",
+   "what": "Formula parser",
+   "symbol": "Parser",
+   "line": 45,
+   "path": null,
+   "upstream": "https://github.com/espocrm/espocrm/blob/84e990ee063748cb3958a824dbce07f4bc7daba2/application/Espo/Core/Formula/Parser.php#L45",
+   "build": [
+    "send bulk email campaigns",
+    "let admins write formulas"
+   ]
+  },
+  {
+   "category": "commerce/crm",
+   "slug": "frappe/crm",
+   "license": "AGPL-3.0",
+   "verdict": "reference",
+   "what": "SLA deadlines in working hours",
+   "symbol": "calc_time",
+   "line": 269,
+   "path": null,
+   "upstream": "https://github.com/frappe/crm/blob/033a9e2fec183464ded75f2f28e14ac5aa95ed0c/crm/fcrm/doctype/crm_service_level_agreement/crm_service_level_agreement.py#L269",
+   "build": [
+    "track first-response and resolution deadlines",
+    "show managers only their team's records"
+   ]
+  },
+  {
+   "category": "commerce/crm",
+   "slug": "frappe/crm",
+   "license": "AGPL-3.0",
+   "verdict": "reference",
+   "what": "Manager-subtree access rule",
+   "symbol": "permission_query_conditions",
+   "line": 17,
+   "path": null,
+   "upstream": "https://github.com/frappe/crm/blob/033a9e2fec183464ded75f2f28e14ac5aa95ed0c/crm/permissions/org_hierarchy.py#L17",
+   "build": [
+    "track first-response and resolution deadlines",
+    "show managers only their team's records"
+   ]
+  },
+  {
+   "category": "commerce/crm",
+   "slug": "freescout-help-desk/freescout",
+   "license": "AGPL-3.0",
+   "verdict": "reference",
+   "what": "Email to conversation matching",
+   "symbol": "processMessage",
+   "line": 519,
+   "path": null,
+   "upstream": "https://github.com/freescout-help-desk/freescout/blob/30dddf7de90a037b56297c5190c243c8e58ef512/app/Console/Commands/FetchEmails.php#L519",
+   "build": [
+    "turn a mailbox into tickets",
+    "strip quoted text from replies"
+   ]
+  },
+  {
+   "category": "commerce/crm",
+   "slug": "freescout-help-desk/freescout",
+   "license": "AGPL-3.0",
+   "verdict": "reference",
+   "what": "Reply separator",
+   "symbol": "separateReply",
+   "line": 2159,
+   "path": null,
+   "upstream": "https://github.com/freescout-help-desk/freescout/blob/30dddf7de90a037b56297c5190c243c8e58ef512/app/Console/Commands/FetchEmails.php#L2159",
+   "build": [
+    "turn a mailbox into tickets",
+    "strip quoted text from replies"
+   ]
+  },
+  {
+   "category": "commerce/crm",
+   "slug": "salesagility/SuiteCRM",
+   "license": "AGPL-3.0",
+   "verdict": "reference",
+   "what": "Workflow runner",
+   "symbol": "run_bean_flows",
+   "line": 223,
+   "path": null,
+   "upstream": "https://github.com/SuiteCRM/SuiteCRM/blob/2da3c4684c4a7209522f4065b15296e84fb9f150/modules/AOW_WorkFlow/AOW_WorkFlow.php#L223",
+   "build": [
+    "share records by security group",
+    "run rules on save and on a schedule"
+   ]
+  },
+  {
+   "category": "commerce/crm",
+   "slug": "salesagility/SuiteCRM",
+   "license": "AGPL-3.0",
+   "verdict": "reference",
+   "what": "Group visibility filter",
+   "symbol": "getGroupWhere",
+   "line": 28,
+   "path": null,
+   "upstream": "https://github.com/SuiteCRM/SuiteCRM/blob/2da3c4684c4a7209522f4065b15296e84fb9f150/modules/SecurityGroups/SecurityGroup.php#L28",
+   "build": [
+    "share records by security group",
+    "run rules on save and on a schedule"
+   ]
+  },
+  {
+   "category": "commerce/crm",
+   "slug": "sneg55/awesome-open-source-crm",
+   "license": "CC0-1.0",
+   "verdict": "reference",
+   "what": "Stale-repo checker for a README list",
+   "symbol": "main",
+   "line": 21,
+   "path": null,
+   "upstream": "https://github.com/sneg55/awesome-open-source-crm/blob/a8b9669aa5c068bd9911416f7d9ce5620705ee23/scripts/check_stale.py#L21",
+   "build": [
+    "choose a CRM to look at",
+    "check a link list for dead repos"
+   ]
+  },
+  {
+   "category": "commerce/crm",
+   "slug": "twentyhq/twenty",
+   "license": "AGPL-3.0",
+   "verdict": "reference",
+   "what": "Metadata-driven record merge",
+   "symbol": "performDeepMerge",
+   "line": 87,
+   "path": null,
+   "upstream": "https://github.com/twentyhq/twenty/blob/44f455a745055112900fcd0a98fc18265639a200/packages/twenty-server/src/engine/api/common/common-query-runners/common-merge-many-query-runner.service.ts#L87",
+   "build": [
+    "merge duplicate records of any type",
+    "preview a merge before saving"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "Sylius/Sylius",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Proportional split in integer cents",
+   "symbol": "distribute",
+   "line": 20,
+   "path": null,
+   "upstream": "https://github.com/Sylius/Sylius/blob/f7e0884f1bb149ea4e3a84097ec377acbb4bad22/src/Sylius/Component/Core/Distributor/ProportionalIntegerDistributor.php#L20",
+   "build": [
+    "split a discount across order lines to the cent",
+    "keep discounts above a minimum price",
+    "derive order payment status from payments",
+    "hold and release stock for orders"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "Sylius/Sylius",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Split that respects minimum prices",
+   "symbol": "distribute",
+   "line": 27,
+   "path": null,
+   "upstream": "https://github.com/Sylius/Sylius/blob/f7e0884f1bb149ea4e3a84097ec377acbb4bad22/src/Sylius/Component/Core/Distributor/MinimumPriceDistributor.php#L27",
+   "build": [
+    "split a discount across order lines to the cent",
+    "keep discounts above a minimum price",
+    "derive order payment status from payments",
+    "hold and release stock for orders"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "Sylius/Sylius",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Payment status from all payments",
+   "symbol": "getTargetTransition",
+   "line": 45,
+   "path": null,
+   "upstream": "https://github.com/Sylius/Sylius/blob/f7e0884f1bb149ea4e3a84097ec377acbb4bad22/src/Sylius/Component/Core/StateResolver/OrderPaymentStateResolver.php#L45",
+   "build": [
+    "split a discount across order lines to the cent",
+    "keep discounts above a minimum price",
+    "derive order payment status from payments",
+    "hold and release stock for orders"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "Sylius/Sylius",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Stock hold, sell and release",
+   "symbol": "hold",
+   "line": 39,
+   "path": null,
+   "upstream": "https://github.com/Sylius/Sylius/blob/f7e0884f1bb149ea4e3a84097ec377acbb4bad22/src/Sylius/Component/Core/Inventory/Operator/OrderInventoryOperator.php#L39",
+   "build": [
+    "split a discount across order lines to the cent",
+    "keep discounts above a minimum price",
+    "derive order payment status from payments",
+    "hold and release stock for orders"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "yolk/valvat",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "VIES lookup client",
+   "symbol": "VIES",
+   "line": 11,
+   "path": "commerce/ecommerce/vendored/valvat/lib/valvat/lookup/vies.rb",
+   "upstream": null,
+   "build": [
+    "validate an EU VAT number",
+    "look up a VAT number in VIES",
+    "check a UK VAT number with HMRC",
+    "VAT checksum in Ruby",
+    "Rails model validator for VAT ids"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "yolk/valvat",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "VAT patterns by country",
+   "symbol": "VAT_PATTERNS",
+   "line": 5,
+   "path": "commerce/ecommerce/vendored/valvat/lib/valvat/syntax.rb",
+   "upstream": null,
+   "build": [
+    "validate an EU VAT number",
+    "look up a VAT number in VIES",
+    "check a UK VAT number with HMRC",
+    "VAT checksum in Ruby",
+    "Rails model validator for VAT ids"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "yolk/valvat",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Per-country checksum dispatcher",
+   "symbol": "Checksum",
+   "line": 4,
+   "path": "commerce/ecommerce/vendored/valvat/lib/valvat/checksum.rb",
+   "upstream": null,
+   "build": [
+    "validate an EU VAT number",
+    "look up a VAT number in VIES",
+    "check a UK VAT number with HMRC",
+    "VAT checksum in Ruby",
+    "Rails model validator for VAT ids"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "yolk/valvat",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "ActiveModel validator",
+   "symbol": "ValvatValidator",
+   "line": 9,
+   "path": "commerce/ecommerce/vendored/valvat/lib/active_model/validations/valvat_validator.rb",
+   "upstream": null,
+   "build": [
+    "validate an EU VAT number",
+    "look up a VAT number in VIES",
+    "check a UK VAT number with HMRC",
+    "VAT checksum in Ruby",
+    "Rails model validator for VAT ids"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "aimeos/aimeos",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Tenant-aware trusted host check",
+   "symbol": "shop",
+   "line": 77,
+   "path": "commerce/ecommerce/vendored/aimeos/app/Http/Middleware/TrustHosts.php",
+   "upstream": null,
+   "build": [
+    "validate Host header for multi-tenant sites",
+    "rate limit login by IPv6 network",
+    "self-service vendor or shop signup in Laravel"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "aimeos/aimeos",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Login rate limiter that understands IPv6",
+   "symbol": "configureRateLimiting",
+   "line": 68,
+   "path": "commerce/ecommerce/vendored/aimeos/app/Providers/RouteServiceProvider.php",
+   "upstream": null,
+   "build": [
+    "validate Host header for multi-tenant sites",
+    "rate limit login by IPv6 network",
+    "self-service vendor or shop signup in Laravel"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "aimeos/aimeos",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Vendor sign-up that creates a site",
+   "symbol": "user",
+   "line": 105,
+   "path": "commerce/ecommerce/vendored/aimeos/app/Http/Controllers/Auth/RegisteredUserController.php",
+   "upstream": null,
+   "build": [
+    "validate Host header for multi-tenant sites",
+    "rate limit login by IPv6 network",
+    "self-service vendor or shop signup in Laravel"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "bagisto/bagisto",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Stripe checkout to exactly one order",
+   "symbol": "placeOrder",
+   "line": 179,
+   "path": "saas-and-billing/saas/vendored/bagisto/packages/Webkul/Stripe/src/Http/Controllers/StripeController.php",
+   "upstream": null,
+   "build": [
+    "create one order from Stripe redirect and webhook",
+    "sync Stripe refunds to orders",
+    "validate a large CSV import in chunks",
+    "cart discount rules",
+    "inclusive and exclusive tax in a cart"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "bagisto/bagisto",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Chunked CSV validation",
+   "symbol": "validateChunkRows",
+   "line": 67,
+   "path": "saas-and-billing/saas/vendored/bagisto/packages/Webkul/DataTransfer/src/Helpers/Importers/Concerns/ValidatesInChunks.php",
+   "upstream": null,
+   "build": [
+    "create one order from Stripe redirect and webhook",
+    "sync Stripe refunds to orders",
+    "validate a large CSV import in chunks",
+    "cart discount rules",
+    "inclusive and exclusive tax in a cart"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "bagisto/bagisto",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Cart discount rules",
+   "symbol": "process",
+   "line": 155,
+   "path": "saas-and-billing/saas/vendored/bagisto/packages/Webkul/CartRule/src/Helpers/CartRule.php",
+   "upstream": null,
+   "build": [
+    "create one order from Stripe redirect and webhook",
+    "sync Stripe refunds to orders",
+    "validate a large CSV import in chunks",
+    "cart discount rules",
+    "inclusive and exclusive tax in a cart"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "bagisto/bagisto",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Cart tax calculation",
+   "symbol": "calculateItemsTax",
+   "line": 38,
+   "path": "saas-and-billing/saas/vendored/bagisto/packages/Webkul/Checkout/src/Helpers/CartTax.php",
+   "upstream": null,
+   "build": [
+    "create one order from Stripe redirect and webhook",
+    "sync Stripe refunds to orders",
+    "validate a large CSV import in chunks",
+    "cart discount rules",
+    "inclusive and exclusive tax in a cart"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "bagisto/nextjs-commerce",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Variant availability from Bagisto's attribute index",
+   "symbol": "getVariantInfo",
+   "line": 20,
+   "path": "commerce/ecommerce/vendored/nextjs-commerce/src/utils/hooks/useVariantInfo.ts",
+   "upstream": null,
+   "build": [
+    "work out which product options are still available",
+    "wishlist and compare buttons without a request per card",
+    "accessible image lightbox in React",
+    "cart for booking and bundle products"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "bagisto/nextjs-commerce",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Cached set of wishlist or compare ids",
+   "symbol": "createIdSetCache",
+   "line": 27,
+   "path": "commerce/ecommerce/vendored/nextjs-commerce/src/utils/id-set-cache.ts",
+   "upstream": null,
+   "build": [
+    "work out which product options are still available",
+    "wishlist and compare buttons without a request per card",
+    "accessible image lightbox in React",
+    "cart for booking and bundle products"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "bagisto/nextjs-commerce",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Image lightbox",
+   "symbol": "Lightbox",
+   "line": 21,
+   "path": "commerce/ecommerce/vendored/nextjs-commerce/src/components/common/Lightbox.tsx",
+   "upstream": null,
+   "build": [
+    "work out which product options are still available",
+    "wishlist and compare buttons without a request per card",
+    "accessible image lightbox in React",
+    "cart for booking and bundle products"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "Cocolabs-SAS/cocorico",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Booking price and two-sided fees",
+   "symbol": "setBookingAmountsAndFees",
+   "line": 814,
+   "path": "commerce/ecommerce/vendored/cocorico/src/Cocorico/CoreBundle/Model/Manager/BookingManager.php",
+   "upstream": null,
+   "build": [
+    "booking marketplace fees for both sides",
+    "cancellation refund policy",
+    "accept a booking and refuse overlapping ones",
+    "availability calendar by minute"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "Cocolabs-SAS/cocorico",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Refund by cancellation policy",
+   "symbol": "getFeeAndAmountToRefundToAsker",
+   "line": 108,
+   "path": "commerce/ecommerce/vendored/cocorico/src/Cocorico/CoreBundle/Model/Manager/BookingPayinRefundManager.php",
+   "upstream": null,
+   "build": [
+    "booking marketplace fees for both sides",
+    "cancellation refund policy",
+    "accept a booking and refuse overlapping ones",
+    "availability calendar by minute"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "Cocolabs-SAS/cocorico",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Merge availability ranges",
+   "symbol": "mergeAvailabilityTimes",
+   "line": 49,
+   "path": "commerce/ecommerce/vendored/cocorico/src/Cocorico/CoreBundle/Model/Manager/ListingAvailabilityTimeManager.php",
+   "upstream": null,
+   "build": [
+    "booking marketplace fees for both sides",
+    "cancellation refund policy",
+    "accept a booking and refuse overlapping ones",
+    "availability calendar by minute"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "medusajs/medusa",
+   "license": "MIT (Core) / EE License",
+   "verdict": "adapt",
+   "what": "Saga engine: steps, retries, timeouts and undo",
+   "symbol": "TransactionOrchestrator",
+   "line": 74,
+   "path": null,
+   "upstream": "https://github.com/medusajs/medusa/blob/0c7124c3ac0137b92f3383b8711c944126214bcc/packages/core/orchestration/src/transaction/transaction-orchestrator.ts#L74",
+   "build": [
+    "saga with rollback across services",
+    "durable workflow steps with retries",
+    "price lists and rule-based pricing in SQL",
+    "quantity tier pricing"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "medusajs/medusa",
+   "license": "MIT (Core) / EE License",
+   "verdict": "adapt",
+   "what": "Rule-based price lookup in one query",
+   "symbol": "calculatePrices",
+   "line": 66,
+   "path": null,
+   "upstream": "https://github.com/medusajs/medusa/blob/0c7124c3ac0137b92f3383b8711c944126214bcc/packages/modules/pricing/src/repositories/pricing.ts#L66",
+   "build": [
+    "saga with rollback across services",
+    "durable workflow steps with retries",
+    "price lists and rule-based pricing in SQL",
+    "quantity tier pricing"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "medusajs/nextjs-starter-medusa",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Cart and checkout server actions",
+   "symbol": "placeOrder",
+   "line": 394,
+   "path": "commerce/ecommerce/vendored/nextjs-starter-medusa/src/lib/data/cart.ts",
+   "upstream": null,
+   "build": [
+    "Medusa storefront in Next.js",
+    "country code in the shop URL",
+    "cart server actions in Next.js",
+    "cache cart data per visitor"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "medusajs/nextjs-starter-medusa",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Per-visitor cache tags",
+   "symbol": "getCacheTag",
+   "line": 21,
+   "path": "commerce/ecommerce/vendored/nextjs-starter-medusa/src/lib/data/cookies.ts",
+   "upstream": null,
+   "build": [
+    "Medusa storefront in Next.js",
+    "country code in the shop URL",
+    "cart server actions in Next.js",
+    "cache cart data per visitor"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "medusajs/nextjs-starter-medusa",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Country routing middleware",
+   "symbol": "getCountryCode",
+   "line": 70,
+   "path": "commerce/ecommerce/vendored/nextjs-starter-medusa/src/middleware.ts",
+   "upstream": null,
+   "build": [
+    "Medusa storefront in Next.js",
+    "country code in the shop URL",
+    "cart server actions in Next.js",
+    "cache cart data per visitor"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "metarank/metarank",
+   "license": "Apache-2.0",
+   "verdict": "adapt",
+   "what": "Joins each shown list with its later clicks to make training rows",
+   "symbol": "TrainBuffer",
+   "line": 151,
+   "path": "commerce/ecommerce/vendored/metarank/src/main/scala/ai/metarank/flow/TrainBuffer.scala",
+   "upstream": null,
+   "build": [
+    "re-rank search results from clicks",
+    "build click-through training data",
+    "train a LambdaMART ranking model",
+    "windowed CTR feature",
+    "trending products"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "metarank/metarank",
+   "license": "Apache-2.0",
+   "verdict": "adapt",
+   "what": "Click-through and conversion rate feature",
+   "symbol": "RateFeature",
+   "line": 337,
+   "path": "commerce/ecommerce/vendored/metarank/src/main/scala/ai/metarank/feature/RateFeature.scala",
+   "upstream": null,
+   "build": [
+    "re-rank search results from clicks",
+    "build click-through training data",
+    "train a LambdaMART ranking model",
+    "windowed CTR feature",
+    "trending products"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "metarank/metarank",
+   "license": "Apache-2.0",
+   "verdict": "adapt",
+   "what": "LambdaMART training and scoring",
+   "symbol": "LambdaMARTPredictor",
+   "line": 99,
+   "path": "commerce/ecommerce/vendored/metarank/src/main/scala/ai/metarank/ml/rank/LambdaMARTRanker.scala",
+   "upstream": null,
+   "build": [
+    "re-rank search results from clicks",
+    "build click-through training data",
+    "train a LambdaMART ranking model",
+    "windowed CTR feature",
+    "trending products"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "metarank/metarank",
+   "license": "Apache-2.0",
+   "verdict": "adapt",
+   "what": "Fills in impressions for logs that only have clicks",
+   "symbol": "ImpressionInject",
+   "line": 7,
+   "path": "commerce/ecommerce/vendored/metarank/src/main/scala/ai/metarank/flow/ImpressionInject.scala",
+   "upstream": null,
+   "build": [
+    "re-rank search results from clicks",
+    "build click-through training data",
+    "train a LambdaMART ranking model",
+    "windowed CTR feature",
+    "trending products"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "saleor/saleor",
+   "license": "BSD-3-Clause",
+   "verdict": "adapt",
+   "what": "Payment totals from events",
+   "symbol": "recalculate_transaction_amounts",
+   "line": 352,
+   "path": "saas-and-billing/saas/vendored/saleor/saleor/payment/transaction_item_calculations.py",
+   "upstream": null,
+   "build": [
+    "circuit breaker for partner webhooks",
+    "track authorised, charged and refunded amounts",
+    "reserve stock during checkout",
+    "turn a checkout into one order"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "saleor/saleor",
+   "license": "BSD-3-Clause",
+   "verdict": "adapt",
+   "what": "Timed stock holds",
+   "symbol": "reserve_stocks",
+   "line": 91,
+   "path": "saas-and-billing/saas/vendored/saleor/saleor/warehouse/reservations.py",
+   "upstream": null,
+   "build": [
+    "circuit breaker for partner webhooks",
+    "track authorised, charged and refunded amounts",
+    "reserve stock during checkout",
+    "turn a checkout into one order"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "saleor/saleor",
+   "license": "BSD-3-Clause",
+   "verdict": "adapt",
+   "what": "Webhook circuit breaker",
+   "symbol": "BreakerBoard",
+   "line": 68,
+   "path": "saas-and-billing/saas/vendored/saleor/saleor/webhook/circuit_breaker/breaker_board.py",
+   "upstream": null,
+   "build": [
+    "circuit breaker for partner webhooks",
+    "track authorised, charged and refunded amounts",
+    "reserve stock during checkout",
+    "turn a checkout into one order"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "saleor/saleor",
+   "license": "BSD-3-Clause",
+   "verdict": "adapt",
+   "what": "Checkout to order, once",
+   "symbol": "create_order_from_checkout",
+   "line": 1591,
+   "path": "saas-and-billing/saas/vendored/saleor/saleor/checkout/complete_checkout.py",
+   "upstream": null,
+   "build": [
+    "circuit breaker for partner webhooks",
+    "track authorised, charged and refunded amounts",
+    "reserve stock during checkout",
+    "turn a checkout into one order"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "Shopify/hydrogen",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Stale-while-revalidate cache for edge runtimes",
+   "symbol": "createRunWithCache",
+   "line": 142,
+   "path": "commerce/ecommerce/vendored/hydrogen/packages/hydrogen/src/core/cache/run-with-cache.ts",
+   "upstream": null,
+   "build": [
+    "cache API calls with stale-while-revalidate on Workers",
+    "Shopify customer login with OAuth",
+    "option picker for products with 2,000 variants",
+    "encrypted cookie session"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "Shopify/hydrogen",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Customer Account login and session",
+   "symbol": "createCustomerSession",
+   "line": 477,
+   "path": "commerce/ecommerce/vendored/hydrogen/packages/hydrogen/src/customer-account/session.ts",
+   "upstream": null,
+   "build": [
+    "cache API calls with stale-while-revalidate on Workers",
+    "Shopify customer login with OAuth",
+    "option picker for products with 2,000 variants",
+    "encrypted cookie session"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "Shopify/hydrogen",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Product options for very large variant lists",
+   "symbol": "buildProductOptions",
+   "line": 96,
+   "path": "commerce/ecommerce/vendored/hydrogen/packages/hydrogen/src/core/product/options.ts",
+   "upstream": null,
+   "build": [
+    "cache API calls with stale-while-revalidate on Workers",
+    "Shopify customer login with OAuth",
+    "option picker for products with 2,000 variants",
+    "encrypted cookie session"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "Shopify/hydrogen",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Encrypted cookie session",
+   "symbol": "EncryptedCookieCustomerSession",
+   "line": 18,
+   "path": "commerce/ecommerce/vendored/hydrogen/examples/shared/customer-session.ts",
+   "upstream": null,
+   "build": [
+    "cache API calls with stale-while-revalidate on Workers",
+    "Shopify customer login with OAuth",
+    "option picker for products with 2,000 variants",
+    "encrypted cookie session"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "shopware/shopware",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Webhook outbox worker lease",
+   "symbol": "claimNext",
+   "line": 40,
+   "path": "commerce/ecommerce/vendored/shopware/src/Core/Framework/Webhook/Outbox/StreamLockService.php",
+   "upstream": null,
+   "build": [
+    "reliable webhook outbox in MySQL",
+    "sequential order and invoice numbers",
+    "limit promotion use under concurrent checkout",
+    "cart tax and rounding"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "shopware/shopware",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Outbox state changes",
+   "symbol": "markRunning",
+   "line": 171,
+   "path": "commerce/ecommerce/vendored/shopware/src/Core/Framework/Webhook/Outbox/WebhookOutboxStore.php",
+   "upstream": null,
+   "build": [
+    "reliable webhook outbox in MySQL",
+    "sequential order and invoice numbers",
+    "limit promotion use under concurrent checkout",
+    "cart tax and rounding"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "shopware/shopware",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Atomic number range",
+   "symbol": "reserve",
+   "line": 30,
+   "path": "commerce/ecommerce/vendored/shopware/src/Core/System/NumberRange/ValueGenerator/Pattern/IncrementStorage/IncrementSqlStorage.php",
+   "upstream": null,
+   "build": [
+    "reliable webhook outbox in MySQL",
+    "sequential order and invoice numbers",
+    "limit promotion use under concurrent checkout",
+    "cart tax and rounding"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "shopware/shopware",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Promotion redemption lock",
+   "symbol": "acquireLocks",
+   "line": 34,
+   "path": "commerce/ecommerce/vendored/shopware/src/Core/Checkout/Promotion/Cart/PromotionRedemptionLocker.php",
+   "upstream": null,
+   "build": [
+    "reliable webhook outbox in MySQL",
+    "sequential order and invoice numbers",
+    "limit promotion use under concurrent checkout",
+    "cart tax and rounding"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "solidusio/solidus",
+   "license": "BSD-3-Clause",
+   "verdict": "adapt",
+   "what": "Order to shipments: allocate stock by location, package, split, price delivery",
+   "symbol": "SimpleCoordinator",
+   "line": 22,
+   "path": "commerce/ecommerce/vendored/solidus/core/app/models/spree/stock/simple_coordinator.rb",
+   "upstream": null,
+   "build": [
+    "split an order into shipments across warehouses",
+    "apply stacked promotions with best discount per lane",
+    "stop two requests changing the same order",
+    "recalculate order totals and payment state",
+    "refund across several payments"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "solidusio/solidus",
+   "license": "BSD-3-Clause",
+   "verdict": "adapt",
+   "what": "Promotion engine step that picks the best discount in each lane",
+   "symbol": "DiscountOrder",
+   "line": 5,
+   "path": "commerce/ecommerce/vendored/solidus/promotions/app/models/solidus_promotions/order_adjuster/discount_order.rb",
+   "upstream": null,
+   "build": [
+    "split an order into shipments across warehouses",
+    "apply stacked promotions with best discount per lane",
+    "stop two requests changing the same order",
+    "recalculate order totals and payment state",
+    "refund across several payments"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "solidusio/solidus",
+   "license": "BSD-3-Clause",
+   "verdict": "adapt",
+   "what": "Order lock that fails fast",
+   "symbol": "OrderMutex",
+   "line": 4,
+   "path": "commerce/ecommerce/vendored/solidus/core/app/models/spree/order_mutex.rb",
+   "upstream": null,
+   "build": [
+    "split an order into shipments across warehouses",
+    "apply stacked promotions with best discount per lane",
+    "stop two requests changing the same order",
+    "recalculate order totals and payment state",
+    "refund across several payments"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "solidusio/solidus",
+   "license": "BSD-3-Clause",
+   "verdict": "adapt",
+   "what": "Order recalculation with a dry-run mode",
+   "symbol": "InMemoryOrderUpdater",
+   "line": 6,
+   "path": "commerce/ecommerce/vendored/solidus/core/app/models/spree/in_memory_order_updater.rb",
+   "upstream": null,
+   "build": [
+    "split an order into shipments across warehouses",
+    "apply stacked promotions with best discount per lane",
+    "stop two requests changing the same order",
+    "recalculate order totals and payment state",
+    "refund across several payments"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "spree/spree",
+   "license": "BSD-3-Clause",
+   "verdict": "adapt",
+   "what": "Timed stock reservation at checkout",
+   "symbol": "Reserve",
+   "line": 3,
+   "path": "commerce/ecommerce/vendored/spree/spree/core/app/services/spree/stock_reservations/reserve.rb",
+   "upstream": null,
+   "build": [
+    "hold stock during checkout",
+    "Idempotency-Key support for a REST API",
+    "settle orders from payment webhooks exactly once",
+    "send signed outgoing webhooks",
+    "split one payment across marketplace sellers"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "spree/spree",
+   "license": "BSD-3-Clause",
+   "verdict": "adapt",
+   "what": "Idempotency-Key handling for API controllers",
+   "symbol": "Idempotent",
+   "line": 4,
+   "path": "commerce/ecommerce/vendored/spree/spree/api/app/controllers/concerns/spree/api/v3/idempotent.rb",
+   "upstream": null,
+   "build": [
+    "hold stock during checkout",
+    "Idempotency-Key support for a REST API",
+    "settle orders from payment webhooks exactly once",
+    "send signed outgoing webhooks",
+    "split one payment across marketplace sellers"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "spree/spree",
+   "license": "BSD-3-Clause",
+   "verdict": "adapt",
+   "what": "Payment webhook settlement",
+   "symbol": "HandleWebhook",
+   "line": 9,
+   "path": "commerce/ecommerce/vendored/spree/spree/core/app/workflows/spree/payments/handle_webhook.rb",
+   "upstream": null,
+   "build": [
+    "hold stock during checkout",
+    "Idempotency-Key support for a REST API",
+    "settle orders from payment webhooks exactly once",
+    "send signed outgoing webhooks",
+    "split one payment across marketplace sellers"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "spree/spree",
+   "license": "BSD-3-Clause",
+   "verdict": "adapt",
+   "what": "Signed outgoing webhook delivery",
+   "symbol": "DeliverWebhook",
+   "line": 8,
+   "path": "commerce/ecommerce/vendored/spree/spree/api/app/services/spree/webhooks/deliver_webhook.rb",
+   "upstream": null,
+   "build": [
+    "hold stock during checkout",
+    "Idempotency-Key support for a REST API",
+    "settle orders from payment webhooks exactly once",
+    "send signed outgoing webhooks",
+    "split one payment across marketplace sellers"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "vercel/commerce",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Optimistic cart",
+   "symbol": "useCart",
+   "line": 207,
+   "path": "commerce/ecommerce/examples/nextjs-commerce/components/cart/cart-context.tsx",
+   "upstream": null,
+   "build": [
+    "instant cart updates in Next.js",
+    "variant picker driven by the URL",
+    "Shopify Storefront API client",
+    "refresh Next.js cache from Shopify webhooks"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "vercel/commerce",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "URL-driven variant picker",
+   "symbol": "VariantSelector",
+   "line": 13,
+   "path": "commerce/ecommerce/examples/nextjs-commerce/components/product/variant-selector.tsx",
+   "upstream": null,
+   "build": [
+    "instant cart updates in Next.js",
+    "variant picker driven by the URL",
+    "Shopify Storefront API client",
+    "refresh Next.js cache from Shopify webhooks"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "vercel/commerce",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Shopify client and cached queries",
+   "symbol": "shopifyFetch",
+   "line": 71,
+   "path": "commerce/ecommerce/examples/nextjs-commerce/lib/shopify/index.ts",
+   "upstream": null,
+   "build": [
+    "instant cart updates in Next.js",
+    "variant picker driven by the URL",
+    "Shopify Storefront API client",
+    "refresh Next.js cache from Shopify webhooks"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "drupalcommerce/commerce",
+   "license": "No licence file",
+   "verdict": "reference",
+   "what": "Split an amount over order items",
+   "symbol": "split",
+   "line": 43,
+   "path": null,
+   "upstream": "https://github.com/drupalcommerce/commerce/blob/643bb39620c083f6d52acd41c8170d7f34b40e1c/modules/order/src/PriceSplitter.php#L43",
+   "build": [
+    "split an order discount across items",
+    "refresh cart prices when stale",
+    "sequential order numbers per store"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "drupalcommerce/commerce",
+   "license": "No licence file",
+   "verdict": "reference",
+   "what": "Reprice draft orders",
+   "symbol": "refresh",
+   "line": 133,
+   "path": null,
+   "upstream": "https://github.com/drupalcommerce/commerce/blob/643bb39620c083f6d52acd41c8170d7f34b40e1c/modules/order/src/OrderRefresh.php#L133",
+   "build": [
+    "split an order discount across items",
+    "refresh cart prices when stale",
+    "sequential order numbers per store"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "getdokan/dokan",
+   "license": "No licence file",
+   "verdict": "reference",
+   "what": "Share of a refund between vendor and marketplace",
+   "symbol": "OrderRefundCommission",
+   "line": 21,
+   "path": null,
+   "upstream": "https://github.com/getdokan/dokan/blob/ca0cb3fde0fcf3b9ceab2d663514ebeee1611411/includes/Commission/OrderRefundCommission.php#L21",
+   "build": [
+    "split a WooCommerce order by vendor",
+    "marketplace commission by category",
+    "work out who pays for a partial refund",
+    "vendor withdrawal request checks"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "getdokan/dokan",
+   "license": "No licence file",
+   "verdict": "reference",
+   "what": "One sub-order per vendor",
+   "symbol": "maybe_split_orders",
+   "line": 953,
+   "path": null,
+   "upstream": "https://github.com/getdokan/dokan/blob/ca0cb3fde0fcf3b9ceab2d663514ebeee1611411/includes/Order/Manager.php#L953",
+   "build": [
+    "split a WooCommerce order by vendor",
+    "marketplace commission by category",
+    "work out who pays for a partial refund",
+    "vendor withdrawal request checks"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "grandnode/grandnode2",
+   "license": "GPL-3.0",
+   "verdict": "reference",
+   "what": "All-or-nothing stock reservation",
+   "symbol": "TryReserve",
+   "line": 228,
+   "path": null,
+   "upstream": "https://github.com/grandnode/grandnode2/blob/6a6dbe30aef1e4f85d59a02d8496318c464ad733/src/Business/Grand.Business.Catalog/Services/Products/InventoryManageService.cs#L228",
+   "build": [
+    "reserve stock without overselling in MongoDB",
+    "distributed lock on MongoDB",
+    "stock for bundles and attribute combinations"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "grandnode/grandnode2",
+   "license": "GPL-3.0",
+   "verdict": "reference",
+   "what": "Multi-key lock with expiry",
+   "symbol": "Acquire",
+   "line": 19,
+   "path": null,
+   "upstream": "https://github.com/grandnode/grandnode2/blob/6a6dbe30aef1e4f85d59a02d8496318c464ad733/src/Core/Grand.Data/ResourceLockBase.cs#L19",
+   "build": [
+    "reserve stock without overselling in MongoDB",
+    "distributed lock on MongoDB",
+    "stock for bundles and attribute combinations"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "magento/magento2",
+   "license": "OSL-3.0",
+   "verdict": "reference",
+   "what": "Fixed cart discount",
+   "symbol": "calculate",
+   "line": 85,
+   "path": null,
+   "upstream": "https://github.com/magento/magento2/blob/8a698c4f04050078bc73ee03877dc550e8522191/app/code/Magento/SalesRule/Model/Rule/Action/Discount/CartFixed.php#L85",
+   "build": [
+    "fixed cart discount across items",
+    "carry rounding differences between lines",
+    "stop two requests processing one cart"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "magento/magento2",
+   "license": "OSL-3.0",
+   "verdict": "reference",
+   "what": "Rounding carry-over",
+   "symbol": "round",
+   "line": 53,
+   "path": null,
+   "upstream": "https://github.com/magento/magento2/blob/8a698c4f04050078bc73ee03877dc550e8522191/app/code/Magento/SalesRule/Model/DeltaPriceRound.php#L53",
+   "build": [
+    "fixed cart discount across items",
+    "carry rounding differences between lines",
+    "stop two requests processing one cart"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "medusajs/examples",
+   "license": "Unlicensed / Check Upstream",
+   "verdict": "reference",
+   "what": "Agent checkout completion as a workflow",
+   "symbol": "completeCheckoutSessionWorkflow",
+   "line": 45,
+   "path": null,
+   "upstream": "https://github.com/medusajs/examples/blob/aae76657952903750dfcaaaf28b6746f20ab1af5/agentic-commerce/src/workflows/complete-checkout-session.ts#L45",
+   "build": [
+    "let ChatGPT or another agent check out a cart",
+    "sell product bundles in Medusa",
+    "send agentic commerce order webhooks",
+    "lock a cart in a Medusa workflow"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "medusajs/examples",
+   "license": "Unlicensed / Check Upstream",
+   "verdict": "reference",
+   "what": "Bundle to cart lines",
+   "symbol": "prepareBundleCartDataStep",
+   "line": 22,
+   "path": null,
+   "upstream": "https://github.com/medusajs/examples/blob/aae76657952903750dfcaaaf28b6746f20ab1af5/bundled-products/src/workflows/steps/prepare-bundle-cart-data.ts#L22",
+   "build": [
+    "let ChatGPT or another agent check out a cart",
+    "sell product bundles in Medusa",
+    "send agentic commerce order webhooks",
+    "lock a cart in a Medusa workflow"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "nopSolutions/nopCommerce",
+   "license": "nopCommerce Public (GPL-3.0 based)",
+   "verdict": "reference",
+   "what": "Cart total pipeline",
+   "symbol": "GetShoppingCartTotalAsync",
+   "line": 1326,
+   "path": null,
+   "upstream": "https://github.com/nopSolutions/nopCommerce/blob/306be34e51faad08213265394a6cb6c4ceb75158/src/Libraries/Nop.Services/Orders/OrderTotalCalculationService.cs#L1326",
+   "build": [
+    "order total calculation order",
+    "gift cards and reward points in totals",
+    "run one scheduled task across several servers"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "nopSolutions/nopCommerce",
+   "license": "nopCommerce Public (GPL-3.0 based)",
+   "verdict": "reference",
+   "what": "Long task with heartbeat and remote cancel",
+   "symbol": "RunWithHeartbeatAsync",
+   "line": 67,
+   "path": null,
+   "upstream": "https://github.com/nopSolutions/nopCommerce/blob/306be34e51faad08213265394a6cb6c4ceb75158/src/Libraries/Nop.Core/Caching/DistributedCacheLocker.cs#L67",
+   "build": [
+    "order total calculation order",
+    "gift cards and reward points in totals",
+    "run one scheduled task across several servers"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "opencart/opencart",
+   "license": "GPL-3.0",
+   "verdict": "reference",
+   "what": "Order status change with side effects",
+   "symbol": "addHistory",
+   "line": 769,
+   "path": null,
+   "upstream": "https://github.com/opencart/opencart/blob/edca0405343832a989cb67b7a52bd4d421a5feb0/upload/catalog/model/checkout/order.php#L769",
+   "build": [
+    "stock changes on order status",
+    "reverse an order's effects on cancel",
+    "tax rates by zone and customer group"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "opencart/opencart",
+   "license": "GPL-3.0",
+   "verdict": "reference",
+   "what": "Tax rates by zone",
+   "symbol": "getRates",
+   "line": 205,
+   "path": null,
+   "upstream": "https://github.com/opencart/opencart/blob/edca0405343832a989cb67b7a52bd4d421a5feb0/upload/system/library/cart/tax.php#L205",
+   "build": [
+    "stock changes on order status",
+    "reverse an order's effects on cancel",
+    "tax rates by zone and customer group"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "oroinc/orocommerce",
+   "license": "OSL-3.0",
+   "verdict": "reference",
+   "what": "Price rules compiled to SQL",
+   "symbol": "compileQueryBuilder",
+   "line": 104,
+   "path": null,
+   "upstream": "https://github.com/oroinc/orocommerce/blob/d2bd80628244d6f98592435b4f2eede1bd6024a6/src/Oro/Bundle/PricingBundle/Compiler/PriceListRuleCompiler.php#L104",
+   "build": [
+    "B2B price list rules",
+    "combine price lists per customer",
+    "scheduled price lists"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "oroinc/orocommerce",
+   "license": "OSL-3.0",
+   "verdict": "reference",
+   "what": "Price list activation windows",
+   "symbol": "generateActivationRules",
+   "line": 124,
+   "path": null,
+   "upstream": "https://github.com/oroinc/orocommerce/blob/d2bd80628244d6f98592435b4f2eede1bd6024a6/src/Oro/Bundle/PricingBundle/Builder/CombinedPriceListActivationPlanBuilder.php#L124",
+   "build": [
+    "B2B price list rules",
+    "combine price lists per customer",
+    "scheduled price lists"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "PrestaShop/PrestaShop",
+   "license": "OSL-3.0",
+   "verdict": "reference",
+   "what": "Cart rule calculator",
+   "symbol": "applyCartRule",
+   "line": 83,
+   "path": null,
+   "upstream": "https://github.com/PrestaShop/PrestaShop/blob/a5e366a075bb94fd0093e7ad83096867a71b5552/src/Core/Cart/CartRuleCalculator.php#L83",
+   "build": [
+    "apply vouchers to a cart",
+    "percent discount on cheapest or chosen products",
+    "fixed discount with tax and currency"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "saleor/saleor-storefront",
+   "license": "BSD-3-Clause",
+   "verdict": "reference",
+   "what": "Checkout step guard",
+   "symbol": "useCheckoutStepState",
+   "line": 16,
+   "path": null,
+   "upstream": "https://github.com/saleor/saleor-storefront/blob/52ea1dd236433466b7506c286c2f82488d35d883/src/@next/hooks/useCheckoutStepState.ts#L16",
+   "build": [
+    "work out which checkout step a shopper may open",
+    "offline fallback for dynamic Next.js pages",
+    "build a sitemap from a GraphQL API"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "saleor/saleor-storefront",
+   "license": "BSD-3-Clause",
+   "verdict": "reference",
+   "what": "Offline pages for dynamic routes",
+   "symbol": "Router",
+   "line": 16,
+   "path": "commerce/ecommerce/vendored/saleor-storefront/src/serviceWorker/router.ts",
+   "upstream": null,
+   "build": [
+    "work out which checkout step a shopper may open",
+    "offline fallback for dynamic Next.js pages",
+    "build a sitemap from a GraphQL API"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "saleor/saleor-storefront",
+   "license": "BSD-3-Clause",
+   "verdict": "reference",
+   "what": "Page-by-page GraphQL fetch for the sitemap",
+   "symbol": "fetchItems",
+   "line": 20,
+   "path": "commerce/ecommerce/vendored/saleor-storefront/src/sitemap/fetchItems.ts",
+   "upstream": null,
+   "build": [
+    "work out which checkout step a shopper may open",
+    "offline fallback for dynamic Next.js pages",
+    "build a sitemap from a GraphQL API"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "scottyzen/woonuxt",
+   "license": "GPL-3.0",
+   "verdict": "reference",
+   "what": "Queued optimistic cart",
+   "symbol": "enqueueCartMutation",
+   "line": 185,
+   "path": null,
+   "upstream": "https://github.com/scottyzen/woonuxt/blob/141ae308cd5f89d1cba94bb3285be9d079b7dbb0/woonuxt_base/app/composables/useCart.ts#L185",
+   "build": [
+    "WooCommerce storefront in Nuxt",
+    "queue cart changes so they do not race",
+    "refresh a login token once for many requests"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "scottyzen/woonuxt",
+   "license": "GPL-3.0",
+   "verdict": "reference",
+   "what": "Login token refresh",
+   "symbol": "refreshAuthToken",
+   "line": 141,
+   "path": null,
+   "upstream": "https://github.com/scottyzen/woonuxt/blob/141ae308cd5f89d1cba94bb3285be9d079b7dbb0/woonuxt_base/app/composables/useAuthTokens.ts#L141",
+   "build": [
+    "WooCommerce storefront in Nuxt",
+    "queue cart changes so they do not race",
+    "refresh a login token once for many requests"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "sharetribe/sharetribe",
+   "license": "Sharetribe Community licence",
+   "verdict": "reference",
+   "what": "Stripe Connect payment life cycle: hold, capture, cancel, pay out",
+   "symbol": "Payments",
+   "line": 2,
+   "path": null,
+   "upstream": "https://github.com/sharetribe/sharetribe/blob/d4c8c3a0486f88cb56d9452dd8d1bd871a6da0bc/app/services/stripe_service/api/payments.rb#L2",
+   "build": [
+    "marketplace escrow with Stripe manual capture",
+    "delayed payout to a seller",
+    "authorise now, capture when the seller accepts",
+    "void payment on a double booking"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "sharetribe/sharetribe",
+   "license": "Sharetribe Community licence",
+   "verdict": "reference",
+   "what": "Preauthorise-accept-confirm process that works with any gateway adapter",
+   "symbol": "Preauthorize",
+   "line": 6,
+   "path": null,
+   "upstream": "https://github.com/sharetribe/sharetribe/blob/d4c8c3a0486f88cb56d9452dd8d1bd871a6da0bc/app/services/transaction_service/process/preauthorize.rb#L6",
+   "build": [
+    "marketplace escrow with Stripe manual capture",
+    "delayed payout to a seller",
+    "authorise now, capture when the seller accepts",
+    "void payment on a double booking"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "vendure-ecommerce/vendure",
+   "license": "GPL-3.0 / Commercial",
+   "verdict": "reference",
+   "what": "Order rules on each state change",
+   "symbol": "configureDefaultOrderProcess",
+   "line": 164,
+   "path": null,
+   "upstream": "https://github.com/vendurehq/vendure/blob/64bb746d684fc1493ab3f315018e93e69086d8be/packages/core/src/config/order/default-order-process.ts#L164",
+   "build": [
+    "order state machine with guards",
+    "block SSRF when fetching image URLs",
+    "lock stock before payment"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "vendure-ecommerce/vendure",
+   "license": "GPL-3.0 / Commercial",
+   "verdict": "reference",
+   "what": "SSRF check for user-supplied URLs",
+   "symbol": "assertPublicUrl",
+   "line": 125,
+   "path": null,
+   "upstream": "https://github.com/vendurehq/vendure/blob/64bb746d684fc1493ab3f315018e93e69086d8be/packages/core/src/config/asset-import-strategy/assert-public-url.ts#L125",
+   "build": [
+    "order state machine with guards",
+    "block SSRF when fetching image URLs",
+    "lock stock before payment"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "woocommerce/woocommerce",
+   "license": "GPL-2.0",
+   "verdict": "reference",
+   "what": "Stock hold in one statement",
+   "symbol": "reserve_stock_for_product",
+   "line": 294,
+   "path": null,
+   "upstream": "https://github.com/woocommerce/woocommerce/blob/016181a978c1baa7a678976dd9c7132d9d534d0a/plugins/woocommerce/src/Checkout/Helpers/ReserveStock.php#L294",
+   "build": [
+    "hold stock during checkout in one SQL statement",
+    "split a coupon across cart items",
+    "coupon usage limits per item"
+   ]
+  },
+  {
+   "category": "commerce/ecommerce",
+   "slug": "woocommerce/woocommerce",
+   "license": "GPL-2.0",
+   "verdict": "reference",
+   "what": "Coupon split with leftover cents",
+   "symbol": "apply_coupon_remainder",
+   "line": 572,
+   "path": null,
+   "upstream": "https://github.com/woocommerce/woocommerce/blob/016181a978c1baa7a678976dd9c7132d9d534d0a/plugins/woocommerce/includes/class-wc-discounts.php#L572",
+   "build": [
+    "hold stock during checkout in one SQL statement",
+    "split a coupon across cart items",
+    "coupon usage limits per item"
+   ]
+  },
+  {
+   "category": "commerce/erp",
+   "slug": "aureuserp/aureuserp",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Journal posting that is safe to repeat",
+   "symbol": "JournalPoster",
+   "line": 35,
+   "path": "commerce/erp/vendored/aureuserp/plugins/webkul/accounts/src/Services/JournalPoster.php",
+   "upstream": null,
+   "build": [
+    "post journal entries once only",
+    "match payments to invoices",
+    "reserve stock for orders"
+   ]
+  },
+  {
+   "category": "commerce/erp",
+   "slug": "aureuserp/aureuserp",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Payment and invoice matching",
+   "symbol": "Reconciler",
+   "line": 18,
+   "path": "commerce/erp/vendored/aureuserp/plugins/webkul/accounts/src/Services/Reconciler.php",
+   "upstream": null,
+   "build": [
+    "post journal entries once only",
+    "match payments to invoices",
+    "reserve stock for orders"
+   ]
+  },
+  {
+   "category": "commerce/erp",
+   "slug": "aureuserp/aureuserp",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Tax rounding",
+   "symbol": "roundTaxDetails",
+   "line": 10,
+   "path": "commerce/erp/vendored/aureuserp/plugins/webkul/accounts/src/Services/TaxDetailRounder.php",
+   "upstream": null,
+   "build": [
+    "post journal entries once only",
+    "match payments to invoices",
+    "reserve stock for orders"
+   ]
+  },
+  {
+   "category": "commerce/erp",
+   "slug": "aureuserp/aureuserp",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Stock reservation",
+   "symbol": "MoveReserver",
+   "line": 16,
+   "path": "commerce/erp/vendored/aureuserp/plugins/webkul/inventories/src/Services/MoveReserver.php",
+   "upstream": null,
+   "build": [
+    "post journal entries once only",
+    "match payments to invoices",
+    "reserve stock for orders"
+   ]
+  },
+  {
+   "category": "commerce/erp",
+   "slug": "ledger/ledger",
+   "license": "BSD-3-Clause",
+   "verdict": "adapt",
+   "what": "Entry balancing",
+   "symbol": "finalize",
+   "line": 42,
+   "path": "saas-and-billing/ledgers-and-accounting/vendored/ledger-ledger/src/xact.cc",
+   "upstream": null,
+   "build": [
+    "store money exactly in many currencies",
+    "balance entries with one blank amount"
+   ]
+  },
+  {
+   "category": "commerce/erp",
+   "slug": "ledger/ledger",
+   "license": "BSD-3-Clause",
+   "verdict": "adapt",
+   "what": "Exact amounts",
+   "symbol": "amount_t",
+   "line": 127,
+   "path": "saas-and-billing/ledgers-and-accounting/vendored/ledger-ledger/src/amount.cc",
+   "upstream": null,
+   "build": [
+    "store money exactly in many currencies",
+    "balance entries with one blank amount"
+   ]
+  },
+  {
+   "category": "commerce/erp",
+   "slug": "axelor/axelor-open-suite",
+   "license": "AGPL-3.0",
+   "verdict": "reference",
+   "what": "Material requirements planning",
+   "symbol": "checkInsufficientCumulativeQty",
+   "line": 301,
+   "path": null,
+   "upstream": "https://github.com/axelor/axelor-open-suite/blob/e7cbea53bae88d2540f59a70b09bf0f326f1022e/axelor-supplychain/src/main/java/com/axelor/apps/supplychain/service/MrpServiceImpl.java#L301",
+   "build": [
+    "plan purchases and production from demand"
+   ]
+  },
+  {
+   "category": "commerce/erp",
+   "slug": "Dolibarr/dolibarr",
+   "license": "GPL-3.0",
+   "verdict": "reference",
+   "what": "Line total calculator",
+   "symbol": "calcul_price_total",
+   "line": 90,
+   "path": null,
+   "upstream": "https://github.com/Dolibarr/dolibarr/blob/c1d11a1fd63a6c5293546920b459f36da36fef47/htdocs/core/lib/price.lib.php#L90",
+   "build": [
+    "calculate line totals with VAT and discounts",
+    "keep a weighted average cost"
+   ]
+  },
+  {
+   "category": "commerce/erp",
+   "slug": "Dolibarr/dolibarr",
+   "license": "GPL-3.0",
+   "verdict": "reference",
+   "what": "Stock movement with average cost",
+   "symbol": "calculatePMP",
+   "line": 715,
+   "path": null,
+   "upstream": "https://github.com/Dolibarr/dolibarr/blob/c1d11a1fd63a6c5293546920b459f36da36fef47/htdocs/product/stock/class/mouvementstock.class.php#L715",
+   "build": [
+    "calculate line totals with VAT and discounts",
+    "keep a weighted average cost"
+   ]
+  },
+  {
+   "category": "commerce/erp",
+   "slug": "frappe/erpnext",
+   "license": "GPL-3.0",
+   "verdict": "reference",
+   "what": "Stock ledger replay",
+   "symbol": "update_entries_after",
+   "line": 873,
+   "path": null,
+   "upstream": "https://github.com/frappe/erpnext/blob/6d825571800355be9ab2be93eb0bda4f120de24c/erpnext/stock/stock_ledger.py#L873",
+   "build": [
+    "revalue stock after a back-dated entry",
+    "resume a long recalculation"
+   ]
+  },
+  {
+   "category": "commerce/erp",
+   "slug": "ledgersmb/LedgerSMB",
+   "license": "GPL-2.0",
+   "verdict": "reference",
+   "what": "FIFO cost on sale",
+   "symbol": "cogs__add_for_ar",
+   "line": 144,
+   "path": null,
+   "upstream": "https://github.com/ledgersmb/LedgerSMB/blob/0dddea077bcf922e32e845400953b6391e0b26ae/sql/modules/COGS.sql#L144",
+   "build": [
+    "calculate FIFO cost of goods sold",
+    "handle sales made before stock arrives"
+   ]
+  },
+  {
+   "category": "commerce/erp",
+   "slug": "ledgersmb/LedgerSMB",
+   "license": "GPL-2.0",
+   "verdict": "reference",
+   "what": "FIFO reversal",
+   "symbol": "cogs__reverse_ar",
+   "line": 58,
+   "path": null,
+   "upstream": "https://github.com/ledgersmb/LedgerSMB/blob/0dddea077bcf922e32e845400953b6391e0b26ae/sql/modules/COGS.sql#L58",
+   "build": [
+    "calculate FIFO cost of goods sold",
+    "handle sales made before stock arrives"
+   ]
+  },
+  {
+   "category": "commerce/erp",
+   "slug": "odoo/odoo",
+   "license": "LGPL-3.0",
+   "verdict": "reference",
+   "what": "Reservation picker",
+   "symbol": "_get_reserve_quantity",
+   "line": 874,
+   "path": null,
+   "upstream": "https://github.com/odoo/odoo/blob/897a3d25496a56610668b59838f3470dd1628091/addons/stock/models/stock_quant.py#L874",
+   "build": [
+    "reserve stock by lot, package and owner",
+    "update stock without blocking other users"
+   ]
+  },
+  {
+   "category": "commerce/erp",
+   "slug": "odoo/odoo",
+   "license": "LGPL-3.0",
+   "verdict": "reference",
+   "what": "Low-contention stock update",
+   "symbol": "_update_available_quantity",
+   "line": 1078,
+   "path": null,
+   "upstream": "https://github.com/odoo/odoo/blob/897a3d25496a56610668b59838f3470dd1628091/addons/stock/models/stock_quant.py#L1078",
+   "build": [
+    "reserve stock by lot, package and owner",
+    "update stock without blocking other users"
+   ]
+  },
+  {
+   "category": "commerce/erp",
+   "slug": "simonmichael/hledger",
+   "license": "GPL-3.0",
+   "verdict": "reference",
+   "what": "Balancing in two passes",
+   "symbol": "journalBalanceTransactions",
+   "line": 29,
+   "path": null,
+   "upstream": "https://github.com/hledgerorg/hledger/blob/27762728c606ad86c36ab4a553ddd2f32c6f2689/hledger-lib/Hledger/Data/Balancing.hs#L29",
+   "build": [
+    "check double-entry balance",
+    "check running balances against bank statements"
+   ]
+  },
+  {
+   "category": "commerce/erp",
+   "slug": "simonmichael/hledger",
+   "license": "GPL-3.0",
+   "verdict": "reference",
+   "what": "Missing amount inference",
+   "symbol": "transactionInferBalancingAmount",
+   "line": 401,
+   "path": null,
+   "upstream": "https://github.com/hledgerorg/hledger/blob/27762728c606ad86c36ab4a553ddd2f32c6f2689/hledger-lib/Hledger/Data/Balancing.hs#L401",
+   "build": [
+    "check double-entry balance",
+    "check running balances against bank statements"
+   ]
+  },
+  {
+   "category": "commerce/hr-and-payroll",
+   "slug": "devag7/jantahr",
+   "license": "AGPL-3.0",
+   "verdict": "reference",
+   "what": "Indian statutory deductions",
+   "symbol": "calcPF",
+   "line": 48,
+   "path": null,
+   "upstream": "https://github.com/devag7/jantahr/blob/f4127c173a4b95bc03bca114a61f38b937adce65/packages/backend/src/modules/payroll/engine/statutory.ts#L48",
+   "build": [
+    "calculate Indian PF, ESI and professional tax",
+    "calculate Indian income tax in both regimes",
+    "let HR write salary formulas"
+   ]
+  },
+  {
+   "category": "commerce/hr-and-payroll",
+   "slug": "devag7/jantahr",
+   "license": "AGPL-3.0",
+   "verdict": "reference",
+   "what": "Income tax with marginal relief",
+   "symbol": "computeTax",
+   "line": 100,
+   "path": null,
+   "upstream": "https://github.com/devag7/jantahr/blob/f4127c173a4b95bc03bca114a61f38b937adce65/packages/backend/src/modules/payroll/engine/tax.ts#L100",
+   "build": [
+    "calculate Indian PF, ESI and professional tax",
+    "calculate Indian income tax in both regimes",
+    "let HR write salary formulas"
+   ]
+  },
+  {
+   "category": "commerce/hr-and-payroll",
+   "slug": "frappe/hrms",
+   "license": "GPL-3.0",
+   "verdict": "reference",
+   "what": "Monthly tax from a yearly forecast",
+   "symbol": "calculate_variable_tax",
+   "line": 2057,
+   "path": null,
+   "upstream": "https://github.com/frappe/hrms/blob/454b953616d6a5e15693e1d3acc3dad192999eae/hrms/payroll/doctype/salary_slip/salary_slip.py#L2057",
+   "build": [
+    "spread yearly income tax over payslips",
+    "build pay from admin formulas"
+   ]
+  },
+  {
+   "category": "commerce/hr-and-payroll",
+   "slug": "frappe/hrms",
+   "license": "GPL-3.0",
+   "verdict": "reference",
+   "what": "Pay formula runner",
+   "symbol": "eval_condition_and_formula",
+   "line": 1522,
+   "path": null,
+   "upstream": "https://github.com/frappe/hrms/blob/454b953616d6a5e15693e1d3acc3dad192999eae/hrms/payroll/doctype/salary_slip/salary_slip.py#L1522",
+   "build": [
+    "spread yearly income tax over payslips",
+    "build pay from admin formulas"
+   ]
+  },
+  {
+   "category": "commerce/hr-and-payroll",
+   "slug": "horilla-opensource/horilla",
+   "license": "LGPL-2.1",
+   "verdict": "reference",
+   "what": "Sandbox for tax formulas",
+   "symbol": "run_tax_formula",
+   "line": 396,
+   "path": null,
+   "upstream": "https://github.com/horilla/horilla-hr/blob/6f5811b7f0395f6279b8156e0d365b73b09711b9/payroll/methods/safe_tax_code.py#L396",
+   "build": [
+    "run admin-written tax formulas in Python",
+    "calculate slab tax with rebate and cess"
+   ]
+  },
+  {
+   "category": "commerce/hr-and-payroll",
+   "slug": "horilla-opensource/horilla",
+   "license": "LGPL-2.1",
+   "verdict": "reference",
+   "what": "Slab tax with one shared path",
+   "symbol": "compute_yearly_tax",
+   "line": 45,
+   "path": null,
+   "upstream": "https://github.com/horilla/horilla-hr/blob/6f5811b7f0395f6279b8156e0d365b73b09711b9/payroll/methods/tax_calc.py#L45",
+   "build": [
+    "run admin-written tax formulas in Python",
+    "calculate slab tax with rebate and cess"
+   ]
+  },
+  {
+   "category": "commerce/inventory-and-wms",
+   "slug": "fjykTec/ModernWMS",
+   "license": "Apache-2.0",
+   "verdict": "adapt",
+   "what": "Availability and pick suggestion",
+   "symbol": "ConfirmOrderCheck",
+   "line": 573,
+   "path": "commerce/inventory-and-wms/vendored/ModernWMS/backend/ModernWMS.WMS/Services/Dispatchlist/DispatchlistService.cs",
+   "upstream": null,
+   "build": [
+    "suggest pick locations for an order",
+    "split a partly available order"
+   ]
+  },
+  {
+   "category": "commerce/inventory-and-wms",
+   "slug": "fjykTec/ModernWMS",
+   "license": "Apache-2.0",
+   "verdict": "adapt",
+   "what": "Order confirmation with remainder split",
+   "symbol": "ConfirmOrder",
+   "line": 766,
+   "path": "commerce/inventory-and-wms/vendored/ModernWMS/backend/ModernWMS.WMS/Services/Dispatchlist/DispatchlistService.cs",
+   "upstream": null,
+   "build": [
+    "suggest pick locations for an order",
+    "split a partly available order"
+   ]
+  },
+  {
+   "category": "commerce/inventory-and-wms",
+   "slug": "frePPLe/frepple",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Demand planning loop",
+   "symbol": "SolverCreate",
+   "line": 15,
+   "path": "commerce/inventory-and-wms/vendored/frepple/src/solver/solverdemand.cpp",
+   "upstream": null,
+   "build": [
+    "plan production against limits",
+    "run timed jobs per database",
+    "solve shortages in an inventory timeline"
+   ]
+  },
+  {
+   "category": "commerce/inventory-and-wms",
+   "slug": "frePPLe/frepple",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Inventory shortage solver",
+   "symbol": "SolverCreate",
+   "line": 17,
+   "path": "commerce/inventory-and-wms/vendored/frepple/src/solver/solverbuffer.cpp",
+   "upstream": null,
+   "build": [
+    "plan production against limits",
+    "run timed jobs per database",
+    "solve shortages in an inventory timeline"
+   ]
+  },
+  {
+   "category": "commerce/inventory-and-wms",
+   "slug": "frePPLe/frepple",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Per-database task scheduler",
+   "symbol": "TaskScheduler",
+   "line": 72,
+   "path": "commerce/inventory-and-wms/vendored/frepple/freppledb/scheduler.py",
+   "upstream": null,
+   "build": [
+    "plan production against limits",
+    "run timed jobs per database",
+    "solve shortages in an inventory timeline"
+   ]
+  },
+  {
+   "category": "commerce/inventory-and-wms",
+   "slug": "inventree/InvenTree",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Stock split, count and serial locking",
+   "symbol": "splitStock",
+   "line": 3012,
+   "path": "commerce/inventory-and-wms/vendored/InvenTree/src/backend/InvenTree/stock/models.py",
+   "upstream": null,
+   "build": [
+    "track stock with serial numbers",
+    "split and count stock safely",
+    "allocate parts to a build"
+   ]
+  },
+  {
+   "category": "commerce/inventory-and-wms",
+   "slug": "inventree/InvenTree",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Automatic build allocation",
+   "symbol": "auto_allocate_untracked_stock",
+   "line": 1999,
+   "path": null,
+   "upstream": "https://github.com/inventree/InvenTree/blob/264b2fb725f94f2f1db74d7bd02e286d8f8561e6/src/backend/InvenTree/build/models.py#L1999",
+   "build": [
+    "track stock with serial numbers",
+    "split and count stock safely",
+    "allocate parts to a build"
+   ]
+  },
+  {
+   "category": "commerce/inventory-and-wms",
+   "slug": "inventree/InvenTree",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Supplier import plugin sample",
+   "symbol": "SampleSupplierPlugin",
+   "line": 11,
+   "path": "commerce/inventory-and-wms/vendored/InvenTree/src/backend/InvenTree/plugin/samples/supplier/supplier_sample.py",
+   "upstream": null,
+   "build": [
+    "track stock with serial numbers",
+    "split and count stock safely",
+    "allocate parts to a build"
+   ]
+  },
+  {
+   "category": "commerce/inventory-and-wms",
+   "slug": "akeneo/pim-community-dev",
+   "license": "OSL-3.0",
+   "verdict": "reference",
+   "what": "Completeness by mask",
+   "symbol": "completenessCollectionForProduct",
+   "line": 42,
+   "path": null,
+   "upstream": "https://github.com/akeneo/pim-community-dev/blob/755f959efaf4844cf00c4b22b68b32e9f3238a61/src/Akeneo/Pim/Enrichment/Component/Product/Completeness/Model/CompletenessProductMask.php#L42",
+   "build": [
+    "score how complete a product is per channel and language",
+    "list missing product fields"
+   ]
+  },
+  {
+   "category": "commerce/inventory-and-wms",
+   "slug": "akeneo/pim-community-dev",
+   "license": "OSL-3.0",
+   "verdict": "reference",
+   "what": "Batch calculator",
+   "symbol": "fromProductUuids",
+   "line": 26,
+   "path": null,
+   "upstream": "https://github.com/akeneo/pim-community-dev/blob/755f959efaf4844cf00c4b22b68b32e9f3238a61/src/Akeneo/Pim/Enrichment/Component/Product/Completeness/CompletenessCalculator.php#L26",
+   "build": [
+    "score how complete a product is per channel and language",
+    "list missing product fields"
+   ]
+  },
+  {
+   "category": "commerce/inventory-and-wms",
+   "slug": "atrocore/atrocore",
+   "license": "GPL-3.0",
+   "verdict": "reference",
+   "what": "Rule-based record matching",
+   "symbol": "findMatches",
+   "line": 147,
+   "path": null,
+   "upstream": "https://github.com/atrocore/atrocore/blob/186f701679b957b57bd51f63d324e45cb92d0843/app/Atro/Core/MatchingManager.php#L147",
+   "build": [
+    "find duplicate or matching records",
+    "build a golden record from several sources"
+   ]
+  },
+  {
+   "category": "commerce/inventory-and-wms",
+   "slug": "atrocore/atrocore",
+   "license": "GPL-3.0",
+   "verdict": "reference",
+   "what": "Similarity score across fields",
+   "symbol": "match",
+   "line": 54,
+   "path": null,
+   "upstream": "https://github.com/atrocore/atrocore/blob/186f701679b957b57bd51f63d324e45cb92d0843/app/Atro/Core/MatchingRuleType/FieldsSimilar.php#L54",
+   "build": [
+    "find duplicate or matching records",
+    "build a golden record from several sources"
+   ]
+  },
+  {
+   "category": "commerce/inventory-and-wms",
+   "slug": "GreaterWMS/GreaterWMS",
+   "license": "Apache-2.0",
+   "verdict": "reference",
+   "what": "Order release with back orders",
+   "symbol": "DnOrderReleaseViewSet",
+   "line": 596,
+   "path": null,
+   "upstream": "https://github.com/GreaterWMS/GreaterWMS/blob/8344f3872155d75acce5c5d5d7d95b5b8e18dfc1/dn/views.py#L596",
+   "build": [
+    "release orders to picking",
+    "create back orders"
+   ]
+  },
+  {
+   "category": "commerce/inventory-and-wms",
+   "slug": "Inventoros/Inventoros",
+   "license": "AGPL-3.0",
+   "verdict": "reference",
+   "what": "Stock reservation service",
+   "symbol": "StockReservationService",
+   "line": 46,
+   "path": null,
+   "upstream": "https://github.com/Inventoros/Inventoros/blob/9559ed25874e8bdece55f6ac4abc99a913318c66/app/Domains/Stock/Services/StockReservationService.php#L46",
+   "build": [
+    "hold stock during checkout",
+    "release expired holds"
+   ]
+  },
+  {
+   "category": "commerce/inventory-and-wms",
+   "slug": "openboxes/openboxes",
+   "license": "EPL-1.0",
+   "verdict": "reference",
+   "what": "Allocated quantity query",
+   "symbol": "getQuantityPickedByProductAndLocation",
+   "line": 239,
+   "path": null,
+   "upstream": "https://github.com/openboxes/openboxes/blob/dcec6a798b754bd73d0311040bb408cc74aa2e08/grails-app/services/org/pih/warehouse/inventory/ProductAvailabilityService.groovy#L239",
+   "build": [
+    "show available-to-promise stock by bin and lot",
+    "keep a fast availability table"
+   ]
+  },
+  {
+   "category": "commerce/inventory-and-wms",
+   "slug": "openboxes/openboxes",
+   "license": "EPL-1.0",
+   "verdict": "reference",
+   "what": "Availability snapshot",
+   "symbol": "saveProductAvailability",
+   "line": 189,
+   "path": null,
+   "upstream": "https://github.com/openboxes/openboxes/blob/dcec6a798b754bd73d0311040bb408cc74aa2e08/grails-app/services/org/pih/warehouse/inventory/ProductAvailabilityService.groovy#L189",
+   "build": [
+    "show available-to-promise stock by bin and lot",
+    "keep a fast availability table"
+   ]
+  },
+  {
+   "category": "commerce/inventory-and-wms",
+   "slug": "pimcore/pimcore",
+   "license": "Pimcore Open Core licence",
+   "verdict": "reference",
+   "what": "Ordered file move and delete queue",
+   "symbol": "process",
+   "line": 69,
+   "path": null,
+   "upstream": "https://github.com/pimcore/pimcore/blob/3f34a68da42b9312900976ee23e4978106f00970/lib/Asset/StorageQueue/StorageOperationQueueProcessor.php#L69",
+   "build": [
+    "fall back between languages in SQL",
+    "move or delete many stored files in the background"
+   ]
+  },
+  {
+   "category": "commerce/inventory-and-wms",
+   "slug": "pimcore/pimcore",
+   "license": "Pimcore Open Core licence",
+   "verdict": "reference",
+   "what": "Language fallback views",
+   "symbol": "createLocalizedViews",
+   "line": 766,
+   "path": null,
+   "upstream": "https://github.com/pimcore/pimcore/blob/3f34a68da42b9312900976ee23e4978106f00970/models/DataObject/Localizedfield/Dao.php#L766",
+   "build": [
+    "fall back between languages in SQL",
+    "move or delete many stored files in the background"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "Adyen/adyen-node-api-library",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Webhook signature check",
+   "symbol": "HmacValidator",
+   "line": 26,
+   "path": "commerce/payment-gateways/vendored/adyen-node-api-library/src/utils/hmacValidator.ts",
+   "upstream": null,
+   "build": [
+    "verify Adyen webhook HMAC",
+    "encrypt payment terminal messages",
+    "Adyen terminal local API",
+    "Adyen API client"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "Adyen/adyen-node-api-library",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Terminal message encryption",
+   "symbol": "NexoCrypto",
+   "line": 38,
+   "path": "commerce/payment-gateways/vendored/adyen-node-api-library/src/security/nexoCrypto.ts",
+   "upstream": null,
+   "build": [
+    "verify Adyen webhook HMAC",
+    "encrypt payment terminal messages",
+    "Adyen terminal local API",
+    "Adyen API client"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "Adyen/adyen-node-api-library",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Local terminal request flow",
+   "symbol": "TerminalLocalAPI",
+   "line": 35,
+   "path": "commerce/payment-gateways/vendored/adyen-node-api-library/src/services/terminalLocalAPI.ts",
+   "upstream": null,
+   "build": [
+    "verify Adyen webhook HMAC",
+    "encrypt payment terminal messages",
+    "Adyen terminal local API",
+    "Adyen API client"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "Adyen/adyen-node-api-library",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "HTTPS client",
+   "symbol": "HttpURLConnectionClient",
+   "line": 37,
+   "path": "commerce/payment-gateways/vendored/adyen-node-api-library/src/httpClient/httpURLConnectionClient.ts",
+   "upstream": null,
+   "build": [
+    "verify Adyen webhook HMAC",
+    "encrypt payment terminal messages",
+    "Adyen terminal local API",
+    "Adyen API client"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "paypal/paypal-js",
+   "license": "Apache-2.0",
+   "verdict": "reuse",
+   "what": "Script loader with retry and timeout",
+   "symbol": "loadScriptWithRetry",
+   "line": 103,
+   "path": "commerce/payment-gateways/vendored/paypal-js/packages/paypal-js/src/v6/load-script-with-retry.ts",
+   "upstream": null,
+   "build": [
+    "load payment SDK script with retry",
+    "PayPal buttons in React",
+    "PayPal v6 checkout session hook",
+    "resume payment after app switch"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "paypal/paypal-js",
+   "license": "Apache-2.0",
+   "verdict": "reuse",
+   "what": "One-time payment session hook (v6)",
+   "symbol": "usePayPalOneTimePaymentSession",
+   "line": 54,
+   "path": "commerce/payment-gateways/vendored/paypal-js/packages/react-paypal-js/src/v6/hooks/usePayPalOneTimePaymentSession.ts",
+   "upstream": null,
+   "build": [
+    "load payment SDK script with retry",
+    "PayPal buttons in React",
+    "PayPal v6 checkout session hook",
+    "resume payment after app switch"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "paypal/paypal-js",
+   "license": "Apache-2.0",
+   "verdict": "reuse",
+   "what": "PayPal buttons component (v5)",
+   "symbol": "PayPalButtons",
+   "line": 175,
+   "path": "commerce/payment-gateways/vendored/paypal-js/packages/react-paypal-js/src/components/PayPalButtons.tsx",
+   "upstream": null,
+   "build": [
+    "load payment SDK script with retry",
+    "PayPal buttons in React",
+    "PayPal v6 checkout session hook",
+    "resume payment after app switch"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "paypal/paypal-js",
+   "license": "Apache-2.0",
+   "verdict": "reuse",
+   "what": "Stable callbacks for an iframe SDK",
+   "symbol": "useProxyProps",
+   "line": 9,
+   "path": "commerce/payment-gateways/vendored/paypal-js/packages/react-paypal-js/src/hooks/useProxyProps.ts",
+   "upstream": null,
+   "build": [
+    "load payment SDK script with retry",
+    "PayPal buttons in React",
+    "PayPal v6 checkout session hook",
+    "resume payment after app switch"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "razorpay/razorpay-node",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Webhook signature check",
+   "symbol": "validateWebhookSignature",
+   "line": 71,
+   "path": "commerce/payment-gateways/vendored/razorpay-node/lib/utils/razorpay-utils.js",
+   "upstream": null,
+   "build": [
+    "verify Razorpay webhook signature in Node",
+    "verify Razorpay checkout payment signature",
+    "create Razorpay orders and subscriptions",
+    "Razorpay partner OAuth"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "razorpay/razorpay-node",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Checkout, subscription and payment-link callback check",
+   "symbol": "validatePaymentVerification",
+   "line": 131,
+   "path": "commerce/payment-gateways/vendored/razorpay-node/lib/utils/razorpay-utils.js",
+   "upstream": null,
+   "build": [
+    "verify Razorpay webhook signature in Node",
+    "verify Razorpay checkout payment signature",
+    "create Razorpay orders and subscriptions",
+    "Razorpay partner OAuth"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "razorpay/razorpay-node",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Partner OAuth token client",
+   "symbol": "OAuthTokenClient",
+   "line": 5,
+   "path": "commerce/payment-gateways/vendored/razorpay-node/lib/oAuthTokenClient.js",
+   "upstream": null,
+   "build": [
+    "verify Razorpay webhook signature in Node",
+    "verify Razorpay checkout payment signature",
+    "create Razorpay orders and subscriptions",
+    "Razorpay partner OAuth"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "razorpay/razorpay-python",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Signature helpers",
+   "symbol": "verify_signature",
+   "line": 79,
+   "path": "commerce/payment-gateways/vendored/razorpay-python/razorpay/utility/utility.py",
+   "upstream": null,
+   "build": [
+    "verify Razorpay webhook signature in Python",
+    "verify Razorpay payment signature",
+    "call Razorpay API from Python"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "razorpay/razorpay-python",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Payment-link callback check",
+   "symbol": "verify_payment_link_signature",
+   "line": 24,
+   "path": "commerce/payment-gateways/vendored/razorpay-python/razorpay/utility/utility.py",
+   "upstream": null,
+   "build": [
+    "verify Razorpay webhook signature in Python",
+    "verify Razorpay payment signature",
+    "call Razorpay API from Python"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "razorpay/razorpay-python",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Client with optional backoff",
+   "symbol": "Client",
+   "line": 35,
+   "path": "commerce/payment-gateways/vendored/razorpay-python/razorpay/client.py",
+   "upstream": null,
+   "build": [
+    "verify Razorpay webhook signature in Python",
+    "verify Razorpay payment signature",
+    "call Razorpay API from Python"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "stripe-samples/stripe-node-cloudflare-worker-template",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Edge webhook handler",
+   "symbol": "constructEventAsync",
+   "line": 82,
+   "path": "commerce/payment-gateways/examples/stripe-samples/cloudflare-worker-template/src/index.js",
+   "upstream": null,
+   "build": [
+    "Stripe webhook in Cloudflare Worker",
+    "verify Stripe signature in edge runtime",
+    "Stripe with Hono"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "stripe/react-stripe-js",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Factory that wraps a widget as a component",
+   "symbol": "createElementComponent",
+   "line": 45,
+   "path": "commerce/payment-gateways/vendored/react-stripe-js/src/components/createElementComponent.tsx",
+   "upstream": null,
+   "build": [
+    "Stripe card form in React",
+    "Payment Element React component",
+    "embedded Stripe checkout in React",
+    "wrap a third-party widget in React"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "stripe/react-stripe-js",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Elements provider",
+   "symbol": "Elements",
+   "line": 77,
+   "path": "commerce/payment-gateways/vendored/react-stripe-js/src/components/Elements.tsx",
+   "upstream": null,
+   "build": [
+    "Stripe card form in React",
+    "Payment Element React component",
+    "embedded Stripe checkout in React",
+    "wrap a third-party widget in React"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "stripe/react-stripe-js",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Embedded checkout provider",
+   "symbol": "EmbeddedCheckoutProvider",
+   "line": 73,
+   "path": "commerce/payment-gateways/vendored/react-stripe-js/src/components/EmbeddedCheckoutProvider.tsx",
+   "upstream": null,
+   "build": [
+    "Stripe card form in React",
+    "Payment Element React component",
+    "embedded Stripe checkout in React",
+    "wrap a third-party widget in React"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "stripe/react-stripe-js",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Event listener hook",
+   "symbol": "useAttachEvent",
+   "line": 4,
+   "path": "commerce/payment-gateways/vendored/react-stripe-js/src/utils/useAttachEvent.ts",
+   "upstream": null,
+   "build": [
+    "Stripe card form in React",
+    "Payment Element React component",
+    "embedded Stripe checkout in React",
+    "wrap a third-party widget in React"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "stripe/stripe-js",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Load the script once",
+   "symbol": "loadScript",
+   "line": 98,
+   "path": "commerce/payment-gateways/vendored/stripe-js/src/shared.ts",
+   "upstream": null,
+   "build": [
+    "load Stripe.js in browser",
+    "load external script once",
+    "lazy load Stripe without side effects"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "stripe/stripe-js",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Loader with no effect on import",
+   "symbol": "loadStripe",
+   "line": 14,
+   "path": "commerce/payment-gateways/vendored/stripe-js/src/pure.ts",
+   "upstream": null,
+   "build": [
+    "load Stripe.js in browser",
+    "load external script once",
+    "lazy load Stripe without side effects"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "stripe/stripe-node",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Webhook signature check",
+   "symbol": "verifyHeaderAsync",
+   "line": 74,
+   "path": "commerce/payment-gateways/vendored/stripe-node/src/Webhooks.ts",
+   "upstream": null,
+   "build": [
+    "verify Stripe webhook signature",
+    "Stripe webhook in Next.js",
+    "retry payment API safely",
+    "route webhook events to handlers"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "stripe/stripe-node",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Request sender with safe retries",
+   "symbol": "RequestSender",
+   "line": 63,
+   "path": "commerce/payment-gateways/vendored/stripe-node/src/RequestSender.ts",
+   "upstream": null,
+   "build": [
+    "verify Stripe webhook signature",
+    "Stripe webhook in Next.js",
+    "retry payment API safely",
+    "route webhook events to handlers"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "stripe/stripe-node",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Next.js webhook route",
+   "symbol": "POST",
+   "line": 7,
+   "path": "commerce/payment-gateways/examples/stripe-node-samples/examples/webhook-signing/nextjs/app/api/webhooks/route.ts",
+   "upstream": null,
+   "build": [
+    "verify Stripe webhook signature",
+    "Stripe webhook in Next.js",
+    "retry payment API safely",
+    "route webhook events to handlers"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "stripe/stripe-node",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Event dispatcher",
+   "symbol": "StripeEventNotificationHandler",
+   "line": 616,
+   "path": "commerce/payment-gateways/vendored/stripe-node/src/StripeEventNotificationHandler.ts",
+   "upstream": null,
+   "build": [
+    "verify Stripe webhook signature",
+    "Stripe webhook in Next.js",
+    "retry payment API safely",
+    "route webhook events to handlers"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "stripe/stripe-python",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Webhook signature verification",
+   "symbol": "WebhookSignature",
+   "line": 122,
+   "path": "data-and-backend/integrations/vendored/stripe-python/stripe/_webhook.py",
+   "upstream": null,
+   "build": [
+    "verify Stripe webhook signature in Python",
+    "Stripe API client with retries",
+    "handle Stripe thin events",
+    "unwrap Stripe events from EventBridge"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "stripe/stripe-python",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Retry policy",
+   "symbol": "_should_retry",
+   "line": 128,
+   "path": "data-and-backend/integrations/vendored/stripe-python/stripe/_http_client.py",
+   "upstream": null,
+   "build": [
+    "verify Stripe webhook signature in Python",
+    "Stripe API client with retries",
+    "handle Stripe thin events",
+    "unwrap Stripe events from EventBridge"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "stripe/stripe-python",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Automatic idempotency keys",
+   "symbol": "request_headers",
+   "line": 706,
+   "path": "data-and-backend/integrations/vendored/stripe-python/stripe/_api_requestor.py",
+   "upstream": null,
+   "build": [
+    "verify Stripe webhook signature in Python",
+    "Stripe API client with retries",
+    "handle Stripe thin events",
+    "unwrap Stripe events from EventBridge"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "braintree/braintree-web",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Card form model shared by the iframes",
+   "symbol": "CreditCardForm",
+   "line": 25,
+   "path": "commerce/payment-gateways/vendored/braintree-web/src/hosted-fields/internal/models/credit-card-form.js",
+   "upstream": null,
+   "build": [
+    "card fields in iframes",
+    "validate card number and expiry as user types",
+    "handle browser autofill in split card fields",
+    "3D Secure challenge flow",
+    "Braintree checkout in the browser"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "braintree/braintree-web",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Autofill across separate iframes",
+   "symbol": "createInputsForAutofill",
+   "line": 152,
+   "path": "commerce/payment-gateways/vendored/braintree-web/src/hosted-fields/internal/index.js",
+   "upstream": null,
+   "build": [
+    "card fields in iframes",
+    "validate card number and expiry as user types",
+    "handle browser autofill in split card fields",
+    "3D Secure challenge flow",
+    "Braintree checkout in the browser"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "braintree/braintree-web",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Mobile keyboard focus between iframes",
+   "symbol": "focusIntercept",
+   "line": 6,
+   "path": "commerce/payment-gateways/vendored/braintree-web/src/hosted-fields/shared/focus-intercept.js",
+   "upstream": null,
+   "build": [
+    "card fields in iframes",
+    "validate card number and expiry as user types",
+    "handle browser autofill in split card fields",
+    "3D Secure challenge flow",
+    "Braintree checkout in the browser"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "braintree/braintree-web",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "3D Secure verification flow",
+   "symbol": "initializeChallengeWithLookupResponse",
+   "line": 86,
+   "path": null,
+   "upstream": "https://github.com/braintree/braintree-web/blob/9672fcf9dcd6100b74ca863e8691bb7bfc019dc6/src/three-d-secure/external/frameworks/base.js#L86",
+   "build": [
+    "card fields in iframes",
+    "validate card number and expiry as user types",
+    "handle browser autofill in split card fields",
+    "3D Secure challenge flow",
+    "Braintree checkout in the browser"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "juspay/hyperswitch",
+   "license": "Apache-2.0",
+   "verdict": "adapt",
+   "what": "Failover to another processor after a decline",
+   "symbol": "do_gsm_actions",
+   "line": 44,
+   "path": "commerce/payment-gateways/vendored/hyperswitch/crates/router/src/core/payments/retry.rs",
+   "upstream": null,
+   "build": [
+    "retry declined payment on another gateway",
+    "smart payment routing rules",
+    "outgoing merchant webhook retries",
+    "poll pending payment status"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "juspay/hyperswitch",
+   "license": "Apache-2.0",
+   "verdict": "adapt",
+   "what": "Merchant webhook retry workflow",
+   "symbol": "OutgoingWebhookRetryWorkflow",
+   "line": 40,
+   "path": "commerce/payment-gateways/vendored/hyperswitch/crates/router/src/workflows/outgoing_webhook_retry.rs",
+   "upstream": null,
+   "build": [
+    "retry declined payment on another gateway",
+    "smart payment routing rules",
+    "outgoing merchant webhook retries",
+    "poll pending payment status"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "juspay/hyperswitch",
+   "license": "Apache-2.0",
+   "verdict": "adapt",
+   "what": "Pending payment polling",
+   "symbol": "PaymentsSyncWorkflow",
+   "line": 32,
+   "path": "commerce/payment-gateways/vendored/hyperswitch/crates/router/src/workflows/payment_sync.rs",
+   "upstream": null,
+   "build": [
+    "retry declined payment on another gateway",
+    "smart payment routing rules",
+    "outgoing merchant webhook retries",
+    "poll pending payment status"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "juspay/hyperswitch",
+   "license": "Apache-2.0",
+   "verdict": "adapt",
+   "what": "Routing rule interpreter",
+   "symbol": "InterpreterBackend",
+   "line": 10,
+   "path": "commerce/payment-gateways/vendored/hyperswitch/crates/euclid/src/backend/interpreter.rs",
+   "upstream": null,
+   "build": [
+    "retry declined payment on another gateway",
+    "smart payment routing rules",
+    "outgoing merchant webhook retries",
+    "poll pending payment status"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "mollie/mollie-api-node",
+   "license": "BSD-3-Clause",
+   "verdict": "adapt",
+   "what": "Retry wrapper around fetch",
+   "symbol": "retryingFetch",
+   "line": 69,
+   "path": "commerce/payment-gateways/vendored/mollie-api-node/src/communication/makeRetrying.ts",
+   "upstream": null,
+   "build": [
+    "retry API calls with idempotency key",
+    "lazy cursor pagination",
+    "throttle paginated API reads",
+    "Mollie payments in Node"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "mollie/mollie-api-node",
+   "license": "BSD-3-Clause",
+   "verdict": "adapt",
+   "what": "Client with lazy pagination",
+   "symbol": "NetworkClient",
+   "line": 118,
+   "path": "commerce/payment-gateways/vendored/mollie-api-node/src/communication/NetworkClient.ts",
+   "upstream": null,
+   "build": [
+    "retry API calls with idempotency key",
+    "lazy cursor pagination",
+    "throttle paginated API reads",
+    "Mollie payments in Node"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "mollie/mollie-api-node",
+   "license": "BSD-3-Clause",
+   "verdict": "adapt",
+   "what": "Iterator that estimates demand",
+   "symbol": "DemandingIterator",
+   "line": 33,
+   "path": "commerce/payment-gateways/vendored/mollie-api-node/src/plumbing/iteration/DemandingIterator.ts",
+   "upstream": null,
+   "build": [
+    "retry API calls with idempotency key",
+    "lazy cursor pagination",
+    "throttle paginated API reads",
+    "Mollie payments in Node"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "square/square-nodejs-sdk",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Fetch retry loop",
+   "symbol": "requestWithRetries",
+   "line": 51,
+   "path": "commerce/payment-gateways/vendored/square-nodejs-sdk/src/core/fetcher/requestWithRetries.ts",
+   "upstream": null,
+   "build": [
+    "verify Square webhook signature",
+    "retry fetch with rate limit headers",
+    "poll slow reporting API",
+    "parse JSON with big integers"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "square/square-nodejs-sdk",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Polling for slow reports",
+   "symbol": "ReportingHelper",
+   "line": 36,
+   "path": "commerce/payment-gateways/vendored/square-nodejs-sdk/src/wrapper/ReportingHelper.ts",
+   "upstream": null,
+   "build": [
+    "verify Square webhook signature",
+    "retry fetch with rate limit headers",
+    "poll slow reporting API",
+    "parse JSON with big integers"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "square/square-nodejs-sdk",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Webhook signature check",
+   "symbol": "WebhooksHelper",
+   "line": 7,
+   "path": "commerce/payment-gateways/vendored/square-nodejs-sdk/src/wrapper/WebhooksHelper.ts",
+   "upstream": null,
+   "build": [
+    "verify Square webhook signature",
+    "retry fetch with rate limit headers",
+    "poll slow reporting API",
+    "parse JSON with big integers"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "square/square-nodejs-sdk",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "JSON parsing that keeps big integers",
+   "symbol": "fromJson",
+   "line": 74,
+   "path": "commerce/payment-gateways/vendored/square-nodejs-sdk/src/core/json.ts",
+   "upstream": null,
+   "build": [
+    "verify Square webhook signature",
+    "retry fetch with rate limit headers",
+    "poll slow reporting API",
+    "parse JSON with big integers"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "stripe-samples/accept-a-payment",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Payment form component",
+   "symbol": "CheckoutForm",
+   "line": 10,
+   "path": "commerce/payment-gateways/examples/stripe-samples/accept-a-payment/payment-element/server/nextjs/components/CheckoutForm.tsx",
+   "upstream": null,
+   "build": [
+    "embed Stripe Payment Element in Next.js",
+    "create a PaymentIntent on the server",
+    "accept local payment methods with Stripe",
+    "Apple Pay button with Stripe"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "stripe-samples/accept-a-payment",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Elements provider that loads Stripe.js once",
+   "symbol": "StripeProvider",
+   "line": 22,
+   "path": "commerce/payment-gateways/examples/stripe-samples/accept-a-payment/payment-element/server/nextjs/components/StripeProvider.tsx",
+   "upstream": null,
+   "build": [
+    "embed Stripe Payment Element in Next.js",
+    "create a PaymentIntent on the server",
+    "accept local payment methods with Stripe",
+    "Apple Pay button with Stripe"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "stripe-samples/accept-a-payment",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Checkout Session rendered in your own page",
+   "symbol": "session-status",
+   "line": 74,
+   "path": "commerce/payment-gateways/vendored/accept-a-payment/elements-with-checkout-sessions/server/node/server.js",
+   "upstream": null,
+   "build": [
+    "embed Stripe Payment Element in Next.js",
+    "create a PaymentIntent on the server",
+    "accept local payment methods with Stripe",
+    "Apple Pay button with Stripe"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "stripe-samples/accept-a-payment",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "PaymentIntent options per payment method",
+   "symbol": "create-payment-intent",
+   "line": 79,
+   "path": "commerce/payment-gateways/examples/stripe-samples/accept-a-payment/custom-payment-flow/server/node/server.js",
+   "upstream": null,
+   "build": [
+    "embed Stripe Payment Element in Next.js",
+    "create a PaymentIntent on the server",
+    "accept local payment methods with Stripe",
+    "Apple Pay button with Stripe"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "stripe-samples/agents",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Invoice agent that never replays a payment",
+   "symbol": "InvoicePayer",
+   "line": 19,
+   "path": "commerce/payment-gateways/examples/stripe-samples/agents/invoice-payer/src/agent.ts",
+   "upstream": null,
+   "build": [
+    "AI agent that pays invoices from email",
+    "stop an agent paying twice",
+    "durable inbox to queue",
+    "summarise transactions for an LLM"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "stripe-samples/agents",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Durable inbox between Gmail and a queue",
+   "symbol": "Inbox",
+   "line": 9,
+   "path": "commerce/payment-gateways/examples/stripe-samples/agents/invoice-payer/src/inbox.ts",
+   "upstream": null,
+   "build": [
+    "AI agent that pays invoices from email",
+    "stop an agent paying twice",
+    "durable inbox to queue",
+    "summarise transactions for an LLM"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "stripe-samples/agents",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Safe Gmail reader for agents",
+   "symbol": "GmailClient",
+   "line": 59,
+   "path": "commerce/payment-gateways/examples/stripe-samples/agents/invoice-payer/src/gmail.ts",
+   "upstream": null,
+   "build": [
+    "AI agent that pays invoices from email",
+    "stop an agent paying twice",
+    "durable inbox to queue",
+    "summarise transactions for an LLM"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "stripe-samples/agents",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Transaction totals in code, not by the model",
+   "symbol": "summarizeTransactions",
+   "line": 91,
+   "path": "commerce/payment-gateways/examples/stripe-samples/agents/personal-cfo/agent/lib/txn-summary.ts",
+   "upstream": null,
+   "build": [
+    "AI agent that pays invoices from email",
+    "stop an agent paying twice",
+    "durable inbox to queue",
+    "summarise transactions for an LLM"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "stripe-samples/checkout-one-time-payments",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Express server with Checkout Session route and webhook",
+   "symbol": "constructEvent",
+   "line": 100,
+   "path": "commerce/payment-gateways/examples/stripe-samples/checkout-one-time-payments/server/node/server.js",
+   "upstream": null,
+   "build": [
+    "one-time payment with Stripe Checkout",
+    "redirect to Stripe hosted payment page",
+    "keep raw body for Stripe webhook in Express"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "stripe-samples/checkout-one-time-payments",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Next.js route that starts Checkout",
+   "symbol": "POST",
+   "line": 4,
+   "path": "commerce/payment-gateways/examples/stripe-samples/checkout-one-time-payments/server/nextjs/app/api/create-checkout-session/route.ts",
+   "upstream": null,
+   "build": [
+    "one-time payment with Stripe Checkout",
+    "redirect to Stripe hosted payment page",
+    "keep raw body for Stripe webhook in Express"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "stripe-samples/checkout-single-subscription",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Customer portal route",
+   "symbol": "POST",
+   "line": 4,
+   "path": "commerce/payment-gateways/examples/stripe-samples/checkout-single-subscription/server/nextjs/app/api/customer-portal/route.ts",
+   "upstream": null,
+   "build": [
+    "subscription signup with Stripe Checkout",
+    "open Stripe customer billing portal",
+    "pricing page with two plans"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "stripe-samples/checkout-single-subscription",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Express server: subscribe, portal and webhook in one file",
+   "symbol": "billingPortal",
+   "line": 108,
+   "path": "commerce/payment-gateways/examples/stripe-samples/checkout-single-subscription/server/node/server.js",
+   "upstream": null,
+   "build": [
+    "subscription signup with Stripe Checkout",
+    "open Stripe customer billing portal",
+    "pricing page with two plans"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "stripe-samples/checkout-single-subscription",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Terraform for products, prices and webhook endpoint",
+   "symbol": null,
+   "line": null,
+   "path": "commerce/payment-gateways/examples/stripe-samples/checkout-single-subscription/main.tf",
+   "upstream": null,
+   "build": [
+    "subscription signup with Stripe Checkout",
+    "open Stripe customer billing portal",
+    "pricing page with two plans"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "stripe-samples/crypto-embedded-components-onramp",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Onramp session routes",
+   "symbol": "createOnrampRouter",
+   "line": 181,
+   "path": "commerce/payment-gateways/vendored/crypto-embedded-components-onramp/crypto-onramp/backend/src/routes/onramp.ts",
+   "upstream": null,
+   "build": [
+    "buy crypto with card using Stripe onramp",
+    "headless onramp backend",
+    "short-lived session tokens",
+    "refresh expired payment quote"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "stripe-samples/crypto-embedded-components-onramp",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Separate flow and session tokens",
+   "symbol": "createJwtService",
+   "line": 80,
+   "path": "commerce/payment-gateways/vendored/crypto-embedded-components-onramp/crypto-onramp/backend/src/jwt.ts",
+   "upstream": null,
+   "build": [
+    "buy crypto with card using Stripe onramp",
+    "headless onramp backend",
+    "short-lived session tokens",
+    "refresh expired payment quote"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "stripe-samples/issuing",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Showing card number, CVC and expiry in the browser",
+   "symbol": "createEphemeralKeyNonce",
+   "line": 19,
+   "path": "commerce/payment-gateways/vendored/issuing/issuing-elements/client/html/index.js",
+   "upstream": null,
+   "build": [
+    "approve card authorizations in real time",
+    "create cardholders and virtual cards",
+    "show card number securely with Issuing Elements"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "stripe-samples/issuing",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Real-time authorization webhook with mandatory verification",
+   "symbol": "webhook_received",
+   "line": 39,
+   "path": "commerce/payment-gateways/vendored/issuing/approve-authorization/server/python/server.py",
+   "upstream": null,
+   "build": [
+    "approve card authorizations in real time",
+    "create cardholders and virtual cards",
+    "show card number securely with Issuing Elements"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "stripe-samples/link",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Complete checkout form",
+   "symbol": "PaymentForm",
+   "line": 12,
+   "path": "commerce/payment-gateways/examples/stripe-samples/link/server/nextjs/components/PaymentForm.tsx",
+   "upstream": null,
+   "build": [
+    "Stripe Payment Element form in React",
+    "one-click checkout with Link",
+    "collect email and shipping address in checkout"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "stripe-samples/link",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Stripe context setup",
+   "symbol": "StripeProvider",
+   "line": 12,
+   "path": "commerce/payment-gateways/examples/stripe-samples/link/server/nextjs/components/StripeProvider.tsx",
+   "upstream": null,
+   "build": [
+    "Stripe Payment Element form in React",
+    "one-click checkout with Link",
+    "collect email and shipping address in checkout"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "stripe-samples/link",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Webhook with raw body in Express",
+   "symbol": "constructEvent",
+   "line": 100,
+   "path": "commerce/payment-gateways/examples/stripe-samples/link/server/node/server.js",
+   "upstream": null,
+   "build": [
+    "Stripe Payment Element form in React",
+    "one-click checkout with Link",
+    "collect email and shipping address in checkout"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "stripe-samples/machine-payments",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Record a settled x402 payment in Stripe",
+   "symbol": "onAfterSettle",
+   "line": 61,
+   "path": "commerce/payment-gateways/vendored/machine-payments/x402/server/node-typescript/main.ts",
+   "upstream": null,
+   "build": [
+    "charge AI agents per API call",
+    "HTTP 402 payment required API",
+    "x402 USDC payments",
+    "MCP tool that sells something"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "stripe-samples/machine-payments",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "402 checkout endpoint",
+   "symbol": "handler",
+   "line": 52,
+   "path": "commerce/payment-gateways/vendored/machine-payments/mcp/server/node-typescript/server.ts",
+   "upstream": null,
+   "build": [
+    "charge AI agents per API call",
+    "HTTP 402 payment required API",
+    "x402 USDC payments",
+    "MCP tool that sells something"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "stripe-samples/push-provisioning-samples",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Android wallet status per card",
+   "symbol": "getTokenizationStatus",
+   "line": 45,
+   "path": "commerce/payment-gateways/vendored/push-provisioning-samples/client/android/app/src/main/java/com/stripe/android/pushprovisioning/MainViewModel.kt",
+   "upstream": null,
+   "build": [
+    "add issued card to Google Pay from app",
+    "add issued card to Apple Wallet from app",
+    "push provisioning with Stripe Issuing"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "stripe-samples/push-provisioning-samples",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "iOS add-to-wallet delegate",
+   "symbol": "addPaymentPassViewController",
+   "line": 17,
+   "path": "commerce/payment-gateways/vendored/push-provisioning-samples/client/ios/Code/ViewController+PKAddPaymentPassViewControllerDelegate.swift",
+   "upstream": null,
+   "build": [
+    "add issued card to Google Pay from app",
+    "add issued card to Apple Wallet from app",
+    "push provisioning with Stripe Issuing"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "stripe-samples/subscription-use-cases",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Create a subscription the browser can confirm",
+   "symbol": "POST",
+   "line": 5,
+   "path": "commerce/payment-gateways/examples/stripe-samples/subscription-use-cases/fixed-price-subscriptions/server/nextjs/app/api/create-subscription/route.ts",
+   "upstream": null,
+   "build": [
+    "create Stripe subscription with own payment form",
+    "preview proration when changing plan",
+    "upgrade or cancel subscription",
+    "usage-based billing with Stripe meters"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "stripe-samples/subscription-use-cases",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Preview the invoice for a plan change",
+   "symbol": "GET",
+   "line": 5,
+   "path": "commerce/payment-gateways/examples/stripe-samples/subscription-use-cases/fixed-price-subscriptions/server/nextjs/app/api/invoice-preview/route.ts",
+   "upstream": null,
+   "build": [
+    "create Stripe subscription with own payment form",
+    "preview proration when changing plan",
+    "upgrade or cancel subscription",
+    "usage-based billing with Stripe meters"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "stripe-samples/subscription-use-cases",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Usage-based billing routes",
+   "symbol": "meterEvents",
+   "line": 88,
+   "path": "commerce/payment-gateways/examples/stripe-samples/subscription-use-cases/usage-based-subscriptions/server/node/server.js",
+   "upstream": null,
+   "build": [
+    "create Stripe subscription with own payment form",
+    "preview proration when changing plan",
+    "upgrade or cancel subscription",
+    "usage-based billing with Stripe meters"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "stripe-samples/subscription-use-cases",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Billing webhook with mandatory verification",
+   "symbol": "POST",
+   "line": 5,
+   "path": "commerce/payment-gateways/examples/stripe-samples/subscription-use-cases/fixed-price-subscriptions/server/nextjs/app/api/webhook/route.ts",
+   "upstream": null,
+   "build": [
+    "create Stripe subscription with own payment form",
+    "preview proration when changing plan",
+    "upgrade or cancel subscription",
+    "usage-based billing with Stripe meters"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "velixio/paymux",
+   "license": "Apache-2.0",
+   "verdict": "adapt",
+   "what": "Payment, attempt and refund transition tables",
+   "symbol": "PaymentNext",
+   "line": 101,
+   "path": "commerce/payment-gateways/vendored/paymux/internal/core/state/state.go",
+   "upstream": null,
+   "build": [
+    "payment state machine with late success",
+    "idempotency key middleware",
+    "receive and deduplicate payment webhooks",
+    "route payments across gateways",
+    "send signed webhooks with retries"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "velixio/paymux",
+   "license": "Apache-2.0",
+   "verdict": "adapt",
+   "what": "Webhook intake: verify, store, dedupe, enqueue",
+   "symbol": "Ingest",
+   "line": 192,
+   "path": "commerce/payment-gateways/vendored/paymux/internal/inbound/inbound.go",
+   "upstream": null,
+   "build": [
+    "payment state machine with late success",
+    "idempotency key middleware",
+    "receive and deduplicate payment webhooks",
+    "route payments across gateways",
+    "send signed webhooks with retries"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "velixio/paymux",
+   "license": "Apache-2.0",
+   "verdict": "adapt",
+   "what": "Idempotency-Key handling",
+   "symbol": "idempotent",
+   "line": 49,
+   "path": "commerce/payment-gateways/vendored/paymux/internal/httpapi/idempotency.go",
+   "upstream": null,
+   "build": [
+    "payment state machine with late success",
+    "idempotency key middleware",
+    "receive and deduplicate payment webhooks",
+    "route payments across gateways",
+    "send signed webhooks with retries"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "velixio/paymux",
+   "license": "Apache-2.0",
+   "verdict": "adapt",
+   "what": "Outgoing HTTP client with SSRF guard",
+   "symbol": "NewHTTPClient",
+   "line": 72,
+   "path": "commerce/payment-gateways/vendored/paymux/pkg/connector/httpclient.go",
+   "upstream": null,
+   "build": [
+    "payment state machine with late success",
+    "idempotency key middleware",
+    "receive and deduplicate payment webhooks",
+    "route payments across gateways",
+    "send signed webhooks with retries"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "stripe-samples/identity",
+   "license": "MIT",
+   "verdict": "reference",
+   "what": "Verification result webhook",
+   "symbol": "POST",
+   "line": 5,
+   "path": null,
+   "upstream": "https://github.com/stripe-samples/identity/blob/20a57ffc656fcd27004afbb6ab6f8f23e96fe049/modal/server/nextjs/app/api/webhook/route.ts#L5",
+   "build": [
+    "verify identity document with Stripe",
+    "KYC verification webhook",
+    "create identity verification session"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "stripe-samples/identity",
+   "license": "MIT",
+   "verdict": "reference",
+   "what": "Create a verification session",
+   "symbol": "POST",
+   "line": 4,
+   "path": null,
+   "upstream": "https://github.com/stripe-samples/identity/blob/20a57ffc656fcd27004afbb6ab6f8f23e96fe049/modal/server/nextjs/app/api/create-verification-session/route.ts#L4",
+   "build": [
+    "verify identity document with Stripe",
+    "KYC verification webhook",
+    "create identity verification session"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "stripe-samples/issuing-treasury",
+   "license": "MIT",
+   "verdict": "reference",
+   "what": "Temporary key to reveal card details",
+   "symbol": "createCardKey",
+   "line": 14,
+   "path": null,
+   "upstream": "https://github.com/stripe-samples/issuing-treasury/blob/173957d7ad6c8abbd521932ea1f2c9e129236672/_base/src/pages/api/cards/%5BcardId%5D/card-keys.ts#L14",
+   "build": [
+    "issue virtual cards with Stripe",
+    "show card number without PCI exposure",
+    "embedded finance dashboard",
+    "connected account onboarding gate"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "stripe-samples/issuing-treasury",
+   "license": "MIT",
+   "verdict": "reference",
+   "what": "Create virtual or physical cards",
+   "symbol": "createCard",
+   "line": 16,
+   "path": null,
+   "upstream": "https://github.com/stripe-samples/issuing-treasury/blob/173957d7ad6c8abbd521932ea1f2c9e129236672/_base/src/pages/api/cards/index.ts#L16",
+   "build": [
+    "issue virtual cards with Stripe",
+    "show card number without PCI exposure",
+    "embedded finance dashboard",
+    "connected account onboarding gate"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "stripe-samples/sample-ci",
+   "license": "Unlicensed / Check Upstream",
+   "verdict": "reference",
+   "what": "Compose file generated per server",
+   "symbol": "install_docker_compose_settings_for_integration",
+   "line": 9,
+   "path": null,
+   "upstream": "https://github.com/stripe-samples/sample-ci/blob/3317de91d2d9dc5ab3b7bc51c449db08cdd3096d/helpers.sh#L9",
+   "build": [
+    "test one API implemented in many languages",
+    "docker compose CI for multi-language servers"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "stripe-samples/sample-ci",
+   "license": "Unlicensed / Check Upstream",
+   "verdict": "reference",
+   "what": "HTTP test helpers",
+   "symbol": "post_json",
+   "line": 124,
+   "path": null,
+   "upstream": "https://github.com/stripe-samples/sample-ci/blob/3317de91d2d9dc5ab3b7bc51c449db08cdd3096d/spec/spec_helper.rb#L124",
+   "build": [
+    "test one API implemented in many languages",
+    "docker compose CI for multi-language servers"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "stripe-samples/terminal-apps-on-devices",
+   "license": "Unlicensed / Check Upstream",
+   "verdict": "reference",
+   "what": "Collect, confirm and capture flow",
+   "symbol": "createAndProcessPaymentIntent",
+   "line": 29,
+   "path": null,
+   "upstream": "https://github.com/stripe-samples/terminal-apps-on-devices/blob/43465379f0a4cbbe08a8b83ad90cb0a8bcc1a644/app/src/main/java/com/stripe/aod/sampleapp/model/CheckoutViewModel.kt#L29",
+   "build": [
+    "take card payment on Stripe S700 reader",
+    "Android point-of-sale app with Stripe Terminal",
+    "capture in-person payment after receipt email"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "stripe-samples/terminal-apps-on-devices",
+   "license": "Unlicensed / Check Upstream",
+   "verdict": "reference",
+   "what": "Reader connection on the device itself",
+   "symbol": "easyConnect",
+   "line": 70,
+   "path": null,
+   "upstream": "https://github.com/stripe-samples/terminal-apps-on-devices/blob/43465379f0a4cbbe08a8b83ad90cb0a8bcc1a644/app/src/main/java/com/stripe/aod/sampleapp/model/MainViewModel.kt#L70",
+   "build": [
+    "take card payment on Stripe S700 reader",
+    "Android point-of-sale app with Stripe Terminal",
+    "capture in-person payment after receipt email"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "stripe-samples/webmcp",
+   "license": "MIT",
+   "verdict": "reference",
+   "what": "Wait for a page tool to appear",
+   "symbol": "findTool",
+   "line": 26,
+   "path": null,
+   "upstream": "https://github.com/stripe-samples/webmcp/blob/20904cdb0019ab55d4676bc3e100d481bb5637df/stagehand/index.ts#L26",
+   "build": [
+    "AI agent completes Stripe Checkout",
+    "call WebMCP tools on a page",
+    "browser agent payment with spending limit"
+   ]
+  },
+  {
+   "category": "commerce/payment-gateways",
+   "slug": "stripe-samples/webmcp",
+   "license": "MIT",
+   "verdict": "reference",
+   "what": "Call a page tool",
+   "symbol": "invoke",
+   "line": 49,
+   "path": null,
+   "upstream": "https://github.com/stripe-samples/webmcp/blob/20904cdb0019ab55d4676bc3e100d481bb5637df/stagehand/index.ts#L49",
+   "build": [
+    "AI agent completes Stripe Checkout",
+    "call WebMCP tools on a page",
+    "browser agent payment with spending limit"
+   ]
+  },
+  {
+   "category": "commerce/pos-and-billing",
+   "slug": "CRIZA-LABS/crizavoise",
+   "license": "AGPL-3.0",
+   "verdict": "reference",
+   "what": "Returns, credit and refunds",
+   "symbol": "ReturnService",
+   "line": 22,
+   "path": null,
+   "upstream": "https://github.com/CRIZA-LABS/crizavoise/blob/ac388830d125ea19069288b096a796a5386fc2f4/lib/database/return_service.dart#L22",
+   "build": [
+    "handle credit notes, refunds and store credit",
+    "work out invoice paid and overdue status"
+   ]
+  },
+  {
+   "category": "commerce/pos-and-billing",
+   "slug": "CRIZA-LABS/crizavoise",
+   "license": "AGPL-3.0",
+   "verdict": "reference",
+   "what": "Invoice status rules",
+   "symbol": "InvoiceCalculator",
+   "line": 3,
+   "path": null,
+   "upstream": "https://github.com/CRIZA-LABS/crizavoise/blob/ac388830d125ea19069288b096a796a5386fc2f4/lib/domain/invoice_calculator.dart#L3",
+   "build": [
+    "handle credit notes, refunds and store credit",
+    "work out invoice paid and overdue status"
+   ]
+  },
+  {
+   "category": "commerce/pos-and-billing",
+   "slug": "posnic/pos",
+   "license": "AGPL-3.0",
+   "verdict": "reference",
+   "what": "Repeatable invoice payment",
+   "symbol": "recordPayment",
+   "line": 275,
+   "path": null,
+   "upstream": "https://github.com/Posnic/POS/blob/021afdf0c4d66a3a4486c071b87c4360d6b57486/api/src/services/invoice-sync.js#L275",
+   "build": [
+    "record invoice payments once only",
+    "keep invoice, sale and customer ledger in step"
+   ]
+  },
+  {
+   "category": "commerce/pos-and-billing",
+   "slug": "posnic/pos",
+   "license": "AGPL-3.0",
+   "verdict": "reference",
+   "what": "One place for payment status",
+   "symbol": "snapshotFromSale",
+   "line": 48,
+   "path": null,
+   "upstream": "https://github.com/Posnic/POS/blob/021afdf0c4d66a3a4486c071b87c4360d6b57486/api/src/services/invoice-sync.js#L48",
+   "build": [
+    "record invoice payments once only",
+    "keep invoice, sale and customer ledger in step"
+   ]
+  },
+  {
+   "category": "messaging/discord",
+   "slug": "bwmarrin/discordgo",
+   "license": "BSD-3-Clause",
+   "verdict": "reuse",
+   "what": "Signature check for HTTP interactions",
+   "symbol": "VerifyInteraction",
+   "line": 625,
+   "path": "messaging/discord/vendored/discordgo/interactions.go",
+   "upstream": null,
+   "build": [
+    "verify discord interaction webhook",
+    "discord bot in go",
+    "discord rate limiter in go"
+   ]
+  },
+  {
+   "category": "messaging/discord",
+   "slug": "bwmarrin/discordgo",
+   "license": "BSD-3-Clause",
+   "verdict": "reuse",
+   "what": "Per-bucket rate limiter",
+   "symbol": "RateLimiter",
+   "line": 21,
+   "path": "messaging/discord/vendored/discordgo/ratelimit.go",
+   "upstream": null,
+   "build": [
+    "verify discord interaction webhook",
+    "discord bot in go",
+    "discord rate limiter in go"
+   ]
+  },
+  {
+   "category": "messaging/discord",
+   "slug": "bwmarrin/discordgo",
+   "license": "BSD-3-Clause",
+   "verdict": "reuse",
+   "what": "REST call with retry",
+   "symbol": "RequestWithLockedBucket",
+   "line": 196,
+   "path": "messaging/discord/vendored/discordgo/restapi.go",
+   "upstream": null,
+   "build": [
+    "verify discord interaction webhook",
+    "discord bot in go",
+    "discord rate limiter in go"
+   ]
+  },
+  {
+   "category": "messaging/discord",
+   "slug": "discord-net/Discord.Net",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Rate-limit bucket",
+   "symbol": "RequestBucket",
+   "line": 16,
+   "path": "messaging/discord/vendored/Discord.Net/src/Discord.Net.Rest/Net/Queue/RequestQueueBucket.cs",
+   "upstream": null,
+   "build": [
+    "discord bot in c#",
+    "discord rate limit in .net"
+   ]
+  },
+  {
+   "category": "messaging/discord",
+   "slug": "discordjs/discord.js",
+   "license": "Apache-2.0",
+   "verdict": "reuse",
+   "what": "Rate-limit queue per Discord bucket",
+   "symbol": "SequentialHandler",
+   "line": 26,
+   "path": "messaging/discord/vendored/discord.js/packages/rest/src/lib/handlers/SequentialHandler.ts",
+   "upstream": null,
+   "build": [
+    "discord rest rate limit queue",
+    "discord gateway websocket reconnect",
+    "discord bot command loader",
+    "register discord slash commands"
+   ]
+  },
+  {
+   "category": "messaging/discord",
+   "slug": "discordjs/discord.js",
+   "license": "Apache-2.0",
+   "verdict": "reuse",
+   "what": "Gateway connection with resume",
+   "symbol": "WebSocketShard",
+   "line": 91,
+   "path": "messaging/discord/vendored/discord.js/packages/ws/src/ws/WebSocketShard.ts",
+   "upstream": null,
+   "build": [
+    "discord rest rate limit queue",
+    "discord gateway websocket reconnect",
+    "discord bot command loader",
+    "register discord slash commands"
+   ]
+  },
+  {
+   "category": "messaging/discord",
+   "slug": "discordjs/discord.js",
+   "license": "Apache-2.0",
+   "verdict": "reuse",
+   "what": "Folder loader for commands and events",
+   "symbol": "loadStructures",
+   "line": 21,
+   "path": "messaging/discord/vendored/discord.js/packages/create-discord-bot/template/TypeScript/src/util/loaders.ts",
+   "upstream": null,
+   "build": [
+    "discord rest rate limit queue",
+    "discord gateway websocket reconnect",
+    "discord bot command loader",
+    "register discord slash commands"
+   ]
+  },
+  {
+   "category": "messaging/discord",
+   "slug": "Rapptz/discord.py",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Buttons that work after a restart",
+   "symbol": "DynamicButton",
+   "line": 40,
+   "path": "messaging/discord/examples/discord-py-examples/examples/views/persistent.py",
+   "upstream": null,
+   "build": [
+    "discord bot in python",
+    "discord buttons that survive restart",
+    "background task loop in asyncio",
+    "discord settings panel",
+    "discord rate limit in python"
+   ]
+  },
+  {
+   "category": "messaging/discord",
+   "slug": "Rapptz/discord.py",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Background task loop",
+   "symbol": "Loop",
+   "line": 138,
+   "path": "messaging/discord/vendored/discord.py/discord/ext/tasks/__init__.py",
+   "upstream": null,
+   "build": [
+    "discord bot in python",
+    "discord buttons that survive restart",
+    "background task loop in asyncio",
+    "discord settings panel",
+    "discord rate limit in python"
+   ]
+  },
+  {
+   "category": "messaging/discord",
+   "slug": "Rapptz/discord.py",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "HTTP client with bucket limits",
+   "symbol": "HTTPClient",
+   "line": 515,
+   "path": "messaging/discord/vendored/discord.py/discord/http.py",
+   "upstream": null,
+   "build": [
+    "discord bot in python",
+    "discord buttons that survive restart",
+    "background task loop in asyncio",
+    "discord settings panel",
+    "discord rate limit in python"
+   ]
+  },
+  {
+   "category": "messaging/discord",
+   "slug": "Rapptz/discord.py",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Settings panel from selects and a modal",
+   "symbol": "ChannelSetting",
+   "line": 79,
+   "path": "messaging/discord/examples/discord-py-examples/examples/views/settings.py",
+   "upstream": null,
+   "build": [
+    "discord bot in python",
+    "discord buttons that survive restart",
+    "background task loop in asyncio",
+    "discord settings panel",
+    "discord rate limit in python"
+   ]
+  },
+  {
+   "category": "messaging/email",
+   "slug": "mailgun/mailgun-go",
+   "license": "BSD-3-Clause",
+   "verdict": "reuse",
+   "what": "Webhook check",
+   "symbol": "VerifyWebhookSignature",
+   "line": 92,
+   "path": "messaging/email/vendored/mailgun-go/webhooks.go",
+   "upstream": null,
+   "build": [
+    "send email with Mailgun in Go",
+    "verify Mailgun webhook",
+    "poll email delivery events"
+   ]
+  },
+  {
+   "category": "messaging/email",
+   "slug": "mailgun/mailgun-go",
+   "license": "BSD-3-Clause",
+   "verdict": "reuse",
+   "what": "Event poller",
+   "symbol": "PollEvents",
+   "line": 200,
+   "path": "messaging/email/vendored/mailgun-go/events.go",
+   "upstream": null,
+   "build": [
+    "send email with Mailgun in Go",
+    "verify Mailgun webhook",
+    "poll email delivery events"
+   ]
+  },
+  {
+   "category": "messaging/email",
+   "slug": "resend/resend-node",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "API client core",
+   "symbol": "fetchRequest",
+   "line": 204,
+   "path": "data-and-backend/integrations/vendored/resend-node/src/resend.ts",
+   "upstream": null,
+   "build": [
+    "send transactional email from Node",
+    "batch send emails",
+    "typed API client that never throws",
+    "verify Resend webhook"
+   ]
+  },
+  {
+   "category": "messaging/email",
+   "slug": "resend/resend-node",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Batch sending",
+   "symbol": "Batch",
+   "line": 12,
+   "path": "data-and-backend/integrations/vendored/resend-node/src/batch/batch.ts",
+   "upstream": null,
+   "build": [
+    "send transactional email from Node",
+    "batch send emails",
+    "typed API client that never throws",
+    "verify Resend webhook"
+   ]
+  },
+  {
+   "category": "messaging/email",
+   "slug": "resend/resend-node",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Attachment encoding",
+   "symbol": "encodeBase64",
+   "line": 1,
+   "path": "data-and-backend/integrations/vendored/resend-node/src/common/utils/encode-base64.ts",
+   "upstream": null,
+   "build": [
+    "send transactional email from Node",
+    "batch send emails",
+    "typed API client that never throws",
+    "verify Resend webhook"
+   ]
+  },
+  {
+   "category": "messaging/email",
+   "slug": "resend/resend-node",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Webhook check",
+   "symbol": "Webhooks",
+   "line": 48,
+   "path": "data-and-backend/integrations/vendored/resend-node/src/webhooks/webhooks.ts",
+   "upstream": null,
+   "build": [
+    "send transactional email from Node",
+    "batch send emails",
+    "typed API client that never throws",
+    "verify Resend webhook"
+   ]
+  },
+  {
+   "category": "messaging/email",
+   "slug": "resend/resend-python",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Webhook signature check",
+   "symbol": "Webhooks",
+   "line": 27,
+   "path": "messaging/email/vendored/resend-python/resend/webhooks/_webhooks.py",
+   "upstream": null,
+   "build": [
+    "verify webhook signature in Python",
+    "send transactional email from Python",
+    "verify Svix webhook without a library"
+   ]
+  },
+  {
+   "category": "messaging/email",
+   "slug": "resend/resend-python",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Sync request layer",
+   "symbol": "Request",
+   "line": 20,
+   "path": "messaging/email/vendored/resend-python/resend/request.py",
+   "upstream": null,
+   "build": [
+    "verify webhook signature in Python",
+    "send transactional email from Python",
+    "verify Svix webhook without a library"
+   ]
+  },
+  {
+   "category": "messaging/email",
+   "slug": "resend/resend-python",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Async request layer",
+   "symbol": "AsyncRequest",
+   "line": 21,
+   "path": "messaging/email/vendored/resend-python/resend/async_request.py",
+   "upstream": null,
+   "build": [
+    "verify webhook signature in Python",
+    "send transactional email from Python",
+    "verify Svix webhook without a library"
+   ]
+  },
+  {
+   "category": "messaging/email",
+   "slug": "mettle/sendportal",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Workspace membership trait",
+   "symbol": "HasWorkspaces",
+   "line": 13,
+   "path": "messaging/email/vendored/sendportal/app/Traits/HasWorkspaces.php",
+   "upstream": null,
+   "build": [
+    "team workspaces in Laravel",
+    "invite users to a workspace by email"
+   ]
+  },
+  {
+   "category": "messaging/email",
+   "slug": "mettle/sendportal",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Send invitation",
+   "symbol": "SendInvitation",
+   "line": 16,
+   "path": "messaging/email/vendored/sendportal/app/Services/Workspaces/SendInvitation.php",
+   "upstream": null,
+   "build": [
+    "team workspaces in Laravel",
+    "invite users to a workspace by email"
+   ]
+  },
+  {
+   "category": "messaging/email",
+   "slug": "mettle/sendportal",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Accept invitation",
+   "symbol": "AcceptInvitation",
+   "line": 13,
+   "path": "messaging/email/vendored/sendportal/app/Services/Workspaces/AcceptInvitation.php",
+   "upstream": null,
+   "build": [
+    "team workspaces in Laravel",
+    "invite users to a workspace by email"
+   ]
+  },
+  {
+   "category": "messaging/email",
+   "slug": "mjmlio/mjml",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Compile function",
+   "symbol": "mjml2html",
+   "line": 466,
+   "path": "messaging/email/vendored/mjml/packages/mjml-core/src/index.js",
+   "upstream": null,
+   "build": [
+    "compile responsive email markup to HTML",
+    "email templates outside React",
+    "Outlook background images"
+   ]
+  },
+  {
+   "category": "messaging/email",
+   "slug": "mjmlio/mjml",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Template variable protection",
+   "symbol": "sanitizeTemplateVariablesInHtml",
+   "line": 381,
+   "path": "messaging/email/vendored/mjml/packages/mjml-core/src/index.js",
+   "upstream": null,
+   "build": [
+    "compile responsive email markup to HTML",
+    "email templates outside React",
+    "Outlook background images"
+   ]
+  },
+  {
+   "category": "messaging/email",
+   "slug": "mjmlio/mjml",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Section component",
+   "symbol": "MjSection",
+   "line": 6,
+   "path": "messaging/email/vendored/mjml/packages/mjml-section/src/index.js",
+   "upstream": null,
+   "build": [
+    "compile responsive email markup to HTML",
+    "email templates outside React",
+    "Outlook background images"
+   ]
+  },
+  {
+   "category": "messaging/email",
+   "slug": "nodemailer/nodemailer",
+   "license": "MIT-0",
+   "verdict": "adapt",
+   "what": "Pooled SMTP transport",
+   "symbol": "SMTPPool",
+   "line": 98,
+   "path": "messaging/email/vendored/nodemailer/src/smtp-pool/index.ts",
+   "upstream": null,
+   "build": [
+    "send email over SMTP from Node",
+    "SMTP connection pool",
+    "OAuth2 login for Gmail SMTP",
+    "DKIM signing"
+   ]
+  },
+  {
+   "category": "messaging/email",
+   "slug": "nodemailer/nodemailer",
+   "license": "MIT-0",
+   "verdict": "adapt",
+   "what": "SMTP OAuth2 tokens",
+   "symbol": "XOAuth2",
+   "line": 124,
+   "path": "messaging/email/vendored/nodemailer/src/xoauth2/index.ts",
+   "upstream": null,
+   "build": [
+    "send email over SMTP from Node",
+    "SMTP connection pool",
+    "OAuth2 login for Gmail SMTP",
+    "DKIM signing"
+   ]
+  },
+  {
+   "category": "messaging/email",
+   "slug": "nodemailer/nodemailer",
+   "license": "MIT-0",
+   "verdict": "adapt",
+   "what": "Streaming DKIM signer",
+   "symbol": "DKIMSigner",
+   "line": 58,
+   "path": "messaging/email/vendored/nodemailer/src/dkim/index.ts",
+   "upstream": null,
+   "build": [
+    "send email over SMTP from Node",
+    "SMTP connection pool",
+    "OAuth2 login for Gmail SMTP",
+    "DKIM signing"
+   ]
+  },
+  {
+   "category": "messaging/email",
+   "slug": "nodemailer/nodemailer",
+   "license": "MIT-0",
+   "verdict": "adapt",
+   "what": "Custom SMTP auth example",
+   "symbol": "main",
+   "line": 9,
+   "path": "messaging/email/examples/nodemailer-examples/examples/custom-auth-async.js",
+   "upstream": null,
+   "build": [
+    "send email over SMTP from Node",
+    "SMTP connection pool",
+    "OAuth2 login for Gmail SMTP",
+    "DKIM signing"
+   ]
+  },
+  {
+   "category": "messaging/email",
+   "slug": "postalserver/postal",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Outbound SMTP sender",
+   "symbol": "SMTPSender",
+   "line": 3,
+   "path": "messaging/email/vendored/postal/app/senders/smtp_sender.rb",
+   "upstream": null,
+   "build": [
+    "deliver email directly to MX servers",
+    "DKIM signing in Ruby",
+    "track opens and clicks",
+    "deliver webhooks with retries"
+   ]
+  },
+  {
+   "category": "messaging/email",
+   "slug": "postalserver/postal",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "DKIM header",
+   "symbol": "DKIMHeader",
+   "line": 3,
+   "path": "messaging/email/vendored/postal/app/lib/dkim_header.rb",
+   "upstream": null,
+   "build": [
+    "deliver email directly to MX servers",
+    "DKIM signing in Ruby",
+    "track opens and clicks",
+    "deliver webhooks with retries"
+   ]
+  },
+  {
+   "category": "messaging/email",
+   "slug": "postalserver/postal",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Open and click tracking",
+   "symbol": "TrackingMiddleware",
+   "line": 3,
+   "path": "messaging/email/vendored/postal/lib/tracking_middleware.rb",
+   "upstream": null,
+   "build": [
+    "deliver email directly to MX servers",
+    "DKIM signing in Ruby",
+    "track opens and clicks",
+    "deliver webhooks with retries"
+   ]
+  },
+  {
+   "category": "messaging/email",
+   "slug": "postalserver/postal",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Webhook delivery",
+   "symbol": "WebhookDeliveryService",
+   "line": 3,
+   "path": "messaging/email/vendored/postal/app/services/webhook_delivery_service.rb",
+   "upstream": null,
+   "build": [
+    "deliver email directly to MX servers",
+    "DKIM signing in Ruby",
+    "track opens and clicks",
+    "deliver webhooks with retries"
+   ]
+  },
+  {
+   "category": "messaging/email",
+   "slug": "resend/react-email",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Tailwind for email",
+   "symbol": "Tailwind",
+   "line": 115,
+   "path": "messaging/email/vendored/react-email/packages/react-email/src/components/tailwind/tailwind.tsx",
+   "upstream": null,
+   "build": [
+    "build HTML emails with React",
+    "Tailwind CSS in email",
+    "email button that works in Outlook",
+    "password reset email template"
+   ]
+  },
+  {
+   "category": "messaging/email",
+   "slug": "resend/react-email",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "CSS downleveling",
+   "symbol": "downlevelForEmailClients",
+   "line": 100,
+   "path": "messaging/email/vendored/react-email/packages/react-email/src/components/tailwind/utils/css/downlevel-for-email-clients.ts",
+   "upstream": null,
+   "build": [
+    "build HTML emails with React",
+    "Tailwind CSS in email",
+    "email button that works in Outlook",
+    "password reset email template"
+   ]
+  },
+  {
+   "category": "messaging/email",
+   "slug": "resend/react-email",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "React to HTML renderer",
+   "symbol": "render",
+   "line": 10,
+   "path": "messaging/email/vendored/react-email/packages/render/src/node/render.tsx",
+   "upstream": null,
+   "build": [
+    "build HTML emails with React",
+    "Tailwind CSS in email",
+    "email button that works in Outlook",
+    "password reset email template"
+   ]
+  },
+  {
+   "category": "messaging/email",
+   "slug": "resend/react-email",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Ready template",
+   "symbol": "PasswordResetEmail",
+   "line": 32,
+   "path": "messaging/email/examples/react-email-templates/apps/demo/emails/01-Barebone/password-reset.tsx",
+   "upstream": null,
+   "build": [
+    "build HTML emails with React",
+    "Tailwind CSS in email",
+    "email button that works in Outlook",
+    "password reset email template"
+   ]
+  },
+  {
+   "category": "messaging/email",
+   "slug": "sendgrid/sendgrid-nodejs",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Event webhook check",
+   "symbol": "verifySignature",
+   "line": 32,
+   "path": "messaging/email/vendored/sendgrid-nodejs/packages/eventwebhook/src/eventwebhook.js",
+   "upstream": null,
+   "build": [
+    "verify SendGrid event webhook",
+    "send email with SendGrid"
+   ]
+  },
+  {
+   "category": "messaging/email",
+   "slug": "sendgrid/sendgrid-nodejs",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "HTTP client",
+   "symbol": "Client",
+   "line": 23,
+   "path": "messaging/email/vendored/sendgrid-nodejs/packages/client/src/classes/client.js",
+   "upstream": null,
+   "build": [
+    "verify SendGrid event webhook",
+    "send email with SendGrid"
+   ]
+  },
+  {
+   "category": "messaging/email",
+   "slug": "axllent/mailpit",
+   "license": "MIT",
+   "verdict": "reference",
+   "what": "HTML email compatibility check",
+   "symbol": "runCSSTests",
+   "line": 28,
+   "path": null,
+   "upstream": "https://github.com/axllent/mailpit/blob/1f1ccd007e399c83911634a56ba42edf9ae2bbf5/internal/htmlcheck/css.go#L28",
+   "build": [
+    "test emails locally",
+    "check HTML email client support",
+    "simulate SMTP failures"
+   ]
+  },
+  {
+   "category": "messaging/email",
+   "slug": "axllent/mailpit",
+   "license": "MIT",
+   "verdict": "reference",
+   "what": "SMTP fault injection",
+   "symbol": "Triggers",
+   "line": 33,
+   "path": null,
+   "upstream": "https://github.com/axllent/mailpit/blob/1f1ccd007e399c83911634a56ba42edf9ae2bbf5/internal/smtpd/chaos/chaos.go#L33",
+   "build": [
+    "test emails locally",
+    "check HTML email client support",
+    "simulate SMTP failures"
+   ]
+  },
+  {
+   "category": "messaging/email",
+   "slug": "knadh/listmonk",
+   "license": "AGPL-3.0",
+   "verdict": "reference",
+   "what": "Campaign pipe with checkpoints",
+   "symbol": "NextSubscribers",
+   "line": 95,
+   "path": null,
+   "upstream": "https://github.com/knadh/listmonk/blob/41ada938d582373bf9234847a8d04cfea19bfb36/internal/manager/pipe.go#L95",
+   "build": [
+    "newsletter campaign queue",
+    "resume a bulk send after a crash",
+    "process SES bounces"
+   ]
+  },
+  {
+   "category": "messaging/email",
+   "slug": "knadh/listmonk",
+   "license": "AGPL-3.0",
+   "verdict": "reference",
+   "what": "SES bounce webhook",
+   "symbol": "ProcessBounce",
+   "line": 120,
+   "path": null,
+   "upstream": "https://github.com/knadh/listmonk/blob/41ada938d582373bf9234847a8d04cfea19bfb36/internal/bounce/webhooks/ses.go#L120",
+   "build": [
+    "newsletter campaign queue",
+    "resume a bulk send after a crash",
+    "process SES bounces"
+   ]
+  },
+  {
+   "category": "messaging/email",
+   "slug": "knadh/listmonk",
+   "license": "AGPL-3.0",
+   "verdict": "reference",
+   "what": "Next-campaign query",
+   "symbol": null,
+   "line": null,
+   "path": null,
+   "upstream": "https://github.com/knadh/listmonk/blob/41ada938d582373bf9234847a8d04cfea19bfb36/queries/campaigns.sql",
+   "build": [
+    "newsletter campaign queue",
+    "resume a bulk send after a crash",
+    "process SES bounces"
+   ]
+  },
+  {
+   "category": "messaging/email",
+   "slug": "mailcow/mailcow-dockerized",
+   "license": "GPL-3.0",
+   "verdict": "reference",
+   "what": "Login ban manager",
+   "symbol": "BanManager",
+   "line": 5,
+   "path": null,
+   "upstream": "https://github.com/mailcow/mailcow-dockerized/blob/2dbcac6c142f57ee4f2e1ebb7f8fade0b1900be4/data/Dockerfiles/netfilter/modules/BanManager.py#L5",
+   "build": [
+    "ban IPs after failed logins",
+    "run a full mail server in Docker"
+   ]
+  },
+  {
+   "category": "messaging/email",
+   "slug": "Mailtrain-org/mailtrain",
+   "license": "GPL-3.0",
+   "verdict": "reference",
+   "what": "Fair sender scheduler",
+   "symbol": "selectNextTask",
+   "line": 186,
+   "path": null,
+   "upstream": "https://github.com/Mailtrain-org/mailtrain/blob/89b189d0f5fcb3bb069dde7c2da72d5acd071dd5/server/services/sender-master.js#L186",
+   "build": [
+    "share send workers between campaigns",
+    "VERP bounce handling"
+   ]
+  },
+  {
+   "category": "messaging/email",
+   "slug": "Mailtrain-org/mailtrain",
+   "license": "GPL-3.0",
+   "verdict": "reference",
+   "what": "VERP bounce server",
+   "symbol": "onRcptTo",
+   "line": 15,
+   "path": null,
+   "upstream": "https://github.com/Mailtrain-org/mailtrain/blob/89b189d0f5fcb3bb069dde7c2da72d5acd071dd5/server/services/verp-server.js#L15",
+   "build": [
+    "share send workers between campaigns",
+    "VERP bounce handling"
+   ]
+  },
+  {
+   "category": "messaging/email",
+   "slug": "pentacent/keila",
+   "license": "AGPL-3.0",
+   "verdict": "reference",
+   "what": "Multi-window rate limiter",
+   "symbol": "consume_tokens",
+   "line": 61,
+   "path": null,
+   "upstream": "https://github.com/pentacent/keila/blob/ceedf2a629fd0fdef1ba67b65e80ac06125403c0/lib/keila/mailings/rate_limiter.ex#L61",
+   "build": [
+    "rate limit email sending per sender",
+    "schedule mail across servers",
+    "segment contacts with JSON filters"
+   ]
+  },
+  {
+   "category": "messaging/email",
+   "slug": "pentacent/keila",
+   "license": "AGPL-3.0",
+   "verdict": "reference",
+   "what": "Single-leader scheduler",
+   "symbol": "leading?",
+   "line": 108,
+   "path": null,
+   "upstream": "https://github.com/pentacent/keila/blob/ceedf2a629fd0fdef1ba67b65e80ac06125403c0/lib/keila/mailings/scheduler.ex#L108",
+   "build": [
+    "rate limit email sending per sender",
+    "schedule mail across servers",
+    "segment contacts with JSON filters"
+   ]
+  },
+  {
+   "category": "messaging/email",
+   "slug": "phpList/phplist3",
+   "license": "AGPL-3.0",
+   "verdict": "reference",
+   "what": "Bounce mailbox processing",
+   "symbol": "processBounceData",
+   "line": 220,
+   "path": null,
+   "upstream": "https://github.com/phpList/phplist3/blob/7fd49802fbe98bcada6846c5dafee22408af65d2/public_html/lists/admin/processbounces.php#L220",
+   "build": [
+    "process bounce mailbox",
+    "unsubscribe after repeated bounces"
+   ]
+  },
+  {
+   "category": "messaging/email",
+   "slug": "useplunk/plunk",
+   "license": "AGPL-3.0",
+   "verdict": "reference",
+   "what": "SNS signature check",
+   "symbol": "verifySignature",
+   "line": 70,
+   "path": null,
+   "upstream": "https://github.com/useplunk/plunk/blob/c528ec0c91e2362ea27326d58819df4fa89dec09/apps/api/src/services/SnsService.ts#L70",
+   "build": [
+    "verify Amazon SNS webhook",
+    "send queued email without duplicates",
+    "SES bounce webhook"
+   ]
+  },
+  {
+   "category": "messaging/email",
+   "slug": "useplunk/plunk",
+   "license": "AGPL-3.0",
+   "verdict": "reference",
+   "what": "Email send job",
+   "symbol": "processEmailJob",
+   "line": 122,
+   "path": null,
+   "upstream": "https://github.com/useplunk/plunk/blob/c528ec0c91e2362ea27326d58819df4fa89dec09/apps/api/src/jobs/email-processor.ts#L122",
+   "build": [
+    "verify Amazon SNS webhook",
+    "send queued email without duplicates",
+    "SES bounce webhook"
+   ]
+  },
+  {
+   "category": "messaging/email",
+   "slug": "zone-eu/wildduck",
+   "license": "EUPL-1.2",
+   "verdict": "reference",
+   "what": "Mailbox change journal",
+   "symbol": "ImapNotifier",
+   "line": 30,
+   "path": null,
+   "upstream": "https://github.com/zone-eu/wildduck/blob/1602e63306ec9310961fe18be2a4ae2a1c4eba97/lib/imap-notifier.js#L30",
+   "build": [
+    "IMAP change notifications",
+    "atomic rate counters in Redis"
+   ]
+  },
+  {
+   "category": "messaging/email",
+   "slug": "zone-eu/wildduck",
+   "license": "EUPL-1.2",
+   "verdict": "reference",
+   "what": "Windowed Redis counters",
+   "symbol": "asyncTTLCounter",
+   "line": 43,
+   "path": null,
+   "upstream": "https://github.com/zone-eu/wildduck/blob/1602e63306ec9310961fe18be2a4ae2a1c4eba97/lib/counters.js#L43",
+   "build": [
+    "IMAP change notifications",
+    "atomic rate counters in Redis"
+   ]
+  },
+  {
+   "category": "messaging/facebook",
+   "slug": "saizul/meta-lead-ads-sync",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Idempotent delivery to several destinations",
+   "symbol": "LeadProcessor",
+   "line": 44,
+   "path": "messaging/facebook/examples/meta-lead-ads-sync/src/processor.ts",
+   "upstream": null,
+   "build": [
+    "facebook lead ads to crm",
+    "verify meta webhook signature",
+    "idempotent webhook processing",
+    "graph api retry",
+    "google sheets lead sync"
+   ]
+  },
+  {
+   "category": "messaging/facebook",
+   "slug": "saizul/meta-lead-ads-sync",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Meta signature check",
+   "symbol": "verifySignature",
+   "line": 21,
+   "path": "messaging/facebook/examples/meta-lead-ads-sync/src/signature.ts",
+   "upstream": null,
+   "build": [
+    "facebook lead ads to crm",
+    "verify meta webhook signature",
+    "idempotent webhook processing",
+    "graph api retry",
+    "google sheets lead sync"
+   ]
+  },
+  {
+   "category": "messaging/facebook",
+   "slug": "saizul/meta-lead-ads-sync",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Graph API fetch with error classes",
+   "symbol": "GraphClient",
+   "line": 48,
+   "path": "messaging/facebook/examples/meta-lead-ads-sync/src/graph.ts",
+   "upstream": null,
+   "build": [
+    "facebook lead ads to crm",
+    "verify meta webhook signature",
+    "idempotent webhook processing",
+    "graph api retry",
+    "google sheets lead sync"
+   ]
+  },
+  {
+   "category": "messaging/facebook",
+   "slug": "saizul/meta-lead-ads-sync",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "SQLite claim store",
+   "symbol": "SqliteStore",
+   "line": 33,
+   "path": "messaging/facebook/examples/meta-lead-ads-sync/src/store/sqlite.ts",
+   "upstream": null,
+   "build": [
+    "facebook lead ads to crm",
+    "verify meta webhook signature",
+    "idempotent webhook processing",
+    "graph api retry",
+    "google sheets lead sync"
+   ]
+  },
+  {
+   "category": "messaging/facebook",
+   "slug": "mobolic/facebook-sdk",
+   "license": "Apache-2.0",
+   "verdict": "adapt",
+   "what": "Signed request parser",
+   "symbol": "parse_signed_request",
+   "line": 478,
+   "path": "messaging/facebook/examples/facebook-sdk-python/facebook/__init__.py",
+   "upstream": null,
+   "build": [
+    "facebook graph api in python",
+    "parse facebook signed_request",
+    "exchange facebook token for a long-lived one",
+    "page through graph api results"
+   ]
+  },
+  {
+   "category": "messaging/facebook",
+   "slug": "mobolic/facebook-sdk",
+   "license": "Apache-2.0",
+   "verdict": "adapt",
+   "what": "Graph client with cursor paging and token exchange",
+   "symbol": "GraphAPI",
+   "line": 48,
+   "path": "messaging/facebook/examples/facebook-sdk-python/facebook/__init__.py",
+   "upstream": null,
+   "build": [
+    "facebook graph api in python",
+    "parse facebook signed_request",
+    "exchange facebook token for a long-lived one",
+    "page through graph api results"
+   ]
+  },
+  {
+   "category": "messaging/facebook",
+   "slug": "fbsamples/lead-ads-webhook-sample",
+   "license": "MIT",
+   "verdict": "reference",
+   "what": "Conversions API sender",
+   "symbol": "SignalSender",
+   "line": 14,
+   "path": "messaging/facebook/examples/lead-ads-webhook-sample/omni/prjOmniCapi/workers/SignalSender.cs",
+   "upstream": null,
+   "build": [
+    "send crm events to conversions api",
+    "meta conversions api in c#",
+    "lead ads webhook handshake"
+   ]
+  },
+  {
+   "category": "messaging/facebook",
+   "slug": "fbsamples/lead-ads-webhook-sample",
+   "license": "MIT",
+   "verdict": "reference",
+   "what": "Webhook handshake",
+   "symbol": "VerificationRequest",
+   "line": 36,
+   "path": "messaging/facebook/examples/lead-ads-webhook-sample/prjFBLeadAds/Controllers/WebhooksController.cs",
+   "upstream": null,
+   "build": [
+    "send crm events to conversions api",
+    "meta conversions api in c#",
+    "lead ads webhook handshake"
+   ]
+  },
+  {
+   "category": "messaging/facebook",
+   "slug": "kazimshah39/facebook-leads-to-crm-forwarder",
+   "license": "No License Declared",
+   "verdict": "reference",
+   "what": "Token check and early refresh",
+   "symbol": "getValidAccessToken",
+   "line": 155,
+   "path": null,
+   "upstream": "https://github.com/kazimshah39/facebook-leads-to-crm-forwarder/blob/a3feecbd8e51a918e8a262df775ce731ca525968/token_manager.php#L155",
+   "build": [
+    "facebook lead webhook in php",
+    "refresh facebook token before expiry"
+   ]
+  },
+  {
+   "category": "messaging/facebook",
+   "slug": "kazimshah39/facebook-leads-to-crm-forwarder",
+   "license": "No License Declared",
+   "verdict": "reference",
+   "what": "Signed webhook entry",
+   "symbol": "hash_equals",
+   "line": 24,
+   "path": null,
+   "upstream": "https://github.com/kazimshah39/facebook-leads-to-crm-forwarder/blob/a3feecbd8e51a918e8a262df775ce731ca525968/index.php#L24",
+   "build": [
+    "facebook lead webhook in php",
+    "refresh facebook token before expiry"
+   ]
+  },
+  {
+   "category": "messaging/instagram",
+   "slug": "amirsarhang/instagram-php-sdk",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Instagram Business Login flow",
+   "symbol": "OAuth",
+   "line": 27,
+   "path": "messaging/instagram/examples/instagram-php-sdk/src/Auth/OAuth.php",
+   "upstream": null,
+   "build": [
+    "Instagram business login in PHP",
+    "refresh Instagram long-lived token",
+    "send Instagram DM from PHP",
+    "reply to or hide Instagram comments",
+    "subscribe to Instagram webhooks"
+   ]
+  },
+  {
+   "category": "messaging/instagram",
+   "slug": "amirsarhang/instagram-php-sdk",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "HTTP client for Graph calls",
+   "symbol": "GraphClient",
+   "line": 31,
+   "path": "messaging/instagram/examples/instagram-php-sdk/src/Http/GraphClient.php",
+   "upstream": null,
+   "build": [
+    "Instagram business login in PHP",
+    "refresh Instagram long-lived token",
+    "send Instagram DM from PHP",
+    "reply to or hide Instagram comments",
+    "subscribe to Instagram webhooks"
+   ]
+  },
+  {
+   "category": "messaging/instagram",
+   "slug": "amirsarhang/instagram-php-sdk",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Graph error object",
+   "symbol": "GraphException",
+   "line": 24,
+   "path": "messaging/instagram/examples/instagram-php-sdk/src/Exception/GraphException.php",
+   "upstream": null,
+   "build": [
+    "Instagram business login in PHP",
+    "refresh Instagram long-lived token",
+    "send Instagram DM from PHP",
+    "reply to or hide Instagram comments",
+    "subscribe to Instagram webhooks"
+   ]
+  },
+  {
+   "category": "messaging/instagram",
+   "slug": "Inoue-AI/Inoue-AI-Instagram-SDK",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Create, wait, publish flow for all Instagram post types",
+   "symbol": "PublishingAPI",
+   "line": 29,
+   "path": "messaging/instagram/vendored/Inoue-AI-Instagram-SDK/instagram/apis/publishing.py",
+   "upstream": null,
+   "build": [
+    "publish Instagram reel from Python",
+    "post Instagram carousel by API",
+    "poll Instagram media container status",
+    "schedule Instagram posts backend",
+    "map Instagram API errors to exceptions"
+   ]
+  },
+  {
+   "category": "messaging/instagram",
+   "slug": "Inoue-AI/Inoue-AI-Instagram-SDK",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Error code to exception mapping",
+   "symbol": "build_api_error",
+   "line": 107,
+   "path": "messaging/instagram/vendored/Inoue-AI-Instagram-SDK/instagram/exceptions.py",
+   "upstream": null,
+   "build": [
+    "publish Instagram reel from Python",
+    "post Instagram carousel by API",
+    "poll Instagram media container status",
+    "schedule Instagram posts backend",
+    "map Instagram API errors to exceptions"
+   ]
+  },
+  {
+   "category": "messaging/meta",
+   "slug": "huandu/facebook",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "signed_request verification",
+   "symbol": "ParseSignedRequest",
+   "line": 59,
+   "path": "messaging/meta/examples/facebook-go-sdk/app.go",
+   "upstream": null,
+   "build": [
+    "call Facebook Graph API from Go",
+    "verify Facebook signed_request",
+    "exchange Facebook token for long-lived token",
+    "walk Graph API pages in Go",
+    "read Meta rate limit usage headers"
+   ]
+  },
+  {
+   "category": "messaging/meta",
+   "slug": "huandu/facebook",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Graph request core",
+   "symbol": "sendRequest",
+   "line": 551,
+   "path": "messaging/meta/examples/facebook-go-sdk/session.go",
+   "upstream": null,
+   "build": [
+    "call Facebook Graph API from Go",
+    "verify Facebook signed_request",
+    "exchange Facebook token for long-lived token",
+    "walk Graph API pages in Go",
+    "read Meta rate limit usage headers"
+   ]
+  },
+  {
+   "category": "messaging/meta",
+   "slug": "huandu/facebook",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Rate limit usage reader",
+   "symbol": "addUsageInfo",
+   "line": 662,
+   "path": "messaging/meta/examples/facebook-go-sdk/session.go",
+   "upstream": null,
+   "build": [
+    "call Facebook Graph API from Go",
+    "verify Facebook signed_request",
+    "exchange Facebook token for long-lived token",
+    "walk Graph API pages in Go",
+    "read Meta rate limit usage headers"
+   ]
+  },
+  {
+   "category": "messaging/meta",
+   "slug": "huandu/facebook",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Page walker",
+   "symbol": "PagingResult",
+   "line": 17,
+   "path": "messaging/meta/vendored/facebook/paging_result.go",
+   "upstream": null,
+   "build": [
+    "call Facebook Graph API from Go",
+    "verify Facebook signed_request",
+    "exchange Facebook token for long-lived token",
+    "walk Graph API pages in Go",
+    "read Meta rate limit usage headers"
+   ]
+  },
+  {
+   "category": "messaging/meta",
+   "slug": "facebook/facebook-nodejs-business-sdk",
+   "license": "Meta Platform SDK License",
+   "verdict": "reference",
+   "what": "Conversions API request: normalises every event, adds the app secret proof and posts to the pixel",
+   "symbol": "EventRequest",
+   "line": 24,
+   "path": null,
+   "upstream": "https://github.com/meta/facebook-nodejs-business-sdk/blob/83321d06ba8c38f7f2a16df5dbaa38cca846c551/src/objects/serverside/event-request.js#L24",
+   "build": [
+    "send Meta Conversions API events from Node",
+    "hash customer data for Meta ads",
+    "manage Facebook ads from JavaScript",
+    "batch server-side pixel events",
+    "paginate Marketing API results"
+   ]
+  },
+  {
+   "category": "messaging/meta",
+   "slug": "facebook/facebook-nodejs-business-sdk",
+   "license": "Meta Platform SDK License",
+   "verdict": "reference",
+   "what": "Bulk event sender with a limit on parallel requests",
+   "symbol": "BatchProcessor",
+   "line": 14,
+   "path": null,
+   "upstream": "https://github.com/meta/facebook-nodejs-business-sdk/blob/83321d06ba8c38f7f2a16df5dbaa38cca846c551/src/objects/serverside/batch-processor.js#L14",
+   "build": [
+    "send Meta Conversions API events from Node",
+    "hash customer data for Meta ads",
+    "manage Facebook ads from JavaScript",
+    "batch server-side pixel events",
+    "paginate Marketing API results"
+   ]
+  },
+  {
+   "category": "messaging/sms-telephony",
+   "slug": "twilio/twilio-python",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Webhook validator",
+   "symbol": "RequestValidator",
+   "line": 92,
+   "path": "messaging/sms-telephony/vendored/twilio-python/twilio/request_validator.py",
+   "upstream": null,
+   "build": [
+    "verify Twilio webhook in Python",
+    "send SMS or WhatsApp from Python",
+    "validate webhook in Flask or Django"
+   ]
+  },
+  {
+   "category": "messaging/sms-telephony",
+   "slug": "twilio/twilio-python",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "HTTP client",
+   "symbol": "TwilioHttpClient",
+   "line": 15,
+   "path": "messaging/sms-telephony/vendored/twilio-python/twilio/http/http_client.py",
+   "upstream": null,
+   "build": [
+    "verify Twilio webhook in Python",
+    "send SMS or WhatsApp from Python",
+    "validate webhook in Flask or Django"
+   ]
+  },
+  {
+   "category": "messaging/sms-telephony",
+   "slug": "binwiederhier/ntfy",
+   "license": "Apache-2.0",
+   "verdict": "adapt",
+   "what": "Web push delivery and clean-up",
+   "symbol": "sendWebPushNotification",
+   "line": 238,
+   "path": "messaging/sms-telephony/vendored/ntfy/server/server_webpush.go",
+   "upstream": null,
+   "build": [
+    "self-hosted push notifications",
+    "manage web push subscriptions",
+    "batch database writes in Go"
+   ]
+  },
+  {
+   "category": "messaging/sms-telephony",
+   "slug": "binwiederhier/ntfy",
+   "license": "Apache-2.0",
+   "verdict": "adapt",
+   "what": "Batching queue",
+   "symbol": "BatchingQueue",
+   "line": 26,
+   "path": "messaging/sms-telephony/vendored/ntfy/util/batching_queue.go",
+   "upstream": null,
+   "build": [
+    "self-hosted push notifications",
+    "manage web push subscriptions",
+    "batch database writes in Go"
+   ]
+  },
+  {
+   "category": "messaging/sms-telephony",
+   "slug": "binwiederhier/ntfy",
+   "license": "Apache-2.0",
+   "verdict": "adapt",
+   "what": "Go client",
+   "symbol": "Client",
+   "line": 34,
+   "path": "messaging/sms-telephony/vendored/ntfy/client/client.go",
+   "upstream": null,
+   "build": [
+    "self-hosted push notifications",
+    "manage web push subscriptions",
+    "batch database writes in Go"
+   ]
+  },
+  {
+   "category": "messaging/sms-telephony",
+   "slug": "firebase/firebase-admin-node",
+   "license": "Apache-2.0",
+   "verdict": "adapt",
+   "what": "Bulk push",
+   "symbol": "sendEach",
+   "line": 162,
+   "path": "messaging/sms-telephony/vendored/firebase-admin-node/src/messaging/messaging.ts",
+   "upstream": null,
+   "build": [
+    "send push to many devices with FCM",
+    "remove dead FCM tokens",
+    "HTTP client with retry and Retry-After"
+   ]
+  },
+  {
+   "category": "messaging/sms-telephony",
+   "slug": "firebase/firebase-admin-node",
+   "license": "Apache-2.0",
+   "verdict": "adapt",
+   "what": "HTTP client with retry",
+   "symbol": "RequestClient",
+   "line": 298,
+   "path": "messaging/sms-telephony/vendored/firebase-admin-node/src/utils/api-request.ts",
+   "upstream": null,
+   "build": [
+    "send push to many devices with FCM",
+    "remove dead FCM tokens",
+    "HTTP client with retry and Retry-After"
+   ]
+  },
+  {
+   "category": "messaging/sms-telephony",
+   "slug": "firebase/firebase-admin-node",
+   "license": "Apache-2.0",
+   "verdict": "adapt",
+   "what": "FCM error mapping",
+   "symbol": "createFirebaseError",
+   "line": 29,
+   "path": "messaging/sms-telephony/vendored/firebase-admin-node/src/messaging/messaging-errors-internal.ts",
+   "upstream": null,
+   "build": [
+    "send push to many devices with FCM",
+    "remove dead FCM tokens",
+    "HTTP client with retry and Retry-After"
+   ]
+  },
+  {
+   "category": "messaging/sms-telephony",
+   "slug": "jookies/jasmin",
+   "license": "Apache-2.0",
+   "verdict": "adapt",
+   "what": "Outbound SMS consumer",
+   "symbol": "SMPPClientSMListener",
+   "line": 29,
+   "path": "messaging/sms-telephony/vendored/jasmin/jasmin/managers/listeners.py",
+   "upstream": null,
+   "build": [
+    "SMS gateway over SMPP",
+    "route SMS between carriers",
+    "delivery receipts for SMS"
+   ]
+  },
+  {
+   "category": "messaging/sms-telephony",
+   "slug": "jookies/jasmin",
+   "license": "Apache-2.0",
+   "verdict": "adapt",
+   "what": "Routing table",
+   "symbol": "RoutingTable",
+   "line": 15,
+   "path": "messaging/sms-telephony/vendored/jasmin/jasmin/routing/RoutingTables.py",
+   "upstream": null,
+   "build": [
+    "SMS gateway over SMPP",
+    "route SMS between carriers",
+    "delivery receipts for SMS"
+   ]
+  },
+  {
+   "category": "messaging/sms-telephony",
+   "slug": "jookies/jasmin",
+   "license": "Apache-2.0",
+   "verdict": "adapt",
+   "what": "Delivery receipt lookup",
+   "symbol": "DLRLookup",
+   "line": 31,
+   "path": "messaging/sms-telephony/vendored/jasmin/jasmin/managers/dlr.py",
+   "upstream": null,
+   "build": [
+    "SMS gateway over SMPP",
+    "route SMS between carriers",
+    "delivery receipts for SMS"
+   ]
+  },
+  {
+   "category": "messaging/sms-telephony",
+   "slug": "novuhq/novu",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Digest merge",
+   "symbol": "MergeOrCreateDigest",
+   "line": 28,
+   "path": "messaging/sms-telephony/vendored/novu/apps/worker/src/app/workflow/usecases/add-job/merge-or-create-digest.usecase.ts",
+   "upstream": null,
+   "build": [
+    "digest notifications into one message",
+    "throttle notifications per user",
+    "multi-channel notification workflows"
+   ]
+  },
+  {
+   "category": "messaging/sms-telephony",
+   "slug": "novuhq/novu",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Atomic throttle",
+   "symbol": "RedisThrottleService",
+   "line": 7,
+   "path": "messaging/sms-telephony/vendored/novu/libs/application-generic/src/services/throttle/redis-throttle.service.ts",
+   "upstream": null,
+   "build": [
+    "digest notifications into one message",
+    "throttle notifications per user",
+    "multi-channel notification workflows"
+   ]
+  },
+  {
+   "category": "messaging/sms-telephony",
+   "slug": "twilio/twilio-node",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Webhook validation",
+   "symbol": "validateRequest",
+   "line": 288,
+   "path": "messaging/sms-telephony/vendored/twilio-node/src/webhooks/webhooks.ts",
+   "upstream": null,
+   "build": [
+    "verify Twilio webhook in Node",
+    "reply to an SMS",
+    "Twilio API client"
+   ]
+  },
+  {
+   "category": "messaging/sms-telephony",
+   "slug": "twilio/twilio-node",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "JSON body validation",
+   "symbol": "validateRequestWithBody",
+   "line": 394,
+   "path": "messaging/sms-telephony/vendored/twilio-node/src/webhooks/webhooks.ts",
+   "upstream": null,
+   "build": [
+    "verify Twilio webhook in Node",
+    "reply to an SMS",
+    "Twilio API client"
+   ]
+  },
+  {
+   "category": "messaging/sms-telephony",
+   "slug": "twilio/twilio-node",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "SMS reply example",
+   "symbol": "MessagingResponse",
+   "line": 3,
+   "path": "messaging/sms-telephony/examples/twilio-examples/examples/express.js",
+   "upstream": null,
+   "build": [
+    "verify Twilio webhook in Node",
+    "reply to an SMS",
+    "Twilio API client"
+   ]
+  },
+  {
+   "category": "messaging/sms-telephony",
+   "slug": "Vonage/vonage-node-sdk",
+   "license": "Apache-2.0",
+   "verdict": "adapt",
+   "what": "Request signing",
+   "symbol": "createSignatureHash",
+   "line": 238,
+   "path": "messaging/sms-telephony/vendored/vonage-node-sdk/packages/auth/lib/auth.ts",
+   "upstream": null,
+   "build": [
+    "sign Vonage SMS requests",
+    "verify Vonage webhook JWT"
+   ]
+  },
+  {
+   "category": "messaging/sms-telephony",
+   "slug": "Vonage/vonage-node-sdk",
+   "license": "Apache-2.0",
+   "verdict": "adapt",
+   "what": "JWT check",
+   "symbol": "verifySignature",
+   "line": 6,
+   "path": "messaging/sms-telephony/vendored/vonage-node-sdk/packages/jwt/lib/verifySignature.ts",
+   "upstream": null,
+   "build": [
+    "sign Vonage SMS requests",
+    "verify Vonage webhook JWT"
+   ]
+  },
+  {
+   "category": "messaging/sms-telephony",
+   "slug": "OneSignal/onesignal-node-api",
+   "license": "Modified MIT (OneSignal use only)",
+   "verdict": "reference",
+   "what": "Retry with one idempotency key",
+   "symbol": "createNotificationWithRetry",
+   "line": 42,
+   "path": null,
+   "upstream": "https://github.com/OneSignal/onesignal-node-api/blob/4f5e4cd23498ddb94d8933df83155e7ca071cf76/helpers.ts#L42",
+   "build": [
+    "retry notifications without duplicates",
+    "send push with OneSignal"
+   ]
+  },
+  {
+   "category": "messaging/sms-telephony",
+   "slug": "OneSignal/onesignal-node-api",
+   "license": "Modified MIT (OneSignal use only)",
+   "verdict": "reference",
+   "what": "Real send check",
+   "symbol": "isMessageSent",
+   "line": 150,
+   "path": null,
+   "upstream": "https://github.com/OneSignal/onesignal-node-api/blob/4f5e4cd23498ddb94d8933df83155e7ca071cf76/helpers.ts#L150",
+   "build": [
+    "retry notifications without duplicates",
+    "send push with OneSignal"
+   ]
+  },
+  {
+   "category": "messaging/sms-telephony",
+   "slug": "web-push-libs/web-push",
+   "license": "MPL-2.0",
+   "verdict": "reference",
+   "what": "Request builder and sender",
+   "symbol": "WebPushLib",
+   "line": 16,
+   "path": null,
+   "upstream": "https://github.com/web-push-libs/web-push/blob/5cecd530ab2a0fc1ac45210232392c8c6877b01f/src/web-push-lib.js#L16",
+   "build": [
+    "send browser push notifications",
+    "encrypt web push payload",
+    "VAPID headers"
+   ]
+  },
+  {
+   "category": "messaging/sms-telephony",
+   "slug": "web-push-libs/web-push",
+   "license": "MPL-2.0",
+   "verdict": "reference",
+   "what": "Payload encryption",
+   "symbol": "encrypt",
+   "line": 4,
+   "path": null,
+   "upstream": "https://github.com/web-push-libs/web-push/blob/5cecd530ab2a0fc1ac45210232392c8c6877b01f/src/encryption-helper.js#L4",
+   "build": [
+    "send browser push notifications",
+    "encrypt web push payload",
+    "VAPID headers"
+   ]
+  },
+  {
+   "category": "messaging/telegram",
+   "slug": "aiogram/aiogram",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Mini App login check with the bot token",
+   "symbol": "check_webapp_signature",
+   "line": 111,
+   "path": "messaging/telegram/vendored/aiogram/aiogram/utils/web_app.py",
+   "upstream": null,
+   "build": [
+    "verify telegram mini app login",
+    "telegram bot in python",
+    "redis state for telegram bot",
+    "telegram webhook in aiohttp",
+    "telegram quiz with back button"
+   ]
+  },
+  {
+   "category": "messaging/telegram",
+   "slug": "aiogram/aiogram",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Mini App check without the bot token",
+   "symbol": "check_webapp_signature",
+   "line": 16,
+   "path": "messaging/telegram/vendored/aiogram/aiogram/utils/web_app_signature.py",
+   "upstream": null,
+   "build": [
+    "verify telegram mini app login",
+    "telegram bot in python",
+    "redis state for telegram bot",
+    "telegram webhook in aiohttp",
+    "telegram quiz with back button"
+   ]
+  },
+  {
+   "category": "messaging/telegram",
+   "slug": "aiogram/aiogram",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Redis state storage and per-user lock",
+   "symbol": "RedisStorage",
+   "line": 27,
+   "path": "messaging/telegram/vendored/aiogram/aiogram/fsm/storage/redis.py",
+   "upstream": null,
+   "build": [
+    "verify telegram mini app login",
+    "telegram bot in python",
+    "redis state for telegram bot",
+    "telegram webhook in aiohttp",
+    "telegram quiz with back button"
+   ]
+  },
+  {
+   "category": "messaging/telegram",
+   "slug": "aiogram/aiogram",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Quiz scene with back and exit",
+   "symbol": "QuizScene",
+   "line": 104,
+   "path": "messaging/telegram/examples/aiogram-examples/examples/quiz_scene.py",
+   "upstream": null,
+   "build": [
+    "verify telegram mini app login",
+    "telegram bot in python",
+    "redis state for telegram bot",
+    "telegram webhook in aiohttp",
+    "telegram quiz with back button"
+   ]
+  },
+  {
+   "category": "messaging/telegram",
+   "slug": "grammyjs/grammY",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Webhook adapter for many frameworks",
+   "symbol": "webhookCallback",
+   "line": 106,
+   "path": "messaging/telegram/vendored/grammY/src/convenience/webhook.ts",
+   "upstream": null,
+   "build": [
+    "telegram bot in typescript",
+    "telegram webhook on serverless",
+    "telegram long polling with retry",
+    "telegram session storage"
+   ]
+  },
+  {
+   "category": "messaging/telegram",
+   "slug": "grammyjs/grammY",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Polling with safe stop and retry",
+   "symbol": "withRetries",
+   "line": 639,
+   "path": "messaging/telegram/vendored/grammY/src/bot.ts",
+   "upstream": null,
+   "build": [
+    "telegram bot in typescript",
+    "telegram webhook on serverless",
+    "telegram long polling with retry",
+    "telegram session storage"
+   ]
+  },
+  {
+   "category": "messaging/telegram",
+   "slug": "grammyjs/grammY",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Session that writes only when touched",
+   "symbol": "PropertySession",
+   "line": 234,
+   "path": "messaging/telegram/vendored/grammY/src/convenience/session.ts",
+   "upstream": null,
+   "build": [
+    "telegram bot in typescript",
+    "telegram webhook on serverless",
+    "telegram long polling with retry",
+    "telegram session storage"
+   ]
+  },
+  {
+   "category": "messaging/telegram",
+   "slug": "grammyjs/grammY",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "API client with request transformers",
+   "symbol": "ApiClient",
+   "line": 233,
+   "path": "messaging/telegram/vendored/grammY/src/core/client.ts",
+   "upstream": null,
+   "build": [
+    "telegram bot in typescript",
+    "telegram webhook on serverless",
+    "telegram long polling with retry",
+    "telegram session storage"
+   ]
+  },
+  {
+   "category": "messaging/telegram",
+   "slug": "telegraf/telegraf",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Session shared by concurrent updates",
+   "symbol": "session",
+   "line": 5,
+   "path": "messaging/telegram/vendored/telegraf/src/session.ts",
+   "upstream": null,
+   "build": [
+    "telegram bot scenes",
+    "multi-step telegram wizard",
+    "telegram session for concurrent updates"
+   ]
+  },
+  {
+   "category": "messaging/telegram",
+   "slug": "telegraf/telegraf",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Scene control with expiry",
+   "symbol": "SceneContextScene",
+   "line": 33,
+   "path": "messaging/telegram/vendored/telegraf/src/scenes/context.ts",
+   "upstream": null,
+   "build": [
+    "telegram bot scenes",
+    "multi-step telegram wizard",
+    "telegram session for concurrent updates"
+   ]
+  },
+  {
+   "category": "messaging/telegram",
+   "slug": "telegraf/telegraf",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Wizard steps",
+   "symbol": "WizardContextWizard",
+   "line": 20,
+   "path": "messaging/telegram/vendored/telegraf/src/scenes/wizard/context.ts",
+   "upstream": null,
+   "build": [
+    "telegram bot scenes",
+    "multi-step telegram wizard",
+    "telegram session for concurrent updates"
+   ]
+  },
+  {
+   "category": "messaging/telegram",
+   "slug": "telegraf/telegraf",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Long-polling loop",
+   "symbol": "Polling",
+   "line": 47,
+   "path": "messaging/telegram/vendored/telegraf/src/core/network/polling.ts",
+   "upstream": null,
+   "build": [
+    "telegram bot scenes",
+    "multi-step telegram wizard",
+    "telegram session for concurrent updates"
+   ]
+  },
+  {
+   "category": "messaging/telegram",
+   "slug": "python-telegram-bot/python-telegram-bot",
+   "license": "GPL-3.0",
+   "verdict": "reference",
+   "what": "Cancellable network retry loop",
+   "symbol": "network_retry_loop",
+   "line": 44,
+   "path": null,
+   "upstream": "https://github.com/python-telegram-bot/python-telegram-bot/blob/b829721b2ba51ed94f54cc42197a6d2c3298302e/src/telegram/ext/_utils/networkloop.py#L44",
+   "build": [
+    "network retry loop in asyncio",
+    "large data behind telegram buttons",
+    "telegram bot in python"
+   ]
+  },
+  {
+   "category": "messaging/telegram",
+   "slug": "python-telegram-bot/python-telegram-bot",
+   "license": "GPL-3.0",
+   "verdict": "reference",
+   "what": "Any object behind a button",
+   "symbol": "CallbackDataCache",
+   "line": 106,
+   "path": null,
+   "upstream": "https://github.com/python-telegram-bot/python-telegram-bot/blob/b829721b2ba51ed94f54cc42197a6d2c3298302e/src/telegram/ext/_callbackdatacache.py#L106",
+   "build": [
+    "network retry loop in asyncio",
+    "large data behind telegram buttons",
+    "telegram bot in python"
+   ]
+  },
+  {
+   "category": "messaging/whatsapp",
+   "slug": "Bindambc/whatsapp-business-java-api",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Retrofit service factory and call wrapper",
+   "symbol": "executeSync",
+   "line": 151,
+   "path": "messaging/whatsapp/vendored/whatsapp-business-java-api/src/main/java/com/whatsapp/api/WhatsappApiServiceGenerator.java",
+   "upstream": null,
+   "build": [
+    "whatsapp cloud api in java",
+    "send whatsapp from spring",
+    "parse whatsapp webhook in java"
+   ]
+  },
+  {
+   "category": "messaging/whatsapp",
+   "slug": "Bindambc/whatsapp-business-java-api",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Webhook body parser",
+   "symbol": "constructEvent",
+   "line": 21,
+   "path": "messaging/whatsapp/vendored/whatsapp-business-java-api/src/main/java/com/whatsapp/api/domain/webhook/WebHook.java",
+   "upstream": null,
+   "build": [
+    "whatsapp cloud api in java",
+    "send whatsapp from spring",
+    "parse whatsapp webhook in java"
+   ]
+  },
+  {
+   "category": "messaging/whatsapp",
+   "slug": "david-lev/pywa",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "WhatsApp Flows encryption and media decryption",
+   "symbol": "flow_request_media_decryptor",
+   "line": 447,
+   "path": "messaging/whatsapp/vendored/pywa/pywa/utils.py",
+   "upstream": null,
+   "build": [
+    "whatsapp bot in python",
+    "whatsapp flows encryption",
+    "decrypt whatsapp flow media",
+    "wait for the user's next whatsapp message",
+    "typed button callback data"
+   ]
+  },
+  {
+   "category": "messaging/whatsapp",
+   "slug": "david-lev/pywa",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Webhook entry point with signature check and duplicate skip",
+   "symbol": "webhook_update_handler",
+   "line": 298,
+   "path": "messaging/whatsapp/vendored/pywa/pywa/server.py",
+   "upstream": null,
+   "build": [
+    "whatsapp bot in python",
+    "whatsapp flows encryption",
+    "decrypt whatsapp flow media",
+    "wait for the user's next whatsapp message",
+    "typed button callback data"
+   ]
+  },
+  {
+   "category": "messaging/whatsapp",
+   "slug": "david-lev/pywa",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Wait for the next reply inside a handler",
+   "symbol": "listen",
+   "line": 210,
+   "path": "messaging/whatsapp/vendored/pywa/pywa/listeners.py",
+   "upstream": null,
+   "build": [
+    "whatsapp bot in python",
+    "whatsapp flows encryption",
+    "decrypt whatsapp flow media",
+    "wait for the user's next whatsapp message",
+    "typed button callback data"
+   ]
+  },
+  {
+   "category": "messaging/whatsapp",
+   "slug": "david-lev/pywa",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Typed data in button ids",
+   "symbol": "CallbackData",
+   "line": 49,
+   "path": "messaging/whatsapp/vendored/pywa/pywa/types/callback.py",
+   "upstream": null,
+   "build": [
+    "whatsapp bot in python",
+    "whatsapp flows encryption",
+    "decrypt whatsapp flow media",
+    "wait for the user's next whatsapp message",
+    "typed button callback data"
+   ]
+  },
+  {
+   "category": "messaging/whatsapp",
+   "slug": "meta/openapi",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Full WhatsApp Business API description with request, response and webhook examples",
+   "symbol": null,
+   "line": null,
+   "path": "messaging/whatsapp/examples/meta-openapi/business-messaging-api_v23.0.yaml",
+   "upstream": null,
+   "build": [
+    "generate a whatsapp cloud api client",
+    "whatsapp webhook payload examples",
+    "mock whatsapp api for tests",
+    "whatsapp template and flows endpoints"
+   ]
+  },
+  {
+   "category": "messaging/whatsapp",
+   "slug": "Secreto31126/whatsapp-api-js",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Client class with signature check and webhook dispatch",
+   "symbol": "WhatsAppAPI",
+   "line": 84,
+   "path": "messaging/whatsapp/vendored/whatsapp-api-js/src/index.ts",
+   "upstream": null,
+   "build": [
+    "whatsapp webhook on edge or serverless",
+    "verify whatsapp webhook signature",
+    "whatsapp cloud api client typescript",
+    "broadcast whatsapp messages in batches"
+   ]
+  },
+  {
+   "category": "messaging/whatsapp",
+   "slug": "Secreto31126/whatsapp-api-js",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Fetch-style webhook handler",
+   "symbol": "handle_post",
+   "line": 21,
+   "path": "messaging/whatsapp/vendored/whatsapp-api-js/src/middleware/web-standard.ts",
+   "upstream": null,
+   "build": [
+    "whatsapp webhook on edge or serverless",
+    "verify whatsapp webhook signature",
+    "whatsapp cloud api client typescript",
+    "broadcast whatsapp messages in batches"
+   ]
+  },
+  {
+   "category": "messaging/whatsapp",
+   "slug": "Secreto31126/whatsapp-api-js",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Batched broadcast",
+   "symbol": "broadcastMessage",
+   "line": 343,
+   "path": "messaging/whatsapp/vendored/whatsapp-api-js/src/index.ts",
+   "upstream": null,
+   "build": [
+    "whatsapp webhook on edge or serverless",
+    "verify whatsapp webhook signature",
+    "whatsapp cloud api client typescript",
+    "broadcast whatsapp messages in batches"
+   ]
+  },
+  {
+   "category": "messaging/whatsapp",
+   "slug": "WhiskeySockets/Baileys",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "SQLite session store",
+   "symbol": "useSqliteAuthState",
+   "line": 429,
+   "path": "messaging/whatsapp/vendored/Baileys/packages/baileys/src/Utils/use-sqlite-auth-state.ts",
+   "upstream": null,
+   "build": [
+    "whatsapp web without a browser",
+    "store whatsapp session in sqlite",
+    "websocket reconnect policy",
+    "transactional key store",
+    "message retry cache"
+   ]
+  },
+  {
+   "category": "messaging/whatsapp",
+   "slug": "WhiskeySockets/Baileys",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Transactions and caching around a key store",
+   "symbol": "addTransactionCapability",
+   "line": 227,
+   "path": "messaging/whatsapp/vendored/Baileys/packages/baileys/src/Utils/auth-utils.ts",
+   "upstream": null,
+   "build": [
+    "whatsapp web without a browser",
+    "store whatsapp session in sqlite",
+    "websocket reconnect policy",
+    "transactional key store",
+    "message retry cache"
+   ]
+  },
+  {
+   "category": "messaging/whatsapp",
+   "slug": "WhiskeySockets/Baileys",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Reconnect decision",
+   "symbol": "defaultReconnectPolicy",
+   "line": 25,
+   "path": "messaging/whatsapp/vendored/Baileys/packages/baileys/src/Utils/reconnect.ts",
+   "upstream": null,
+   "build": [
+    "whatsapp web without a browser",
+    "store whatsapp session in sqlite",
+    "websocket reconnect policy",
+    "transactional key store",
+    "message retry cache"
+   ]
+  },
+  {
+   "category": "messaging/whatsapp",
+   "slug": "WhiskeySockets/Baileys",
+   "license": "MIT",
+   "verdict": "reuse",
+   "what": "Resend support for failed decryption",
+   "symbol": "MessageRetryManager",
+   "line": 167,
+   "path": "messaging/whatsapp/vendored/Baileys/packages/baileys/src/Utils/message-retry-manager.ts",
+   "upstream": null,
+   "build": [
+    "whatsapp web without a browser",
+    "store whatsapp session in sqlite",
+    "websocket reconnect policy",
+    "transactional key store",
+    "message retry cache"
+   ]
+  },
+  {
+   "category": "messaging/whatsapp",
+   "slug": "fbsamples/whatsapp-business-jaspers-market",
+   "license": "Apache-2.0",
+   "verdict": "adapt",
+   "what": "Template payload builders for limited-time offers, card carousels and utility messages",
+   "symbol": "buildLimitedTimeOfferTemplatePayload",
+   "line": 45,
+   "path": "messaging/whatsapp/examples/jaspers-market/services/message-payloads.js",
+   "upstream": null,
+   "build": [
+    "whatsapp limited time offer template",
+    "whatsapp media card carousel template",
+    "follow-up after message delivered or read",
+    "whatsapp demo bot in express"
+   ]
+  },
+  {
+   "category": "messaging/whatsapp",
+   "slug": "fbsamples/whatsapp-business-jaspers-market",
+   "license": "Apache-2.0",
+   "verdict": "adapt",
+   "what": "Send a follow-up only after the delivery receipt",
+   "symbol": "handleStatus",
+   "line": 135,
+   "path": "messaging/whatsapp/examples/jaspers-market/services/conversation.js",
+   "upstream": null,
+   "build": [
+    "whatsapp limited time offer template",
+    "whatsapp media card carousel template",
+    "follow-up after message delivered or read",
+    "whatsapp demo bot in express"
+   ]
+  },
+  {
+   "category": "messaging/whatsapp",
+   "slug": "fbsamples/whatsapp-business-jaspers-market",
+   "license": "Apache-2.0",
+   "verdict": "adapt",
+   "what": "Typing indicator and read receipt before a reply",
+   "symbol": "messageWithInteractiveReply",
+   "line": 55,
+   "path": "messaging/whatsapp/examples/jaspers-market/services/graph-api.js",
+   "upstream": null,
+   "build": [
+    "whatsapp limited time offer template",
+    "whatsapp media card carousel template",
+    "follow-up after message delivered or read",
+    "whatsapp demo bot in express"
+   ]
+  },
+  {
+   "category": "messaging/whatsapp",
+   "slug": "MarcosNicolau/whatsapp-business-sdk",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Typed Cloud API client",
+   "symbol": "WABAClient",
+   "line": 40,
+   "path": "messaging/whatsapp/examples/whatsapp-business-sdk/src/WABA_client.ts",
+   "upstream": null,
+   "build": [
+    "typed whatsapp send client in node",
+    "whatsapp error codes",
+    "register whatsapp phone number by api",
+    "whatsapp media upload and download"
+   ]
+  },
+  {
+   "category": "messaging/whatsapp",
+   "slug": "MarcosNicolau/whatsapp-business-sdk",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Webhook payload walker",
+   "symbol": "webhookHandler",
+   "line": 4,
+   "path": "messaging/whatsapp/examples/whatsapp-business-sdk/src/webhooks/helpers.ts",
+   "upstream": null,
+   "build": [
+    "typed whatsapp send client in node",
+    "whatsapp error codes",
+    "register whatsapp phone number by api",
+    "whatsapp media upload and download"
+   ]
+  },
+  {
+   "category": "messaging/whatsapp",
+   "slug": "MarcosNicolau/whatsapp-business-sdk",
+   "license": "MIT",
+   "verdict": "adapt",
+   "what": "Named table of WhatsApp error codes",
+   "symbol": "ERROR_CODES",
+   "line": 5,
+   "path": "messaging/whatsapp/examples/whatsapp-business-sdk/src/types/error.ts",
+   "upstream": null,
+   "build": [
+    "typed whatsapp send client in node",
+    "whatsapp error codes",
+    "register whatsapp phone number by api",
+    "whatsapp media upload and download"
+   ]
+  },
+  {
+   "category": "messaging/whatsapp",
+   "slug": "pedroslopez/whatsapp-web.js",
+   "license": "Apache-2.0",
+   "verdict": "adapt",
+   "what": "Remote backup of a browser login profile",
+   "symbol": "RemoteAuth",
+   "line": 27,
+   "path": "data-and-backend/integrations/vendored/whatsapp-web.js/src/authStrategies/RemoteAuth.js",
+   "upstream": null,
+   "build": [
+    "whatsapp automation through chromium",
+    "back up browser login session to cloud storage",
+    "make whatsapp stickers",
+    "qr or pairing code login"
+   ]
+  },
+  {
+   "category": "messaging/whatsapp",
+   "slug": "pedroslopez/whatsapp-web.js",
+   "license": "Apache-2.0",
+   "verdict": "adapt",
+   "what": "Sticker conversion",
+   "symbol": "formatToWebpSticker",
+   "line": 152,
+   "path": "data-and-backend/integrations/vendored/whatsapp-web.js/src/util/Util.js",
+   "upstream": null,
+   "build": [
+    "whatsapp automation through chromium",
+    "back up browser login session to cloud storage",
+    "make whatsapp stickers",
+    "qr or pairing code login"
+   ]
+  },
+  {
+   "category": "messaging/whatsapp",
+   "slug": "pedroslopez/whatsapp-web.js",
+   "license": "Apache-2.0",
+   "verdict": "adapt",
+   "what": "Page injection and login flow",
+   "symbol": "inject",
+   "line": 114,
+   "path": "messaging/whatsapp/vendored/whatsapp-web.js/src/Client.js",
+   "upstream": null,
+   "build": [
+    "whatsapp automation through chromium",
+    "back up browser login session to cloud storage",
+    "make whatsapp stickers",
+    "qr or pairing code login"
+   ]
+  },
+  {
+   "category": "messaging/whatsapp",
+   "slug": "evolution-foundation/evolution-api",
+   "license": "Apache-2.0 + extra conditions",
+   "verdict": "reference",
+   "what": "Outgoing webhook retry policy",
+   "symbol": "retryWebhookRequest",
+   "line": 146,
+   "path": null,
+   "upstream": "https://github.com/evolution-foundation/evolution-api/blob/43079e426c8e2627d1d0317f07d40e0ca2d1894d/src/api/integrations/event/webhook/webhook.controller.ts#L146",
+   "build": [
+    "whatsapp gateway with many instances",
+    "outgoing webhook retry",
+    "reconnect circuit breaker"
+   ]
+  },
+  {
+   "category": "messaging/whatsapp",
+   "slug": "evolution-foundation/evolution-api",
+   "license": "Apache-2.0 + extra conditions",
+   "verdict": "reference",
+   "what": "Reconnect circuit breaker",
+   "symbol": "ReconnectCircuit",
+   "line": 58,
+   "path": null,
+   "upstream": "https://github.com/evolution-foundation/evolution-api/blob/43079e426c8e2627d1d0317f07d40e0ca2d1894d/src/api/integrations/channel/whatsapp/baileys-reconnect.ts#L58",
+   "build": [
+    "whatsapp gateway with many instances",
+    "outgoing webhook retry",
+    "reconnect circuit breaker"
+   ]
+  },
+  {
+   "category": "messaging/whatsapp",
+   "slug": "wppconnect-team/wppconnect",
+   "license": "LGPL-3.0",
+   "verdict": "reference",
+   "what": "Version pinning and ready wait",
+   "symbol": "setWhatsappVersion",
+   "line": 70,
+   "path": null,
+   "upstream": "https://github.com/wppconnect-team/wppconnect/blob/8e41b5ff6b4d22fd5c35bf6d3ebf0630da69fd21/src/controllers/browser.ts#L70",
+   "build": [
+    "pin whatsapp web version",
+    "decrypt whatsapp media file",
+    "whatsapp browser automation"
+   ]
+  },
+  {
+   "category": "messaging/whatsapp",
+   "slug": "wppconnect-team/wppconnect",
+   "license": "LGPL-3.0",
+   "verdict": "reference",
+   "what": "Media decryption",
+   "symbol": "magix",
+   "line": 57,
+   "path": null,
+   "upstream": "https://github.com/wppconnect-team/wppconnect/blob/8e41b5ff6b4d22fd5c35bf6d3ebf0630da69fd21/src/api/helpers/decrypt.ts#L57",
+   "build": [
+    "pin whatsapp web version",
+    "decrypt whatsapp media file",
+    "whatsapp browser automation"
+   ]
+  }
+ ]
+}

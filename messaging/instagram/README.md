@@ -4,6 +4,10 @@
 
 Instagram Business Platform docs, media publishing, and DM/comment webhook automation.
 
+<!-- best:start -->
+**Building something? Read [BEST-PARTS.md](./BEST-PARTS.md) first.** It names the exact file and function to reuse from each project, based on reading the code.
+<!-- best:end -->
+
 ## What This Category Contains
 
 - [`examples/instagram-php-sdk/`](./examples/instagram-php-sdk/) - Instagram PHP SDK & examples (`MIT`)

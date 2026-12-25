@@ -1,6 +1,6 @@
 # Complete Resource Catalog
 
-Total Categories: **59** · Total Upstream Repositories: **955** · Vendored Packages: **593**
+Total Categories: **59** · Total Upstream Repositories: **955** · Vendored Packages: **618**
 
 > AI Agents: Read [`CATALOG.json`](./CATALOG.json) for programmatic filtering by tag, category, license, or vendored path.
 
@@ -14,7 +14,7 @@ Total Categories: **59** · Total Upstream Repositories: **955** · Vendored Pac
 | [Secreto31126/whatsapp-api-js](https://github.com/Secreto31126/whatsapp-api-js) | [messaging/whatsapp](./messaging/whatsapp/README.md) | `MIT` | TypeScript | 359 | [`messaging/whatsapp/examples/whatsapp-api-js`](./messaging/whatsapp/examples/whatsapp-api-js) |
 | [MarcosNicolau/whatsapp-business-sdk](https://github.com/MarcosNicolau/whatsapp-business-sdk) | [messaging/whatsapp](./messaging/whatsapp/README.md) | `MIT` | TypeScript | 169 | [`messaging/whatsapp/examples/whatsapp-business-sdk`](./messaging/whatsapp/examples/whatsapp-business-sdk) |
 | [david-lev/pywa](https://github.com/david-lev/pywa) | [messaging/whatsapp](./messaging/whatsapp/README.md) | `MIT` | Python | 607 | [`messaging/whatsapp/examples/pywa-examples`](./messaging/whatsapp/examples/pywa-examples) |
-| [Bindambc/whatsapp-business-java-api](https://github.com/Bindambc/whatsapp-business-java-api) | [messaging/whatsapp](./messaging/whatsapp/README.md) | `MIT` | Java | 260 | Link only |
+| [Bindambc/whatsapp-business-java-api](https://github.com/Bindambc/whatsapp-business-java-api) | [messaging/whatsapp](./messaging/whatsapp/README.md) | `MIT` | Java | 260 | [`messaging/whatsapp/vendored/whatsapp-business-java-api`](./messaging/whatsapp/vendored/whatsapp-business-java-api) |
 | [WhiskeySockets/Baileys](https://github.com/WhiskeySockets/Baileys) | [messaging/whatsapp](./messaging/whatsapp/README.md) | `MIT` | TypeScript | 12.0k | [`messaging/whatsapp/vendored/Baileys`](./messaging/whatsapp/vendored/Baileys) |
 | [pedroslopez/whatsapp-web.js](https://github.com/wwebjs/whatsapp-web.js) | [messaging/whatsapp](./messaging/whatsapp/README.md) | `Apache-2.0` | JavaScript | 23.1k | [`data-and-backend/integrations/vendored/whatsapp-web.js`](./data-and-backend/integrations/vendored/whatsapp-web.js) |
 | [awelist/awesome-whatsapp](https://github.com/awelist/awesome-whatsapp) | [messaging/whatsapp](./messaging/whatsapp/README.md) | `Unlicensed / Check Upstream` | Python | 6 | Link only |
@@ -26,7 +26,7 @@ Total Categories: **59** · Total Upstream Repositories: **955** · Vendored Pac
 | [saizul/meta-lead-ads-sync](https://github.com/saizul/meta-lead-ads-sync) | [messaging/facebook](./messaging/facebook/README.md) | `MIT` | TypeScript | 0 | [`messaging/facebook/examples/meta-lead-ads-sync`](./messaging/facebook/examples/meta-lead-ads-sync) |
 | [kazimshah39/facebook-leads-to-crm-forwarder](https://github.com/kazimshah39/facebook-leads-to-crm-forwarder) | [messaging/facebook](./messaging/facebook/README.md) | `No License Declared` | PHP | 1 | Link only |
 | [amirsarhang/instagram-php-sdk](https://github.com/amirsarhang/instagram-php-sdk) | [messaging/instagram](./messaging/instagram/README.md) | `MIT` | PHP | 54 | [`messaging/instagram/examples/instagram-php-sdk`](./messaging/instagram/examples/instagram-php-sdk) |
-| [Inoue-AI/Inoue-AI-Instagram-SDK](https://github.com/Inoue-AI/Inoue-AI-Instagram-SDK) | [messaging/instagram](./messaging/instagram/README.md) | `MIT` | Python | 0 | Link only |
+| [Inoue-AI/Inoue-AI-Instagram-SDK](https://github.com/Inoue-AI/Inoue-AI-Instagram-SDK) | [messaging/instagram](./messaging/instagram/README.md) | `MIT` | Python | 0 | [`messaging/instagram/vendored/Inoue-AI-Instagram-SDK`](./messaging/instagram/vendored/Inoue-AI-Instagram-SDK) |
 | [grammyjs/grammY](https://github.com/grammyjs/grammY) | [messaging/telegram](./messaging/telegram/README.md) | `MIT` | TypeScript | 3.8k | [`messaging/telegram/vendored/grammY`](./messaging/telegram/vendored/grammY) |
 | [telegraf/telegraf](https://github.com/telegraf/telegraf) | [messaging/telegram](./messaging/telegram/README.md) | `MIT` | TypeScript | 9.2k | [`messaging/telegram/examples/telegraf-examples`](./messaging/telegram/examples/telegraf-examples) |
 | [aiogram/aiogram](https://github.com/aiogram/aiogram) | [messaging/telegram](./messaging/telegram/README.md) | `MIT` | Python | 6.0k | [`messaging/telegram/examples/aiogram-examples`](./messaging/telegram/examples/aiogram-examples) |
@@ -34,7 +34,7 @@ Total Categories: **59** · Total Upstream Repositories: **955** · Vendored Pac
 | [ebertti/awesome-telegram](https://github.com/ebertti/awesome-telegram) | [messaging/telegram](./messaging/telegram/README.md) | `Unlicensed / Check Upstream` | - | 6.4k | Link only |
 | [discordjs/discord.js](https://github.com/discordjs/discord.js) | [messaging/discord](./messaging/discord/README.md) | `Apache-2.0` | TypeScript | 26.9k | [`messaging/discord/vendored/discord.js`](./messaging/discord/vendored/discord.js) |
 | [Rapptz/discord.py](https://github.com/Rapptz/discord.py) | [messaging/discord](./messaging/discord/README.md) | `MIT` | Python | 16.2k | [`messaging/discord/examples/discord-py-examples`](./messaging/discord/examples/discord-py-examples) |
-| [discord-net/Discord.Net](https://github.com/discord-net/Discord.Net) | [messaging/discord](./messaging/discord/README.md) | `MIT` | C# | 3.5k | Link only |
+| [discord-net/Discord.Net](https://github.com/discord-net/Discord.Net) | [messaging/discord](./messaging/discord/README.md) | `MIT` | C# | 3.5k | [`messaging/discord/vendored/Discord.Net`](./messaging/discord/vendored/Discord.Net) |
 | [bwmarrin/discordgo](https://github.com/bwmarrin/discordgo) | [messaging/discord](./messaging/discord/README.md) | `BSD-3-Clause` | Go | 6.0k | [`messaging/discord/examples/discordgo-examples`](./messaging/discord/examples/discordgo-examples) |
 | [jacc/awesome-discord](https://github.com/jacc/awesome-discord) | [messaging/discord](./messaging/discord/README.md) | `CC-BY-NC-4.0` | - | 543 | Link only |
 | [resend/resend-node](https://github.com/resend/resend-node) | [messaging/email](./messaging/email/README.md) | `MIT` | TypeScript | 995 | [`data-and-backend/integrations/vendored/resend-node`](./data-and-backend/integrations/vendored/resend-node) |
@@ -42,7 +42,7 @@ Total Categories: **59** · Total Upstream Repositories: **955** · Vendored Pac
 | [nodemailer/nodemailer](https://github.com/nodemailer/nodemailer) | [messaging/email](./messaging/email/README.md) | `MIT-0` | TypeScript | 17.7k | [`messaging/email/examples/nodemailer-examples`](./messaging/email/examples/nodemailer-examples) |
 | [axllent/mailpit](https://github.com/axllent/mailpit) | [messaging/email](./messaging/email/README.md) | `MIT` | Go | 11.3k | Link only |
 | [twilio/twilio-node](https://github.com/twilio/twilio-node) | [messaging/sms-telephony](./messaging/sms-telephony/README.md) | `MIT` | TypeScript | 1.5k | [`messaging/sms-telephony/examples/twilio-examples`](./messaging/sms-telephony/examples/twilio-examples) |
-| [Vonage/vonage-node-sdk](https://github.com/Vonage/vonage-node-sdk) | [messaging/sms-telephony](./messaging/sms-telephony/README.md) | `Apache-2.0` | TypeScript | 400 | Link only |
+| [Vonage/vonage-node-sdk](https://github.com/Vonage/vonage-node-sdk) | [messaging/sms-telephony](./messaging/sms-telephony/README.md) | `Apache-2.0` | TypeScript | 400 | [`messaging/sms-telephony/vendored/vonage-node-sdk`](./messaging/sms-telephony/vendored/vonage-node-sdk) |
 | [Wireload/smsg91-php](https://github.com/Wireload/smsg91-php) | [messaging/sms-telephony](./messaging/sms-telephony/README.md) | `Unavailable (gh: Not Found (HTTP 404))` | - | - | Link only |
 | [gupshup/gupshup-node](https://github.com/gupshup/gupshup-node) | [messaging/sms-telephony](./messaging/sms-telephony/README.md) | `Unavailable (gh: Not Found (HTTP 404))` | - | - | Link only |
 | [razorpay/razorpay-node](https://github.com/razorpay/razorpay-node) | [commerce/payment-gateways](./commerce/payment-gateways/README.md) | `MIT` | JavaScript | 245 | [`commerce/payment-gateways/examples/razorpay-node`](./commerce/payment-gateways/examples/razorpay-node) |
@@ -58,11 +58,11 @@ Total Categories: **59** · Total Upstream Repositories: **955** · Vendored Pac
 | [stripe-samples/link](https://github.com/stripe-samples/link) | [commerce/payment-gateways](./commerce/payment-gateways/README.md) | `MIT` | TypeScript | 26 | [`commerce/payment-gateways/examples/stripe-samples/link`](./commerce/payment-gateways/examples/stripe-samples/link) |
 | [stripe-samples/agents](https://github.com/stripe-samples/agents) | [commerce/payment-gateways](./commerce/payment-gateways/README.md) | `MIT` | TypeScript | 0 | [`commerce/payment-gateways/examples/stripe-samples/agents`](./commerce/payment-gateways/examples/stripe-samples/agents) |
 | [stripe-samples/issuing-treasury](https://github.com/stripe-samples/issuing-treasury) | [commerce/payment-gateways](./commerce/payment-gateways/README.md) | `MIT` | TypeScript | 102 | Link only |
-| [stripe-samples/issuing](https://github.com/stripe-samples/issuing) | [commerce/payment-gateways](./commerce/payment-gateways/README.md) | `MIT` | CSS | 13 | Link only |
+| [stripe-samples/issuing](https://github.com/stripe-samples/issuing) | [commerce/payment-gateways](./commerce/payment-gateways/README.md) | `MIT` | CSS | 13 | [`commerce/payment-gateways/vendored/issuing`](./commerce/payment-gateways/vendored/issuing) |
 | [stripe-samples/identity](https://github.com/stripe-samples/identity) | [commerce/payment-gateways](./commerce/payment-gateways/README.md) | `MIT` | TypeScript | 64 | Link only |
-| [stripe-samples/machine-payments](https://github.com/stripe-samples/machine-payments) | [commerce/payment-gateways](./commerce/payment-gateways/README.md) | `MIT` | TypeScript | 59 | Link only |
-| [stripe-samples/crypto-embedded-components-onramp](https://github.com/stripe-samples/crypto-embedded-components-onramp) | [commerce/payment-gateways](./commerce/payment-gateways/README.md) | `MIT` | TypeScript | 4 | Link only |
-| [stripe-samples/push-provisioning-samples](https://github.com/stripe-samples/push-provisioning-samples) | [commerce/payment-gateways](./commerce/payment-gateways/README.md) | `MIT` | Kotlin | 5 | Link only |
+| [stripe-samples/machine-payments](https://github.com/stripe-samples/machine-payments) | [commerce/payment-gateways](./commerce/payment-gateways/README.md) | `MIT` | TypeScript | 59 | [`commerce/payment-gateways/vendored/machine-payments`](./commerce/payment-gateways/vendored/machine-payments) |
+| [stripe-samples/crypto-embedded-components-onramp](https://github.com/stripe-samples/crypto-embedded-components-onramp) | [commerce/payment-gateways](./commerce/payment-gateways/README.md) | `MIT` | TypeScript | 4 | [`commerce/payment-gateways/vendored/crypto-embedded-components-onramp`](./commerce/payment-gateways/vendored/crypto-embedded-components-onramp) |
+| [stripe-samples/push-provisioning-samples](https://github.com/stripe-samples/push-provisioning-samples) | [commerce/payment-gateways](./commerce/payment-gateways/README.md) | `MIT` | Kotlin | 5 | [`commerce/payment-gateways/vendored/push-provisioning-samples`](./commerce/payment-gateways/vendored/push-provisioning-samples) |
 | [stripe-samples/terminal-apps-on-devices](https://github.com/stripe-samples/terminal-apps-on-devices) | [commerce/payment-gateways](./commerce/payment-gateways/README.md) | `Unlicensed / Check Upstream` | Kotlin | 29 | Link only |
 | [stripe-samples/webmcp](https://github.com/stripe-samples/webmcp) | [commerce/payment-gateways](./commerce/payment-gateways/README.md) | `MIT` | TypeScript | 4 | Link only |
 | [stripe-samples/samples-list](https://github.com/stripe-samples/samples-list) | [commerce/payment-gateways](./commerce/payment-gateways/README.md) | `Unlicensed / Check Upstream` | - | 14 | Link only |
@@ -99,7 +99,7 @@ Total Categories: **59** · Total Upstream Repositories: **955** · Vendored Pac
 | [horilla-opensource/horilla](https://github.com/horilla/horilla-hr) | [commerce/hr-and-payroll](./commerce/hr-and-payroll/README.md) | `LGPL-2.1` | Python | 1.6k | Link only |
 | [inventree/InvenTree](https://github.com/inventree/InvenTree) | [commerce/inventory-and-wms](./commerce/inventory-and-wms/README.md) | `MIT` | Python | 8.2k | [`commerce/inventory-and-wms/vendored/InvenTree`](./commerce/inventory-and-wms/vendored/InvenTree) |
 | [Inventoros/Inventoros](https://github.com/Inventoros/Inventoros) | [commerce/inventory-and-wms](./commerce/inventory-and-wms/README.md) | `AGPL-3.0` | PHP | 128 | Link only |
-| [fjykTec/ModernWMS](https://github.com/fjykTec/ModernWMS) | [commerce/inventory-and-wms](./commerce/inventory-and-wms/README.md) | `Apache-2.0` | Vue | 1.8k | Link only |
+| [fjykTec/ModernWMS](https://github.com/fjykTec/ModernWMS) | [commerce/inventory-and-wms](./commerce/inventory-and-wms/README.md) | `Apache-2.0` | Vue | 1.8k | [`commerce/inventory-and-wms/vendored/ModernWMS`](./commerce/inventory-and-wms/vendored/ModernWMS) |
 | [GreaterWMS/GreaterWMS](https://github.com/GreaterWMS/GreaterWMS) | [commerce/inventory-and-wms](./commerce/inventory-and-wms/README.md) | `Apache-2.0` | Python | 4.5k | Link only |
 | [openboxes/openboxes](https://github.com/openboxes/openboxes) | [commerce/inventory-and-wms](./commerce/inventory-and-wms/README.md) | `EPL-1.0` | Groovy | 948 | Link only |
 | [posnic/pos](https://github.com/Posnic/POS) | [commerce/pos-and-billing](./commerce/pos-and-billing/README.md) | `AGPL-3.0` | JavaScript | 54 | Link only |

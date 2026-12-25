@@ -34,6 +34,7 @@ def main():
     # restore the original entries, then layer the collection on top
     repos = [r for r in cat["repositories"] if r.get("collection") != "added"]
     for r in repos:
+        r.pop("core_path", None)
         if r.pop("collection", None): r["vendored"] = False; r["vendored_path"] = None
     base = {}
     for r in repos: base[r["slug"].lower()] = r; base.setdefault(r["url"].split("github.com/")[-1].lower(), r)
@@ -50,13 +51,22 @@ def main():
             elif o and o.get("vendored"): e["path"] = o["vendored_path"]
             if e["path"] and not (ROOT / e["path"]).is_dir(): raise SystemExit("missing " + e["path"])
             if o:
-                if e["pkg"]: o.update(vendored=True, vendored_path=e["path"], license=e["lic"], collection="vendored")
+                if e["pkg"] and o["vendored"]: o["core_path"] = e["path"]
+                elif e["pkg"]: o.update(vendored=True, vendored_path=e["path"], license=e["lic"], collection="vendored")
             else:
                 repos.append(dict(slug=full, category=c, domain=DOMAINS[c.split("/")[0]], url=m["url"], license=e["lic"],
                     language=(m["primaryLanguage"] or {}).get("name"), stars=m["stargazerCount"], description=cell(r["summary"] or m["description"], 300),
                     topics=[], vendored=bool(e["path"]), vendored_path=e["path"], error=None, collection="added", archived=m["isArchived"],
                     **({"listed_as": r["slug"]} if r["slug"].lower() != full.lower() else {})))
         entries.append(e); by_full[key] = e
+
+    # packages fetched for projects that the document does not list
+    used = {e["pkg"]["slug"] for e in entries if e["pkg"]}
+    for s, p in man["packages"].items():
+        if s in used: continue
+        o = base[s.lower()]
+        if o["vendored"]: o["core_path"] = p["dest"]
+        else: o.update(vendored=True, vendored_path=p["dest"], license=p["license"], collection="vendored")
 
     def status(e):
         if not e["r"]["slug"]: return "Hosted service or external site"

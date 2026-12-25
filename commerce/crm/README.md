@@ -4,6 +4,10 @@
 
 Multi-tenant CRM PostgreSQL schema, pipeline modeling, and open-source CRM references (Twenty, Krayin, SuiteCRM, EspoCRM).
 
+<!-- best:start -->
+**Building something? Read [BEST-PARTS.md](./BEST-PARTS.md) first.** It names the exact file and function to reuse from each project, based on reading the code.
+<!-- best:end -->
+
 ## What This Category Contains
 
 - [`examples/atomic-crm/`](./examples/atomic-crm/) - Vendored Atomic CRM: React + shadcn-admin-kit + Supabase starter (`MIT`)

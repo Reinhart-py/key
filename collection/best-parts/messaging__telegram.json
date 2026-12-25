@@ -1,0 +1,334 @@
+{
+ "projects": [
+  {
+   "slug": "aiogram/aiogram",
+   "verdict": "reuse",
+   "build": [
+    "verify telegram mini app login",
+    "telegram bot in python",
+    "redis state for telegram bot",
+    "telegram webhook in aiohttp",
+    "telegram quiz with back button"
+   ],
+   "does": "Async Telegram framework for Python with routers, a state machine backed by memory or Redis, aiohttp webhooks, scenes and helpers that verify Mini App login data.",
+   "best": [
+    {
+     "what": "Mini App login check with the bot token",
+     "file": "aiogram/utils/web_app.py",
+     "why": "Builds the sorted check string, derives the WebAppData key and compares in constant time; safe_parse_webapp_init_data returns typed user data.",
+     "symbol": "check_webapp_signature",
+     "where": "local",
+     "line": 111
+    },
+    {
+     "what": "Mini App check without the bot token",
+     "file": "aiogram/utils/web_app_signature.py",
+     "why": "Verifies Telegram's Ed25519 signature from the bot id alone, so a third-party service needs no bot secret.",
+     "symbol": "check_webapp_signature",
+     "where": "local",
+     "line": 16
+    },
+    {
+     "what": "Redis state storage and per-user lock",
+     "file": "aiogram/fsm/storage/redis.py",
+     "why": "Separate expiry for state and data; RedisEventIsolation in the same file stops two updates from one user running together.",
+     "symbol": "RedisStorage",
+     "where": "local",
+     "line": 27
+    },
+    {
+     "what": "Quiz scene with back and exit",
+     "file": "examples/quiz_scene.py",
+     "why": "A complete multi-step conversation with back, exit and scoring on the scene API.",
+     "symbol": "QuizScene",
+     "where": "local",
+     "line": 104
+    }
+   ],
+   "copy_with": [
+    "aiogram/fsm/storage/base.py",
+    "aiogram/webhook/security.py",
+    "aiogram/webhook/aiohttp_server.py"
+   ],
+   "deps": [
+    "aiohttp",
+    "pydantic",
+    "redis (for RedisStorage)",
+    "cryptography (for the Ed25519 check)"
+   ],
+   "change": "The two login helpers lift out easily: copy the function and data models. Add an auth_date age check. Use the package for whole bots.",
+   "risks": "The login checks do not reject old auth_date values, so captured data can be replayed. Webhook background mode answers 200 before the handler finishes, so failures are not retried. The local copy has only examples.",
+   "readme_gap": "",
+   "missing": [
+    "aiogram/utils",
+    "aiogram/webhook",
+    "aiogram/fsm",
+    "aiogram/dispatcher",
+    "aiogram/client"
+   ],
+   "read": [
+    "aiogram/utils/web_app.py",
+    "aiogram/utils/web_app_signature.py",
+    "aiogram/webhook/security.py",
+    "aiogram/webhook/aiohttp_server.py",
+    "aiogram/dispatcher/dispatcher.py",
+    "aiogram/fsm/storage/redis.py",
+    "examples/web_app/routes.py",
+    "examples/quiz_scene.py",
+    "examples/finite_state_machine.py"
+   ]
+  },
+  {
+   "slug": "grammyjs/grammY",
+   "verdict": "reuse",
+   "build": [
+    "telegram bot in typescript",
+    "telegram webhook on serverless",
+    "telegram long polling with retry",
+    "telegram session storage"
+   ],
+   "does": "Telegram bot framework for Node, Deno and edge runtimes, with a middleware tree, long polling, webhook adapters for many servers and lazy session storage.",
+   "best": [
+    {
+     "what": "Webhook adapter for many frameworks",
+     "file": "src/convenience/webhook.ts",
+     "why": "Compares the secret token in constant time, has a 10-second timeout policy and refuses to mix polling with webhooks.",
+     "symbol": "webhookCallback",
+     "where": "local",
+     "line": 106
+    },
+    {
+     "what": "Polling with safe stop and retry",
+     "file": "src/bot.ts",
+     "why": "Honours retry_after, doubles the wait on network and server errors and can be aborted. The polling loop treats 401 and 409 as fatal and confirms the offset on stop.",
+     "symbol": "withRetries",
+     "where": "local",
+     "line": 639
+    },
+    {
+     "what": "Session that writes only when touched",
+     "file": "src/convenience/session.ts",
+     "why": "Loads on first access, saves only if the value was read or written, and deletes the key when set to null.",
+     "symbol": "PropertySession",
+     "where": "local",
+     "line": 234
+    },
+    {
+     "what": "API client with request transformers",
+     "file": "src/core/client.ts",
+     "why": "Lets middleware change any call, and races the request against upload-stream errors and a timeout.",
+     "symbol": "ApiClient",
+     "where": "local",
+     "line": 233
+    }
+   ],
+   "copy_with": [
+    "src/convenience/frameworks.ts",
+    "src/composer.ts",
+    "src/core/error.ts",
+    "src/core/payload.ts",
+    "src/context.ts",
+    "src/core/api.ts"
+   ],
+   "deps": [
+    "@grammyjs/types",
+    "debug",
+    "abort-controller",
+    "node-fetch"
+   ],
+   "change": "Install it as a package. Always pass a secret token to webhookCallback and use shared session storage for more than one process.",
+   "risks": "Without a secret token every webhook request is accepted. On timeout the handler keeps running. Sessions have no lock, so two updates at once can overwrite each other. The local copy lacks src/context.ts and src/core/api.ts, so it cannot build as it is.",
+   "readme_gap": "",
+   "missing": [
+    "src/context.ts",
+    "src/core/api.ts"
+   ],
+   "read": [
+    "src/bot.ts",
+    "src/convenience/webhook.ts",
+    "src/core/client.ts",
+    "src/convenience/session.ts",
+    "package.json"
+   ]
+  },
+  {
+   "slug": "telegraf/telegraf",
+   "verdict": "reuse",
+   "build": [
+    "telegram bot scenes",
+    "multi-step telegram wizard",
+    "telegram session for concurrent updates"
+   ],
+   "does": "Telegram bot framework for Node with middleware, sessions, scenes and step-by-step wizards, running over long polling or a webhook.",
+   "best": [
+    {
+     "what": "Session shared by concurrent updates",
+     "file": "src/session.ts",
+     "why": "Updates for the same key share one in-flight read and one object with a reference count, so quick taps do not overwrite each other inside one process.",
+     "symbol": "session",
+     "where": "local",
+     "line": 5
+    },
+    {
+     "what": "Scene control with expiry",
+     "file": "src/scenes/context.ts",
+     "why": "Handles enter, leave and re-enter with a time limit and guards against leaving twice.",
+     "symbol": "SceneContextScene",
+     "where": "local",
+     "line": 33
+    },
+    {
+     "what": "Wizard steps",
+     "file": "src/scenes/wizard/context.ts",
+     "why": "Keeps the step cursor in the scene session, so a wizard continues with the next update.",
+     "symbol": "WizardContextWizard",
+     "where": "local",
+     "line": 20
+    },
+    {
+     "what": "Long-polling loop",
+     "file": "src/core/network/polling.ts",
+     "why": "Waits for retry_after and treats 401 and 409 as fatal without confirming the offset.",
+     "symbol": "Polling",
+     "where": "local",
+     "line": 47
+    }
+   ],
+   "copy_with": [
+    "src/scenes/stage.ts",
+    "src/scenes/base.ts",
+    "src/scenes/wizard/index.ts",
+    "src/composer.ts",
+    "src/context.ts"
+   ],
+   "deps": [
+    "@telegraf/types",
+    "node-fetch",
+    "abort-controller",
+    "debug",
+    "p-timeout",
+    "safe-compare"
+   ],
+   "change": "Install the package. Pass your own store to session, and set a fixed webhook path and secret token.",
+   "risks": "The polling offset is confirmed even when a handler threw, so that batch is not redelivered. The default webhook path depends on the Node version, so an upgrade changes it. Session sharing works in one process only. The default error handler sets a failing exit code and rethrows. The local copy has only the README and an examples README.",
+   "readme_gap": "",
+   "missing": [
+    "src/session.ts",
+    "src/scenes",
+    "src/core",
+    "src/telegraf.ts",
+    "src/composer.ts",
+    "src/context.ts",
+    "src/telegram.ts",
+    "src/filters.ts",
+    "src/middleware.ts",
+    "src/telegram-types.ts",
+    "src/index.ts",
+    "package.json"
+   ],
+   "read": [
+    "src/core/network/polling.ts",
+    "src/core/network/webhook.ts",
+    "src/session.ts",
+    "src/scenes/context.ts",
+    "src/scenes/wizard/context.ts",
+    "src/telegraf.ts"
+   ]
+  },
+  {
+   "slug": "python-telegram-bot/python-telegram-bot",
+   "verdict": "reference",
+   "build": [
+    "network retry loop in asyncio",
+    "large data behind telegram buttons",
+    "telegram bot in python"
+   ],
+   "does": "Python Telegram framework with an application object, job queue, persistence and a polling loop built on a reusable network retry helper.",
+   "best": [
+    {
+     "what": "Cancellable network retry loop",
+     "file": "src/telegram/ext/_utils/networkloop.py",
+     "why": "A stop event cancels the call in progress, server-given waits are honoured and an invalid token ends the loop at once.",
+     "symbol": "network_retry_loop",
+     "where": "upstream",
+     "line": 44,
+     "sha": "b829721b2ba51ed94f54cc42197a6d2c3298302e"
+    },
+    {
+     "what": "Any object behind a button",
+     "file": "src/telegram/ext/_callbackdatacache.py",
+     "why": "Keeps Python objects in an LRU cache and puts only a short id in the button, avoiding Telegram's 64-byte limit; expired buttons give a clear value.",
+     "symbol": "CallbackDataCache",
+     "where": "upstream",
+     "line": 106,
+     "sha": "b829721b2ba51ed94f54cc42197a6d2c3298302e"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "httpx"
+   ],
+   "change": "GPL-3.0: learn the design, do not copy it into closed or permissive code.",
+   "risks": "The webhook secret is compared with != and a wrong token is written to the debug log. Updates wait in memory after being accepted, so a crash probably loses them (inferred).",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "src/telegram/ext/_utils/networkloop.py",
+    "src/telegram/ext/_utils/webhookhandler.py",
+    "src/telegram/ext/_callbackdatacache.py"
+   ]
+  },
+  {
+   "slug": "ebertti/awesome-telegram",
+   "verdict": "skip",
+   "build": [
+    "list of telegram bots and libraries"
+   ],
+   "does": "A README of Telegram links plus small list-checking scripts.",
+   "best": [],
+   "copy_with": [],
+   "deps": [],
+   "change": "",
+   "risks": "Nothing to copy. No licence was found.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "README.md"
+   ]
+  }
+ ],
+ "picks": [
+  {
+   "category": "messaging/telegram",
+   "task": "Run a Telegram webhook on any JavaScript server",
+   "start": "grammyjs/grammY",
+   "file": "src/convenience/webhook.ts",
+   "why": "Has the widest set of server adapters read here and a constant-time secret check.",
+   "otherwise": "Use telegraf/telegraf if you need its scenes and wizards."
+  },
+  {
+   "category": "messaging/telegram",
+   "task": "Multi-step conversations in Node",
+   "start": "telegraf/telegraf",
+   "file": "src/scenes/context.ts",
+   "why": "Scenes, expiry and wizard steps are part of the core, and concurrent updates share one session.",
+   "otherwise": "Use aiogram's QuizScene pattern in Python."
+  },
+  {
+   "category": "messaging/telegram",
+   "task": "Verify Telegram Mini App login",
+   "start": "aiogram/aiogram",
+   "file": "aiogram/utils/web_app.py",
+   "why": "Short, constant-time and typed; easy to port.",
+   "otherwise": "Use aiogram/utils/web_app_signature.py when your service must not hold the bot token. Add an age check in both cases."
+  },
+  {
+   "category": "messaging/telegram",
+   "task": "Python bot with Redis state",
+   "start": "aiogram/aiogram",
+   "file": "aiogram/fsm/storage/redis.py",
+   "why": "State, data expiry and a per-user lock in one file, under MIT.",
+   "otherwise": "python-telegram-bot is a good design reference but is GPL-3.0."
+  }
+ ]
+}

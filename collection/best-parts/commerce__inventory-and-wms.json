@@ -1,0 +1,429 @@
+{
+ "projects": [
+  {
+   "slug": "fjykTec/ModernWMS",
+   "verdict": "adapt",
+   "build": [
+    "suggest pick locations for an order",
+    "split a partly available order"
+   ],
+   "does": "Warehouse system in .NET and Vue, from receiving to dispatch.",
+   "best": [
+    {
+     "what": "Availability and pick suggestion",
+     "file": "backend/ModernWMS.WMS/Services/Dispatchlist/DispatchlistService.cs",
+     "symbol": "ConfirmOrderCheck",
+     "why": "Available stock is on-hand less frozen, less stock tied to open dispatches, unfinished processing and pending moves, matched by location, owner, serial, expiry and price. It then fills the order from the largest locations first.",
+     "where": "local",
+     "line": 573
+    },
+    {
+     "what": "Order confirmation with remainder split",
+     "file": "backend/ModernWMS.WMS/Services/Dispatchlist/DispatchlistService.cs",
+     "symbol": "ConfirmOrder",
+     "why": "Saves the pick lines and turns any quantity that could not be picked into a new open line.",
+     "where": "local",
+     "line": 766
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "EF Core"
+   ],
+   "change": "Move the availability query into one shared function; the same joins are repeated in both methods. Add expiry-first ordering if you need it.",
+   "risks": "ConfirmOrderCheck filters stock with tenant_id == user_id, which looks like a bug. Picking ignores expiry order. Two lines for the same item each see the full stock. No row lock was seen in the lines read.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "backend/ModernWMS.WMS/Services/Dispatchlist/DispatchlistService.cs",
+    "backend/ModernWMS.WMS/Services/Dispatchlist/DispatchlistService.cs"
+   ]
+  },
+  {
+   "slug": "frePPLe/frepple",
+   "verdict": "adapt",
+   "build": [
+    "plan production against limits",
+    "run timed jobs per database",
+    "solve shortages in an inventory timeline"
+   ],
+   "does": "Production planning and scheduling with a C++ solver and a Django front end.",
+   "best": [
+    {
+     "what": "Demand planning loop",
+     "file": "src/solver/solverdemand.cpp",
+     "symbol": "SolverCreate",
+     "why": "Tries a quantity, rolls back if it fails, searches for the largest workable amount, respects minimum shipments and retries at the next possible date.",
+     "where": "local",
+     "line": 15
+    },
+    {
+     "what": "Inventory shortage solver",
+     "file": "src/solver/solverbuffer.cpp",
+     "symbol": "SolverCreate",
+     "why": "Walks the stock timeline and tries moving existing supply earlier, waiting for confirmed supply, then creating new supply.",
+     "where": "local",
+     "line": 17
+    },
+    {
+     "what": "Per-database task scheduler",
+     "file": "freppledb/scheduler.py",
+     "symbol": "TaskScheduler",
+     "why": "Keeps a timer per database and claims due jobs with skip-locked row locks, so several workers do not run the same job.",
+     "where": "local",
+     "line": 72
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "C++ toolchain",
+    "django"
+   ],
+   "change": "Use the solver as a whole project or study it; it will not compile from the local copy. The scheduler needs its module-level start-up and Linux signals removed.",
+   "risks": "The local copy lacks the model, utils and header folders. scheduler.py runs code on import and uses libc.so.6 and SIGUSR1, so Linux only. A task already past its time seems to get no timer.",
+   "readme_gap": "",
+   "missing": [
+    "src/model/operation.cpp",
+    "src/model/operationplan.cpp",
+    "src/model/buffer.cpp",
+    "src/model/resource.cpp",
+    "src/utils",
+    "src/forecast/timeseries.cpp",
+    "src/forecast/forecast.cpp",
+    "freppledb/input/models/operationplan.py",
+    "freppledb/common/models.py",
+    "include"
+   ],
+   "read": [
+    "src/solver/solverdemand.cpp",
+    "src/solver/solverbuffer.cpp",
+    "src/solver/solverplan.cpp",
+    "freppledb/scheduler.py"
+   ]
+  },
+  {
+   "slug": "inventree/InvenTree",
+   "verdict": "adapt",
+   "build": [
+    "track stock with serial numbers",
+    "split and count stock safely",
+    "allocate parts to a build"
+   ],
+   "does": "Django inventory system for parts, stock, builds and orders.",
+   "best": [
+    {
+     "what": "Stock split, count and serial locking",
+     "file": "src/backend/InvenTree/stock/models.py",
+     "symbol": "splitStock",
+     "why": "Locks and refreshes the row before changing quantity, writes tracking entries on both sides, and copies test results. Serial numbers are checked again after taking a lock on the part tree, so two users cannot create the same one.",
+     "where": "local",
+     "line": 3012
+    },
+    {
+     "what": "Automatic build allocation",
+     "file": "src/backend/InvenTree/build/models.py",
+     "symbol": "auto_allocate_untracked_stock",
+     "why": "Tries the exact part, then variants, then substitutes, with location and expiry filters, and allocates only what is still needed.",
+     "where": "upstream",
+     "line": 1999,
+     "sha": "264b2fb725f94f2f1db74d7bd02e286d8f8561e6"
+    },
+    {
+     "what": "Supplier import plugin sample",
+     "file": "src/backend/InvenTree/plugin/samples/supplier/supplier_sample.py",
+     "symbol": "SampleSupplierPlugin",
+     "why": "Shows the shape of a supplier plugin: settings, supplier list and search. It is the only domain sample in the local copy.",
+     "where": "local",
+     "line": 11
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "django",
+    "django-mptt"
+   ],
+   "change": "Take the lock, refresh and re-check pattern into your own models; the methods depend on many InvenTree models.",
+   "risks": "The local copy has only packaging, task scripts and plugin samples, not the models. In auto allocation, the available amount does not seem to drop inside the loop, so two lines sharing one stock item may be over-allocated; test this first.",
+   "readme_gap": "",
+   "missing": [
+    "src/backend/InvenTree/stock/models.py",
+    "src/backend/InvenTree/build/models.py",
+    "src/backend/InvenTree/order/models.py",
+    "src/backend/InvenTree/part/models.py",
+    "src/backend/InvenTree/stock/status_codes.py",
+    "src/backend/InvenTree/importer/models.py",
+    "src/backend/InvenTree/importer/operations.py",
+    "src/backend/InvenTree/plugin/base/barcodes",
+    "src/backend/InvenTree/generic/states/transition.py",
+    "src/backend/InvenTree/InvenTree/helpers.py"
+   ],
+   "read": [
+    "src/backend/InvenTree/stock/models.py",
+    "src/backend/InvenTree/build/models.py",
+    "src/backend/InvenTree/plugin/samples/supplier/supplier_sample.py"
+   ]
+  },
+  {
+   "slug": "akeneo/pim-community-dev",
+   "verdict": "reference",
+   "build": [
+    "score how complete a product is per channel and language",
+    "list missing product fields"
+   ],
+   "does": "Product information system for catalogues with many channels and languages.",
+   "best": [
+    {
+     "what": "Completeness by mask",
+     "file": "src/Akeneo/Pim/Enrichment/Component/Product/Completeness/Model/CompletenessProductMask.php",
+     "symbol": "completenessCollectionForProduct",
+     "why": "Filled values and required fields both become short attribute-channel-language keys, so completeness is a simple list difference that also names what is missing.",
+     "where": "upstream",
+     "line": 42,
+     "sha": "755f959efaf4844cf00c4b22b68b32e9f3238a61"
+    },
+    {
+     "what": "Batch calculator",
+     "file": "src/Akeneo/Pim/Enrichment/Component/Product/Completeness/CompletenessCalculator.php",
+     "symbol": "fromProductUuids",
+     "why": "Loads product masks and family rules in two batch reads, so large catalogues are not computed one product at a time.",
+     "where": "upstream",
+     "line": 26,
+     "sha": "755f959efaf4844cf00c4b22b68b32e9f3238a61"
+    }
+   ],
+   "copy_with": [],
+   "deps": [],
+   "change": "Rebuild the mask idea; it is small in any language.",
+   "risks": "OSL-3.0. Asking for a mask on a product without a family raises an error by design.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "src/Akeneo/Pim/Enrichment/Component/Product/Completeness/Model/CompletenessProductMask.php",
+    "src/Akeneo/Pim/Enrichment/Component/Product/Completeness/CompletenessCalculator.php"
+   ]
+  },
+  {
+   "slug": "atrocore/atrocore",
+   "verdict": "reference",
+   "build": [
+    "find duplicate or matching records",
+    "build a golden record from several sources"
+   ],
+   "does": "PHP platform for master data and product data.",
+   "best": [
+    {
+     "what": "Rule-based record matching",
+     "file": "app/Atro/Core/MatchingManager.php",
+     "symbol": "findMatches",
+     "why": "First narrows to possible matches, then scores them with weighted rules against a minimum. Duplicate checks score both directions, and a matching that returns too many hits turns itself off.",
+     "where": "upstream",
+     "line": 147,
+     "sha": "186f701679b957b57bd51f63d324e45cb92d0843"
+    },
+    {
+     "what": "Similarity score across fields",
+     "file": "app/Atro/Core/MatchingRuleType/FieldsSimilar.php",
+     "symbol": "match",
+     "why": "Compares text by three-letter groups, lists by overlap and other values by equality, and skips fields empty on both sides.",
+     "where": "upstream",
+     "line": 54,
+     "sha": "186f701679b957b57bd51f63d324e45cb92d0843"
+    }
+   ],
+   "copy_with": [],
+   "deps": [],
+   "change": "Rebuild the narrow, score, threshold steps.",
+   "risks": "GPL-3.0. Saving a master record clears all earlier match results for that rule, which may be costly on large data.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "app/Atro/Core/MatchingManager.php",
+    "app/Atro/Core/MatchingRuleType/FieldsSimilar.php"
+   ]
+  },
+  {
+   "slug": "GreaterWMS/GreaterWMS",
+   "verdict": "reference",
+   "build": [
+    "release orders to picking",
+    "create back orders"
+   ],
+   "does": "Django warehouse system covering receiving, picking and dispatch.",
+   "best": [
+    {
+     "what": "Order release with back orders",
+     "file": "dn/views.py",
+     "symbol": "DnOrderReleaseViewSet",
+     "why": "Works out pickable stock from on-hand less inspection, hold, damage and already-picked stock, reserves bin by bin, and moves the shortfall with its weight, volume and cost to a new order.",
+     "where": "upstream",
+     "line": 596,
+     "sha": "8344f3872155d75acce5c5d5d7d95b5b8e18dfc1"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "django-rest-framework"
+   ],
+   "change": "Use it as a map of stock states and rewrite as a service with a transaction and row locks.",
+   "risks": "The logic lives in a very long view with nested loops and a save per bin. No transaction or lock was seen in the part read. Back order numbers come from the last code plus one, so two users can clash.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "dn/views.py"
+   ]
+  },
+  {
+   "slug": "Inventoros/Inventoros",
+   "verdict": "reference",
+   "build": [
+    "hold stock during checkout",
+    "release expired holds"
+   ],
+   "does": "Laravel inventory app with a clear reservation service.",
+   "best": [
+    {
+     "what": "Stock reservation service",
+     "file": "app/Domains/Stock/Services/StockReservationService.php",
+     "symbol": "StockReservationService",
+     "why": "Repeat requests with the same owner and reference do not double-hold. Rows are locked in a fixed order to avoid deadlocks. Kits, serials, batches, expiry and shortages are all handled.",
+     "where": "upstream",
+     "line": 46,
+     "sha": "9559ed25874e8bdece55f6ac4abc99a913318c66"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "laravel/framework"
+   ],
+   "change": "Copy the lock order and the owner plus reference key.",
+   "risks": "AGPL.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "app/Domains/Stock/Services/StockReservationService.php"
+   ]
+  },
+  {
+   "slug": "openboxes/openboxes",
+   "verdict": "reference",
+   "build": [
+    "show available-to-promise stock by bin and lot",
+    "keep a fast availability table"
+   ],
+   "does": "Supply chain system for health facilities, built on Grails.",
+   "best": [
+    {
+     "what": "Allocated quantity query",
+     "file": "grails-app/services/org/pih/warehouse/inventory/ProductAvailabilityService.groovy",
+     "symbol": "getQuantityPickedByProductAndLocation",
+     "why": "Adds open picks from requisitions and returns, and treats recalled lots and held bins differently for each.",
+     "where": "upstream",
+     "line": 239,
+     "sha": "dcec6a798b754bd73d0311040bb408cc74aa2e08"
+    },
+    {
+     "what": "Availability snapshot",
+     "file": "grails-app/services/org/pih/warehouse/inventory/ProductAvailabilityService.groovy",
+     "symbol": "saveProductAvailability",
+     "why": "Stores on-hand, allocated, on-hold and promisable quantities per bin and lot with batched upserts, sorted first to reduce deadlocks.",
+     "where": "upstream",
+     "line": 189,
+     "sha": "dcec6a798b754bd73d0311040bb408cc74aa2e08"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Grails"
+   ],
+   "change": "Copy the four-quantity table and the rule that recalled or held stock is on hold.",
+   "risks": "EPL-1.0, listed here as not for copying. The insert SQL is built from strings, and the code notes deadlocks are not recovered. The two parts are joined with UNION, so equal rows from both could be dropped.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "grails-app/services/org/pih/warehouse/inventory/ProductAvailabilityService.groovy",
+    "grails-app/services/org/pih/warehouse/inventory/ProductAvailabilityService.groovy"
+   ]
+  },
+  {
+   "slug": "pimcore/pimcore",
+   "verdict": "reference",
+   "build": [
+    "fall back between languages in SQL",
+    "move or delete many stored files in the background"
+   ],
+   "does": "Data, asset and content platform on Symfony.",
+   "best": [
+    {
+     "what": "Ordered file move and delete queue",
+     "file": "lib/Asset/StorageQueue/StorageOperationQueueProcessor.php",
+     "symbol": "process",
+     "why": "Runs the newest move to a target first, and if it fails holds back older ones so stale files do not win. A failed delete also blocks later overlapping moves. Has a time limit and heartbeat.",
+     "where": "upstream",
+     "line": 69,
+     "sha": "3f34a68da42b9312900976ee23e4978106f00970"
+    },
+    {
+     "what": "Language fallback views",
+     "file": "models/DataObject/Localizedfield/Dao.php",
+     "symbol": "createLocalizedViews",
+     "why": "Builds one SQL view per language that falls through a language chain, with a special case for date columns that cannot hold empty text.",
+     "where": "upstream",
+     "line": 766,
+     "sha": "3f34a68da42b9312900976ee23e4978106f00970"
+    }
+   ],
+   "copy_with": [],
+   "deps": [],
+   "change": "Learn the ordering rules and the fallback view; write your own.",
+   "risks": "Pimcore Open Core licence, not open for free copying. View creation errors are only logged.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "lib/Asset/StorageQueue/StorageOperationQueueProcessor.php",
+    "models/DataObject/Localizedfield/Dao.php"
+   ]
+  }
+ ],
+ "picks": [
+  {
+   "category": "commerce/inventory-and-wms",
+   "task": "Change and split stock safely",
+   "start": "inventree/InvenTree",
+   "file": "src/backend/InvenTree/stock/models.py",
+   "why": "MIT, with row locks and a history entry for each change.",
+   "otherwise": "Study odoo/odoo when many workers update the same item."
+  },
+  {
+   "category": "commerce/inventory-and-wms",
+   "task": "Hold stock during checkout",
+   "start": "Inventoros/Inventoros",
+   "file": "app/Domains/Stock/Services/StockReservationService.php",
+   "why": "Has expiry, repeat-safe holds and a fixed lock order. Reference only.",
+   "otherwise": "For code you may copy, adapt MoveReserver in aureuserp/aureuserp and add locks."
+  },
+  {
+   "category": "commerce/inventory-and-wms",
+   "task": "Suggest where to pick an order",
+   "start": "fjykTec/ModernWMS",
+   "file": "backend/ModernWMS.WMS/Services/Dispatchlist/DispatchlistService.cs",
+   "why": "Apache-2.0 and subtracts every kind of committed stock.",
+   "otherwise": "Study openboxes/openboxes for recalled lots and held bins."
+  },
+  {
+   "category": "commerce/inventory-and-wms",
+   "task": "Plan production and supply",
+   "start": "frePPLe/frepple",
+   "file": "src/solver/solverdemand.cpp",
+   "why": "MIT and a real solver with limits and rollback.",
+   "otherwise": "Study axelor/axelor-open-suite for simple planning by level."
+  },
+  {
+   "category": "commerce/inventory-and-wms",
+   "task": "Score product data completeness",
+   "start": "akeneo/pim-community-dev",
+   "file": "src/Akeneo/Pim/Enrichment/Component/Product/Completeness/Model/CompletenessProductMask.php",
+   "why": "Simple idea that handles channels and languages. Reference only.",
+   "otherwise": "Study atrocore/atrocore if the problem is duplicates rather than gaps."
+  }
+ ]
+}

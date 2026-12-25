@@ -1,0 +1,913 @@
+{
+ "projects": [
+  {
+   "slug": "mailgun/mailgun-go",
+   "verdict": "reuse",
+   "build": [
+    "send email with Mailgun in Go",
+    "verify Mailgun webhook",
+    "poll email delivery events"
+   ],
+   "does": "Official Go client for Mailgun with message building, webhook checks and an event poller.",
+   "best": [
+    {
+     "what": "Webhook check",
+     "file": "webhooks.go",
+     "symbol": "VerifyWebhookSignature",
+     "why": "HMAC-SHA256 over timestamp and token with constant-time compare",
+     "where": "local",
+     "line": 92
+    },
+    {
+     "what": "Event poller",
+     "file": "events.go",
+     "symbol": "PollEvents",
+     "why": "Blocks until new events arrive, re-reads the same page for late ones and stops on context cancel",
+     "where": "local",
+     "line": 200
+    }
+   ],
+   "copy_with": [
+    "mtypes",
+    "events"
+   ],
+   "deps": [
+    "Go"
+   ],
+   "change": "Import the module. Add a timestamp and token replay check, and remove duplicate events by ID.",
+   "risks": "The webhook check ignores timestamp age and token reuse. In the poller the 'after' filter never takes effect when PollEvents sets the start time, so repeats are possible.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "webhooks.go",
+    "events.go",
+    "messages.go"
+   ]
+  },
+  {
+   "slug": "resend/resend-node",
+   "verdict": "reuse",
+   "build": [
+    "send transactional email from Node",
+    "batch send emails",
+    "typed API client that never throws",
+    "verify Resend webhook"
+   ],
+   "does": "Small typed fetch client for the Resend API. Every call returns {data, error, headers} instead of throwing, and React templates are rendered to HTML before sending.",
+   "best": [
+    {
+     "what": "API client core",
+     "file": "src/resend.ts",
+     "symbol": "fetchRequest",
+     "why": "Returns errors as values, copes with non-JSON error bodies, blocks '.' and '..' path segments in IDs, accepts an async function for the API key and sets the Idempotency-Key header",
+     "where": "local",
+     "line": 204
+    },
+    {
+     "what": "Batch sending",
+     "file": "src/batch/batch.ts",
+     "symbol": "Batch",
+     "why": "Renders the React template of each item and sends the strict or permissive validation header",
+     "where": "local",
+     "line": 12
+    },
+    {
+     "what": "Attachment encoding",
+     "file": "src/common/utils/encode-base64.ts",
+     "symbol": "encodeBase64",
+     "why": "Uses Buffer when present and chunked btoa on edge runtimes, so large files do not overflow the call stack",
+     "where": "local",
+     "line": 1
+    },
+    {
+     "what": "Webhook check",
+     "file": "src/webhooks/webhooks.ts",
+     "symbol": "Webhooks",
+     "why": "Verifies the webhook-id, timestamp and signature headers through the standardwebhooks package",
+     "where": "local",
+     "line": 48
+    }
+   ],
+   "copy_with": [
+    "src/common",
+    "src/render.ts"
+   ],
+   "deps": [
+    "standardwebhooks",
+    "@react-email/render (optional, only for React templates)"
+   ],
+   "change": "To reuse the client pattern for another API, change the base URL, user agent and resource classes. Otherwise install the package.",
+   "risks": "No retries and no timeout. Network failures and aborts both become a generic 'unable to fetch data' error, so the real cause is lost.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "src/resend.ts",
+    "src/webhooks/webhooks.ts",
+    "src/batch/batch.ts",
+    "src/common/utils/encode-base64.ts",
+    "src/render.ts"
+   ]
+  },
+  {
+   "slug": "resend/resend-python",
+   "verdict": "reuse",
+   "build": [
+    "verify webhook signature in Python",
+    "send transactional email from Python",
+    "verify Svix webhook without a library"
+   ],
+   "does": "Python SDK for Resend with sync and async clients. Its webhook check needs only the standard library.",
+   "best": [
+    {
+     "what": "Webhook signature check",
+     "file": "resend/webhooks/_webhooks.py",
+     "symbol": "Webhooks",
+     "why": "Its verify method checks an HMAC-SHA256 signature in Svix format, rejects old timestamps, accepts several signatures for key rotation and compares in constant time",
+     "where": "local",
+     "line": 27
+    },
+    {
+     "what": "Sync request layer",
+     "file": "resend/request.py",
+     "symbol": "Request",
+     "why": "Keeps the HTTP status when a proxy returns HTML instead of JSON, and sends idempotency keys",
+     "where": "local",
+     "line": 20
+    },
+    {
+     "what": "Async request layer",
+     "file": "resend/async_request.py",
+     "symbol": "AsyncRequest",
+     "why": "Same behaviour for async apps",
+     "where": "local",
+     "line": 21
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "requests",
+    "typing_extensions",
+    "httpx (async only)"
+   ],
+   "change": "For other Svix senders, lift only the verify method and its tolerance constant. Pass the raw request body.",
+   "risks": "The API key is a module global, which is awkward for several accounts. No retries.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "resend/webhooks/_webhooks.py",
+    "resend/request.py",
+    "resend/async_request.py"
+   ]
+  },
+  {
+   "slug": "mettle/sendportal",
+   "verdict": "adapt",
+   "build": [
+    "team workspaces in Laravel",
+    "invite users to a workspace by email"
+   ],
+   "does": "A Laravel shell around the separate mettle/sendportal-core package. This repo holds only login, workspaces and invitations; campaigns, lists and tracking are not in it.",
+   "best": [
+    {
+     "what": "Workspace membership trait",
+     "file": "app/Traits/HasWorkspaces.php",
+     "symbol": "HasWorkspaces",
+     "why": "Checks membership before switching workspace and falls back to another one when none is set",
+     "where": "local",
+     "line": 13
+    },
+    {
+     "what": "Send invitation",
+     "file": "app/Services/Workspaces/SendInvitation.php",
+     "symbol": "SendInvitation",
+     "why": "Creates a token invite for new people and handles existing users separately",
+     "where": "local",
+     "line": 16
+    },
+    {
+     "what": "Accept invitation",
+     "file": "app/Services/Workspaces/AcceptInvitation.php",
+     "symbol": "AcceptInvitation",
+     "why": "Adds the member and removes the invite",
+     "where": "local",
+     "line": 13
+    }
+   ],
+   "copy_with": [
+    "app/Models/Workspace.php",
+    "app/Models/Invitation.php",
+    "app/Services/Workspaces/AddWorkspaceMember.php",
+    "app/Traits/ChecksInvitations.php",
+    "app/Rules/ValidInvitation.php"
+   ],
+   "deps": [
+    "Laravel",
+    "mettle/sendportal-core (for any email feature)"
+   ],
+   "change": "Rename namespaces, honour the role stored on the invite and ask existing users before adding them.",
+   "risks": "Do not pick this for email campaigns: that code is in another repo, which was not read. Existing users are added without consent, the stored invite role is ignored, and a deleted current workspace can cause a type error.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "app/Services/Workspaces/SendInvitation.php",
+    "app/Services/Workspaces/AcceptInvitation.php",
+    "app/Traits/HasWorkspaces.php",
+    "app/Rules/ValidInvitation.php",
+    "README.md"
+   ]
+  },
+  {
+   "slug": "mjmlio/mjml",
+   "verdict": "adapt",
+   "build": [
+    "compile responsive email markup to HTML",
+    "email templates outside React",
+    "Outlook background images"
+   ],
+   "does": "Compiler from MJML markup to responsive HTML. The local copy has only part of the core: helpers, parser, validator and the section, column and button components are missing.",
+   "best": [
+    {
+     "what": "Compile function",
+     "file": "packages/mjml-core/src/index.js",
+     "symbol": "mjml2html",
+     "why": "Parses, validates (skip, soft or strict), renders and optionally minifies; includes are ignored by default",
+     "where": "local",
+     "line": 466
+    },
+    {
+     "what": "Template variable protection",
+     "file": "packages/mjml-core/src/index.js",
+     "symbol": "sanitizeTemplateVariablesInHtml",
+     "why": "Swaps {{var}} style tokens for safe placeholders before CSS minifying and restores them; detects unbalanced delimiters",
+     "where": "local",
+     "line": 381
+    },
+    {
+     "what": "Section component",
+     "file": "packages/mjml-section/src/index.js",
+     "symbol": "MjSection",
+     "why": "Produces VML backgrounds for Outlook, including the position maths",
+     "where": "local",
+     "line": 6
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "mjml npm package"
+   ],
+   "change": "Install the mjml package; the local files do not compile alone. Import mjml2html and await it, as it is async here.",
+   "risks": "Template protection relies on regular expressions, and one restore pattern reads a single digit, so more than ten delimiter types would break.",
+   "readme_gap": "",
+   "missing": [
+    "packages/mjml-core/src/helpers",
+    "packages/mjml-section/src",
+    "packages/mjml-column/src",
+    "packages/mjml-button/src",
+    "packages/mjml-parser-xml/src",
+    "packages/mjml-validator/src"
+   ],
+   "read": [
+    "packages/mjml-core/src/index.js",
+    "packages/mjml-section/src/index.js"
+   ]
+  },
+  {
+   "slug": "nodemailer/nodemailer",
+   "verdict": "adapt",
+   "build": [
+    "send email over SMTP from Node",
+    "SMTP connection pool",
+    "OAuth2 login for Gmail SMTP",
+    "DKIM signing"
+   ],
+   "does": "SMTP library, now written in TypeScript under src/. The local copy holds only the example scripts, so the pool, OAuth2 and DKIM code must be read upstream or installed.",
+   "best": [
+    {
+     "what": "Pooled SMTP transport",
+     "file": "src/smtp-pool/index.ts",
+     "symbol": "SMTPPool",
+     "why": "Limits connections (5) and messages per connection (100), rate limits, requeues with backoff when a connection drops (5 tries) and supports AbortSignal",
+     "where": "local",
+     "line": 98
+    },
+    {
+     "what": "SMTP OAuth2 tokens",
+     "file": "src/xoauth2/index.ts",
+     "symbol": "XOAuth2",
+     "why": "Runs one renewal while concurrent callers wait, supports refresh tokens and service-account JWT, and redacts secrets in logs",
+     "where": "local",
+     "line": 124
+    },
+    {
+     "what": "Streaming DKIM signer",
+     "file": "src/dkim/index.ts",
+     "symbol": "DKIMSigner",
+     "why": "Signs without holding the whole message in memory, spills to a private disk cache and supports several keys",
+     "where": "local",
+     "line": 58
+    },
+    {
+     "what": "Custom SMTP auth example",
+     "file": "examples/custom-auth-async.js",
+     "symbol": "main",
+     "why": "Local example of a hand-written AUTH LOGIN handler",
+     "where": "local",
+     "line": 9
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Node 20 or later"
+   ],
+   "change": "Install the package rather than lifting single modules, since they share src/shared and the connection code. Adapt the example configs.",
+   "risks": "Local examples turn on debug logging of SMTP traffic; remove that in production. examples/pool-mx.js is an empty file. Pool queue lives in memory, so a restart loses queued mail.",
+   "readme_gap": "",
+   "missing": [
+    "src/smtp-pool",
+    "src/smtp-connection",
+    "src/xoauth2",
+    "src/dkim",
+    "src/shared",
+    "src/mime-node",
+    "src/mail-composer"
+   ],
+   "read": [
+    "src/smtp-pool/index.ts",
+    "src/xoauth2/index.ts",
+    "src/dkim/index.ts",
+    "examples/oauth2.js",
+    "examples/custom-auth-async.js"
+   ]
+  },
+  {
+   "slug": "postalserver/postal",
+   "verdict": "adapt",
+   "build": [
+    "deliver email directly to MX servers",
+    "DKIM signing in Ruby",
+    "track opens and clicks",
+    "deliver webhooks with retries"
+   ],
+   "does": "Rails mail server. The sender, DKIM, tracking and webhook code is local; the SMTP server, SMTP client, queue worker and row locking are missing.",
+   "best": [
+    {
+     "what": "Outbound SMTP sender",
+     "file": "app/senders/smtp_sender.rb",
+     "symbol": "SMTPSender",
+     "why": "Tries every MX and address, skips IPv6 when the source has none, separates soft and hard failures and reads the greylisting delay from the reply",
+     "where": "local",
+     "line": 3
+    },
+    {
+     "what": "DKIM header",
+     "file": "app/lib/dkim_header.rb",
+     "symbol": "DKIMHeader",
+     "why": "Relaxed canonicalisation and signing in one small class",
+     "where": "local",
+     "line": 3
+    },
+    {
+     "what": "Open and click tracking",
+     "file": "lib/tracking_middleware.rb",
+     "symbol": "TrackingMiddleware",
+     "why": "Serves the pixel even when logging fails and redirects tracked links",
+     "where": "local",
+     "line": 3
+    },
+    {
+     "what": "Webhook delivery",
+     "file": "app/services/webhook_delivery_service.rb",
+     "symbol": "WebhookDeliveryService",
+     "why": "Signs requests, records every attempt and retries after 2, 3, 6, 10 and 15 minutes",
+     "where": "local",
+     "line": 3
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Rails",
+    "MySQL"
+   ],
+   "change": "Detach the classes from Postal models. For the sender, bring the SMTP client from upstream.",
+   "risks": "On an SSL error in Auto mode the sender retries without TLS. DKIM loads the whole message into memory.",
+   "readme_gap": "",
+   "missing": [
+    "app/lib/smtp_client",
+    "app/lib/smtp_server",
+    "app/lib/message_dequeuer",
+    "app/lib/worker",
+    "app/models/concerns/has_locking.rb",
+    "app/models/queued_message.rb"
+   ],
+   "read": [
+    "app/senders/smtp_sender.rb",
+    "app/lib/dkim_header.rb",
+    "lib/tracking_middleware.rb",
+    "app/services/webhook_delivery_service.rb",
+    "app/models/concerns/has_locking.rb",
+    "app/models/queued_message.rb"
+   ]
+  },
+  {
+   "slug": "resend/react-email",
+   "verdict": "adapt",
+   "build": [
+    "build HTML emails with React",
+    "Tailwind CSS in email",
+    "email button that works in Outlook",
+    "password reset email template"
+   ],
+   "does": "Component library and renderer that turn React into email-safe HTML. The local copy holds only demo templates; the components and renderer are upstream.",
+   "best": [
+    {
+     "what": "Tailwind for email",
+     "file": "packages/react-email/src/components/tailwind/tailwind.tsx",
+     "symbol": "Tailwind",
+     "why": "Inlines utilities on each element and moves rules that cannot be inlined, such as media queries, into a style tag in the head",
+     "where": "local",
+     "line": 115
+    },
+    {
+     "what": "CSS downleveling",
+     "file": "packages/react-email/src/components/tailwind/utils/css/downlevel-for-email-clients.ts",
+     "symbol": "downlevelForEmailClients",
+     "why": "Flattens nested CSS and rewrites range media queries to min/max-width, because Gmail drops a whole style block it cannot parse",
+     "where": "local",
+     "line": 100
+    },
+    {
+     "what": "React to HTML renderer",
+     "file": "packages/render/src/node/render.tsx",
+     "symbol": "render",
+     "why": "Waits for Suspense, rejects on render errors, strips null characters, adds the XHTML doctype and can output plain text",
+     "where": "local",
+     "line": 10
+    },
+    {
+     "what": "Ready template",
+     "file": "apps/demo/emails/01-Barebone/password-reset.tsx",
+     "symbol": "PasswordResetEmail",
+     "why": "Local complete example; five styled themes exist beside it",
+     "where": "local",
+     "line": 32
+    }
+   ],
+   "copy_with": [
+    "apps/demo/emails/01-Barebone/theme.ts",
+    "apps/demo/emails/01-Barebone/theme-fonts.tsx"
+   ],
+   "deps": [
+    "react",
+    "react-email",
+    "tailwindcss",
+    "css-tree"
+   ],
+   "change": "Install react-email and copy only the templates. Replace the logo, copy and image base URL.",
+   "risks": "Templates build image URLs from VERCEL_URL and fall back to an empty string, so images break elsewhere. Community templates imitate real brands and must be rebranded.",
+   "readme_gap": "",
+   "missing": [
+    "packages/react-email/src/components",
+    "packages/render/src"
+   ],
+   "read": [
+    "packages/react-email/src/components/tailwind/tailwind.tsx",
+    "packages/react-email/src/components/tailwind/utils/css/downlevel-for-email-clients.ts",
+    "packages/react-email/src/components/button/button.tsx",
+    "packages/render/src/node/render.tsx",
+    "apps/demo/emails/01-Barebone/password-reset.tsx"
+   ]
+  },
+  {
+   "slug": "sendgrid/sendgrid-nodejs",
+   "verdict": "adapt",
+   "build": [
+    "verify SendGrid event webhook",
+    "send email with SendGrid"
+   ],
+   "does": "SendGrid's Node packages. The local copy lacks the real classes: the client imports a file that is not there. The working code is upstream.",
+   "best": [
+    {
+     "what": "Event webhook check",
+     "file": "packages/eventwebhook/src/eventwebhook.js",
+     "symbol": "verifySignature",
+     "why": "Checks the ECDSA signature over timestamp plus raw payload",
+     "where": "local",
+     "line": 32
+    },
+    {
+     "what": "HTTP client",
+     "file": "packages/client/src/classes/client.js",
+     "symbol": "Client",
+     "why": "Handles EU data residency and sending on behalf of a subuser",
+     "where": "local",
+     "line": 23
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "starkbank-ecdsa",
+    "axios"
+   ],
+   "change": "Install the @sendgrid packages. Give the check the raw body, and add your own timestamp freshness test.",
+   "risks": "The webhook check does not reject old timestamps, so replays pass. The client has no retries.",
+   "readme_gap": "",
+   "missing": [
+    "packages/eventwebhook/src",
+    "packages/client/src/classes",
+    "packages/helpers/classes",
+    "packages/mail/src",
+    "packages/inbound-mail-parser/src"
+   ],
+   "read": [
+    "packages/eventwebhook/src/eventwebhook.js",
+    "packages/client/src/classes/client.js",
+    "packages/client/src/client.js"
+   ]
+  },
+  {
+   "slug": "axllent/mailpit",
+   "verdict": "reference",
+   "build": [
+    "test emails locally",
+    "check HTML email client support",
+    "simulate SMTP failures"
+   ],
+   "does": "Go SMTP catcher for development with checks on the captured mail. Two parts stand out: an HTML compatibility checker and a fault injector.",
+   "best": [
+    {
+     "what": "HTML email compatibility check",
+     "file": "internal/htmlcheck/css.go",
+     "symbol": "runCSSTests",
+     "why": "Merges inline and linked CSS into the elements, tests it against caniemail data and caps the merged size so hostile mail cannot burn CPU",
+     "where": "upstream",
+     "line": 28,
+     "sha": "1f1ccd007e399c83911634a56ba42edf9ae2bbf5"
+    },
+    {
+     "what": "SMTP fault injection",
+     "file": "internal/smtpd/chaos/chaos.go",
+     "symbol": "Triggers",
+     "why": "Returns chosen SMTP error codes with a set probability at the sender, recipient or auth step, which lets you test retry code",
+     "where": "upstream",
+     "line": 33,
+     "sha": "1f1ccd007e399c83911634a56ba42edf9ae2bbf5"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Go"
+   ],
+   "change": "Run it as a separate dev service and point your SMTP settings at it. MIT allows lifting the checks, but they are tied to its own packages.",
+   "risks": "Link only here; nothing is stored locally. The SMTP server and search code were not read.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "internal/htmlcheck/css.go",
+    "internal/smtpd/chaos/chaos.go"
+   ]
+  },
+  {
+   "slug": "knadh/listmonk",
+   "verdict": "reference",
+   "build": [
+    "newsletter campaign queue",
+    "resume a bulk send after a crash",
+    "process SES bounces"
+   ],
+   "does": "Go newsletter manager on Postgres. It fetches subscribers in batches by last ID and stores a checkpoint that is safe to resume from.",
+   "best": [
+    {
+     "what": "Campaign pipe with checkpoints",
+     "file": "internal/manager/pipe.go",
+     "symbol": "NextSubscribers",
+     "why": "Batching, sliding-window send limit, pause after an error threshold, and a checkpoint just below the lowest unfinished subscriber so none is skipped",
+     "where": "upstream",
+     "line": 95,
+     "sha": "41ada938d582373bf9234847a8d04cfea19bfb36"
+    },
+    {
+     "what": "SES bounce webhook",
+     "file": "internal/bounce/webhooks/ses.go",
+     "symbol": "ProcessBounce",
+     "why": "Checks the SNS certificate host and signature and separates hard, soft and complaint events",
+     "where": "upstream",
+     "line": 120,
+     "sha": "41ada938d582373bf9234847a8d04cfea19bfb36"
+    },
+    {
+     "what": "Next-campaign query",
+     "file": "queries/campaigns.sql",
+     "why": "One statement picks due campaigns, counts recipients and applies the opt-in rules",
+     "where": "upstream",
+     "sha": "41ada938d582373bf9234847a8d04cfea19bfb36"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "PostgreSQL"
+   ],
+   "change": "AGPL: learn the design and write your own.",
+   "risks": "SES check supports only SNS signature version 1 and fetches the certificate without a timeout. Resuming can resend a few messages, as the checkpoint is conservative.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "internal/manager/pipe.go",
+    "internal/bounce/webhooks/ses.go",
+    "queries/campaigns.sql"
+   ]
+  },
+  {
+   "slug": "mailcow/mailcow-dockerized",
+   "verdict": "reference",
+   "build": [
+    "ban IPs after failed logins",
+    "run a full mail server in Docker"
+   ],
+   "does": "Docker setup that joins existing mail software. The most reusable idea in its own code is the login ban manager.",
+   "best": [
+    {
+     "what": "Login ban manager",
+     "file": "data/Dockerfiles/netfilter/modules/BanManager.py",
+     "symbol": "BanManager",
+     "why": "Counts failures per network, honours allow and deny lists, writes the ban to Redis before the firewall and restores bans after a restart",
+     "where": "upstream",
+     "line": 5,
+     "sha": "2dbcac6c142f57ee4f2e1ebb7f8fade0b1900be4"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Redis",
+    "iptables or nftables"
+   ],
+   "change": "GPL: run it as a product, or write your own ban manager from the idea.",
+   "risks": "The log patterns that trigger a ban were not read.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "data/Dockerfiles/netfilter/modules/BanManager.py"
+   ]
+  },
+  {
+   "slug": "Mailtrain-org/mailtrain",
+   "verdict": "reference",
+   "build": [
+    "share send workers between campaigns",
+    "VERP bounce handling"
+   ],
+   "does": "Node newsletter manager. A master process hands message batches to workers and a small SMTP server receives bounces.",
+   "best": [
+    {
+     "what": "Fair sender scheduler",
+     "file": "server/services/sender-master.js",
+     "symbol": "selectNextTask",
+     "why": "Gives the next worker to the task with the fewest workers and backs off per SMTP configuration, from 10 up to 300 seconds",
+     "where": "upstream",
+     "line": 186,
+     "sha": "89b189d0f5fcb3bb069dde7c2da72d5acd071dd5"
+    },
+    {
+     "what": "VERP bounce server",
+     "file": "server/services/verp-server.js",
+     "symbol": "onRcptTo",
+     "why": "Rejects bounce addresses that match no sent message before accepting the mail body",
+     "where": "upstream",
+     "line": 15,
+     "sha": "89b189d0f5fcb3bb069dde7c2da72d5acd071dd5"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "MySQL"
+   ],
+   "change": "GPL: use as a design reference only.",
+   "risks": "Scheduler state is held in memory in one master process, so there is no failover.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "server/services/sender-master.js",
+    "server/services/verp-server.js"
+   ]
+  },
+  {
+   "slug": "pentacent/keila",
+   "verdict": "reference",
+   "build": [
+    "rate limit email sending per sender",
+    "schedule mail across servers",
+    "segment contacts with JSON filters"
+   ],
+   "does": "Elixir newsletter app. A single elected node schedules mail, and token buckets hold each sender under its limits.",
+   "best": [
+    {
+     "what": "Multi-window rate limiter",
+     "file": "lib/keila/mailings/rate_limiter.ex",
+     "symbol": "consume_tokens",
+     "why": "Takes tokens from the second, minute and hour buckets together or not at all, and saves state so limits survive a restart",
+     "where": "upstream",
+     "line": 61,
+     "sha": "ceedf2a629fd0fdef1ba67b65e80ac06125403c0"
+    },
+    {
+     "what": "Single-leader scheduler",
+     "file": "lib/keila/mailings/scheduler.ex",
+     "symbol": "leading?",
+     "why": "Uses a Postgres advisory lock on its own connection to elect one scheduler, then shares slots round robin",
+     "where": "upstream",
+     "line": 108,
+     "sha": "ceedf2a629fd0fdef1ba67b65e80ac06125403c0"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "PostgreSQL"
+   ],
+   "change": "AGPL: copy the idea, not the code.",
+   "risks": "Buckets refill in whole ticks, so sends come in bursts. Restored state does not credit the time the app was down.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "lib/keila/mailings/rate_limiter.ex",
+    "lib/keila/mailings/scheduler.ex",
+    "lib/keila/contacts/query.ex"
+   ]
+  },
+  {
+   "slug": "phpList/phplist3",
+   "verdict": "reference",
+   "build": [
+    "process bounce mailbox",
+    "unsubscribe after repeated bounces"
+   ],
+   "does": "Long-lived PHP mailing list app. Its bounce script reads a mailbox, finds the member and message, then applies rules.",
+   "best": [
+    {
+     "what": "Bounce mailbox processing",
+     "file": "public_html/lists/admin/processbounces.php",
+     "symbol": "processBounceData",
+     "why": "Matches the message and member headers, avoids counting a bounce twice, and falls back to searching the body for an address",
+     "where": "upstream",
+     "line": 220,
+     "sha": "7fd49802fbe98bcada6846c5dafee22408af65d2"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "PHP",
+    "MySQL",
+    "IMAP extension"
+   ],
+   "change": "AGPL and built on global variables: take the rules, not the code.",
+   "risks": "Numeric member IDs are matched with a one-digit pattern, so longer IDs are not recognised as IDs. SQL is built from strings.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "public_html/lists/admin/processbounces.php"
+   ]
+  },
+  {
+   "slug": "useplunk/plunk",
+   "verdict": "reference",
+   "build": [
+    "verify Amazon SNS webhook",
+    "send queued email without duplicates",
+    "SES bounce webhook"
+   ],
+   "does": "TypeScript email platform on SES. The SNS check and the queued send job are careful and easy to learn from.",
+   "best": [
+    {
+     "what": "SNS signature check",
+     "file": "apps/api/src/services/SnsService.ts",
+     "symbol": "verifySignature",
+     "why": "Handles signature versions 1 and 2, allows only real SNS hosts, checks the topic belongs to your AWS account and guards the subscription confirm URL",
+     "where": "upstream",
+     "line": 70,
+     "sha": "c528ec0c91e2362ea27326d58819df4fa89dec09"
+    },
+    {
+     "what": "Email send job",
+     "file": "apps/api/src/jobs/email-processor.ts",
+     "symbol": "processEmailJob",
+     "why": "Claims the row atomically, rechecks unsubscribe and cancelled campaigns at send time, and never resends because of an error after delivery",
+     "where": "upstream",
+     "line": 122,
+     "sha": "c528ec0c91e2362ea27326d58819df4fa89dec09"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "AWS SES and SNS",
+    "Redis queue",
+    "PostgreSQL"
+   ],
+   "change": "AGPL: reimplement the checks yourself.",
+   "risks": "SNS fetches have no timeout and the certificate cache has no size limit.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "apps/api/src/services/SnsService.ts",
+    "apps/api/src/jobs/email-processor.ts"
+   ]
+  },
+  {
+   "slug": "zone-eu/wildduck",
+   "verdict": "reference",
+   "build": [
+    "IMAP change notifications",
+    "atomic rate counters in Redis"
+   ],
+   "does": "Node IMAP and mail server on MongoDB and Redis.",
+   "best": [
+    {
+     "what": "Mailbox change journal",
+     "file": "lib/imap-notifier.js",
+     "symbol": "ImapNotifier",
+     "why": "Writes changes with an increasing sequence number, then notifies workers through Redis, grouping bursts for up to one second",
+     "where": "upstream",
+     "line": 30,
+     "sha": "1602e63306ec9310961fe18be2a4ae2a1c4eba97"
+    },
+    {
+     "what": "Windowed Redis counters",
+     "file": "lib/counters.js",
+     "symbol": "asyncTTLCounter",
+     "why": "Counts and expires in one atomic Lua script, so parallel workers cannot pass the limit",
+     "where": "upstream",
+     "line": 43,
+     "sha": "1602e63306ec9310961fe18be2a4ae2a1c4eba97"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "MongoDB",
+    "Redis"
+   ],
+   "change": "EUPL is copyleft: use for design only.",
+   "risks": "The IMAP protocol parser in imap-core was not read.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "lib/counters.js",
+    "lib/imap-notifier.js"
+   ]
+  }
+ ],
+ "picks": [
+  {
+   "category": "messaging/email",
+   "task": "Send transactional email through an API",
+   "start": "resend/resend-node",
+   "file": "src/resend.ts",
+   "why": "Complete local client that returns errors as values and supports idempotency keys",
+   "otherwise": "resend-python for Python, mailgun-go for Go, nodemailer when you have your own SMTP server"
+  },
+  {
+   "category": "messaging/email",
+   "task": "Verify email provider webhooks",
+   "start": "resend/resend-python",
+   "file": "resend/webhooks/_webhooks.py",
+   "why": "Standard library only, and it checks timestamp age and key rotation, which the Mailgun and SendGrid checks do not",
+   "otherwise": "For Amazon SES through SNS study useplunk/plunk (AGPL, do not copy)"
+  },
+  {
+   "category": "messaging/email",
+   "task": "Build HTML emails that survive Gmail and Outlook",
+   "start": "resend/react-email",
+   "file": "packages/react-email/src/components/tailwind/tailwind.tsx",
+   "why": "Handles CSS inlining and Gmail limits, and has ready templates locally",
+   "otherwise": "mjml when you do not use React or need {{variables}} for another template engine"
+  },
+  {
+   "category": "messaging/email",
+   "task": "Send over SMTP with pooling and rate limits",
+   "start": "nodemailer/nodemailer",
+   "file": "src/smtp-pool/index.ts",
+   "why": "Pooling, requeue with backoff and cancel in one transport",
+   "otherwise": "postal when you must deliver straight to recipient mail servers"
+  },
+  {
+   "category": "messaging/email",
+   "task": "Deliver mail yourself, with tracking",
+   "start": "postalserver/postal",
+   "file": "app/senders/smtp_sender.rb",
+   "why": "Only permissive project here with direct MX delivery, soft and hard failure rules and tracking",
+   "otherwise": "wildduck or mailcow as references for mailboxes and IMAP"
+  },
+  {
+   "category": "messaging/email",
+   "task": "Design a bulk campaign sender that can resume",
+   "start": "knadh/listmonk",
+   "file": "internal/manager/pipe.go",
+   "why": "Safe checkpoint, error pause and send window in one short file; AGPL, so reference only",
+   "otherwise": "keila for per-sender limits across servers, mailtrain for sharing workers"
+  },
+  {
+   "category": "messaging/email",
+   "task": "Test email in development",
+   "start": "axllent/mailpit",
+   "file": "internal/smtpd/chaos/chaos.go",
+   "why": "Catches mail and can fake SMTP failures so you can test retries",
+   "otherwise": "None of the others here is a test tool"
+  }
+ ]
+}

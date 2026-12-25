@@ -4,6 +4,10 @@
 
 Discord Gateway & Interaction bot examples across Python (`discord.py`), Go (`discordgo`), JS, and .NET.
 
+<!-- best:start -->
+**Building something? Read [BEST-PARTS.md](./BEST-PARTS.md) first.** It names the exact file and function to reuse from each project, based on reading the code.
+<!-- best:end -->
+
 ## What This Category Contains
 
 - [`examples/discord-py-examples/`](./examples/discord-py-examples/) - discord.py cogs, slash commands, and views (`MIT`)

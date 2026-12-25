@@ -4,6 +4,10 @@
 
 Double-entry ledger & inventory SQL schema, AureusERP (`MIT`) plugins/structure, and ERP/accounting references (Odoo, ERPNext, LedgerSMB, hledger, ledger).
 
+<!-- best:start -->
+**Building something? Read [BEST-PARTS.md](./BEST-PARTS.md) first.** It names the exact file and function to reuse from each project, based on reading the code.
+<!-- best:end -->
+
 ## What This Category Contains
 
 - [`schemas/erp-core.sql`](./schemas/erp-core.sql) - Double-entry General Ledger, immutable Stock Ledger, and Invoicing schema

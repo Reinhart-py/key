@@ -1,0 +1,250 @@
+{
+ "projects": [
+  {
+   "slug": "saizul/meta-lead-ads-sync",
+   "verdict": "reuse",
+   "build": [
+    "facebook lead ads to crm",
+    "verify meta webhook signature",
+    "idempotent webhook processing",
+    "graph api retry",
+    "google sheets lead sync"
+   ],
+   "does": "Node service that receives Lead Ads webhooks, checks the signature, fetches each lead from the Graph API and delivers it to one or more destinations, recording per lead which ones succeeded.",
+   "best": [
+    {
+     "what": "Idempotent delivery to several destinations",
+     "file": "src/processor.ts",
+     "why": "Claims each lead id atomically, records success per destination so a retry sends only to those that failed, and recovers claims left by a crash.",
+     "symbol": "LeadProcessor",
+     "where": "local",
+     "line": 44
+    },
+    {
+     "what": "Meta signature check",
+     "file": "src/signature.ts",
+     "why": "Works on the raw body, accepts only a strict 64-digit hex value, compares in constant time and reports why it failed.",
+     "symbol": "verifySignature",
+     "where": "local",
+     "line": 21
+    },
+    {
+     "what": "Graph API fetch with error classes",
+     "file": "src/graph.ts",
+     "why": "Knows which Graph codes are temporary, adds appsecret_proof, accepts only numeric ids and has a 15-second timeout.",
+     "symbol": "GraphClient",
+     "where": "local",
+     "line": 48
+    },
+    {
+     "what": "SQLite claim store",
+     "file": "src/store/sqlite.ts",
+     "why": "Claims inside BEGIN IMMEDIATE so two processes cannot take the same lead, using Node's built-in SQLite.",
+     "symbol": "SqliteStore",
+     "where": "local",
+     "line": 33
+    }
+   ],
+   "copy_with": [
+    "src/errors.ts",
+    "src/retry.ts",
+    "src/logger.ts",
+    "src/types.ts",
+    "src/store",
+    "src/queue.ts",
+    "src/webhook.ts",
+    "src/server.ts",
+    "src/mapping.ts"
+   ],
+   "deps": [
+    "Node.js 22.13+ for the SQLite store"
+   ],
+   "change": "signature.ts and retry.ts lift out alone. Replace the destinations and phone rule with yours. Use the after-processing reply mode if losing an accepted lead is not acceptable.",
+   "risks": "In the default mode the queue is in memory, so a lead accepted but not yet claimed is lost if the process dies (the README says so). A crash between delivery and saving can send a lead twice. Phone normalising covers Bangladeshi mobile numbers only, per its README.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "src/signature.ts",
+    "src/graph.ts",
+    "src/processor.ts",
+    "src/queue.ts",
+    "src/store/sqlite.ts",
+    "src/server.ts",
+    "src/webhook.ts",
+    "src/retry.ts",
+    "src/app.ts",
+    "README.md"
+   ]
+  },
+  {
+   "slug": "mobolic/facebook-sdk",
+   "verdict": "adapt",
+   "build": [
+    "facebook graph api in python",
+    "parse facebook signed_request",
+    "exchange facebook token for a long-lived one",
+    "page through graph api results"
+   ],
+   "does": "Single-file Python client for the Graph API: get, put and delete objects, walk connections, exchange and debug tokens, and parse signed_request data and login cookies.",
+   "best": [
+    {
+     "what": "Signed request parser",
+     "file": "facebook/__init__.py",
+     "why": "Restores base64 padding, checks the algorithm name and verifies the HMAC-SHA256 before trusting the data.",
+     "symbol": "parse_signed_request",
+     "where": "local",
+     "line": 478
+    },
+    {
+     "what": "Graph client with cursor paging and token exchange",
+     "file": "facebook/__init__.py",
+     "why": "Adds appsecret_proof when a secret is given, pages with a generator and covers extend and debug token calls.",
+     "symbol": "GraphAPI",
+     "where": "local",
+     "line": 48
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "requests"
+   ],
+   "change": "Change the default version and the list of allowed versions, use hmac.compare_digest, set a timeout and add retries.",
+   "risks": "Allowed versions stop at 8.0, the default is 3.1 and the version pattern rejects v10 and later. The signature is compared with !=. The HTTPError branch calls e.read(), which requests errors do not have. No timeout by default. A signed_request without a dot raises ValueError. No tests in the local copy.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "facebook/__init__.py"
+   ]
+  },
+  {
+   "slug": "fbsamples/lead-ads-webhook-sample",
+   "verdict": "reference",
+   "build": [
+    "send crm events to conversions api",
+    "meta conversions api in c#",
+    "lead ads webhook handshake"
+   ],
+   "does": "Two C# samples: a small Web API that answers the Lead Ads webhook handshake and echoes the lead id, and a console app that maps CSV rows to Conversions API events and posts them.",
+   "best": [
+    {
+     "what": "Conversions API sender",
+     "file": "omni/prjOmniCapi/workers/SignalSender.cs",
+     "why": "Serialises an event batch without null fields and posts it to the dataset; the mapper files show how CRM columns become event fields.",
+     "symbol": "SignalSender",
+     "where": "local",
+     "line": 14
+    },
+    {
+     "what": "Webhook handshake",
+     "file": "prjFBLeadAds/Controllers/WebhooksController.cs",
+     "why": "Shows the mode, token and challenge exchange in ASP.NET.",
+     "symbol": "VerificationRequest",
+     "where": "local",
+     "line": 36
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    ".NET",
+    "Newtonsoft.Json"
+   ],
+   "change": "Write a new webhook with a signature check and a lead fetch; use the sender only as a payload guide. Hash personal fields before sending.",
+   "risks": "The webhook POST has no signature check, reads only the first change and never fetches the lead. The verify token is hard-coded. The sender does not hash personal fields, creates an HttpClient per request and ignores the response status. Settings come from machine-level Windows variables.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "prjFBLeadAds/Controllers/WebhooksController.cs",
+    "omni/prjOmniCapi/workers/SignalSender.cs",
+    "omni/prjOmniCapi/workers/WebsiteSignalSender.cs"
+   ]
+  },
+  {
+   "slug": "kazimshah39/facebook-leads-to-crm-forwarder",
+   "verdict": "reference",
+   "build": [
+    "facebook lead webhook in php",
+    "refresh facebook token before expiry"
+   ],
+   "does": "Small PHP webhook that checks the Meta signature, fetches one lead, maps its fields and posts it to a CRM URL. It checks the access token on each lead and exchanges it when it is close to expiry.",
+   "best": [
+    {
+     "what": "Token check and early refresh",
+     "file": "token_manager.php",
+     "why": "Exchanges the token before it expires, because an expired one cannot be exchanged, and keeps using the current one if the exchange fails.",
+     "symbol": "getValidAccessToken",
+     "where": "upstream",
+     "line": 155,
+     "sha": "a3feecbd8e51a918e8a262df775ce731ca525968"
+    },
+    {
+     "what": "Signed webhook entry",
+     "file": "index.php",
+     "why": "Verifies the raw body with hash_equals before parsing and answers 500 on errors so Meta can retry.",
+     "symbol": "hash_equals",
+     "where": "upstream",
+     "line": 24,
+     "sha": "a3feecbd8e51a918e8a262df775ce731ca525968"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "PHP with curl",
+    "Sentry"
+   ],
+   "change": "No licence is declared, so write your own version. Keep the token in a database or secret store, not in a PHP file.",
+   "risks": "Reads only the first change, so batched leads are lost. A failed CRM call is only logged and Meta still gets 200, so the lead is not resent. Lead answers are written to the log. The refreshed token is written back into config.php with a regex. Field names are specific to one course business. No dedupe.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "index.php",
+    "verifier.php",
+    "lead_fetcher.php",
+    "token_manager.php",
+    "data_mapper.php",
+    "crm_forwarder.php"
+   ]
+  }
+ ],
+ "picks": [
+  {
+   "category": "messaging/facebook",
+   "task": "Send Facebook leads to a CRM or sheet",
+   "start": "saizul/meta-lead-ads-sync",
+   "file": "src/processor.ts",
+   "why": "The only one read here with claims, per-destination retry and crash recovery.",
+   "otherwise": "kazimshah39/facebook-leads-to-crm-forwarder shows a PHP flow but has no licence."
+  },
+  {
+   "category": "messaging/facebook",
+   "task": "Verify a Meta webhook signature",
+   "start": "saizul/meta-lead-ads-sync",
+   "file": "src/signature.ts",
+   "why": "Strict format, constant-time and no dependencies; the same header is used by WhatsApp.",
+   "otherwise": "Use pywa for Python. Do not copy the C# sample, which has no check."
+  },
+  {
+   "category": "messaging/facebook",
+   "task": "Read lead data from the Graph API with retries",
+   "start": "saizul/meta-lead-ads-sync",
+   "file": "src/graph.ts",
+   "why": "Separates temporary Graph codes from permanent ones.",
+   "otherwise": "Use mobolic/facebook-sdk in Python after updating its version list and adding retries."
+  },
+  {
+   "category": "messaging/facebook",
+   "task": "Parse signed_request or exchange tokens in Python",
+   "start": "mobolic/facebook-sdk",
+   "file": "facebook/__init__.py",
+   "why": "One file covers signed requests, paging and token exchange.",
+   "otherwise": "See kazimshah39/facebook-leads-to-crm-forwarder for the idea of refreshing before expiry."
+  },
+  {
+   "category": "messaging/facebook",
+   "task": "Send CRM events to the Conversions API",
+   "start": "fbsamples/lead-ads-webhook-sample",
+   "file": "omni/prjOmniCapi/workers/SignalSender.cs",
+   "why": "The only Conversions API sender in this group.",
+   "otherwise": "Use it for the payload shape only; hash fields and check responses in your own code."
+  }
+ ]
+}
