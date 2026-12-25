@@ -106,11 +106,11 @@ ls ai-and-agents/ai-agents/examples/mcp-reference-servers/src
 
 | Project | What it provides | Checked licence | Stars | Local copy | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- |
-| [a2aproject/A2A](https://github.com/a2aproject/A2A) | Agent2Agent protocol and SDKs for discovery, task exchange, streaming, and interoperability between agent systems. | `Apache-2.0` | 27.1k | [`vendored/A2A`](vendored/A2A/) | **In this repo** |
+| [a2aproject/A2A](https://github.com/a2aproject/A2A) | Agent2Agent protocol: the specification and docs. The SDKs are in separate repos. | `Apache-2.0` | 27.1k | [`vendored/A2A`](vendored/A2A/) | **In this repo** |
 | [modelcontextprotocol/servers](https://github.com/modelcontextprotocol/servers) | Reference MCP servers for files, Git, databases, fetch, memory, and other tools, plus protocol examples. | `MIT AND Apache-2.0` | 93.1k | [`vendored/servers`](vendored/servers/) | **In this repo** |
 | [opensandbox-group/OpenSandbox](https://github.com/opensandbox-group/OpenSandbox) | Isolated sandboxes for code, commands, files, browsers, and desktops, with APIs and coding-agent examples. | `Apache-2.0` | 18.6k | [`vendored/OpenSandbox`](vendored/OpenSandbox/) | **In this repo** |
 | [kubernetes-sigs/agent-sandbox](https://github.com/kubernetes-sigs/agent-sandbox) | Kubernetes controller for isolated, stateful, singleton agent workloads and reinforcement-learning environments. | `Apache-2.0` | 5.0k | [`vendored/agent-sandbox`](vendored/agent-sandbox/) | **In this repo** |
-| [humanlayer/humanlayer](https://github.com/humanlayer/humanlayer) | Human-in-the-loop approvals for AI agents across email, Slack, and APIs, with audit trails and access controls. | `Apache-2.0` | 13.1k | [`vendored/humanlayer`](vendored/humanlayer/) | **In this repo** |
+| [humanlayer/humanlayer](https://github.com/humanlayer/humanlayer) | Platform for running coding agents with a daemon, API and web UI, where a person can approve tool calls. | `Apache-2.0` | 13.1k | [`vendored/humanlayer`](vendored/humanlayer/) | **In this repo** |
 
 ### Research and deep-research systems
 

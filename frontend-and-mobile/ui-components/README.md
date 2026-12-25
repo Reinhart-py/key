@@ -4,6 +4,10 @@
 
 Accessible component primitives (shadcn/ui, Radix, Mantine, MUI), data visualization charts (Recharts, ECharts, Chart.js), and TanStack Table examples.
 
+<!-- best:start -->
+**Building something? Read [BEST-PARTS.md](./BEST-PARTS.md) first.** It names the exact file and function to reuse from each project, based on reading the code.
+<!-- best:end -->
+
 ## What This Category Contains
 
 - [`examples/tanstack-table-examples/`](./examples/tanstack-table-examples/) - TanStack Table React basic, filter, and pagination examples (`MIT`)
@@ -67,7 +71,7 @@ ls frontend-and-mobile/ui-components/examples/tanstack-table-examples/examples/r
 
 | Project | What it provides | Checked licence | Stars | Local copy | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- |
-| [TanStack/table](https://github.com/TanStack/table) | Headless table and datagrid logic with sorting, filtering, grouping, pagination, and virtualization support. | `MIT` | 28.8k | [`examples/tanstack-table-examples`](examples/tanstack-table-examples/) | **In this repo** |
+| [TanStack/table](https://github.com/TanStack/table) | Headless table and datagrid logic with sorting, filtering, grouping, pagination, and virtualization support. | `MIT` | 28.8k | [`vendored/table`](vendored/table/) | **In this repo** |
 | [ag-grid/ag-grid](https://github.com/ag-grid/ag-grid) | Enterprise data grid with filtering, grouping, pivoting, editing, and server-side row models. | `MIT + Commercial` | 15.7k | - | Link only (licence) |
 | [handsontable/handsontable](https://github.com/handsontable/handsontable) | Spreadsheet-style data grid with formulas, validation, and cell editing. | `Commercial / non-commercial` | 22.1k | - | Link only (licence) |
 | [mui/mui-x](https://github.com/mui/mui-x) | Advanced React data grid, date pickers, charts, and tree views. | `MIT + Commercial` | 5.9k | - | Link only (licence) |

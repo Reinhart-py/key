@@ -1,0 +1,258 @@
+import type { Arbitrary } from '../arbitrary/definition/Arbitrary.js';
+import { PropertyImplem } from '../property/_internals/PropertyImplem.js';
+import type { Property } from '../property/types/Property.js';
+import type { SampleParameters } from './configuration/SampleParameters.js';
+import type { StatisticsParameters } from './configuration/StatisticsParameters.js';
+import { assert } from './assert.js';
+import { runCollector } from '../plugin/RunCollectorPlugin.js';
+import { property as fcProperty } from '../property/Property.js';
+
+/**
+ * Generate an array containing all the values that would have been generated during {@link assert}
+ *
+ * WARNING: Has to be awaited
+ *
+ * Passing a property runs its predicate. Skipped inputs are excluded and failures interrupt sampling without shrinking.
+ *
+ * With a shrink path, starts from the path; `numRuns` does not cap the returned values.
+ *
+ * @example
+ * ```typescript
+ * await fc.sample(fc.nat(), {numRuns: 10}); // extract 10 values from fc.nat() Arbitrary
+ * await fc.sample(fc.nat(), {seed: 42}); // extract values from fc.nat() as if we were running fc.assert with seed=42
+ * await fc.sample(fc.property(fc.nat(), predicate), {seed: 42}); // extract values that would have been produced by the property as if we were running fc.assert with seed=42
+ * ```
+ *
+ * @param arbitrary - {@link Arbitrary} to extract the values from
+ * @param params - {@link SampleParameters} to customize sampling
+ *
+ * @since 0.0.6
+ */
+function sample<Ts>(arbitrary: Arbitrary<Ts>, params?: SampleParameters<Ts, 'arbitrary'>): Promise<Ts[]>;
+/**
+ * Generate an array containing all the values that would have been generated during {@link assert}
+ *
+ * WARNING: Has to be awaited
+ *
+ * Passing a property runs its predicate. Skipped inputs are excluded and failures interrupt sampling without shrinking.
+ *
+ * With a shrink path, starts from the path; `numRuns` does not cap the returned values.
+ *
+ * @example
+ * ```typescript
+ * await fc.sample(fc.nat(), {numRuns: 10}); // extract 10 values from fc.nat() Arbitrary
+ * await fc.sample(fc.nat(), {seed: 42}); // extract values from fc.nat() as if we were running fc.assert with seed=42
+ * await fc.sample(fc.property(fc.nat(), predicate), {seed: 42}); // extract values that would have been produced by the property as if we were running fc.assert with seed=42
+ * ```
+ *
+ * @param property - {@link Property} to extract the values from
+ * @param params - {@link SampleParameters} to customize sampling
+ *
+ * @since 0.0.6
+ */
+function sample<Ts>(property: Property<Ts>, params?: SampleParameters<Ts, 'property'>): Promise<Ts[]>;
+async function sample<Ts>(
+  generator: Property<Ts> | Arbitrary<Ts>,
+  params: SampleParameters<Ts, 'property'> = {},
+): Promise<Ts[]> {
+  const extractedValue: Ts[] = [];
+  const collector = runCollector<Ts>((value) => extractedValue.push(value), params.noPredicateExecution !== true);
+  const property: Property<Ts> =
+    'run' in generator && typeof generator.run === 'function'
+      ? generator
+      : new PropertyImplem(generator as Arbitrary<Ts>, () => true);
+  await assert(property, {
+    ...params,
+    plugins: [...(params.plugins ?? []), collector],
+  });
+  return extractedValue;
+}
+
+function round2(n: number): string {
+  return (Math.round(n * 100) / 100).toFixed(2);
+}
+
+/**
+ * Category counts collected by {@link statistics}.
+ *
+ * @since 5.0.0
+ */
+export type StatisticsResult = {
+  /** Number of occurrences of each category, in order of first appearance */
+  counts: Map<string, number>;
+  /** Number of classified values, including values assigned to no categories */
+  numValues: number;
+};
+
+async function statisticsFromProperty<Ts extends unknown[]>(
+  property: Property<Ts>,
+  classify: (...values: Ts) => string | readonly string[],
+  params: StatisticsParameters<Ts, 'property'> = {},
+): Promise<StatisticsResult> {
+  const recorded = new Map<string, number>();
+  let numValues = 0;
+  const collector = runCollector<Ts>((values) => {
+    const out = classify(...values);
+    const categories = typeof out === 'string' ? [out] : out;
+    for (const category of categories) {
+      recorded.set(category, (recorded.get(category) ?? 0) + 1);
+    }
+    ++numValues;
+  }, params.noPredicateExecution !== true);
+  await assert(property, {
+    ...params,
+    plugins: [...(params.plugins ?? []), collector],
+  });
+  return { counts: recorded, numValues };
+}
+
+/**
+ * Gather useful statistics concerning generated values
+ *
+ * WARNING: Has to be awaited
+ *
+ * WARNING: `classify` should never throw.
+ *
+ * Returns category counts and the total number of sampled values.
+ * Use {@link logStatistics} to print the result.
+ *
+ * @example
+ * ```typescript
+ * const stats = await fc.statistics(
+ *     fc.nat({max: 999}),
+ *     v => v < 100 ? 'Less than 100' : 'More or equal to 100',
+ *     {numRuns: 1000});
+ * // Classify 1000 values generated by fc.nat({max: 999}) into two categories:
+ * // - Less than 100
+ * // - More or equal to 100
+ * fc.logStatistics(stats); // print the statistics line by line
+ * ```
+ *
+ * @param args - One or more arbitraries, a classifier receiving their generated values in order,
+ * and {@link StatisticsParameters} to customize statistics
+ *
+ * @since 0.0.6
+ */
+function statistics<Ts extends [unknown, ...unknown[]]>(
+  ...args: [
+    ...arbitraries: { [K in keyof Ts]: Arbitrary<Ts[K]> },
+    classify: NoInfer<(...values: Ts) => string | readonly string[]>,
+    params: NoInfer<StatisticsParameters<Ts, 'arbitrary'>> | undefined,
+  ]
+): Promise<StatisticsResult>;
+/**
+ * Gather useful statistics concerning generated values
+ *
+ * WARNING: Has to be awaited
+ *
+ * WARNING: `classify` should never throw.
+ *
+ * Returns category counts and the total number of sampled values.
+ * Use {@link logStatistics} to print the result.
+ *
+ * @example
+ * ```typescript
+ * const stats = await fc.statistics(
+ *   fc.nat(), fc.string(),
+ *   (count, text) => count > text.length ? 'Count higher than length' : 'Count lower or equal to length'
+ * );
+ * fc.logStatistics(stats);
+ * ```
+ *
+ * @param args - One or more arbitraries followed by a classifier receiving their generated values in order
+ *
+ * @since 0.0.6
+ */
+function statistics<Ts extends [unknown, ...unknown[]]>(
+  ...args: [
+    ...arbitraries: { [K in keyof Ts]: Arbitrary<Ts[K]> },
+    classify: NoInfer<(...values: Ts) => string | readonly string[]>,
+  ]
+): Promise<StatisticsResult>;
+/**
+ * Gather useful statistics concerning generated values
+ *
+ * WARNING: Has to be awaited
+ *
+ * WARNING: `classify` should never throw.
+ *
+ * Returns category counts and the total number of sampled values.
+ * Use {@link logStatistics} to print the result.
+ *
+ * @example
+ * ```typescript
+ * const stats = await fc.statistics(
+ *   fc.property(fc.nat(), fc.string(), () => true),
+ *   (count, text) => count > text.length ? 'Count higher than length' : 'Count lower or equal to length',
+ *   {numRuns: 1000}
+ * );
+ * Classify 1000 values generated by fc.property(fc.nat(), fc.string(), ...) into two categories:
+ * // - Count higher than length
+ * // - Count lower or equal to length
+ * fc.logStatistics(stats); // print the statistics line by line
+ * ```
+ *
+ * @param property - {@link Property} to extract the values from
+ * @param classify - Classifier function that can classify the generated values in zero, one or more categories (with free labels)
+ * @param params - {@link StatisticsParameters} to customize statistics
+ *
+ * @since 0.0.6
+ */
+function statistics<Ts extends unknown[]>(
+  property: Property<Ts>,
+  classify: NoInfer<(...values: Ts) => string | readonly string[]>,
+  params?: NoInfer<StatisticsParameters<Ts, 'property'>>,
+): Promise<StatisticsResult>;
+function statistics<Ts extends [unknown, ...unknown[]]>(...args: unknown[]): Promise<StatisticsResult> {
+  const generator = args[0] as Arbitrary<Ts[0]> | Property<Ts>;
+  if ('run' in generator && typeof generator.run === 'function') {
+    const [property, classify, params] = args as [
+      property: Property<Ts>,
+      classify: (...values: Ts) => string | readonly string[],
+      params?: StatisticsParameters<Ts, 'property'>,
+    ];
+    return statisticsFromProperty(property, classify, params);
+  }
+  const hasParams = typeof args[args.length - 1] !== 'function';
+  const classifyIndex = args.length - (hasParams ? 2 : 1);
+  const arbitraries = args.slice(0, classifyIndex) as { [K in keyof Ts]: Arbitrary<Ts[K]> };
+  const classify = args[classifyIndex] as (...values: Ts) => string | readonly string[];
+  const params = (hasParams ? args[args.length - 1] : undefined) as StatisticsParameters<Ts, 'arbitrary'> | undefined;
+  return statisticsFromProperty(
+    fcProperty(...arbitraries, () => true),
+    classify,
+    params,
+  );
+}
+
+/**
+ * Print statistics using the default format.
+ * Percentages are calculated from category counts and the number of sampled values.
+ *
+ * @example
+ * ```typescript
+ * fc.logStatistics(
+ *   await fc.statistics(
+ *     fc.nat(),
+ *     v => v < 100 ? 'Small' : 'Large'
+ *   )
+ * );
+ * ```
+ *
+ * @param stats - Category counts and number of sampled values returned by {@link statistics}
+ * @param logger - Function receiving each line, `console.log` by default
+ *
+ * @since 5.0.0
+ */
+function logStatistics(stats: StatisticsResult, logger: (line: string) => void = console.log): void {
+  const data = [...stats.counts]
+    .sort((a, b) => b[1] - a[1])
+    .map(([label, count]) => [label, `${round2((count * 100) / stats.numValues)}%`]);
+  const longestName = data.map((i) => i[0].length).reduce((p, c) => Math.max(p, c), 0);
+  const longestPercent = data.map((i) => i[1].length).reduce((p, c) => Math.max(p, c), 0);
+  for (const item of data) {
+    logger(`${item[0].padEnd(longestName, '.')}..${item[1].padStart(longestPercent, '.')}`);
+  }
+}
+
+export { sample, statistics, logStatistics };

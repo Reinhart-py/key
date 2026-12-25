@@ -1,0 +1,2397 @@
+{
+ "projects": [
+  {
+   "slug": "dubzzz/fast-check",
+   "verdict": "reuse",
+   "build": [
+    "property-based tests in JavaScript",
+    "find race conditions in async code",
+    "model-based testing of a stateful API",
+    "shrink a failing input to a minimal case"
+   ],
+   "does": "Generates random inputs, runs a property on them and, on failure, walks smaller inputs until it finds a minimal failing case. Also generates command sequences for stateful systems and can reorder promise resolution to expose races.",
+   "best": [
+    {
+     "what": "Race condition scheduler",
+     "file": "packages/fast-check/src/arbitrary/_internals/implementations/SchedulerImplem.ts",
+     "symbol": "SchedulerImplem",
+     "why": "Holds promises and releases them in a generated, replayable order. waitFor keeps releasing tasks scheduled later until your own promise settles, sequences keep internal order while others interleave, and it reports which task resolved when.",
+     "where": "local",
+     "line": 38
+    },
+    {
+     "what": "Command sequence generator and shrinker",
+     "file": "packages/fast-check/src/arbitrary/_internals/CommandsArbitrary.ts",
+     "symbol": "CommandsArbitrary",
+     "why": "Shrinks by first dropping commands that never ran, always keeps the last one (it caused the failure), then shrinks each command. Records a replayPath so a failure can be repeated, and joins streams flat to avoid stack overflow.",
+     "where": "local",
+     "line": 17
+    },
+    {
+     "what": "Model versus real runner",
+     "file": "packages/fast-check/src/check/model/ModelRunner.ts",
+     "symbol": "asyncModelRun",
+     "why": "Runs each command against a simple model and the real system, skipping those whose check() is false. A scheduled variant adds random interleaving.",
+     "where": "local",
+     "line": 121
+    },
+    {
+     "what": "Integer shrinker",
+     "file": "packages/fast-check/src/arbitrary/_internals/helpers/ShrinkInteger.ts",
+     "symbol": "shrinkInteger",
+     "why": "Halves the distance to a target and carries the last passing value as context so the next round searches a smaller gap; handles overflow of the gap for very large numbers.",
+     "where": "local",
+     "line": 13
+    }
+   ],
+   "copy_with": [],
+   "deps": [],
+   "change": "Install fast-check as a dev dependency; call fc.scheduler, fc.commands and fc.asyncModelRun. Copy from the local examples/004-stateMachine/musicPlayer folder to see how a model and commands are laid out.",
+   "risks": "The code at this commit uses Iterator.from and iterator .map, so it needs a runtime with iterator helpers. Command generation ignores bias, so edge values are less likely there. A replayPath that does not match the real run throws.",
+   "readme_gap": "",
+   "missing": [
+    "packages/fast-check/src/arbitrary/_internals/implementations/SchedulerImplem.ts",
+    "packages/fast-check/src/arbitrary/_internals/interfaces/Scheduler.ts",
+    "packages/fast-check/src/arbitrary/scheduler.ts",
+    "packages/fast-check/src/arbitrary/_internals/CommandsArbitrary.ts",
+    "packages/fast-check/src/arbitrary/_internals/helpers/ShrinkInteger.ts",
+    "packages/fast-check/src/check/model",
+    "packages/fast-check/src/check/runner",
+    "packages/fast-check/src/check/arbitrary",
+    "packages/fast-check/src/utils"
+   ],
+   "read": [
+    "packages/fast-check/src/arbitrary/_internals/implementations/SchedulerImplem.ts",
+    "packages/fast-check/src/arbitrary/_internals/CommandsArbitrary.ts",
+    "packages/fast-check/src/check/model/ModelRunner.ts",
+    "packages/fast-check/src/check/runner/RunnerIterator.ts",
+    "packages/fast-check/src/arbitrary/_internals/helpers/ShrinkInteger.ts"
+   ]
+  },
+  {
+   "slug": "faker-js/faker",
+   "verdict": "reuse",
+   "build": [
+    "generate fake test data in TypeScript",
+    "seed reproducible random data",
+    "generate test IBANs and card numbers",
+    "generate a string from a regex"
+   ],
+   "does": "Test data generator. Each value is a small function taking a core object (locale data, seeded randomizer, config); the Faker class wraps these in modules such as finance and phone.",
+   "best": [
+    {
+     "what": "Seedable random number generator",
+     "file": "src/internal/mersenne.ts",
+     "symbol": "MersenneTwister19937",
+     "why": "One dependency-free file: Mersenne Twister with number or array seeds and 32-bit and 53-bit output. Same seed gives the same data, which Math.random cannot do.",
+     "where": "local",
+     "line": 121
+    },
+    {
+     "what": "IBAN generator",
+     "file": "src/modules/finance/iban.ts",
+     "symbol": "fakeFinanceIban",
+     "why": "Builds the country's exact field layout from a table of formats and computes the real mod-97 check digits, so the value passes a checksum validator.",
+     "where": "local",
+     "line": 45
+    },
+    {
+     "what": "Missing-locale guard",
+     "file": "src/internal/locale-proxy.ts",
+     "symbol": "createLocaleProxy",
+     "why": "Wraps locale data in a read-only proxy that throws a clear error for missing entries and a different one for entries that do not apply (null), instead of silently returning undefined.",
+     "where": "local",
+     "line": 57
+    },
+    {
+     "what": "String from a regular expression",
+     "file": "src/modules/helpers/from-reg-exp.ts",
+     "symbol": "fakeHelpersFromRegExp",
+     "why": "Turns a simple pattern (classes, ranges, quantifiers, case-insensitive flag) into a matching random string; the VAT number generator is built on it.",
+     "where": "local",
+     "line": 196
+    }
+   ],
+   "copy_with": [
+    "src/modules/finance/_iban-lib.ts",
+    "src/core.ts",
+    "src/utils/mersenne.ts",
+    "src/utils/merge-locales.ts"
+   ],
+   "deps": [],
+   "change": "Install @faker-js/faker for normal use. To lift one part, mersenne.ts copies alone; iban.ts also needs _iban-lib.ts and the array-element, boolean and int helpers, which are not in the local copy.",
+   "risks": "The fakeXxx(core) functions are marked experimental and since 11.0.0, so the published version may not have them. IBAN bank codes and VAT check digits are random and can fail stricter validation. The regex helper works by text replacement, not a full regex parser, so groups and lookarounds should not be relied on. The random generator is not for security use.",
+   "readme_gap": "",
+   "missing": [
+    "src/modules/helpers",
+    "src/modules/number",
+    "src/modules/string",
+    "src/modules/datatype",
+    "src/modules/date",
+    "src/modules/internet",
+    "src/modules/person",
+    "src/modules/location",
+    "src/locales/en",
+    "src/locales/base"
+   ],
+   "read": [
+    "src/internal/mersenne.ts",
+    "src/internal/locale-proxy.ts",
+    "src/core.ts",
+    "src/simple-faker.ts",
+    "src/distributors/exponential.ts",
+    "src/modules/finance/iban.ts",
+    "src/modules/finance/credit-card-number.ts",
+    "src/modules/finance/vat-number.ts",
+    "src/modules/helpers/from-reg-exp.ts (part)",
+    "src/modules/helpers/replace-credit-card-symbols.ts (part)"
+   ]
+  },
+  {
+   "slug": "jestjs/jest",
+   "verdict": "reuse",
+   "build": [
+    "run CPU work in a pool of child processes",
+    "deep equality with readable rules",
+    "list files changed since a git branch",
+    "restart worker processes that leak memory"
+   ],
+   "does": "Test runner split into small packages. The ones worth using alone are jest-worker (a process or thread pool with queueing and crash recovery), expect-utils (deep equality) and jest-changed-files (git, hg and sl changed-file lists).",
+   "best": [
+    {
+     "what": "Child process worker with crash recovery",
+     "file": "packages/jest-worker/src/workers/ChildProcessWorker.ts",
+     "symbol": "ChildProcessWorker",
+     "why": "Re-forks a crashed child and re-sends its task up to a retry limit, spots out-of-memory from stderr text, restarts idle workers above a memory limit, escalates SIGTERM to SIGKILL, and rejects the pending call when the OS kills the process so callers never hang.",
+     "where": "local",
+     "line": 58
+    },
+    {
+     "what": "Task queue over workers",
+     "file": "packages/jest-worker/src/Farm.ts",
+     "symbol": "Farm",
+     "why": "Sticky routing by key so one worker can keep a warm cache, pluggable queue, round-robin or in-order choice, and closures arranged so finished task arguments can be garbage collected.",
+     "where": "local",
+     "line": 24
+    },
+    {
+     "what": "Deep equality",
+     "file": "packages/expect-utils/src/jasmineUtils.ts",
+     "symbol": "equals",
+     "why": "Handles circular references, NaN and -0, dates, regexes, URLs, blobs, DOM nodes, symbol keys, custom testers and asymmetric matchers such as expect.any.",
+     "where": "local",
+     "line": 36
+    },
+    {
+     "what": "Changed files from git",
+     "file": "packages/jest-changed-files/src/git.ts",
+     "symbol": "findChangedFilesUsingCommand",
+     "why": "Combines commits since the merge base, staged, modified and untracked files, and resolves them to absolute paths.",
+     "where": "local",
+     "line": 13
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "merge-stream",
+    "supports-color",
+    "execa (jest-changed-files)",
+    "jest-util",
+    "@ungap/structured-clone"
+   ],
+   "change": "Install the package you need (jest-worker, @jest/expect-utils, jest-changed-files) rather than copying. Pass jest-worker an absolute path to a compiled module.",
+   "risks": "Out-of-memory detection does not work when silent is false (the code warns). Error objects are compared by message only in equals, so different error classes match. git.ts splits plain output on newlines without -z, so unusual file names that git quotes will come out wrong, and results may contain duplicates.",
+   "readme_gap": "",
+   "missing": [
+    "packages/jest-worker/src",
+    "packages/expect-utils/src",
+    "packages/jest-changed-files/src",
+    "packages/diff-sequences/src",
+    "packages/jest-diff/src",
+    "packages/jest-mock/src"
+   ],
+   "read": [
+    "packages/jest-worker/src/workers/ChildProcessWorker.ts",
+    "packages/jest-worker/src/Farm.ts",
+    "packages/jest-worker/src/index.ts",
+    "packages/expect-utils/src/jasmineUtils.ts",
+    "packages/jest-changed-files/src/git.ts",
+    "packages/diff-sequences/src/index.ts (part)"
+   ]
+  },
+  {
+   "slug": "mswjs/msw",
+   "verdict": "reuse",
+   "build": [
+    "mock API calls in Node tests",
+    "mock fetch in the browser with a service worker",
+    "isolate mock handlers between concurrent tests",
+    "mock server-sent events"
+   ],
+   "does": "Intercepts real requests, through a service worker in browsers and patched http, XHR, fetch and WebSocket in Node, and answers them from a list of handlers; unmatched requests go through with a warning.",
+   "best": [
+    {
+     "what": "Browser interception worker",
+     "file": "src/mockServiceWorker.js",
+     "symbol": "handleRequest",
+     "why": "Survives the browser killing and restarting the worker by restoring active tabs from Cache Storage, unregisters itself when the last tab closes, does not hijack navigations from other tabs, and avoids cloning event streams so cancelling works.",
+     "where": "local",
+     "line": 281
+    },
+    {
+     "what": "Per-test handler isolation",
+     "file": "src/node/async-handlers-controller.ts",
+     "symbol": "AsyncHandlersController",
+     "why": "Uses AsyncLocalStorage so handlers added inside a boundary() affect only that async scope; concurrent tests in one process do not leak mocks into each other.",
+     "where": "local",
+     "line": 14
+    },
+    {
+     "what": "GraphQL request parser",
+     "file": "src/graphql/parse-graphql-request.ts",
+     "symbol": "parseGraphQLRequest",
+     "why": "Reads operations from GET, JSON POST and multipart uploads, puts uploaded files back at their variable paths, and clones the request so its body stays readable.",
+     "where": "local",
+     "line": 210
+    },
+    {
+     "what": "Server-sent events mock",
+     "file": "src/sse/sse.ts",
+     "symbol": "sse",
+     "why": "Typed event sender that splits multi-line data into correct frames, supports id and retry, and can connect to the real server and forward its events.",
+     "where": "local",
+     "line": 67
+    }
+   ],
+   "copy_with": [
+    "src/node/setup-server.ts",
+    "src/utils",
+    "src/core/utils"
+   ],
+   "deps": [
+    "@mswjs/interceptors",
+    "graphql",
+    "rettime"
+   ],
+   "change": "Install msw and generate the worker file with its CLI; the worker holds version and checksum placeholders filled at build time. Copy async-handlers-controller.ts only as a pattern for your own per-request state.",
+   "risks": "The local copy lacks src/core/handlers and src/core/experimental, which most local files import. Uses Promise.withResolvers and Set.difference, so older Node versions fail. sse() throws where EventSource is not defined. A once handler is marked used before its resolver finishes.",
+   "readme_gap": "",
+   "missing": [
+    "src/core/handlers",
+    "src/core/experimental",
+    "src/browser/sources",
+    "src/browser/utils",
+    "src/core/utils/internal",
+    "src/core/utils/request"
+   ],
+   "read": [
+    "src/mockServiceWorker.js (lines 1-420)",
+    "src/node/setup-server.ts",
+    "src/node/async-handlers-controller.ts",
+    "src/graphql/parse-graphql-request.ts",
+    "src/sse/sse.ts (part)",
+    "src/core/utils/execute-handlers.ts",
+    "src/core/handlers/request-handler.ts (part)",
+    "src/core/experimental/define-network.ts"
+   ]
+  },
+  {
+   "slug": "pact-foundation/pact-js",
+   "verdict": "reuse",
+   "build": [
+    "contract tests between a client and an API",
+    "verify a provider against published contracts",
+    "proxy that adds auth headers during verification",
+    "contract tests for queue messages"
+   ],
+   "does": "Runs consumer tests against a mock server that writes a contract file, then replays that contract against the real provider through a local proxy with state setup hooks.",
+   "best": [
+    {
+     "what": "Consumer test lifecycle",
+     "file": "src/v4/http/index.ts",
+     "symbol": "executeTest",
+     "why": "Starts the mock server, runs the test, then compares mismatches; when both fail it logs the mismatches and rethrows the test's own error, writes the contract only on success, and always cleans up.",
+     "where": "local",
+     "line": 40
+    },
+    {
+     "what": "Provider verification proxy",
+     "file": "src/dsl/verifier/proxy/proxy.ts",
+     "symbol": "createProxy",
+     "why": "Express plus http-proxy in front of the provider on a random 127.0.0.1 port; carries request filters, the provider-state endpoint and message handlers, so the provider itself needs no test code.",
+     "where": "local",
+     "line": 26
+    },
+    {
+     "what": "Before/after hooks across retries",
+     "file": "src/dsl/verifier/proxy/hooks.ts",
+     "symbol": "registerHooks",
+     "why": "Works out beforeEach and afterEach from state setup and teardown calls with one flag, so retried calls do not run a hook twice, and keeps hook errors to report at the end.",
+     "where": "local",
+     "line": 52
+    }
+   ],
+   "copy_with": [
+    "src/dsl/verifier/verifier.ts"
+   ],
+   "deps": [
+    "@pact-foundation/pact-core",
+    "express",
+    "http-proxy"
+   ],
+   "change": "Install the npm package; matching and replay are done by the native library in pact-core. The proxy and hooks files are the parts worth copying as a pattern.",
+   "risks": "A provider state with no matching handler only logs a warning and carries on. Needs a native binary for your platform. The trace log prints most verifier options, which can include a broker token. The local copy lacks the v3, dsl and v4/http code.",
+   "readme_gap": "",
+   "missing": [
+    "src/dsl",
+    "src/v3",
+    "src/v4/http",
+    "src/v4/message",
+    "src/v4/graphql",
+    "src/httpPact",
+    "src/errors"
+   ],
+   "read": [
+    "src/v4/http/index.ts",
+    "src/dsl/verifier/proxy/hooks.ts",
+    "src/dsl/verifier/proxy/proxy.ts",
+    "src/dsl/verifier/proxy/stateHandler/setupStates.ts",
+    "src/dsl/verifier/verifier.ts"
+   ]
+  },
+  {
+   "slug": "stoplightio/prism",
+   "verdict": "reuse",
+   "build": [
+    "mock API from an OpenAPI file",
+    "validate requests against an OpenAPI spec",
+    "fake JSON data from a schema",
+    "match a URL to an OpenAPI path"
+   ],
+   "does": "Serves a mock API from an OpenAPI description: routes the request, validates it, picks the right response and returns an example or generated body.",
+   "best": [
+    {
+     "what": "Mock response flow",
+     "file": "packages/http/src/mocker/index.ts",
+     "symbol": "mock",
+     "why": "Invalid requests get the spec's own 401, 415, 422 or 400 response, or a generated problem+json one; valid ones get a static example or a generated body, with response headers and callbacks.",
+     "where": "local",
+     "line": 56
+    },
+    {
+     "what": "Response choice",
+     "file": "packages/http/src/mocker/negotiator/NegotiatorHelpers.ts",
+     "symbol": "negotiateOptionsForInvalidRequest",
+     "why": "Encodes the awkward rules: lowest 2xx, then default, then first response; 406 when the accept type is not offered; empty body for HEAD and 204.",
+     "where": "local",
+     "line": 320
+    },
+    {
+     "what": "OpenAPI router",
+     "file": "packages/http/src/router/index.ts",
+     "symbol": "disambiguateMatches",
+     "why": "Prefers exact paths and servers over templated ones, and tells apart no path, no method and no server so callers can give a precise error.",
+     "where": "local",
+     "line": 174
+    },
+    {
+     "what": "Body validator",
+     "file": "packages/http/src/validator/validators/body.ts",
+     "symbol": "deserializeAndValidate",
+     "why": "Validates JSON, url-encoded and multipart bodies, including array and object encoding styles; ignores readOnly fields on input and writeOnly on output, and caches merged allOf schemas.",
+     "where": "local",
+     "line": 165
+    }
+   ],
+   "copy_with": [
+    "packages/http/src",
+    "packages/core/src"
+   ],
+   "deps": [
+    "fp-ts",
+    "@stoplight/types",
+    "json-schema-faker",
+    "@faker-js/faker",
+    "lodash",
+    "type-is"
+   ],
+   "change": "Run the CLI, or import the http package for in-process validation. Copying single files means bringing fp-ts and Stoplight's own operation types; input is their parsed format, not raw OpenAPI.",
+   "risks": "Path templates are matched without anchors, so /{id}.json also accepts x.jsonfoo. Repeated url-encoded keys keep only the last value. A schema whose allOf parts conflict is used unmerged with no error. The mocker changes config.mediaTypes while it works. A seed set for generated data stays on the shared generator.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "packages/http/src/mocker/index.ts (lines 60-419)",
+    "packages/http/src/mocker/negotiator/NegotiatorHelpers.ts",
+    "packages/http/src/router/index.ts",
+    "packages/http/src/router/matchPath.ts",
+    "packages/http/src/validator/validators/body.ts (lines 60-309)",
+    "packages/http/src/mocker/generator/JSONSchema.ts"
+   ]
+  },
+  {
+   "slug": "testcontainers/testcontainers-node",
+   "verdict": "reuse",
+   "build": [
+    "real database in integration tests",
+    "reset Postgres between tests",
+    "start Docker containers from Node",
+    "wait until a container is ready",
+    "clean up containers after a crash"
+   ],
+   "does": "Starts Docker containers from test code, waits until they are ready, gives you the mapped host and port, and removes them even if the test process dies.",
+   "best": [
+    {
+     "what": "Container start and reuse",
+     "file": "packages/testcontainers/src/generic-container/generic-container.ts",
+     "symbol": "GenericContainer",
+     "why": "Pull, create, network, file copy, start and wait in order, with hooks for subclasses; reuse finds a container by a hash of its settings and takes a lock so parallel calls do not start two.",
+     "where": "local",
+     "line": 46
+    },
+    {
+     "what": "Cleanup that survives crashes",
+     "file": "packages/testcontainers/src/reaper/reaper.ts",
+     "symbol": "getReaper",
+     "why": "Test workers share one Ryuk container, found by label under a file lock; it is told the session label over an open socket, which is unref'd so it does not hold the process open.",
+     "where": "local",
+     "line": 37
+    },
+    {
+     "what": "Port readiness check",
+     "file": "packages/testcontainers/src/wait-strategies/utils/port-check.ts",
+     "symbol": "InternalPortCheck",
+     "why": "Checks the port from inside the container three ways (/proc/net/tcp, nc, bash), because a mapped port can accept connections before the service listens; warns once on images with no shell.",
+     "where": "local",
+     "line": 40
+    },
+    {
+     "what": "Postgres snapshot and restore",
+     "file": "packages/modules/postgresql/src/postgresql-container.ts",
+     "symbol": "restoreSnapshot",
+     "why": "Copies the migrated database to a template once, then recreates it from that template between tests instead of running migrations again.",
+     "where": "local",
+     "line": 225
+    }
+   ],
+   "copy_with": [
+    "packages/testcontainers/src/common",
+    "packages/testcontainers/src/wait-strategies",
+    "packages/testcontainers/src/container-runtime"
+   ],
+   "deps": [
+    "dockerode",
+    "proper-lockfile",
+    "async-lock",
+    "tar-stream",
+    "ssh2",
+    "byline"
+   ],
+   "change": "Install testcontainers and the module for your database. The snapshot SQL can be copied alone for any Postgres you control.",
+   "risks": "Needs a working Docker or compatible runtime, and Node 22.22 or newer. The reaper mounts the Docker socket, which some CI systems forbid; disabling it means crashed runs leave containers. Restoring a snapshot drops the database by force, so open connections break, and it refuses a database named postgres. Snapshot names go into SQL unescaped. The local copy lacks nearly all source.",
+   "readme_gap": "",
+   "missing": [
+    "packages/testcontainers/src/generic-container",
+    "packages/testcontainers/src/reaper",
+    "packages/testcontainers/src/wait-strategies",
+    "packages/testcontainers/src/container-runtime",
+    "packages/testcontainers/src/port-forwarder",
+    "packages/testcontainers/src/docker-compose-environment",
+    "packages/testcontainers/src/common",
+    "packages/modules/postgresql/src",
+    "packages/modules/kafka/src",
+    "packages/modules/mysql/src",
+    "packages/modules/redis/src",
+    "packages/modules/mongodb/src"
+   ],
+   "read": [
+    "packages/testcontainers/src/reaper/reaper.ts",
+    "packages/testcontainers/src/generic-container/generic-container.ts (lines 85-330)",
+    "packages/testcontainers/src/wait-strategies/host-port-wait-strategy.ts",
+    "packages/testcontainers/src/wait-strategies/utils/port-check.ts",
+    "packages/testcontainers/src/wait-strategies/log-wait-strategy.ts",
+    "packages/testcontainers/src/container-runtime/clients/client.ts (lines 40-140)",
+    "packages/testcontainers/src/common/file-lock.ts",
+    "packages/modules/postgresql/src/postgresql-container.ts (lines 60-281)"
+   ]
+  },
+  {
+   "slug": "testing-library/dom-testing-library",
+   "verdict": "reuse",
+   "build": [
+    "wait for async UI in tests",
+    "find elements by accessible role and name",
+    "check whether an element is hidden from screen readers",
+    "suggest a better test selector"
+   ],
+   "does": "DOM query library for tests. Finds elements by role, label, text and similar, and retries assertions with a timer plus a MutationObserver until they pass or time out.",
+   "best": [
+    {
+     "what": "Retry until an assertion passes",
+     "file": "src/wait-for.js",
+     "symbol": "waitFor",
+     "why": "Checks on every DOM mutation as well as every 50 ms, never overlaps a pending async callback, advances Jest fake timers itself, rejects if timers are switched midway, and reports the last real failure instead of a plain timeout.",
+     "where": "local",
+     "line": 18
+    },
+    {
+     "what": "Query by ARIA role",
+     "file": "src/queries/role.ts",
+     "symbol": "queryAllByRole",
+     "why": "Handles explicit and implicit roles, throws if you filter on a state the role does not support, matches the computed accessible name and description, and caches hidden-subtree checks because they are slow.",
+     "where": "local",
+     "line": 42
+    },
+    {
+     "what": "Accessibility visibility and implicit roles",
+     "file": "src/role-helpers.js",
+     "symbol": "isInaccessible",
+     "why": "Checks visibility on the element itself but hidden, aria-hidden and display:none on every ancestor. The same file maps tags to roles, most specific selector first.",
+     "where": "local",
+     "line": 46
+    },
+    {
+     "what": "Better selector suggestion",
+     "file": "src/suggestions.js",
+     "symbol": "getSuggestedQuery",
+     "why": "Tries role and name first, then label, placeholder, text, value, alt, title and test id, and warns when the element is hidden from assistive tools. Useful for test recorders.",
+     "where": "local",
+     "line": 76
+    }
+   ],
+   "copy_with": [
+    "src/helpers.ts",
+    "src/config.ts",
+    "src/matches.ts",
+    "src/label-helpers.ts",
+    "src/query-helpers.ts",
+    "src/get-node-text.ts",
+    "src/pretty-dom.js"
+   ],
+   "deps": [
+    "aria-query",
+    "dom-accessibility-api",
+    "pretty-format",
+    "lz-string"
+   ],
+   "change": "Install @testing-library/dom, or a framework wrapper built on it. When lifting only waitFor, replace getConfig and the error helpers with your own and keep the stack-trace capture in the wrapper.",
+   "risks": "ByRole applies only the first state filter: passing selected and checked together ignores checked, because the filter returns early. Fake-timer support detects only a global jest object. getSuggestedQuery uses the global document for labels, so it is wrong inside another window. The accessible-name package is pinned to the old 0.5 line.",
+   "read": [
+    "src/wait-for.js",
+    "src/role-helpers.js",
+    "src/queries/role.ts",
+    "src/suggestions.js",
+    "src/helpers.ts",
+    "package.json"
+   ],
+   "readme_gap": "",
+   "missing": []
+  },
+  {
+   "slug": "tsenart/vegeta",
+   "verdict": "reuse",
+   "build": [
+    "load test an HTTP API from Go",
+    "send requests at a constant rate",
+    "ramp or sine-wave traffic",
+    "compute latency percentiles from a stream",
+    "downsample time series for a chart"
+   ],
+   "does": "Go load-test library plus CLI. A pacer decides when the next request is due, a growing pool of workers sends it, and each result goes to a channel that can be fed into metrics, histograms, encoders or plots.",
+   "best": [
+    {
+     "what": "Constant-rate attack loop",
+     "file": "lib/attack.go",
+     "symbol": "Attack",
+     "why": "The send rate does not depend on how fast the server answers: when all workers are busy it starts another one up to maxWorkers instead of waiting, so a slow server does not quietly lower the load.",
+     "where": "local",
+     "line": 446
+    },
+    {
+     "what": "Rate schedules",
+     "file": "lib/pacer.go",
+     "symbol": "SinePacer",
+     "why": "Tracks expected hits against sent hits rather than sleeping a fixed gap, so it catches up after a delay. The sine version integrates the rate curve and refines the next wait in up to five steps; ConstantPacer and LinearPacer share the same small interface and guard against overflow.",
+     "where": "local",
+     "line": 140
+    },
+    {
+     "what": "Streaming result metrics",
+     "file": "lib/metrics.go",
+     "symbol": "Metrics",
+     "why": "Keeps percentiles in a t-digest instead of storing every latency, and separates send rate from successful throughput, which also counts the time waiting for the last answers.",
+     "where": "local",
+     "line": 12
+    },
+    {
+     "what": "Chart downsampling (LTTB)",
+     "file": "lib/lttb/lttb.go",
+     "symbol": "Downsample",
+     "why": "Reads points through an iterator bucket by bucket, so long series need not be in memory, and always keeps the first and last point.",
+     "where": "local",
+     "line": 20
+    }
+   ],
+   "copy_with": [
+    "lib/results.go",
+    "lib/targets.go",
+    "lib/histogram.go",
+    "lib/reporters.go"
+   ],
+   "deps": [
+    "golang.org/x/net/http2",
+    "github.com/rs/dnscache",
+    "github.com/influxdata/tdigest"
+   ],
+   "change": "Import github.com/tsenart/vegeta/v12/lib. Set MaxWorkers, because the default is unlimited. Set MaxBody if responses are large: every body is otherwise read fully into the result. Create a new Attacker for each run.",
+   "risks": "An Attacker is single use: Attack calls Stop at the end, which closes its stop channel, so a second Attack can end at once. ConnectTo rotates addresses with an unlocked counter shared by all dials (data race). Options such as Connections and Timeout type-assert *http.Transport, so using some of them after H2C panics. Every request gets an X-Vegeta-Seq header. A failing target source stops the whole run. Error texts are kept once each, but a server that returns unique errors can grow that list.",
+   "read": [
+    "lib/attack.go",
+    "lib/pacer.go",
+    "lib/metrics.go",
+    "lib/lttb/lttb.go",
+    "lib/targets.go",
+    "go.mod"
+   ],
+   "readme_gap": "",
+   "missing": []
+  },
+  {
+   "slug": "vitest-dev/vitest",
+   "verdict": "reuse",
+   "build": [
+    "unit tests for a Vite or TypeScript project",
+    "mock ES modules",
+    "retry an assertion until it passes",
+    "write snapshots into source files",
+    "move code to the top of a file safely"
+   ],
+   "does": "Test runner built on Vite with a Jest-like API: module mocks, snapshots, polling assertions and parallel workers.",
+   "best": [
+    {
+     "what": "ES module mock hoisting",
+     "file": "packages/mocker/src/node/hoistMocks.ts",
+     "symbol": "hoistMocks",
+     "why": "Moves mock calls above imports and turns static imports into awaited dynamic ones, keeping source positions; skips files with no mock call and reports nested or exported mocks with their location.",
+     "where": "local",
+     "line": 113
+    },
+    {
+     "what": "Retrying assertion",
+     "file": "packages/vitest/src/integrations/chai/poll.ts",
+     "symbol": "createExpectPoll",
+     "why": "Retries function and matcher until they pass or time out, passes an abort signal, keeps the last real error with the caller's stack, advances fake timers, and fails the test if you forgot to await.",
+     "where": "local",
+     "line": 62
+    },
+    {
+     "what": "Inline snapshot writer",
+     "file": "packages/snapshot/src/port/inlineSnapshot.ts",
+     "symbol": "saveInlineSnapshots",
+     "why": "Edits the test source at the call position with magic-string, so all other code stays untouched; handles indentation, escaping and calls that also pass an object shape.",
+     "where": "local",
+     "line": 19
+    }
+   ],
+   "copy_with": [
+    "packages/mocker/src/node/esmWalker.ts",
+    "packages/snapshot/src/port/utils.ts"
+   ],
+   "deps": [
+    "magic-string",
+    "acorn-walk",
+    "@jridgewell/trace-mapping",
+    "pathe",
+    "chai"
+   ],
+   "change": "Install vitest. hoistMocks.ts with esmWalker.ts can be reused in another build tool: method and object names are options and you pass the parser. poll.ts is tied to the runner; copy its loop only.",
+   "risks": "The local copy is the examples folder with no runner code. hoistMocks prints a parse error and returns nothing instead of throwing. The inline snapshot writer finds calls with regular expressions and counts braces without skipping strings, so a brace inside a string in the object shape can confuse it.",
+   "readme_gap": "",
+   "missing": [
+    "packages/vitest/src",
+    "packages/mocker/src",
+    "packages/snapshot/src",
+    "packages/spy/src",
+    "packages/expect/src",
+    "packages/utils/src",
+    "packages/browser/src"
+   ],
+   "read": [
+    "packages/mocker/src/node/hoistMocks.ts (most)",
+    "packages/snapshot/src/port/inlineSnapshot.ts",
+    "packages/vitest/src/integrations/chai/poll.ts (lines 1-275)"
+   ]
+  },
+  {
+   "slug": "apache/jmeter",
+   "verdict": "adapt",
+   "build": [
+    "load test with a planned arrival rate",
+    "generate random but exact request timings",
+    "ramp traffic up and down"
+   ],
+   "does": "Java load testing tool with a desktop editor and command line. Test plans combine thread groups, requests, timers and checks.",
+   "best": [
+    {
+     "what": "Exact number of random arrivals",
+     "file": "src/components/src/main/java/org/apache/jmeter/timers/poissonarrivals/ConstantPoissonProcessGenerator.java",
+     "symbol": "generateNext",
+     "why": "Places the required number of events at random points in the period and sorts them, so traffic looks natural yet the total is exact. A seed makes a run repeatable.",
+     "where": "local",
+     "line": 73
+    },
+    {
+     "what": "Rate schedule to start times",
+     "file": "src/core/src/main/kotlin/org/apache/jmeter/threads/openmodel/ThreadScheduleProcessGenerator.kt",
+     "symbol": "ThreadScheduleProcessGenerator",
+     "why": "Turns steps such as rate, ramp and pause into a lazy series of start times, evenly spaced or random.",
+     "where": "local",
+     "line": 29
+    },
+    {
+     "what": "Start work on schedule, not when a worker is free",
+     "file": "src/core/src/main/kotlin/org/apache/jmeter/threads/openmodel/OpenModelThreadGroup.kt",
+     "symbol": "ThreadsStarter",
+     "why": "New users arrive even when the server is slow, so slow answers do not hide the load problem. Stops leftovers at the end and suggests a final pause to let them finish.",
+     "where": "local",
+     "line": 121
+    }
+   ],
+   "copy_with": [
+    "src/core/src/main/kotlin/org/apache/jmeter/threads/openmodel/PoissonArrivalsRamp.kt",
+    "src/core/src/main/kotlin/org/apache/jmeter/threads/openmodel/EvenArrivalsRamp.kt",
+    "src/core/src/main/kotlin/org/apache/jmeter/threads/openmodel/scheduleParser.kt",
+    "src/core/src/main/kotlin/org/apache/jmeter/threads/openmodel/scheduleTokenizer.kt",
+    "src/components/src/main/java/org/apache/jmeter/timers/poissonarrivals/PreciseThroughputTimer.java"
+   ],
+   "deps": [
+    "Java",
+    "Kotlin for the open model files"
+   ],
+   "change": "Run JMeter as a tool. For your own load generator, take the timing files; they need little more than the JDK once logging is replaced. For plain HTTP load from code, vegeta is much smaller.",
+   "risks": "The open model group is marked experimental and uses an unlimited thread pool, so a stalled server can exhaust memory. The random generator keeps a whole period in memory, and if the rate changes it drops the rest of the period and continues from the period's end. The thread group cannot be separated from the JMeter engine. The local copy has the launcher, examples and report files, not the engine.",
+   "missing": [
+    "src/core/src/main/kotlin/org/apache/jmeter/threads/openmodel",
+    "src/components/src/main/java/org/apache/jmeter/timers/poissonarrivals",
+    "src/core/src/main/java/org/apache/jmeter/threads",
+    "src/core/src/main/java/org/apache/jmeter/engine"
+   ],
+   "read": [
+    "src/components/src/main/java/org/apache/jmeter/timers/poissonarrivals/ConstantPoissonProcessGenerator.java",
+    "src/components/src/main/java/org/apache/jmeter/timers/poissonarrivals/PreciseThroughputTimer.java",
+    "src/core/src/main/kotlin/org/apache/jmeter/threads/openmodel/ThreadScheduleProcessGenerator.kt",
+    "src/core/src/main/kotlin/org/apache/jmeter/threads/openmodel/OpenModelThreadGroup.kt"
+   ],
+   "readme_gap": ""
+  },
+  {
+   "slug": "cypress-io/cypress",
+   "verdict": "adapt",
+   "build": [
+    "check an element is really clickable before clicking",
+    "match intercepted HTTP requests against a route",
+    "detect which CI provider is running",
+    "read commit and branch from CI environment variables"
+   ],
+   "does": "Browser test runner. The driver retries commands until an element is attached, visible, enabled, still and uncovered; the network layer matches requests to intercept rules; the server reads CI environment variables to fill in commit data.",
+   "best": [
+    {
+     "what": "CI provider and commit detection",
+     "file": "packages/server/lib/util/ci_provider.ts",
+     "symbol": "commitDefaults",
+     "why": "Fills only the commit fields git could not supply, for about 30 CI systems. Handles PR builds where the obvious branch variable is the target branch, strips origin/ on Jenkins, and checks specific providers (Amplify, Harness) before the generic ones they imitate (CodeBuild, Drone).",
+     "where": "local",
+     "line": 800
+    },
+    {
+     "what": "Clickability check",
+     "file": "packages/driver/src/cy/actionability.ts",
+     "symbol": "verify",
+     "why": "Compares two position samples to detect animation, turns off smooth scrolling while scrolling into view, and nudges every scroll container to get the target out from under fixed or sticky headers. A single elementFromPoint check misses all of these.",
+     "where": "local",
+     "line": 442
+    },
+    {
+     "what": "HTTP route matcher",
+     "file": "packages/network-interception/lib/core/route-matching.ts",
+     "symbol": "doesRouteMatch",
+     "why": "Matches exact, glob or RegExp on URL, path, headers, query and decoded basic auth. Resets lastIndex so a /g regex does not skip every second request, and keeps colons in passwords.",
+     "where": "local",
+     "line": 30
+    }
+   ],
+   "copy_with": [
+    "packages/network-interception/lib/core/matcher-fields.ts"
+   ],
+   "deps": [
+    "lodash",
+    "minimatch",
+    "ci-info",
+    "debug",
+    "jquery (actionability only)"
+   ],
+   "change": "ci_provider.ts lifts out nearly alone: remove the cypress debug name and the user-supplied Cypress parameters. The route matcher needs only its matcher-fields helper and types. actionability.ts is tied to the Cypress global, cy.state and the $dom and $errUtils helpers, so treat it as a checklist to port.",
+   "risks": "The TypeScript is loose (many untyped or any values). ci_provider reads process.env at call time and does not validate it. Google Cloud is detected from project variables that are also set outside CI. The route matcher uses the deprecated url.parse.",
+   "readme_gap": "",
+   "missing": [
+    "packages/server/lib/util/ci_provider.ts",
+    "packages/network-interception/lib/core/route-matching.ts",
+    "packages/network-interception/lib/core/matcher-fields.ts",
+    "packages/driver/src/cy/actionability.ts",
+    "packages/driver/src/cy/retries.ts"
+   ],
+   "read": [
+    "packages/server/lib/util/ci_provider.ts (parts)",
+    "packages/driver/src/cy/actionability.ts (lines 60-600)",
+    "packages/driver/src/cy/retries.ts",
+    "packages/network-interception/lib/core/route-matching.ts",
+    "packages/launcher/lib/windows/index.ts (parts)"
+   ]
+  },
+  {
+   "slug": "google/oss-fuzz",
+   "verdict": "adapt",
+   "build": [
+    "fuzz pull requests in CI",
+    "report only crashes a change introduced",
+    "run only the fuzz tests a change affects",
+    "check a fuzzer was built correctly"
+   ],
+   "does": "Build files and tools for fuzzing open source projects continuously, including a CI runner that fuzzes each pull request for a short time.",
+   "best": [
+    {
+     "what": "Report only new, repeatable crashes",
+     "file": "infra/cifuzz/fuzz_target.py",
+     "symbol": "is_crash_reportable",
+     "why": "Replays the crash on the new build, then on the last good build, and reports it only if the old build does not crash. Skips timeouts and memory limits unless enabled, and reports the crash if there is no old build to compare.",
+     "where": "local",
+     "line": 333
+    },
+    {
+     "what": "Pick tests by changed files",
+     "file": "infra/cifuzz/affected_fuzz_targets.py",
+     "symbol": "is_fuzz_target_affected",
+     "why": "Compares changed files with the files each target covered last time. Anything without coverage data counts as affected, and if nothing matches it keeps every target. The idea works for any slow test suite.",
+     "where": "local",
+     "line": 78
+    },
+    {
+     "what": "Check that a fuzzer build is usable",
+     "file": "infra/base-images/base-runner/bad_build_check",
+     "symbol": "check_engine",
+     "why": "Catches builds that would waste fuzzing time: no coverage instrumentation, a crash at start, or the wrong sanitizer.",
+     "where": "upstream",
+     "line": 67,
+     "sha": "1e3c30e4c7e1bc560bb2d65e151d63f647f764d4"
+    }
+   ],
+   "copy_with": [
+    "infra/cifuzz/get_coverage.py",
+    "infra/cifuzz/clusterfuzz_deployment.py",
+    "infra/cifuzz/config_utils.py",
+    "infra/base-images/base-runner/run_fuzzer"
+   ],
+   "deps": [
+    "Python",
+    "Docker",
+    "clusterfuzz",
+    "libFuzzer, AFL, honggfuzz or Centipede"
+   ],
+   "change": "Open source projects can use the CIFuzz action as it is. For private code, keep the crash decision and affected-target logic and replace the ClusterFuzz storage calls with your own store for builds and coverage.",
+   "risks": "Only the first crash of a run is examined. remove_unaffected_fuzz_targets deletes the unneeded binaries, so give it a copy. Changed paths must match the coverage paths exactly. The local copy has project build files and the chronos tools, not the CI runner or base image scripts.",
+   "missing": [
+    "infra/cifuzz",
+    "infra/base-images/base-runner",
+    "infra/base-images/base-builder",
+    "infra/helper.py",
+    "infra/utils.py"
+   ],
+   "read": [
+    "infra/cifuzz/fuzz_target.py",
+    "infra/cifuzz/affected_fuzz_targets.py",
+    "infra/base-images/base-runner/bad_build_check"
+   ],
+   "readme_gap": ""
+  },
+  {
+   "slug": "GoogleChrome/lighthouse",
+   "verdict": "adapt",
+   "build": [
+    "wait until a page is fully loaded in Chrome",
+    "audit page performance in CI",
+    "pick the median of several Lighthouse runs",
+    "build a rule-based audit runner",
+    "weighted score from many checks"
+   ],
+   "does": "Collects data from Chrome over DevTools, then runs audits on that saved data and combines them into weighted category scores. Collecting and auditing can be done separately from files on disk.",
+   "best": [
+    {
+     "what": "Decide when a page has finished loading",
+     "file": "core/gather/driver/wait-for-condition.js",
+     "symbol": "waitForFullyLoaded",
+     "why": "Combines first paint, load event, network quiet (at most two requests), critical-request quiet and CPU quiet, each with cancel and listener clean-up, under one maximum time. Detects a hung page with a 1-second ping and stops its JavaScript.",
+     "where": "local",
+     "line": 542
+    },
+    {
+     "what": "Audit runner that survives failed inputs",
+     "file": "core/runner.js",
+     "symbol": "_runAudit",
+     "why": "A missing or failed input turns only the audits that need it into error results. Each audit sees only the inputs it declared, and the runner refuses to audit with settings that differ from those used when collecting.",
+     "where": "local",
+     "line": 373
+    },
+    {
+     "what": "Cached derived data",
+     "file": "core/computed/computed-artifact.js",
+     "symbol": "makeComputedArtifact",
+     "why": "Stores the promise, not the result, so parallel callers share one calculation, and compares inputs by value after picking only the declared keys.",
+     "where": "local",
+     "line": 23
+    },
+    {
+     "what": "Median run picker",
+     "file": "core/lib/median-run.js",
+     "symbol": "computeMedianRun",
+     "why": "Chooses the real run closest to the median of both first paint and interactive time, instead of averaging numbers from different runs.",
+     "where": "local",
+     "line": 53
+    }
+   ],
+   "copy_with": [
+    "core/scoring.js",
+    "core/lib/arbitrary-equality-map.js",
+    "core/gather/driver/execution-context.js",
+    "core/gather/driver/network-monitor.js",
+    "core/lib/lh-error.js",
+    "shared/statistics.js"
+   ],
+   "deps": [
+    "puppeteer-core",
+    "chrome-launcher",
+    "axe-core",
+    "devtools-protocol",
+    "@paulirish/trace_engine",
+    "node >=22.19"
+   ],
+   "change": "Use the npm package for audits. When lifting the load waiter, replace the Lighthouse session, error and logger classes with your own; the individual wait functions only need an event emitter.",
+   "risks": "The local copy has audit orchestration and config but almost no gathering code. waitForLoadEvent's cancel does not settle its promise, so never await a cancelled one alone. The median picker treats a value of exactly 0 as missing and throws. Any null audit score with weight makes the whole category score null.",
+   "missing": [
+    "core/gather/driver/wait-for-condition.js",
+    "core/gather/driver/execution-context.js",
+    "core/gather/driver/network-monitor.js",
+    "core/lib/median-run.js",
+    "core/lib/arbitrary-equality-map.js",
+    "core/lib/network-recorder.js",
+    "core/lib/lh-error.js",
+    "shared/statistics.js"
+   ],
+   "read": [
+    "core/runner.js",
+    "core/scoring.js",
+    "core/computed/computed-artifact.js",
+    "core/gather/driver/wait-for-condition.js",
+    "core/lib/median-run.js",
+    "package.json"
+   ],
+   "readme_gap": ""
+  },
+  {
+   "slug": "locustio/locust",
+   "verdict": "adapt",
+   "build": [
+    "spread weighted virtual users over workers",
+    "ramp users up and down at a set rate",
+    "merge latency percentiles from many machines",
+    "mark an HTTP response as failed by its content",
+    "write a Python load test"
+   ],
+   "does": "Python load generator on gevent. A master works out how many users of each type every worker should run, workers send statistics back, and a requests-based client reports each call.",
+   "best": [
+    {
+     "what": "Weighted user distribution over workers",
+     "file": "locust/dispatch.py",
+     "symbol": "UsersDispatcher",
+     "why": "Interleaves user types so the mix is close to the weights at every moment, fills fixed-count types first, spreads over hosts before filling one, supports spawn rates below one per second, and recalculates the plan when a worker joins or leaves.",
+     "where": "local",
+     "line": 47
+    },
+    {
+     "what": "Mergeable response time histogram",
+     "file": "locust/stats.py",
+     "symbol": "bucket_response_time",
+     "why": "Rounds times to about two significant digits so each entry has roughly 310 keys at most. Workers' counts can be added up and exact bucket percentiles computed, which averaging percentiles cannot do. Older snapshots are subtracted to get the current window.",
+     "where": "local",
+     "line": 124
+    },
+    {
+     "what": "Response as a pass/fail block",
+     "file": "locust/clients.py",
+     "symbol": "ResponseContextManager",
+     "why": "Lets a test decide success from the body, reports the call once, turns connection errors into a status 0 response rather than an exception, and refuses a with-block when manual reporting was not asked for.",
+     "where": "local",
+     "line": 336
+    }
+   ],
+   "copy_with": [
+    "locust/runners.py",
+    "locust/env.py",
+    "locust/event.py",
+    "locust/user/users.py",
+    "locust/user/wait_time.py"
+   ],
+   "deps": [
+    "gevent",
+    "requests",
+    "pyzmq",
+    "msgpack",
+    "flask",
+    "geventhttpclient"
+   ],
+   "change": "Install locust for load tests and start from the local examples. To reuse the dispatcher elsewhere, replace gevent.sleep and pass worker objects with an id and user classes with weight and fixed_count.",
+   "risks": "The local copy is only the examples folder; all of the tool's core is upstream. The dispatcher groups hosts by the text before the first underscore in the worker id, so host names containing underscores are grouped wrongly. Rebalancing recalculates every user, which the code itself calls slow above 50,000. Percentiles above 100 ms are rounded.",
+   "missing": [
+    "locust/dispatch.py",
+    "locust/stats.py",
+    "locust/clients.py",
+    "locust/runners.py",
+    "locust/env.py",
+    "locust/event.py",
+    "locust/user",
+    "locust/shape.py",
+    "locust/rpc",
+    "locust/contrib/fasthttp.py",
+    "locust/test/test_dispatch.py",
+    "pyproject.toml"
+   ],
+   "read": [
+    "locust/dispatch.py",
+    "locust/stats.py",
+    "locust/clients.py",
+    "pyproject.toml"
+   ],
+   "readme_gap": ""
+  },
+  {
+   "slug": "lost-pixel/lost-pixel",
+   "verdict": "adapt",
+   "build": [
+    "visual regression tests for Storybook",
+    "take stable screenshots with Playwright",
+    "wait for network idle before a screenshot",
+    "compare screenshots against a baseline in CI"
+   ],
+   "does": "Collects Storybook, Ladle, Histoire or page URLs, takes Playwright screenshots of each, compares them with baseline PNGs using pixelmatch or odiff, and exits non-zero or updates baselines.",
+   "best": [
+    {
+     "what": "Storybook story collector",
+     "file": "src/crawler/storybook.ts",
+     "symbol": "collectStoriesViaWindowApi",
+     "why": "Opens iframe.html and reads stories through Storybook's own preview API, handling version 8 (ready), 7 (cacheAllCSFFiles) and 6.4 and older (raw); returns parameters with depth limits so they can cross from page to Node.",
+     "where": "local",
+     "line": 95
+    },
+    {
+     "what": "Network settle wait",
+     "file": "src/shots/utils.ts",
+     "symbol": "waitForNetworkRequests",
+     "why": "Resolves after a quiet period, or early if no request ever starts, ignores chosen URLs such as hot reload, and logs the URLs still pending on timeout.",
+     "where": "local",
+     "line": 15
+    },
+    {
+     "what": "Stable screenshot loop",
+     "file": "src/shots/shots.ts",
+     "symbol": "takeScreenShot",
+     "why": "Repeats the screenshot until two in a row have the same hash or retries run out, with animations off, masks by selector and the viewport grown to the full page.",
+     "where": "local",
+     "line": 14
+    }
+   ],
+   "copy_with": [
+    "src/config.ts",
+    "src/utils.ts",
+    "src/log.ts",
+    "src/types.ts",
+    "src/crawler/utils.ts"
+   ],
+   "deps": [
+    "playwright-core",
+    "pixelmatch",
+    "pngjs",
+    "odiff-bin",
+    "async"
+   ],
+   "change": "Replace the global config import with function arguments; that is the main tie between files. Drop the PostHog telemetry and the platform API upload.",
+   "risks": "Telemetry is sent to PostHog unless LOST_PIXEL_DISABLE_TELEMETRY=1. compareImagesViaPixelmatch reports a match even when pixels differ if no difference path is passed. A page that fails to load is only logged, and the screenshot is still taken. If the shot never settles, the last one is used and counted as success. The local copy cannot run: the compare and shots folders are absent.",
+   "readme_gap": "",
+   "missing": [
+    "src/shots",
+    "src/compare",
+    "src/docker-runner"
+   ],
+   "read": [
+    "src/checkDifferences.ts",
+    "src/runner.ts (part)",
+    "src/utils.ts",
+    "src/crawler/storybook.ts (part)",
+    "src/shots/shots.ts",
+    "src/shots/utils.ts",
+    "src/compare/compare.ts",
+    "package.json"
+   ]
+  },
+  {
+   "slug": "microsoft/playwright",
+   "verdict": "adapt",
+   "build": [
+    "launch and reliably kill a child process tree",
+    "generate a robust selector for a clicked element",
+    "compare two screenshots with a tolerance",
+    "check a click will hit the intended element"
+   ],
+   "does": "Browser automation for Chromium, Firefox and WebKit. A Node server drives the browser, and an injected script does waiting, hit testing and selector work inside the page.",
+   "best": [
+    {
+     "what": "Process launcher with clean shutdown",
+     "file": "packages/utils/processLauncher.ts",
+     "symbol": "launchProcess",
+     "why": "Kills the whole process tree on Windows (taskkill /T) and Unix (process group), closes gracefully first, force kills on a second Ctrl+C or parent exit, and removes temporary folders in every path.",
+     "where": "local",
+     "line": 135
+    },
+    {
+     "what": "Selector generator",
+     "file": "packages/injected/src/selectorGenerator.ts",
+     "symbol": "generateSelector",
+     "why": "Scores candidates so test ids and role plus name win over CSS ids and tags, skips ids that look like GUIDs, checks each candidate matches uniquely, and tries parent scoping before falling back to nth.",
+     "where": "local",
+     "line": 78
+    },
+    {
+     "what": "Hit target check",
+     "file": "packages/injected/src/injectedScript.ts",
+     "symbol": "expectHitTarget",
+     "why": "Walks every shadow root from document to target, including closed ones, works around Chromium and WebKit elementsFromPoint bugs, and names the element that covers the target.",
+     "where": "local",
+     "line": 1168
+    },
+    {
+     "what": "Image comparison",
+     "file": "packages/utils/comparators.ts",
+     "symbol": "getComparator",
+     "why": "PNG, JPEG and WebP; skips decoding when bytes are equal, pads images of different size so a diff is still produced, and accepts a pixel count, a ratio or both (the stricter wins).",
+     "where": "local",
+     "line": 34
+    }
+   ],
+   "copy_with": [
+    "packages/utils/fileUtils.ts",
+    "packages/utils/env.ts",
+    "packages/utils/debug.ts"
+   ],
+   "deps": [
+    "jpeg-js",
+    "pngjs",
+    "diff",
+    "colors"
+   ],
+   "change": "For browser tests install @playwright/test. processLauncher.ts lifts out easily: supply removeFolders and drop the isUnderTest branch. comparators.ts needs its pixelmatch, image_tools, webp and imageUtils files. The selector generator needs the injected script's query engine, so use it through Playwright unless you port that too.",
+   "risks": "Images of different size always fail, whatever tolerance is set. spawnAsync returns code 0 together with an error when spawning fails, so check error first. killProcessTree on Unix signals only the given pid, not the group.",
+   "readme_gap": "",
+   "missing": [
+    "packages/injected/src",
+    "packages/isomorphic",
+    "packages/utils/third_party/pixelmatch.js",
+    "packages/utils/image_tools",
+    "packages/utils/webp/webp.ts",
+    "packages/playwright-core/src/server",
+    "packages/playwright/src/runner",
+    "packages/playwright/src/matchers"
+   ],
+   "read": [
+    "packages/utils/processLauncher.ts",
+    "packages/utils/comparators.ts",
+    "packages/injected/src/selectorGenerator.ts (lines 20-330)",
+    "packages/injected/src/injectedScript.ts (parts)"
+   ]
+  },
+  {
+   "slug": "mochajs/mocha",
+   "verdict": "adapt",
+   "build": [
+    "run callback or promise functions with a timeout",
+    "run test files in a worker pool",
+    "watch files and rerun tests",
+    "send Error objects between worker processes"
+   ],
+   "does": "Node and browser test runner. Runs hooks and tests one by one with callback, promise or sync support, or runs each file in a worker and replays the buffered events in the main process.",
+   "best": [
+    {
+     "what": "Run one sync, callback or promise function safely",
+     "file": "lib/runnable.js",
+     "symbol": "Runnable",
+     "why": "Reports a second done() call, a non-Error value, an empty rejection and use of both callback and promise as separate clear errors, ignores late results after a timeout, and also fails a sync test that ran past its limit.",
+     "where": "local",
+     "line": 25
+    },
+    {
+     "what": "Parallel file runner",
+     "file": "lib/nodejs/parallel-buffered-runner.js",
+     "symbol": "ParallelBufferedRunner",
+     "why": "Uses an explicit state table for run, bail and abort, waits for every file with allSettled, tells an intended pool shutdown from a crash, and kills workers before passing Ctrl+C on.",
+     "where": "local",
+     "line": 87
+    },
+    {
+     "what": "Watch mode with rerun",
+     "file": "lib/cli/watch-run.js",
+     "symbol": "createPathMatcher",
+     "why": "Splits globs into real base folders to watch, caches match results up to 10,000 paths, aborts the running tests and queues just one rerun when files change, and keeps global setup across runs.",
+     "where": "local",
+     "line": 310
+    }
+   ],
+   "copy_with": [
+    "lib/errors.js",
+    "lib/utils.cjs",
+    "lib/nodejs/buffered-worker-pool.js",
+    "lib/nodejs/serializer.js",
+    "lib/nodejs/worker-core.js",
+    "lib/runner.js"
+   ],
+   "deps": [
+    "workerpool",
+    "serialize-javascript",
+    "chokidar",
+    "glob",
+    "minimatch",
+    "debug"
+   ],
+   "change": "Use the mocha package for tests. For your own job runner, lift the run() logic of Runnable and drop the context and pending parts. The path filter and matcher in watch-run.js are nearly standalone but not exported.",
+   "risks": "The worker serializer remembers visited values by property name only, so a second nested object under a repeated name is not processed, and it numbers array items after filtering, so the wrong item can be handled in mixed arrays. Watch mode mixes require of CommonJS files with ES modules and clears the require cache, so ES module changes need the parallel path. The timeout only stops waiting; it cannot stop the test code itself.",
+   "missing": [
+    "lib/utils.cjs",
+    "lib/mocha.cjs",
+    "test/unit/runnable.spec.cjs",
+    "test/node-unit/serializer.spec.cjs"
+   ],
+   "read": [
+    "lib/runnable.js",
+    "lib/nodejs/serializer.js",
+    "lib/nodejs/parallel-buffered-runner.js",
+    "lib/cli/watch-run.js",
+    "package.json"
+   ],
+   "readme_gap": ""
+  },
+  {
+   "slug": "mock-server/mockserver-monorepo",
+   "verdict": "adapt",
+   "build": [
+    "mock an HTTP API in tests",
+    "block forwarding to internal addresses",
+    "stop a slow regex from hanging a server",
+    "match JSON bodies partly"
+   ],
+   "does": "Java mock server and proxy built on Netty. It compares requests with stored expectations, answers or forwards them, and records traffic for checks.",
+   "best": [
+    {
+     "what": "Allow and deny list for outgoing targets",
+     "file": "mockserver/mockserver-core/src/main/java/org/mockserver/proxyconfiguration/ForwardTargetHostPolicy.java",
+     "symbol": "ForwardTargetHostPolicy",
+     "why": "Useful against server-side request forgery: checks both the name and the resolved address, understands IPv4 hidden inside IPv6, treats 0.0.0.0 and all of 127.x as this machine, handles CIDR and wildcard names, and blocks everything if the list cannot be parsed.",
+     "where": "local",
+     "line": 25
+    },
+    {
+     "what": "Time limit for user-supplied regex",
+     "file": "mockserver/mockserver-core/src/main/java/org/mockserver/matchers/MatchingTimeoutExecutor.java",
+     "symbol": "MatchingTimeoutExecutor",
+     "why": "Runs a match in a limited thread pool and counts a timeout as no match, skips the pool for patterns judged safe, and clears leftover interrupt flags so one timeout does not break the next match.",
+     "where": "local",
+     "line": 52
+    },
+    {
+     "what": "Partial JSON match",
+     "file": "mockserver/mockserver-core/src/main/java/org/mockserver/matchers/JsonStringMatcher.java",
+     "symbol": "JsonStringMatcher",
+     "why": "Can ignore extra fields and array order, supports custom placeholders, quickly rejects bodies missing a required field, and otherwise reports what differed.",
+     "where": "local",
+     "line": 32
+    }
+   ],
+   "copy_with": [
+    "mockserver/mockserver-core/src/main/java/org/mockserver/proxyconfiguration/EmbeddedIpv4.java",
+    "mockserver/mockserver-core/src/main/java/org/mockserver/proxyconfiguration/ForwardTargetBlockedException.java",
+    "mockserver/mockserver-core/src/main/java/org/mockserver/matchers/RegexComplexityClassifier.java"
+   ],
+   "deps": [
+    "netty",
+    "json-unit",
+    "jackson",
+    "guava"
+   ],
+   "change": "Run the Docker image or jar for tests. The host policy is nearly standalone: replace Netty's NetUtil and make check() public. Call it with the exact address you then connect to, or a DNS change can slip past it.",
+   "risks": "The regex time limit only stops waiting: standard Java matching does not react to interrupts, and no interruptible input was found in RegexStringMatcher, so a bad pattern can keep its thread busy. When the pool is full the match runs without a limit. HttpState.java is about 600 KB, so the server core is hard to lift. The local copy contains docs, Docker files, charts and examples, not the server source.",
+   "missing": [
+    "mockserver/mockserver-core/src/main/java/org/mockserver/proxyconfiguration",
+    "mockserver/mockserver-core/src/main/java/org/mockserver/matchers",
+    "mockserver/mockserver-core/src/main/java/org/mockserver/mock/RequestMatchers.java",
+    "mockserver/mockserver-core/src/main/java/org/mockserver/mock/Expectation.java",
+    "mockserver/mockserver-core/src/main/java/org/mockserver/verify",
+    "mockserver/mockserver-core/src/main/java/org/mockserver/openapi"
+   ],
+   "read": [
+    "mockserver/mockserver-core/src/main/java/org/mockserver/proxyconfiguration/ForwardTargetHostPolicy.java",
+    "mockserver/mockserver-core/src/main/java/org/mockserver/matchers/MatchingTimeoutExecutor.java",
+    "mockserver/mockserver-core/src/main/java/org/mockserver/matchers/JsonStringMatcher.java",
+    "mockserver/mockserver-core/src/main/java/org/mockserver/matchers/RegexStringMatcher.java"
+   ],
+   "readme_gap": ""
+  },
+  {
+   "slug": "pytest-dev/pytest",
+   "verdict": "adapt",
+   "build": [
+    "safely parse a small and/or/not filter expression",
+    "patch objects and environment variables in tests and undo them",
+    "print any Python object without crashing",
+    "rewrite Python code at import time"
+   ],
+   "does": "Python test framework. The parts read here rewrite plain assert statements through an import hook, compile the -m/-k filter expressions, format failing values and undo test patches.",
+   "best": [
+    {
+     "what": "Safe boolean filter language",
+     "file": "src/_pytest/mark/expression.py",
+     "symbol": "Expression",
+     "why": "Own tokenizer and recursive-descent parser build a small syntax tree, so user input never reaches Python's parser. Names get a prefix so keywords are allowed, builtins are removed, errors give the column, and you supply the match function.",
+     "where": "local",
+     "line": 182
+    },
+    {
+     "what": "Import hook with a safe bytecode cache",
+     "file": "src/_pytest/assertion/rewrite.py",
+     "symbol": "AssertionRewritingHook",
+     "why": "Checks the cache against a hash of the source, writes to a per-process file and swaps it in atomically so parallel runs do not corrupt it, handles read-only folders, and skips unrelated modules early for speed.",
+     "where": "local",
+     "line": 74
+    },
+    {
+     "what": "Crash-proof object printing",
+     "file": "src/_pytest/_io/saferepr.py",
+     "symbol": "saferepr",
+     "why": "Survives a __repr__ that raises, even when printing that error also fails, limits length by cutting the middle, keeps dict order, and still lets Ctrl+C through. Uses only the standard library.",
+     "where": "local",
+     "line": 124
+    },
+    {
+     "what": "Patch and undo helper",
+     "file": "src/_pytest/monkeypatch.py",
+     "symbol": "MonkeyPatch",
+     "why": "Restores in reverse order and saves the raw class or instance dictionary entry, so staticmethods and inherited attributes are put back as they were. Also covers environment, dict items, sys.path and the working folder.",
+     "where": "local",
+     "line": 37
+    }
+   ],
+   "copy_with": [
+    "src/_pytest/assertion/util.py"
+   ],
+   "deps": [
+    "pluggy",
+    "iniconfig",
+    "packaging",
+    "pygments"
+   ],
+   "change": "saferepr.py can be copied alone. expression.py is almost standalone: change the file name in errors and the message text. MonkeyPatch can be used directly with pytest.MonkeyPatch.context().",
+   "risks": "The filter language allows no escapes in quoted strings and only whole numbers, and an empty expression matches nothing. Very deep nesting can hit Python's recursion limit. MonkeyPatch is not made for threads: it changes global state. Local copy lacks fixtures, runner, tmpdir and capture.",
+   "missing": [
+    "src/_pytest/monkeypatch.py",
+    "src/_pytest/fixtures.py",
+    "src/_pytest/tmpdir.py",
+    "src/_pytest/pathlib.py",
+    "src/_pytest/capture.py",
+    "src/_pytest/runner.py",
+    "src/_pytest/raises.py"
+   ],
+   "read": [
+    "src/_pytest/assertion/rewrite.py",
+    "src/_pytest/mark/expression.py",
+    "src/_pytest/_io/saferepr.py",
+    "src/_pytest/monkeypatch.py",
+    "src/_pytest/pathlib.py"
+   ],
+   "readme_gap": ""
+  },
+  {
+   "slug": "reg-viz/reg-suit",
+   "verdict": "adapt",
+   "build": [
+    "compare screenshots with the base branch in CI",
+    "find the baseline commit for a branch",
+    "upload and download many files to cloud storage",
+    "publish a visual diff report"
+   ],
+   "does": "Finds a baseline commit from git history, downloads its screenshots from storage, compares them with new ones through reg-cli, uploads the result and notifies.",
+   "best": [
+    {
+     "what": "Baseline commit finder",
+     "file": "packages/reg-keygen-git-hash-plugin/src/commit-explorer.ts",
+     "symbol": "CommitExplorer",
+     "why": "Reads the git graph, the branches holding each commit and merge bases to find where the current branch left its parent, without being told the base branch name.",
+     "where": "local",
+     "line": 5
+    },
+    {
+     "what": "Compare and publish pipeline",
+     "file": "packages/reg-suit-core/src/processor.ts",
+     "symbol": "RegProcessor",
+     "why": "Clear steps from expected key to notify; falls back to a timestamp key when none is found, and a failing notifier does not fail the run while compare and publish errors do.",
+     "where": "local",
+     "line": 45
+    },
+    {
+     "what": "Storage publisher base class",
+     "file": "packages/reg-suit-util/src/cloud-storage-util.ts",
+     "symbol": "AbstractPublisher",
+     "why": "A new storage provider only writes uploadItem, downloadItem and listItems; paged listing and batches of 50 are already handled.",
+     "where": "local",
+     "line": 32
+    }
+   ],
+   "copy_with": [
+    "packages/reg-keygen-git-hash-plugin/src/git-cmd-client.ts",
+    "packages/reg-suit-core/src/plugin-manager.ts"
+   ],
+   "deps": [
+    "reg-cli",
+    "mime-types",
+    "glob",
+    "lodash",
+    "rimraf"
+   ],
+   "change": "Take commit-explorer.ts with git-cmd-client.ts for baseline lookup in any tool. Replace the shell pipelines with git arguments if you need Windows or untrusted branch names.",
+   "risks": "git-cmd-client.ts pipes git through grep and cut, so it needs Unix tools, and puts a branch name into rev-parse inside plain double quotes. Lookup reads only the last 300 commits and fails on a detached HEAD. Uploads have no retry. The local copy has only the core package.",
+   "readme_gap": "",
+   "missing": [
+    "packages/reg-keygen-git-hash-plugin/src",
+    "packages/reg-suit-util/src",
+    "packages/reg-suit-interface/src",
+    "packages/reg-suit-cli/src",
+    "packages/reg-publish-s3-plugin/src",
+    "packages/reg-publish-gcs-plugin/src",
+    "packages/reg-notify-slack-plugin/src"
+   ],
+   "read": [
+    "packages/reg-suit-core/src/processor.ts",
+    "packages/reg-suit-core/src/plugin-manager.ts (lines 1-80)",
+    "packages/reg-keygen-git-hash-plugin/src/commit-explorer.ts",
+    "packages/reg-keygen-git-hash-plugin/src/git-cmd-client.ts",
+    "packages/reg-suit-util/src/cloud-storage-util.ts"
+   ]
+  },
+  {
+   "slug": "schemathesis/schemathesis",
+   "verdict": "adapt",
+   "build": [
+    "fuzz an API from its OpenAPI file",
+    "generate invalid request data from a JSON Schema",
+    "cache and refresh auth tokens in tests",
+    "detect which request crashed a server"
+   ],
+   "does": "Generates valid and invalid API calls from an OpenAPI, GraphQL or gRPC description using Hypothesis, sends them and checks the answers. Its engine also handles expired logins, rate limits and servers that die mid-run.",
+   "best": [
+    {
+     "what": "Find out whether and why the server died",
+     "file": "src/schemathesis/engine/outage.py",
+     "symbol": "ServerMonitor",
+     "why": "Remembers the last 50 requests from all threads, confirms an outage with three probes instead of trusting one refused connection, allows for proxies that accept connections for a dead app, and lists the most likely guilty requests first.",
+     "where": "local",
+     "line": 92
+    },
+    {
+     "what": "Token cache with failure cooldown",
+     "file": "src/schemathesis/auths.py",
+     "symbol": "CachingAuthProvider",
+     "why": "Rechecks the cache inside a lock so only one thread logs in, pauses after repeated login failures, falls back to the last token if a normal refresh fails, and has a version with one token per key.",
+     "where": "local",
+     "line": 252
+    },
+    {
+     "what": "Retry on 429 within a time budget",
+     "file": "src/schemathesis/engine/_rate_limit_retry.py",
+     "symbol": "send_tracked",
+     "why": "Waits only when the server sent a usable Retry-After, limits the number of tries, shortens the request timeout to the time left in the run, replays after a new login and keeps the 429 answers for checking.",
+     "where": "local",
+     "line": 89
+    },
+    {
+     "what": "Invalid data from a schema",
+     "file": "src/schemathesis/specs/openapi/negative/mutations.py",
+     "symbol": "MutationContext",
+     "why": "Breaks one chosen place deep in the schema and forces its parents to be present so the bad value is really sent. Avoids changes that would look valid again once written into a URL, such as a number sent as text.",
+     "where": "upstream",
+     "line": 392,
+     "sha": "6092a98289923f86643326519a4e11fd2fc1b956"
+    }
+   ],
+   "copy_with": [
+    "src/schemathesis/engine/health.py",
+    "src/schemathesis/engine/errors.py",
+    "src/schemathesis/core/rate_limit.py",
+    "src/schemathesis/specs/openapi/negative/__init__.py",
+    "src/schemathesis/core/jsonschema"
+   ],
+   "deps": [
+    "hypothesis",
+    "requests",
+    "python >=3.11"
+   ],
+   "change": "Run it as a tool or pytest plugin for API fuzzing. If you lift the outage monitor or token cache, replace the Case and context objects with your own request type; the locking and probe logic does not depend on OpenAPI.",
+   "risks": "A rate-limited request can wait up to 60 seconds, up to three times, without checking how much run time is left. The TLS probe turns certificate checks off, which is fine for a liveness test only. One login lock is shared by all keys, so a slow login for one user blocks the others. The local copy has engine and config but not the generators, OpenAPI code or checks.",
+   "missing": [
+    "src/schemathesis/specs/openapi/negative",
+    "src/schemathesis/specs/openapi/checks.py",
+    "src/schemathesis/specs/openapi/_hypothesis.py",
+    "src/schemathesis/specs/openapi/stateful",
+    "src/schemathesis/generation/stateful",
+    "src/schemathesis/generation/jsonschema",
+    "src/schemathesis/core"
+   ],
+   "read": [
+    "src/schemathesis/engine/_rate_limit_retry.py",
+    "src/schemathesis/engine/outage.py",
+    "src/schemathesis/auths.py",
+    "src/schemathesis/specs/openapi/negative/mutations.py",
+    "pyproject.toml",
+    "src/schemathesis/core/rate_limit.py"
+   ],
+   "readme_gap": ""
+  },
+  {
+   "slug": "sebastianbergmann/phpunit",
+   "verdict": "adapt",
+   "build": [
+    "run PHP tests in parallel",
+    "reuse a pool of PHP worker processes",
+    "deep copy PHP objects",
+    "report a script that exits too early"
+   ],
+   "does": "PHP test framework. This version also runs test classes in parallel worker processes and supports property-based tests.",
+   "best": [
+    {
+     "what": "Worker process pool",
+     "file": "src/Runner/Parallel/WorkerPool.php",
+     "symbol": "WorkerPool",
+     "why": "Never blocks: tick() starts work and collects results. Retries a crashed unit once in a fresh worker, replaces workers after a set number of units, runs exclusive units alone, and can halt gently or kill.",
+     "where": "local",
+     "line": 63
+    },
+    {
+     "what": "Deciding what may run in parallel",
+     "file": "src/TextUI/ParallelTestRunner.php",
+     "symbol": "ParallelTestRunner",
+     "why": "Splits classes into parallel, exclusive and main-process groups, tells the user why a class was kept in the main process, and starts the slowest classes first using past run times.",
+     "where": "local",
+     "line": 86
+    },
+    {
+     "what": "Deep copy of any object",
+     "file": "src/Util/DeepCloner.php",
+     "symbol": "DeepCloner",
+     "why": "About 200 lines and nearly standalone. Handles cycles, shared references, enums, property hooks, private parent properties, ArrayObject and linked lists.",
+     "where": "local",
+     "line": 26
+    },
+    {
+     "what": "Pass process state to a child",
+     "file": "src/Util/GlobalState.php",
+     "symbol": "exportGlobals",
+     "why": "Writes globals, constants, ini settings and included files as PHP code, and returns a list of values it had to skip with the reason instead of failing silently.",
+     "where": "local",
+     "line": 211
+    }
+   ],
+   "copy_with": [
+    "src/Runner/Parallel/PersistentWorker.php",
+    "src/Runner/Parallel/DispatchQueue.php",
+    "src/Runner/Parallel/ProcessBudget.php",
+    "src/Runner/Parallel/Scheduler.php",
+    "src/Runner/Parallel/templates/worker.tpl",
+    "src/Runner/ShutdownHandler.php"
+   ],
+   "deps": [
+    "PHP 8.5.12 or newer"
+   ],
+   "change": "Install with Composer for testing. Take DeepCloner on its own by replacing its exception class. For a general job pool, keep WorkerPool's tick, retry and recycle logic and replace the test-specific unit and event types.",
+   "risks": "Needs very new PHP, and composer.json uses a development version of one package. Classes that need process isolation or depend on tests in other classes still run in the main process. DeepCloner does not copy readonly properties, so objects held there stay shared. The local copy has the runner and worker template but not the pool classes.",
+   "missing": [
+    "src/Runner/Parallel"
+   ],
+   "read": [
+    "src/Runner/Parallel/WorkerPool.php",
+    "src/Runner/Parallel/Scheduler.php",
+    "src/TextUI/ParallelTestRunner.php",
+    "src/Util/DeepCloner.php",
+    "src/Util/GlobalState.php",
+    "src/Runner/ShutdownHandler.php",
+    "src/Framework/PropertyTestSuite.php",
+    "composer.json"
+   ],
+   "readme_gap": ""
+  },
+  {
+   "slug": "SeleniumHQ/selenium",
+   "verdict": "adapt",
+   "build": [
+    "automate a real browser",
+    "wait for a condition with a timeout",
+    "find and download the right browser driver",
+    "queue requests for a limited set of browsers"
+   ],
+   "does": "Browser automation for several languages, plus a Rust tool that finds matching drivers and a Java grid that shares browsers between tests.",
+   "best": [
+    {
+     "what": "Wait until a condition holds",
+     "file": "java/src/org/openqa/selenium/support/ui/FluentWait.java",
+     "symbol": "FluentWait",
+     "why": "Small and general: takes any input, polls at an interval, ignores only the exceptions you list, always tests at least once, and puts the last error inside the timeout error. Clock and sleep can be replaced in tests.",
+     "where": "local",
+     "line": 69
+    },
+    {
+     "what": "Driver discovery and download",
+     "file": "rust/src/lib.rs",
+     "symbol": "fn setup",
+     "why": "Finds the installed browser, works out the matching driver, prefers one already on PATH with a warning if versions differ, then uses the cache or downloads. download_driver checks the cache again after taking a lock, so parallel tests download once.",
+     "where": "local",
+     "line": 875
+    },
+    {
+     "what": "Queue for scarce browser slots",
+     "file": "java/src/org/openqa/selenium/grid/sessionqueue/local/LocalNewSessionQueue.java",
+     "symbol": "LocalNewSessionQueue",
+     "why": "Callers wait with a timeout, retried requests go to the front, cancelled ones are skipped, and a worker receives only requests that fit its free slots.",
+     "where": "local",
+     "line": 95
+    },
+    {
+     "what": "Is an element visible to a person",
+     "file": "javascript/atoms/dom.js",
+     "symbol": "bot.dom.isShown",
+     "why": "One place for the visibility rules shared by the language versions, alongside checks for enabled, editable and hidden by overflow.",
+     "where": "local",
+     "line": 81
+    }
+   ],
+   "copy_with": [
+    "rust/src/lock.rs",
+    "rust/src/files.rs",
+    "rust/src/downloads.rs",
+    "rust/src/metadata.rs",
+    "javascript/atoms/domcore.js"
+   ],
+   "deps": [
+    "Java, Python, JavaScript, Ruby or .NET",
+    "a browser",
+    "Rust for the driver tool"
+   ],
+   "change": "Install the package for your language. FluentWait is the only easy file to lift: replace Require, Sleeper and the Selenium exceptions.",
+   "risks": "FluentWait cannot interrupt a condition that hangs. The driver lock ignores locking errors and deletes its file on release, so on Linux and macOS a waiting process and a new one could each hold a different lock. download_driver itself does no checksum check. The queue keeps one waiting thread per request and loses requests on restart. The JavaScript helpers use Google Closure. The local copy has only examples and scripts.",
+   "missing": [
+    "java/src/org/openqa/selenium/support/ui",
+    "java/src/org/openqa/selenium/grid/sessionqueue",
+    "java/src/org/openqa/selenium/grid/distributor",
+    "rust/src",
+    "javascript/atoms",
+    "javascript/selenium-webdriver/lib",
+    "py/selenium/webdriver/support"
+   ],
+   "read": [
+    "java/src/org/openqa/selenium/support/ui/FluentWait.java",
+    "rust/src/lib.rs",
+    "rust/src/lock.rs",
+    "java/src/org/openqa/selenium/grid/sessionqueue/local/LocalNewSessionQueue.java",
+    "javascript/atoms/dom.js"
+   ],
+   "readme_gap": ""
+  },
+  {
+   "slug": "stryker-mutator/stryker-js",
+   "verdict": "adapt",
+   "build": [
+    "check whether tests catch real bugs",
+    "mutation testing in CI",
+    "carry old results over to changed code",
+    "call a class in a child process as if local",
+    "pool of reusable workers"
+   ],
+   "does": "Puts many small faults into JavaScript or TypeScript code, runs the covering tests against each one, and reports which faults no test noticed.",
+   "best": [
+    {
+     "what": "Reuse results after code edits",
+     "file": "packages/core/src/mutants/incremental-differ.ts",
+     "symbol": "IncrementalDiffer",
+     "why": "Diffs old and new source, moves saved locations to match, and drops items whose code changed; a killed mutant is reused only if its killing test is unchanged, a survivor only if no test was added. performFileDiff suits any line-based results.",
+     "where": "local",
+     "line": 58
+    },
+    {
+     "what": "Class proxy over a child process",
+     "file": "packages/core/src/child-proxy/child-process-proxy.ts",
+     "symbol": "ChildProcessProxy",
+     "why": "Every method call becomes a message with a correlation id; a crash or out-of-memory exit rejects all pending calls with a typed error that includes the child's output.",
+     "where": "local",
+     "line": 48
+    },
+    {
+     "what": "Resource pool",
+     "file": "packages/core/src/concurrent/pool.ts",
+     "symbol": "Pool",
+     "why": "One task per resource at a time, at most two starting together, and an option to let the first one fill shared disk caches before the others start.",
+     "where": "local",
+     "line": 109
+    },
+    {
+     "what": "All mutants in one build",
+     "file": "packages/instrumenter/src/transformers/babel-transformer.ts",
+     "symbol": "transformBabel",
+     "why": "Places every mutant behind a runtime switch in a single syntax tree walk, so code is built once and mutants are turned on by id.",
+     "where": "local",
+     "line": 32
+    }
+   ],
+   "copy_with": [
+    "packages/core/src/child-proxy",
+    "packages/core/src/mutants/diff-statistics-collector.ts",
+    "packages/instrumenter/src/util/syntax-helpers.ts"
+   ],
+   "deps": [
+    "diff-match-patch",
+    "rxjs",
+    "@babel/core",
+    "typed-inject",
+    "mutation-testing-report-schema"
+   ],
+   "change": "Use the npm packages for mutation testing. To reuse parts, performFileDiff with its position helpers lifts out easily; ChildProcessProxy needs its logging and dependency injection arguments removed.",
+   "risks": "The local copy holds only package configs, test resources and the karma starters; all core code is upstream. Without test coverage data, incremental mode reuses every matching old result. In-place mode edits your real files and restores them on exit.",
+   "readme_gap": "",
+   "missing": [
+    "packages/core/src/mutants",
+    "packages/core/src/child-proxy",
+    "packages/core/src/concurrent",
+    "packages/core/src/sandbox",
+    "packages/core/src/process",
+    "packages/instrumenter/src",
+    "packages/api/src",
+    "packages/util/src",
+    "packages/jest-runner/src",
+    "packages/vitest-runner/src"
+   ],
+   "read": [
+    "packages/core/src/mutants/incremental-differ.ts (lines 1-700)",
+    "packages/core/src/child-proxy/child-process-proxy.ts (lines 60-290)",
+    "packages/core/src/concurrent/pool.ts",
+    "packages/instrumenter/src/transformers/babel-transformer.ts (lines 40-240)",
+    "packages/instrumenter/src/util/syntax-helpers.ts (lines 1-190)",
+    "packages/core/src/sandbox/sandbox.ts (lines 50-190)"
+   ]
+  },
+  {
+   "slug": "testcontainers/testcontainers-java",
+   "verdict": "adapt",
+   "build": [
+    "start a throwaway database in Java tests",
+    "wait until a container is ready",
+    "clean up Docker containers after a crash",
+    "find a working Docker connection"
+   ],
+   "does": "Starts Docker containers from Java tests, waits until they are ready and removes them afterwards, even when the test process is killed.",
+   "best": [
+    {
+     "what": "Clean-up that survives a killed process",
+     "file": "core/src/main/java/org/testcontainers/utility/RyukResourceReaper.java",
+     "symbol": "RyukResourceReaper",
+     "why": "Keeps a socket open to a helper container and sends it label filters, so the helper removes leftovers when the socket closes. Waits for each acknowledgement, reconnects at a limited rate and resends all filters, and fails with the helper's logs if it never answers.",
+     "where": "local",
+     "line": 26
+    },
+    {
+     "what": "Container start with useful failures",
+     "file": "core/src/main/java/org/testcontainers/containers/GenericContainer.java",
+     "symbol": "tryStart",
+     "why": "Waits until ports are really mapped, then on failure tells apart removed, dead, out of memory and exit code, prints the container log and stops it. Can reuse a container by hashing its settings and copied files.",
+     "where": "local",
+     "line": 341
+    },
+    {
+     "what": "Docker connection discovery",
+     "file": "core/src/main/java/org/testcontainers/dockerclient/DockerClientProviderStrategy.java",
+     "symbol": "getFirstValidStrategy",
+     "why": "Tries explicit settings first, then sockets, pipes, rootless and desktop setups in order, remembers the one that worked, lists every failed attempt, and does not retry all of them for each later test.",
+     "where": "local",
+     "line": 227
+    },
+    {
+     "what": "Port readiness check",
+     "file": "core/src/main/java/org/testcontainers/containers/wait/strategy/HostPortWaitStrategy.java",
+     "symbol": "HostPortWaitStrategy",
+     "why": "Checks from inside the container as well as from the host, because Docker's own proxy can accept a connection before the service listens. Stops early if the container has exited.",
+     "where": "local",
+     "line": 27
+    }
+   ],
+   "copy_with": [
+    "core/src/main/java/org/testcontainers/utility/ResourceReaper.java",
+    "core/src/main/java/org/testcontainers/utility/RyukContainer.java",
+    "core/src/main/java/org/testcontainers/DockerClientFactory.java"
+   ],
+   "deps": [
+    "Docker daemon",
+    "docker-java",
+    "awaitility"
+   ],
+   "change": "Add it as a test dependency. If you write a similar tool in another language, copy the design of the helper container and its acknowledgement protocol, not the Java code.",
+   "risks": "The discovery failure flag is static, so once Docker is not found the whole JVM keeps failing even if Docker starts later. It refuses non-Linux container hosts. An open port does not mean a database is ready for queries; use a log, health or HTTP wait. Reused containers skip automatic clean-up.",
+   "missing": [
+    "core/src/main/java/org/testcontainers/utility",
+    "core/src/main/java/org/testcontainers/containers/GenericContainer.java",
+    "core/src/main/java/org/testcontainers/containers/wait",
+    "core/src/main/java/org/testcontainers/dockerclient",
+    "core/src/main/java/org/testcontainers/DockerClientFactory.java",
+    "core/src/main/java/org/testcontainers/images"
+   ],
+   "read": [
+    "core/src/main/java/org/testcontainers/utility/RyukResourceReaper.java",
+    "core/src/main/java/org/testcontainers/containers/GenericContainer.java",
+    "core/src/main/java/org/testcontainers/dockerclient/DockerClientProviderStrategy.java",
+    "core/src/main/java/org/testcontainers/containers/wait/strategy/HostPortWaitStrategy.java"
+   ],
+   "readme_gap": ""
+  },
+  {
+   "slug": "webdriverio/webdriverio",
+   "verdict": "adapt",
+   "build": [
+    "browser and mobile app tests from Node",
+    "start the right browser driver automatically",
+    "retry flaky HTTP commands",
+    "wait until an element stops moving"
+   ],
+   "does": "Controls browsers and mobile apps through WebDriver and Appium from Node, with its own test runner, automatic driver download and waiting built into element commands.",
+   "best": [
+    {
+     "what": "Driver download and start",
+     "file": "packages/wdio-utils/src/node/startWebDriver.ts",
+     "symbol": "startWebDriver",
+     "why": "Handles Chrome, Edge, Firefox and Safari: gets browser and driver, picks a free port, waits for it to open, and retries the Windows EBUSY lock left by the previous session.",
+     "where": "local",
+     "line": 69
+    },
+    {
+     "what": "Retrying WebDriver request",
+     "file": "packages/webdriver/src/request/request.ts",
+     "symbol": "WebDriverRequest",
+     "why": "Lists more than 20 WebDriver errors that a repeat cannot fix and fails at once on those; others back off up to 10 seconds, each try gets its own timeout, and errors use a masked body when one is set.",
+     "where": "local",
+     "line": 93
+    },
+    {
+     "what": "Element stability check",
+     "file": "packages/webdriverio/src/scripts/isElementStable.ts",
+     "symbol": "isElementStable",
+     "why": "Small browser function comparing position over two animation frames, with a 100 ms fallback for frames that never render, and a clear error for a removed element or hidden tab.",
+     "where": "local",
+     "line": 6
+    }
+   ],
+   "copy_with": [
+    "packages/wdio-utils/src/node/utils.ts",
+    "packages/webdriver/src/request/error.ts",
+    "packages/webdriver/src/request/abort.ts",
+    "packages/webdriver/src/request/constants.ts"
+   ],
+   "deps": [
+    "get-port",
+    "wait-port",
+    "geckodriver",
+    "safaridriver",
+    "deepmerge-ts",
+    "split2"
+   ],
+   "change": "Install webdriverio for real use. isElementStable.ts copies as is into any browser automation. request.ts needs its logger, constants and package version import replaced.",
+   "risks": "Chromedriver starts by default with allowed origins * and allowed IPs 0.0.0.0, so set chromedriverOptions on shared machines. The stability check throws in a hidden tab, and any error while measuring counts as not stable. The local copy has only a few small packages, not the core.",
+   "readme_gap": "",
+   "missing": [
+    "packages/webdriverio/src/commands",
+    "packages/webdriverio/src/scripts",
+    "packages/webdriverio/src/utils",
+    "packages/webdriver/src",
+    "packages/wdio-utils/src",
+    "packages/wdio-local-runner/src",
+    "packages/wdio-runner/src",
+    "packages/wdio-cli/src",
+    "packages/wdio-config/src"
+   ],
+   "read": [
+    "packages/webdriver/src/request/request.ts",
+    "packages/wdio-utils/src/node/startWebDriver.ts (most)",
+    "packages/webdriverio/src/scripts/isElementStable.ts",
+    "packages/webdriverio/src/commands/element/waitForStable.ts",
+    "packages/wdio-utils/src/pIteration.ts (part)"
+   ]
+  },
+  {
+   "slug": "wiremock/wiremock",
+   "verdict": "adapt",
+   "build": [
+    "mock an HTTP API in tests",
+    "record a real API and replay it",
+    "simulate multi-step API behaviour",
+    "send test webhooks"
+   ],
+   "does": "Mock HTTP server in Java. It matches requests to stubs, can answer differently as a scenario moves on, forward to the real server, and turn recorded traffic into stubs.",
+   "best": [
+    {
+     "what": "Stub lookup and response steps",
+     "file": "wiremock-core/src/main/java/com/github/tomakehurst/wiremock/stubbing/StoreBackedStubMappings.java",
+     "symbol": "serveFor",
+     "why": "Finds the first stub that matches the request and the current scenario state, moves the scenario on, then runs response transformers in order. If saving a new stub fails, the stub is removed from memory again.",
+     "where": "local",
+     "line": 94
+    },
+    {
+     "what": "Scenario state changes",
+     "file": "wiremock-core/src/main/java/com/github/tomakehurst/wiremock/stubbing/AbstractScenarios.java",
+     "symbol": "AbstractScenarios",
+     "why": "Changes state in one atomic step and only if the scenario is still in the required state, so two simultaneous requests cannot both move it.",
+     "where": "local",
+     "line": 26
+    },
+    {
+     "what": "Recorded traffic to stubs",
+     "file": "wiremock-core/src/main/java/com/github/tomakehurst/wiremock/recording/SnapshotStubMappingPostProcessor.java",
+     "symbol": "SnapshotStubMappingPostProcessor",
+     "why": "Drops repeated requests or turns them into a scenario that replays the answers in order, moves large bodies to files, and keeps failures separate.",
+     "where": "local",
+     "line": 36
+    },
+    {
+     "what": "Delayed webhook sender",
+     "file": "wiremock-core/src/main/java/org/wiremock/webhooks/Webhooks.java",
+     "symbol": "Webhooks",
+     "why": "Fills URL, headers and body from the original request with templates, sends after a delay, and records both the call and its response with the served event.",
+     "where": "local",
+     "line": 40
+    }
+   ],
+   "copy_with": [
+    "wiremock-core/src/main/java/org/wiremock/webhooks/WebhookDefinition.java",
+    "wiremock-core/src/main/java/com/github/tomakehurst/wiremock/verification/diff/Diff.java",
+    "wiremock-core/src/main/java/com/github/tomakehurst/wiremock/common/NetworkAddressRules.java"
+   ],
+   "deps": [
+    "Java",
+    "Jetty",
+    "Jackson",
+    "Handlebars"
+   ],
+   "change": "Use the library or the standalone server rather than copying files: stubbing, stores and HTTP code depend on each other. In your own mock server, copy the scenario rule and the repeat handling.",
+   "risks": "Webhooks are not retried. If you let others define stubs that proxy, set the target address rules, otherwise the server can be made to call internal hosts; IP ranges in those rules are written for IPv4. The local copy has the server entry point, command line and webhooks, but not matching, stubbing, recording or HTTP code.",
+   "missing": [
+    "wiremock-core/src/main/java/com/github/tomakehurst/wiremock/stubbing",
+    "wiremock-core/src/main/java/com/github/tomakehurst/wiremock/recording",
+    "wiremock-core/src/main/java/com/github/tomakehurst/wiremock/matching",
+    "wiremock-core/src/main/java/com/github/tomakehurst/wiremock/http",
+    "wiremock-core/src/main/java/com/github/tomakehurst/wiremock/verification",
+    "wiremock-core/src/main/java/com/github/tomakehurst/wiremock/common"
+   ],
+   "read": [
+    "wiremock-core/src/main/java/com/github/tomakehurst/wiremock/stubbing/StoreBackedStubMappings.java",
+    "wiremock-core/src/main/java/com/github/tomakehurst/wiremock/stubbing/AbstractScenarios.java",
+    "wiremock-core/src/main/java/com/github/tomakehurst/wiremock/recording/SnapshotStubMappingPostProcessor.java",
+    "wiremock-core/src/main/java/com/github/tomakehurst/wiremock/http/ProxyResponseRenderer.java",
+    "wiremock-core/src/main/java/com/github/tomakehurst/wiremock/common/NetworkAddressRange.java",
+    "wiremock-core/src/main/java/com/github/tomakehurst/wiremock/verification/diff/Diff.java",
+    "wiremock-core/src/main/java/org/wiremock/webhooks/Webhooks.java",
+    "wiremock-core/src/main/java/org/wiremock/webhooks/WebhookDefinition.java"
+   ],
+   "readme_gap": ""
+  },
+  {
+   "slug": "artilleryio/artillery",
+   "verdict": "reference",
+   "build": [
+    "load test an HTTP API",
+    "ramp up virtual users over time",
+    "split load across several workers",
+    "merge latency percentiles from many workers"
+   ],
+   "does": "Load generator that turns a list of phases (pause, fixed count, constant rate, ramp) into 'arrival' events that start virtual users, and stores results as counters, rates and mergeable DDSketch histograms per time slice.",
+   "best": [
+    {
+     "what": "Arrival schedule for load phases",
+     "file": "packages/artillery/lib/core/phases.ts",
+     "symbol": "phaser",
+     "why": "Works out arrivals per second for a ramp so it starts and ends exactly on the requested rates, uses a drift-free timer, and hands the fractional leftovers to only some workers so distributed runs do not lose or duplicate users.",
+     "where": "upstream",
+     "line": 51,
+     "sha": "e78fb589b9a3c4b31dd7eb762007b542f85b4e86"
+    },
+    {
+     "what": "Mergeable metric store",
+     "file": "packages/artillery/lib/core/ssms.ts",
+     "symbol": "mergeBuckets",
+     "why": "Merges DDSketch histograms from workers by time slice, so combined percentiles come from the merged distribution instead of the wrong shortcut of averaging each worker's p95.",
+     "where": "upstream",
+     "line": 51,
+     "sha": "e78fb589b9a3c4b31dd7eb762007b542f85b4e86"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "arrivals",
+    "async",
+    "driftless",
+    "eventemitter3",
+    "lodash",
+    "ms",
+    "@artilleryio/sketches-js"
+   ],
+   "change": "MPL-2.0: run the artillery CLI as a dev dependency instead of copying. If you write your own scheduler, take only the idea of fractional sharing between workers and mergeable sketches.",
+   "risks": "In a single process worker and totalWorkers are undefined, so the ramp code rounds every second down and drops the fraction (its own comment admits the NaN comparison). A one-second ramp never sets its tick delay. A phase with arrivalCount 0 never emits phaseCompleted. mergeBuckets writes NaN rate values onto the period object, a quirk kept on purpose. weighted-pick.ts builds an array of weight x 100 slots per scenario, so large weights waste memory.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "packages/artillery/lib/core/phases.ts",
+    "packages/artillery/lib/core/weighted-pick.ts",
+    "packages/artillery/lib/core/ssms.ts (lines 1-420)"
+   ]
+  },
+  {
+   "slug": "dequelabs/axe-core",
+   "verdict": "reference",
+   "build": [
+    "check colour contrast of real page text",
+    "generate a short unique CSS selector",
+    "run accessibility rules in the browser"
+   ],
+   "does": "Accessibility rules engine that runs inside the page. Rules select elements, checks measure them, and results that cannot be decided are marked incomplete instead of guessed.",
+   "best": [
+    {
+     "what": "Real background colour behind text",
+     "file": "lib/commons/color/get-background-color.js",
+     "symbol": "getBackgroundColor",
+     "why": "Blends every layer below the text, with opacity, blend modes, text shadow and page background. Returns null with a reason when an image or partly covering element makes the answer unknown, so contrast is not falsely passed or failed.",
+     "where": "upstream",
+     "line": 25,
+     "sha": "a2d21d2becd4d3c6fe391b5b54f48b71119e744d"
+    },
+    {
+     "what": "Short unique CSS selector",
+     "file": "lib/core/utils/get-selector/generate.js",
+     "symbol": "generateSelector",
+     "why": "Uses the rarest classes and attributes, adds nth-child only when a sibling also matches, and walks up only until one element is left. Works on a prebuilt index and caches parts instead of querying the page repeatedly.",
+     "where": "upstream",
+     "line": 95,
+     "sha": "a2d21d2becd4d3c6fe391b5b54f48b71119e744d"
+    }
+   ],
+   "deps": [
+    "a real browser layout engine for colour and visibility rules"
+   ],
+   "change": "MPL-2.0: install axe-core and call axe.run, or use a Playwright, Cypress or pa11y wrapper. If you do copy a file, changes to that file must stay under MPL.",
+   "risks": "Both functions need axe's own page index to be set up first; generateSelector throws without it, so they are not standalone helpers. Treat incomplete results as work for a person, not as passes.",
+   "read": [
+    "lib/commons/color/get-background-color.js",
+    "lib/commons/color/get-foreground-color.js",
+    "lib/core/utils/get-selector/generate.js",
+    "lib/core/utils/queue.js"
+   ],
+   "copy_with": [],
+   "readme_gap": "",
+   "missing": []
+  },
+  {
+   "slug": "grafana/k6",
+   "verdict": "reference",
+   "build": [
+    "ramp request rate up and down exactly",
+    "split one load test over several machines",
+    "fail a CI run when p95 is too high"
+   ],
+   "does": "Load tester in Go that runs JavaScript scripts. Executors decide when each iteration starts, segments divide the work between machines, and thresholds turn metrics into pass or fail.",
+   "best": [
+    {
+     "what": "Ramping arrival rate",
+     "file": "lib/executor/ramping_arrival_rate.go",
+     "symbol": "RampingArrivalRate",
+     "why": "Solves the area under the rate line to get the exact start time of every iteration, so timing errors do not add up. When no virtual user is free it records a dropped iteration and starts one more in the background, rather than hiding the shortfall.",
+     "where": "upstream",
+     "line": 154,
+     "sha": "b1c03a003d43c1ce29e10b65124a2dd504e2955d"
+    },
+    {
+     "what": "Split work without a coordinator",
+     "file": "lib/execution_segment.go",
+     "symbol": "NewExecutionSegmentSequenceWrapper",
+     "why": "Uses exact fractions and precomputed striped offsets, so each machine works out alone which iterations are its own and the totals still add up.",
+     "where": "upstream",
+     "line": 490,
+     "sha": "b1c03a003d43c1ce29e10b65124a2dd504e2955d"
+    }
+   ],
+   "deps": [
+    "Go",
+    "go.k6.io/k6"
+   ],
+   "change": "AGPL-3.0: run the k6 program as a separate tool and read its results. Do not copy the source into closed products. The same open arrival model is available under MIT in tsenart/vegeta.",
+   "risks": "In metrics/thresholds.go, thresholds stop the run only if abortOnFail is set, and the optional delay is compared with total test time. Extra virtual users are created one at a time, so a sharp ramp with few preallocated users drops iterations.",
+   "read": [
+    "lib/executor/ramping_arrival_rate.go",
+    "lib/execution_segment.go",
+    "metrics/thresholds.go"
+   ],
+   "copy_with": [],
+   "readme_gap": "",
+   "missing": []
+  },
+  {
+   "slug": "HypothesisWorks/hypothesis",
+   "verdict": "reference",
+   "build": [
+    "property-based tests in Python",
+    "reduce a failing input to a minimal example",
+    "replay past failing inputs in CI"
+   ],
+   "does": "Generates test inputs from strategies, and when one fails, repeatedly simplifies the recorded choices to find a small failing example. Failures are saved and replayed on later runs.",
+   "best": [
+    {
+     "what": "Failing-example reduction",
+     "file": "hypothesis/src/hypothesis/internal/conjecture/shrinker.py",
+     "symbol": "fixate_shrink_passes",
+     "why": "Runs many reduction passes until none helps, stops each after 20 failures in a row, switches to random order halfway, and moves passes that shorten the example to the front for the next round.",
+     "where": "upstream",
+     "line": 1018,
+     "sha": "b2cd4b5ed7b3d4ae6383ed8baa836987b1e0e4aa"
+    },
+    {
+     "what": "Shared store of failing examples",
+     "file": "hypothesis/src/hypothesis/database.py",
+     "symbol": "DirectoryBasedExampleDatabase",
+     "why": "One hashed file per example, written to a temporary file then moved, with a fallback across disks, so parallel test runs do not read half-written data. The same file has read-only, combined, background-writing and GitHub artifact versions.",
+     "where": "upstream",
+     "line": 438,
+     "sha": "b2cd4b5ed7b3d4ae6383ed8baa836987b1e0e4aa"
+    }
+   ],
+   "deps": [
+    "python"
+   ],
+   "change": "MPL-2.0: install hypothesis as a test dependency. For API fuzzing use schemathesis, which builds on it.",
+   "risks": "The directory store ignores most file errors silently, so a read-only folder just means failures are not remembered. Its own docs say sharing the folder through git only makes sense with one pinned Hypothesis version.",
+   "read": [
+    "hypothesis/src/hypothesis/internal/conjecture/shrinker.py",
+    "hypothesis/src/hypothesis/internal/conjecture/shrinking/common.py",
+    "hypothesis/src/hypothesis/internal/conjecture/junkdrawer.py",
+    "hypothesis/src/hypothesis/database.py"
+   ],
+   "copy_with": [],
+   "readme_gap": "",
+   "missing": []
+  },
+  {
+   "slug": "pa11y/pa11y",
+   "verdict": "reference",
+   "build": [
+    "run accessibility checks in CI",
+    "log in before testing a page",
+    "combine axe and HTML CodeSniffer"
+   ],
+   "does": "Opens a page with Puppeteer, runs optional written steps such as clicking and filling fields, then injects axe or HTML CodeSniffer and returns the issues.",
+   "best": [
+    {
+     "what": "Page test flow with pluggable checkers",
+     "file": "lib/pa11y.js",
+     "symbol": "runPa11yTest",
+     "why": "Reuses a browser or page you pass in and closes only what it opened, applies custom method and headers to the first request only, and checks that each external checker supports this version.",
+     "where": "upstream",
+     "line": 79,
+     "sha": "5c3b4182f752cd145849f5b0fafd5cbbaa4f3da6"
+    },
+    {
+     "what": "Plain-text page actions",
+     "file": "lib/action.js",
+     "symbol": "runAction",
+     "why": "Small sentences such as 'set field X to Y' map to browser steps. Field values go through the native value setter and fire an input event, so React-style controlled inputs notice the change.",
+     "where": "upstream",
+     "line": 15,
+     "sha": "5c3b4182f752cd145849f5b0fafd5cbbaa4f3da6"
+    }
+   ],
+   "deps": [
+    "puppeteer",
+    "axe-core",
+    "semver",
+    "node ^22.13 or >=24"
+   ],
+   "change": "LGPL-3.0: use the npm package or command line unmodified. Pass one browser instance when testing many pages.",
+   "risks": "The overall timeout looks ineffective: pa11y() passes an AbortSignal as a fourth argument, but runPa11yTest accepts three and the signal is used nowhere else in the file, so only page loading is limited by the timeout option. 'Uncheck' with a capital U checks the box, because the pattern ignores case but the comparison does not. Action errors hide the original cause.",
+   "read": [
+    "lib/pa11y.js",
+    "lib/action.js",
+    "package.json"
+   ],
+   "copy_with": [],
+   "readme_gap": "",
+   "missing": []
+  },
+  {
+   "slug": "atinfo/awesome-test-automation",
+   "verdict": "skip",
+   "build": [
+    "find a test automation tool"
+   ],
+   "does": "A set of Markdown link lists of test tools, one file per language. The upstream file list contains no source code.",
+   "best": [],
+   "risks": "Nothing to reuse as code, and no clear licence is recorded. Use it only to discover tool names, then check each project itself.",
+   "read": [
+    "CONTRIBUTING.md"
+   ],
+   "copy_with": [],
+   "deps": [],
+   "change": "",
+   "readme_gap": "",
+   "missing": []
+  }
+ ],
+ "picks": [
+  {
+   "category": "devops-and-automation/testing",
+   "task": "Load test an HTTP API at a steady or changing rate",
+   "start": "tsenart/vegeta",
+   "file": "lib/attack.go",
+   "why": "Small Go library with a clear split between timing, sending and results.",
+   "otherwise": "locustio/locust for user journeys written in Python; grafana/k6 as a tool (AGPL); apache/jmeter for a desktop editor."
+  },
+  {
+   "category": "devops-and-automation/testing",
+   "task": "Find page elements as a user would and wait for the UI to settle",
+   "start": "testing-library/dom-testing-library",
+   "file": "src/wait-for.js",
+   "why": "Permissive, small, and works with any framework.",
+   "otherwise": "SeleniumHQ/selenium when you need a real browser."
+  },
+  {
+   "category": "devops-and-automation/testing",
+   "task": "Mock or record an HTTP API for tests",
+   "start": "wiremock/wiremock",
+   "file": "wiremock-core/src/main/java/com/github/tomakehurst/wiremock/stubbing/StoreBackedStubMappings.java",
+   "why": "Covers stubs, step-by-step scenarios, recording and webhooks.",
+   "otherwise": "mock-server/mockserver-monorepo, whose forwarding address filter is also worth copying."
+  },
+  {
+   "category": "devops-and-automation/testing",
+   "task": "Find API bugs from an OpenAPI file",
+   "start": "schemathesis/schemathesis",
+   "file": "src/schemathesis/specs/openapi/negative/mutations.py",
+   "why": "Creates invalid requests from the schema on purpose and handles logins, rate limits and outages.",
+   "otherwise": "HypothesisWorks/hypothesis for property tests of plain Python code."
+  },
+  {
+   "category": "devops-and-automation/testing",
+   "task": "Use a real database or service in tests",
+   "start": "testcontainers/testcontainers-java",
+   "file": "core/src/main/java/org/testcontainers/containers/GenericContainer.java",
+   "why": "Handles readiness, clear failure messages and clean-up.",
+   "otherwise": "wiremock/wiremock if the service only speaks HTTP.",
+   "also": [
+    {
+     "start": "testcontainers/testcontainers-node",
+     "file": "packages/modules/postgresql/src/postgresql-container.ts",
+     "why": "Starts a throwaway database, restores it from a snapshot between tests, and cleans up after crashes.",
+     "otherwise": "If Docker is not available, mock at the HTTP level with mswjs/msw."
+    }
+   ]
+  },
+  {
+   "category": "devops-and-automation/testing",
+   "task": "Check page speed and quality in CI",
+   "start": "GoogleChrome/lighthouse",
+   "file": "core/runner.js",
+   "why": "Permissive, and separates collecting page data from scoring it.",
+   "otherwise": "dequelabs/axe-core or pa11y/pa11y as installed tools for accessibility only."
+  },
+  {
+   "category": "devops-and-automation/testing",
+   "task": "Run tests or jobs in a pool of worker processes",
+   "start": "mochajs/mocha",
+   "file": "lib/nodejs/parallel-buffered-runner.js",
+   "why": "Shows how to buffer results from Node workers and stop early.",
+   "otherwise": "sebastianbergmann/phpunit for PHP, with retry and worker replacement.",
+   "also": [
+    {
+     "start": "jestjs/jest",
+     "file": "packages/jest-worker/src/workers/ChildProcessWorker.ts",
+     "why": "jest-worker is a separate package with task queues, retries and crash handling.",
+     "otherwise": "To call methods of a long-lived object in a child process, copy the proxy in stryker-mutator/stryker-js."
+    }
+   ]
+  },
+  {
+   "category": "devops-and-automation/testing",
+   "task": "Fuzz code in pull requests",
+   "start": "google/oss-fuzz",
+   "file": "infra/cifuzz/fuzz_target.py",
+   "why": "Reports only repeatable crashes that the change introduced.",
+   "otherwise": "schemathesis/schemathesis for web APIs."
+  },
+  {
+   "category": "devops-and-automation/testing",
+   "task": "Mock HTTP calls in unit and UI tests",
+   "start": "mswjs/msw",
+   "file": "src/node/async-handlers-controller.ts",
+   "why": "The same handlers work in Node and the browser, and concurrent tests can keep their own mocks.",
+   "otherwise": "If you have an OpenAPI file and want a whole fake server, use stoplightio/prism."
+  },
+  {
+   "category": "devops-and-automation/testing",
+   "task": "Fake server from an OpenAPI file",
+   "start": "stoplightio/prism",
+   "file": "packages/http/src/mocker/index.ts",
+   "why": "Validates requests and answers with the responses the spec defines.",
+   "otherwise": "To write answers by hand per test, use mswjs/msw; to prove client and server agree, use pact-foundation/pact-js."
+  },
+  {
+   "category": "devops-and-automation/testing",
+   "task": "Browser end-to-end tests",
+   "start": "microsoft/playwright",
+   "file": "packages/injected/src/selectorGenerator.ts",
+   "why": "Drives several browser engines and generates short, stable selectors by scoring role, text and test id candidates.",
+   "otherwise": "For native mobile apps through Appium, use webdriverio/webdriverio; for tests that run inside the page, use cypress-io/cypress."
+  },
+  {
+   "category": "devops-and-automation/testing",
+   "task": "Screenshot comparison in CI",
+   "start": "reg-viz/reg-suit",
+   "file": "packages/reg-keygen-git-hash-plugin/src/commit-explorer.ts",
+   "why": "Works out the baseline commit from git and stores images outside the repository.",
+   "otherwise": "For Storybook or page capture included, use lost-pixel/lost-pixel; for only a pixel comparison function, use microsoft/playwright."
+  },
+  {
+   "category": "devops-and-automation/testing",
+   "task": "Find edge cases and race conditions",
+   "start": "dubzzz/fast-check",
+   "file": "packages/fast-check/src/arbitrary/_internals/implementations/SchedulerImplem.ts",
+   "why": "Generates inputs and async orderings, then shrinks a failure to a small case.",
+   "otherwise": "For realistic names and addresses rather than edge cases, use faker-js/faker; to check how good existing tests are, use stryker-mutator/stryker-js."
+  },
+  {
+   "category": "devops-and-automation/testing",
+   "task": "Unit test runner for a new TypeScript project",
+   "start": "vitest-dev/vitest",
+   "file": "packages/mocker/src/node/hoistMocks.ts",
+   "why": "Built on Vite, with ES module mocks and polling assertions.",
+   "otherwise": "For an existing Jest codebase or no Vite, stay with jestjs/jest."
+  }
+ ]
+}

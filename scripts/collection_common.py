@@ -185,3 +185,13 @@ NEW_CATEGORIES = {  # folder -> (title, domain label, tags, summary)
 def category(r):
     if r["slug"] and r["slug"].lower() in _BY_SLUG: return _BY_SLUG[r["slug"].lower()]
     return next(c for p, c in _S[r["batch"]].items() if r["section"].startswith(p))
+
+# Descriptions that reading the code showed to be wrong (25 Dec 2026). They replace the source document's text.
+CORRECTED = {
+    "vendurehq/storefront": "Empty Next.js monorepo scaffold. No catalog, cart or checkout code.",
+    "bagisto/bagisto": "Laravel shop with multi-store, inventory, taxes, REST and GraphQL APIs. The multi-vendor marketplace is a separate product.",
+    "cocolabs-sas/cocorico": "Symfony marketplace for time-based services: bookings, fees and refund rules. No Stripe code; payment is left to you.",
+    "a2aproject/a2a": "Agent2Agent protocol: the specification and docs. The SDKs are in separate repos.",
+    "humanlayer/humanlayer": "Platform for running coding agents with a daemon, API and web UI, where a person can approve tool calls.",
+    "openhands/openhands": "Web and desktop control screen for coding agents. The agent itself is in the separate openhands.sdk package.",
+}

@@ -26,6 +26,25 @@ def link(r, b, up):
     mid = "/blob/" if host == "github.com" else "/-/blob/" if host == "gitlab.com" else "/src/commit/"
     return f"[{label}]({r['url']}{mid}{sha}/{enc(b['file'])}{ln}) (upstream)"
 
+# Categories read in two halves got some tasks twice. The first is kept and the second becomes its alternative.
+SAME = {
+    "commerce/ecommerce": [("Hold stock during checkout without overselling", "Hold stock while a shopper pays"), ("Turn a Stripe payment into exactly one order", "Settle orders from payment webhooks without double processing")],
+    "ai-and-agents/mcp": [("Fetch a URL given by a user or model without SSRF", "Fetch URLs that a user or server supplied"), ("Let MCP clients log in through GitHub, Google or Azure", "Add login to a remote MCP server")],
+    "ai-and-agents/ai-agents": [("Fetch a URL that a user or model supplied", "Fetch URLs that users or models supply"), ("Shorten a long agent history without breaking tool calls", "Shorten long agent history"),
+                                ("Build a deep web research agent", "Deep research agent"), ("Run untrusted agent code in isolation", "Run code written by a model")],
+    "data-and-backend/documentation": [("Add search to a docs site without a search server", "Search for a docs site"), ("Filter pages by inherited permissions", "Page permissions in a wiki")],
+    "devops-and-automation/deployment": [("Replace a container on one server without downtime", "Deploy containers to your own servers without downtime")],
+    "devops-and-automation/testing": [("Use a real database or service in tests", "Real database in integration tests"), ("Run tests or jobs in a pool of worker processes", "Run work in parallel child processes")],
+    "frontend-and-mobile/ui-components": [("Accessible dialogs, menus and focus", "Accessible dialog, menu or popover")],
+}
+def fold(D):
+    for c, pairs in SAME.items():
+        t = {x["task"]: x for x in D.get(c, {}).get("picks", [])}
+        for keep, other in pairs:
+            if keep in t and other in t:
+                k, o = t[keep], t[other]; k["also"] = [{x: o[x] for x in ("start", "file", "why", "otherwise") if o.get(x)}]; D[c]["picks"].remove(o)
+    return D
+
 def merge(src, P):
     D = load_all()
     for f in sorted(Path(src).glob("*.json")):
@@ -35,11 +54,12 @@ def merge(src, P):
             c["projects"] = [x for x in c["projects"] if x["slug"] != r["slug"]] + [e]
         for t in d.get("picks", []):
             c = D[P[t["start"].lower()]["category"]]; t["category"] = P[t["start"].lower()]["category"]
-            if t["task"] not in [x["task"] for x in c["picks"]] and not c.get("picks_final"): c["picks"].append(t)
+            if t["task"] not in [x["task"] for x in c["picks"]] and not any(t["task"] == o for k, o in SAME.get(t["category"], []) if any(x["task"] == k and x.get("also") for x in c["picks"])) and not c.get("picks_final"): c["picks"].append(t)
     return D
 
 def main():
     P = projects(); D = merge(sys.argv[2], P) if sys.argv[1:2] == ["--merge"] else load_all()
+    fold(D)
     BP.mkdir(parents=True, exist_ok=True); bad = []
     jobs = [(c, e) for c, d in D.items() for e in d["projects"]]
     with ThreadPoolExecutor(16) as ex:
@@ -60,7 +80,8 @@ def main():
              "Read, not run: these notes say what the code does on the page. Test it before you ship it.", ""]
         if d["picks"]:
             o += ["## Start here", "", "| To build | Start from | Why this one | Choose another when |", "| :-- | :-- | :-- | :-- |"]
-            o += [f"| {cell(t['task'])} | {start(t, up)} | {cell(t['why'])} | {cell(t.get('otherwise')) or '-'} |" for t in d["picks"]] + [""]
+            alt = lambda t: "".join(f" Or: {start(a, up)}. {cell(a['why'])}" for a in t.get("also", []))
+            o += [f"| {cell(t['task'])} | {start(t, up)} | {cell(t['why'])} | {(cell(t.get('otherwise')) + alt(t)).strip() or '-'} |" for t in d["picks"]] + [""]
         o += ["## Every project", ""]
         for e in d["projects"]:
             r = P[e["slug"].lower()]

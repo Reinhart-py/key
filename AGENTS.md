@@ -39,6 +39,7 @@ saas-and-billing/                 # saas, billing, ledgers-and-accounting
 frontend-and-mobile/              # frontend, ui-components, admin-dashboards, svg-icons, mobile-apps, desktop-apps, motion-and-visuals
 devops-and-automation/            # deployment, testing, automation, monitoring, code-quality
 ai-and-agents/                    # ai-agents, voice-agents, chatbots, coding-agents, browser-agents, memory-and-evals, speech-models, mcp
+BEST-PARTS.md / BEST-PARTS.json   # What to reuse for each task: exact file, function and warnings. Start here
 collection/                       # Status of the document collection: resources, licences, manifest, progress
 scripts/                          # License audit, catalog generation, and repo validation tools
 ```
@@ -48,4 +49,5 @@ scripts/                          # License audit, catalog generation, and repo 
 - **Preserve Licenses & Attribution**: Whenever copying code from `*/examples/` or `*/vendored/` into a downstream project, keep the corresponding `LICENSE` and `ATTRIBUTION.md` notice.
 - **Respect Non-Permissive Boundaries**: Repositories under copyleft (`GPL-*`, `AGPL-*`, `LGPL-*`), source-available (`BSL`, `SSPL`, `FSL`, `Sustainable Use`), `CC-BY-NC`, `CC-BY-SA`, or unlicensed repositories are **documented and linked**, not vendored verbatim. Use them via their official package managers, Docker images, or clean-room API integrations.
 - **Prefer Proven Implementations**: Do not reinvent webhook signature verification, OAuth/SSO flows, payment checkout, or multi-tenant RBAC from scratch when a verified implementation exists in this warehouse.
-- **Verify Before Editing**: Run `python scripts/validate_repo.py` and `python scripts/collection_verify.py` after adding or updating categories, catalog entries, or vendored packages.
+- **Verify Before Editing**: Run `python scripts/validate_repo.py`, `python scripts/collection_verify.py` and `python scripts/collection_secrets.py` after adding or updating categories, catalog entries, or vendored packages.
+- **Update the best parts index**: after adding a project, read its code, write its record as described in [`collection/best-parts/CONTRACT.md`](./collection/best-parts/CONTRACT.md), then run `python scripts/collection_best.py`.

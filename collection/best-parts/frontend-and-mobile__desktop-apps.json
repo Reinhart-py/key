@@ -1,0 +1,1222 @@
+{
+ "projects": [
+  {
+   "slug": "alacritty/alacritty",
+   "verdict": "reuse",
+   "build": [
+    "embed a terminal emulator core in Rust",
+    "read and write a PTY without freezing the UI",
+    "scrollback ring buffer",
+    "hot reload a config file",
+    "reflow terminal text on resize"
+   ],
+   "does": "Terminal emulator split into a UI-free library (alacritty_terminal: grid, selection, PTY loop) and a winit/OpenGL front end. A PTY thread parses bytes into a shared terminal guarded by a fair mutex and tells the UI to redraw through an event proxy.",
+   "best": [
+    {
+     "what": "PTY event loop",
+     "file": "alacritty_terminal/src/event_loop.rs",
+     "symbol": "EventLoop",
+     "why": "Keeps reading while the UI holds the terminal lock and only blocks once its read buffer is full, caps bytes parsed per lock, keeps partial writes queued, times out synchronized updates, and ignores the Linux EIO a PTY gives when the child hangs up.",
+     "where": "local",
+     "line": 46
+    },
+    {
+     "what": "Scrollback ring buffer",
+     "file": "alacritty_terminal/src/grid/storage.rs",
+     "symbol": "Storage",
+     "why": "Scrolling only moves an offset instead of shifting rows; grows in 1,000-line steps, frees memory only after 1,000 spare lines, and avoids a modulo in the hot index path.",
+     "where": "local",
+     "line": 33
+    },
+    {
+     "what": "Config file watcher",
+     "file": "alacritty/src/config/monitor.rs",
+     "symbol": "ConfigMonitor",
+     "why": "Watches parent folders so editors that save by rename still trigger, ignores move-away events, debounces bursts, and hashes the path list to know when imports changed and the watcher must restart.",
+     "where": "local",
+     "line": 26
+    },
+    {
+     "what": "Fair mutex",
+     "file": "alacritty_terminal/src/sync.rs",
+     "symbol": "FairMutex",
+     "why": "A second 'next' lock stops a busy reader thread from starving the render thread; lease() lets one side reserve the next turn. Under 50 lines.",
+     "where": "local",
+     "line": 11
+    }
+   ],
+   "copy_with": [
+    "alacritty_terminal",
+    "alacritty/src/config/monitor.rs"
+   ],
+   "deps": [
+    "vte",
+    "polling",
+    "parking_lot",
+    "rustix-openpty (Unix)",
+    "windows-sys and miow (Windows)",
+    "notify (config watcher)"
+   ],
+   "change": "Depend on the alacritty_terminal crate instead of copying the grid and PTY code: Term, search and the Unix/Windows PTY files are not in the local copy. Implement EventListener for your UI. FairMutex and the watcher can be lifted alone; replace the watcher's event proxy and thread helper.",
+   "risks": "The local crate version is 0.26.1-dev. Storage::swap is unsafe and assumes a Row is exactly four machine words, checked only in debug builds. Storage equality panics if either buffer is rotated. The watcher does nothing when given more than 1,024 paths.",
+   "readme_gap": "",
+   "missing": [
+    "alacritty_terminal/src/term",
+    "alacritty_terminal/src/tty/unix",
+    "alacritty_terminal/src/tty/windows",
+    "alacritty_terminal/tests/ref.rs",
+    "alacritty/src/renderer/text"
+   ],
+   "read": [
+    "alacritty_terminal/src/event_loop.rs",
+    "alacritty_terminal/src/grid/storage.rs",
+    "alacritty_terminal/src/grid/resize.rs",
+    "alacritty_terminal/src/sync.rs",
+    "alacritty_terminal/src/selection.rs",
+    "alacritty/src/config/monitor.rs",
+    "alacritty/src/display/damage.rs",
+    "Cargo.toml",
+    "alacritty_terminal/Cargo.toml"
+   ]
+  },
+  {
+   "slug": "dbeaver/dbeaver",
+   "verdict": "adapt",
+   "build": [
+    "split a SQL script into statements",
+    "let an AI agent run SQL safely",
+    "fit a database schema into an LLM token budget",
+    "find the SQL statement at the cursor"
+   ],
+   "does": "Eclipse-based database client in Java. The local copy is plugin manifests, SQL template classes and the sample database handler; the SQL parser and AI tools are upstream.",
+   "best": [
+    {
+     "what": "SQL script splitter",
+     "file": "plugins/org.jkiss.dbeaver.model.sql/src/org/jkiss/dbeaver/model/sql/parser/SQLScriptParser.java",
+     "symbol": "parseQueryImpl",
+     "why": "Tracks nested blocks, so a semicolon inside BEGIN...END, DECLARE, brackets or dollar quotes does not end a statement; handles END LOOP, CASE used as an expression, custom delimiters and blank-line separation per dialect.",
+     "where": "local",
+     "line": 92
+    },
+    {
+     "what": "Guard for SQL written by an AI",
+     "file": "plugins/org.jkiss.dbeaver.model.ai/src/org/jkiss/dbeaver/model/ai/functions/ExecuteSQLFunction.java",
+     "symbol": "executeVerifiedQueries",
+     "why": "Verifies every statement before running any: rejects executable comments, honours read-only connections, checks the statement category and that each object is in the allowed scope, and falls back to token checks when the parser fails.",
+     "where": "local",
+     "line": 179
+    },
+    {
+     "what": "Schema snapshot within a token budget",
+     "file": "plugins/org.jkiss.dbeaver.model.ai/src/org/jkiss/dbeaver/model/ai/impl/AIDatabaseSnapshotService.java",
+     "symbol": "appendContext",
+     "why": "Tries the full schema first and, if it does not fit, builds a partial one; skips system, hidden and out-of-scope objects.",
+     "where": "local",
+     "line": 73
+    }
+   ],
+   "copy_with": [
+    "plugins/org.jkiss.dbeaver.model.sql",
+    "plugins/org.jkiss.dbeaver.model.ai"
+   ],
+   "deps": [
+    "DBeaver model plugins",
+    "Eclipse JFace text document interfaces",
+    "JSqlParser"
+   ],
+   "change": "The parser depends on DBeaver's dialect, preference and document classes. Use the model plugins as a unit, or port the block-tracking loop and the order of checks to your own tokenizer.",
+   "risks": "parseQueryImpl is one method of roughly 400 lines with many dialect special cases. The splitter relies on each dialect declaring its block keywords. The scope checks depend on metadata the driver can see.",
+   "readme_gap": "",
+   "missing": [
+    "plugins/org.jkiss.dbeaver.model.sql/src/org/jkiss/dbeaver/model/sql/parser",
+    "plugins/org.jkiss.dbeaver.model.ai/src/org/jkiss/dbeaver/model/ai/functions",
+    "plugins/org.jkiss.dbeaver.model.ai/src/org/jkiss/dbeaver/model/ai/impl"
+   ],
+   "read": [
+    "plugins/org.jkiss.dbeaver.model.sql/src/org/jkiss/dbeaver/model/sql/parser/SQLScriptParser.java",
+    "plugins/org.jkiss.dbeaver.model.ai/src/org/jkiss/dbeaver/model/ai/functions/ExecuteSQLFunction.java",
+    "plugins/org.jkiss.dbeaver.model.ai/src/org/jkiss/dbeaver/model/ai/impl/AIDatabaseSnapshotService.java"
+   ]
+  },
+  {
+   "slug": "files-community/Files",
+   "verdict": "adapt",
+   "build": [
+    "undo and redo file operations",
+    "copy, move and delete files through the Windows shell with progress",
+    "WinUI sidebar with drag and drop",
+    "delete to Recycle Bin from C#"
+   ],
+   "does": "WinUI 3 file manager. File work goes through the Windows shell's file operation API on an STA thread with progress and cancel, and each finished action is stored as a history entry that can be undone or redone.",
+   "best": [
+    {
+     "what": "Shell file operations with progress",
+     "file": "src/Files.App/Utils/Storage/Operations/FileOperationsHelpers.cs",
+     "symbol": "DeleteItemAsync",
+     "why": "Runs shell operations on an STA thread, sizes items in parallel, reports per-item HRESULTs, supports elevation and cancel by id, and allows for the shell reporting an asynchronously deleted file twice.",
+     "where": "local",
+     "line": 191
+    },
+    {
+     "what": "Undo and redo of file actions",
+     "file": "src/Files.App/Utils/Storage/History/StorageHistoryOperations.cs",
+     "symbol": "StorageHistoryOperations",
+     "why": "Maps each action to its opposite, always confirms before an undo that deletes, and rewrites the stored entry after recycle/restore because Recycle Bin item paths change each time.",
+     "where": "local",
+     "line": 10
+    },
+    {
+     "what": "Collapsible sidebar control",
+     "file": "src/Files.App.Controls/Sidebar/SidebarView.xaml.cs",
+     "symbol": "SidebarView",
+     "why": "Switches between minimal, compact and expanded widths and has a resizer that handles pointer and keyboard. Item drag and drop and automation peers sit beside it.",
+     "where": "local",
+     "line": 17
+    }
+   ],
+   "copy_with": [
+    "src/Files.App.Controls/Sidebar",
+    "src/Files.App/Utils/Storage/History",
+    "src/Files.App/Utils/Storage/Operations"
+   ],
+   "deps": [
+    "Windows App SDK / WinUI 3",
+    "Vanara shell wrappers",
+    "CommunityToolkit"
+   ],
+   "change": "Replace the app-wide statics (App.HistoryWrapper, App.Logger), the file tag database update and the StatusCenter progress model with your own. The sidebar's XAML theme files are needed too.",
+   "risks": "Undo and Redo of archive extraction call Debugger.Break and report success without undoing. Undo of a rename ignores the result of each rename. History lives in memory only and has no size limit. DeleteItemAsync swallows the exception text when the shell call fails.",
+   "readme_gap": "",
+   "missing": [
+    "src/Files.App/Utils/Storage/Operations",
+    "src/Files.App/Utils/Storage/History",
+    "src/Files.App.Controls/Omnibar"
+   ],
+   "read": [
+    "src/Files.App/Utils/Storage/Operations/FileOperationsHelpers.cs",
+    "src/Files.App/Utils/Storage/History/StorageHistoryOperations.cs",
+    "src/Files.App/Utils/Storage/History/StorageHistoryWrapper.cs",
+    "src/Files.App.Controls/Sidebar/SidebarView.xaml.cs",
+    "src/Files.App.Controls/Sidebar/SidebarItem.cs",
+    "src/Files.App.Server/FileWriteLease.cs",
+    "src/Files.App.OpenDialog/FilesOpenDialog.cpp"
+   ]
+  },
+  {
+   "slug": "microsoft/PowerToys",
+   "verdict": "adapt",
+   "build": [
+    "snap windows into custom zones",
+    "bulk rename files with regex and counters",
+    "wrap several command line tools behind one shim exe",
+    "kill a child process when the parent dies on Windows"
+   ],
+   "does": "Set of Windows utilities, mostly C++ and C#. The local copy has only tools and build files; the useful logic (FancyZones, PowerRename, Keyboard Manager) is upstream.",
+   "best": [
+    {
+     "what": "Zone hit testing for window snapping",
+     "file": "src/modules/fancyzones/FancyZonesLib/Layout.cpp",
+     "symbol": "ZonesFromPoint",
+     "why": "Uses a sensitivity radius so the pointer between two zones selects both, ignores near misses outside a zone, and resolves truly overlapping zones by smallest, largest, position or closest centre.",
+     "where": "local",
+     "line": 186
+    },
+    {
+     "what": "Rename engine",
+     "file": "src/modules/powerrename/lib/PowerRenameRegEx.cpp",
+     "symbol": "Replace",
+     "why": "Normalises to NFC and swaps non-breaking spaces before matching, expands date, metadata, counter and random tokens in the right order, and advances the counter only when the item matched.",
+     "where": "local",
+     "line": 31
+    },
+    {
+     "what": "Command line shim",
+     "file": "tools/CliShim/main.cpp",
+     "symbol": "CreateShimJob",
+     "why": "Ties the child to the shim with a kill-on-close job so killing the shim kills the tool, while silent breakaway lets the tool's own children live on. Forwards the raw argument text so quoting is unchanged and uses separate exit codes for shim failures.",
+     "where": "local",
+     "line": 137
+    }
+   ],
+   "copy_with": [
+    "tools/CliShim"
+   ],
+   "deps": [
+    "Win32",
+    "WIL",
+    "Boost.Regex (optional rename engine)"
+   ],
+   "change": "CliShim is small enough to copy: replace the generated CliShimTargets.g.inc table. For zones take Layout, LayoutConfigurator and Zone and remove the settings singleton, logger and trace calls.",
+   "risks": "ZonesFromPoint compares every pair of captured zones and reads a global setting. Replace compiles its regex again for every file (a TODO says so) and works in MAX_PATH buffers when expanding tokens. The shim continues without the job if creating it fails.",
+   "readme_gap": "",
+   "missing": [
+    "src/modules/fancyzones/FancyZonesLib",
+    "src/modules/powerrename/lib",
+    "src/modules/keyboardmanager/KeyboardManagerEngineLibrary"
+   ],
+   "read": [
+    "src/modules/fancyzones/FancyZonesLib/Layout.cpp",
+    "src/modules/fancyzones/FancyZonesLib/WindowKeyboardSnap.cpp",
+    "src/modules/powerrename/lib/PowerRenameRegEx.cpp",
+    "src/modules/keyboardmanager/KeyboardManagerEngineLibrary/KeyboardEventHandlers.cpp",
+    "tools/CliShim/main.cpp",
+    "src/Update/PowerToys.Update.cpp"
+   ]
+  },
+  {
+   "slug": "microsoft/terminal",
+   "verdict": "adapt",
+   "build": [
+    "host cmd or PowerShell inside a Windows app",
+    "start a process attached to a ConPTY pseudoconsole",
+    "parse VT escape sequences in C++",
+    "reflow terminal buffer on resize"
+   ],
+   "does": "Windows Terminal and console host. Upstream holds a VT parser, a text buffer and a ConPTY connection in C++; the local copy holds mainly the small ConPTY samples in C# and C++, build files and the TSF input code.",
+   "best": [
+    {
+     "what": "VT escape sequence parser",
+     "file": "src/terminal/parser/stateMachine.cpp",
+     "symbol": "ProcessString",
+     "why": "Prints plain runs in bulk and only steps character by character inside sequences; caches sequences split across reads, caps parameter counts, and tells a lone Alt+[ keypress apart from a broken-up CSI.",
+     "where": "local",
+     "line": 1983
+    },
+    {
+     "what": "ConPTY connection with clean shutdown",
+     "file": "src/cascadia/TerminalConnection/ConptyConnection.cpp",
+     "symbol": "_OutputThread",
+     "why": "Queues the next overlapped read before raising output so slow handlers do not delay input, keeps UTF-8 state across reads, and Close loops CancelIoEx until the thread really ends so no callback hits a destroyed object.",
+     "where": "local",
+     "line": 466
+    },
+    {
+     "what": "Buffer reflow",
+     "file": "src/buffer/out/textBuffer.cpp",
+     "symbol": "Reflow",
+     "why": "Rewraps lines at a new width while keeping cursor, viewport tops, marks, colours, images and hyperlinks; stops before overwriting the row that holds the cursor.",
+     "where": "upstream",
+     "line": 2781,
+     "sha": "105bb39c99541ebe0e3a52ba4e8815b6d2bac2b9"
+    },
+    {
+     "what": "Minimal C# pseudoconsole launcher",
+     "file": "samples/ConPTY/GUIConsole/GUIConsole.ConPTY/Processes/ProcessFactory.cs",
+     "symbol": "ConfigureProcessThread",
+     "why": "Shows the two-step attribute list sizing and the PROC_THREAD_ATTRIBUTE_PSEUDOCONSOLE setup that managed Process.Start cannot do, with Win32 errors surfaced.",
+     "where": "local",
+     "line": 21
+    }
+   ],
+   "copy_with": [
+    "samples/ConPTY/GUIConsole/GUIConsole.ConPTY"
+   ],
+   "deps": [
+    "Windows with the ConPTY API",
+    "WIL and GSL (C++ parts)",
+    "C++/WinRT (ConptyConnection)"
+   ],
+   "change": "For a C# app start from the GUIConsole.ConPTY project and add ResizePseudoConsole, an OutputReady null check and async exit. The C++ parser needs an engine class that implements its action callbacks plus the til headers.",
+   "risks": "The sample Terminal.Start blocks its thread until the process exits, throws if nobody subscribed to OutputReady, and passes no working directory or environment. EchoCon waits a fixed 500 ms for final output. Reflow truncates double-height rows instead of wrapping them.",
+   "readme_gap": "",
+   "missing": [
+    "src/terminal/parser",
+    "src/buffer/out",
+    "src/cascadia/TerminalConnection",
+    "src/inc/til",
+    "src/types"
+   ],
+   "read": [
+    "samples/ConPTY/GUIConsole/GUIConsole.ConPTY/Terminal.cs",
+    "samples/ConPTY/GUIConsole/GUIConsole.ConPTY/Processes/ProcessFactory.cs",
+    "samples/ConPTY/EchoCon/EchoCon/EchoCon.cpp",
+    "src/terminal/parser/stateMachine.cpp",
+    "src/cascadia/TerminalConnection/ConptyConnection.cpp",
+    "src/buffer/out/textBuffer.cpp"
+   ]
+  },
+  {
+   "slug": "audacity/audacity",
+   "verdict": "reference",
+   "build": [
+    "use SQLite as a document file format",
+    "shrink a project file safely",
+    "keep the write-ahead log small without UI pauses"
+   ],
+   "does": "Audio editor that keeps each project in one SQLite file. The project code shows how to use SQLite as a document format: background checkpoints, safe compaction and backups.",
+   "best": [
+    {
+     "what": "Safe compaction",
+     "file": "au3/libraries/au3-project-file-io/ProjectFileIO.cpp",
+     "symbol": "Compact",
+     "why": "Copies live data to a temp database, keeps it only if smaller, flushes it to disk, then swaps by rename with a backup it can put back. It runs only when 80% or less of the file is in use.",
+     "where": "upstream",
+     "line": 1514,
+     "sha": "f29cf3d9220dcf8fd053c54064fdd70976bc57d9"
+    },
+    {
+     "what": "Background checkpoints",
+     "file": "au3/libraries/au3-project-file-io/DBConnection.cpp",
+     "symbol": "CheckpointThread",
+     "why": "Turns off automatic checkpoints and does them on a second thread, waking it from the SQLite WAL hook and retrying while the database is busy.",
+     "where": "upstream",
+     "line": 220,
+     "sha": "f29cf3d9220dcf8fd053c54064fdd70976bc57d9"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "SQLite",
+    "wxWidgets"
+   ],
+   "change": "GPL-3.0: rebuild the steps with plain SQLite calls. Keep the full flush to disk before the rename; macOS needs F_FULLFSYNC.",
+   "risks": "The checkpoint loop retries forever while the database is busy and shows a write error only once. Compaction needs free disk space for a second copy. CopyTo and SaveProject were only outlined, not read.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "au3/libraries/au3-project-file-io/ProjectFileIO.cpp",
+    "au3/libraries/au3-project-file-io/DBConnection.cpp"
+   ]
+  },
+  {
+   "slug": "blender/blender",
+   "verdict": "reference",
+   "build": [
+    "store many undo versions of a large array",
+    "de-duplicate binary snapshots in memory",
+    "compact undo for mesh or text data"
+   ],
+   "does": "3D creation suite. Its array store keeps many versions of a large array in little memory, which is how mesh undo steps stay affordable.",
+   "best": [
+    {
+     "what": "De-duplicating array history",
+     "file": "source/blender/blenlib/intern/array_store.cc",
+     "symbol": "BLI_array_store_state_add",
+     "why": "Compares a new array with an earlier version, shares matching chunks from both ends, then uses hashes to find chunks that moved. Versions can be removed in any order.",
+     "where": "upstream",
+     "line": 1839,
+     "sha": "198e0f583f3b55feb315929cad67cc8ce539c6b3"
+    }
+   ],
+   "copy_with": [],
+   "deps": [],
+   "change": "GPL: rebuild it from the long comment at the top of the file, or use a content-defined chunking library. The tests beside it show the cases to cover.",
+   "risks": "Data length must be a multiple of the fixed stride, checked only by an assert. Reading a version copies the whole array. Chunk size is a trade-off between memory and matching quality.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "source/blender/blenlib/BLI_array_store.hh",
+    "source/blender/blenlib/intern/array_store.cc (comments and public functions)"
+   ]
+  },
+  {
+   "slug": "darktable-org/darktable",
+   "verdict": "reference",
+   "build": [
+    "cache step results in an image pipeline",
+    "skip recomputing unchanged edit steps",
+    "limit cache memory for large images"
+   ],
+   "does": "Raw photo editor that runs an image through a chain of processing steps. The pipeline cache keeps the output of each step keyed by a hash, so changing one slider only recomputes the later steps.",
+   "best": [
+    {
+     "what": "Per-step result cache",
+     "file": "src/develop/pixelpipe_cache.c",
+     "symbol": "dt_dev_pixelpipe_cache_get",
+     "why": "Looks up a step output by hash, evicts invalid, then empty, then oldest lines, never the last-used one, and gives important lines a head start so they live longer.",
+     "where": "upstream",
+     "line": 300,
+     "sha": "45980b69bf45617097508ffc25bb575b0199b0e1"
+    },
+    {
+     "what": "Cache trimming",
+     "file": "src/develop/pixelpipe_cache.c",
+     "symbol": "dt_dev_pixelpipe_cache_checkmem",
+     "why": "Frees invalid lines first, then the oldest, until the cache is under a share of available memory; trims harder on machines with little memory.",
+     "where": "upstream",
+     "line": 377,
+     "sha": "45980b69bf45617097508ffc25bb575b0199b0e1"
+    }
+   ],
+   "copy_with": [],
+   "deps": [],
+   "change": "GPL-3.0: do not copy into closed code. Rebuild the idea: hash the settings of every step up to this one, use it as the key, and evict by age with a protected class.",
+   "risks": "When allocation fails the line gets size 0 and a null buffer, so callers must check for null. A matching hash with a different size is treated as a bug and dropped. Export and thumbnail pipes use only two lines, so they get almost no caching.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "src/develop/pixelpipe_cache.c",
+    "src/develop/tiling.c (outline only)"
+   ]
+  },
+  {
+   "slug": "GNOME/gimp",
+   "verdict": "reference",
+   "build": [
+    "undo history with a memory limit",
+    "group several edits into one undo",
+    "redraw a large canvas without freezing the UI"
+   ],
+   "does": "Image editor. The two parts worth studying are its undo history with a memory budget and its time-sliced redraw of large dirty areas.",
+   "best": [
+    {
+     "what": "Undo stack with memory budget",
+     "file": "app/core/gimpimage-undo.c",
+     "symbol": "gimp_image_undo_free_space",
+     "why": "Always keeps a minimum number of steps, then drops the oldest until the history fits a byte budget. The same file nests undo groups and merges repeated edits of one type.",
+     "where": "upstream",
+     "line": 43,
+     "sha": "b2325c1df8409e59c088482c5b2381e044aa0a29"
+    },
+    {
+     "what": "Time-sliced redraw",
+     "file": "app/core/gimpchunkiterator.c",
+     "symbol": "gimp_chunk_iterator_next",
+     "why": "Splits a dirty region into tile-aligned chunks, does the visible area first, and sizes each chunk from the speed it measured so every slice fits a time interval.",
+     "where": "upstream",
+     "line": 430,
+     "sha": "b2325c1df8409e59c088482c5b2381e044aa0a29"
+    }
+   ],
+   "copy_with": [],
+   "deps": [],
+   "change": "GPL-3.0: learn from it, or write a GIMP plug-in. For your own app, copy the policy: minimum levels, then a byte budget; visible area first, then adaptive chunks.",
+   "risks": "The undo step you just pushed can be freed at once if the budget is exceeded, so do not keep a pointer to it. A hard limit of 1,024 levels carries a FIXME. Both files depend on GObject and GEGL.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "app/core/gimpimage-undo.c",
+    "app/core/gimpchunkiterator.c"
+   ]
+  },
+  {
+   "slug": "HandBrake/HandBrake",
+   "verdict": "reference",
+   "build": [
+    "fix audio and video drift when converting files",
+    "fill gaps in an audio track",
+    "smooth jittery video timestamps"
+   ],
+   "does": "Video converter. libhb/sync.c repairs broken timestamps so audio, video and subtitles stay in step after conversion.",
+   "best": [
+    {
+     "what": "Audio gap repair",
+     "file": "libhb/sync.c",
+     "symbol": "fixAudioGap",
+     "why": "Fills gaps over 20 ms with silence, treats jumps over a minute as bad timestamps, and shifts time instead when the audio is passed through and cannot be padded.",
+     "where": "upstream",
+     "line": 1056,
+     "sha": "6b5c0a13ce5d541e916a92340b7d2d1fc7e0de7c"
+    },
+    {
+     "what": "Video dejitter",
+     "file": "libhb/sync.c",
+     "symbol": "dejitterVideo",
+     "why": "Replaces uneven timestamps, typical of soft telecine, with evenly spaced ones when they line up again within a third of a frame.",
+     "where": "upstream",
+     "line": 883,
+     "sha": "6b5c0a13ce5d541e916a92340b7d2d1fc7e0de7c"
+    }
+   ],
+   "copy_with": [],
+   "deps": [],
+   "change": "GPL-2.0: run HandBrakeCLI as a separate program, or use the thresholds and order of repairs as a guide for your own FFmpeg pipeline.",
+   "risks": "One 3,475-line file with shared state, so functions do not lift out alone. Times are in 90 kHz ticks, not milliseconds.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "libhb/sync.c"
+   ]
+  },
+  {
+   "slug": "KDE/kdenlive",
+   "verdict": "reference",
+   "build": [
+    "undo and redo for compound edits",
+    "roll back a half-finished edit",
+    "move clips on a video timeline"
+   ],
+   "does": "Video editor. Timeline edits build matching undo and redo functions as they go, so one user action made of many small changes can be reversed or rolled back.",
+   "best": [
+    {
+     "what": "Undo built from functions",
+     "file": "src/undohelper.hpp",
+     "symbol": "PUSH_LAMBDA",
+     "why": "Chains small undo and redo functions into one pair while the edit runs, so a failure midway can run the undo chain at once.",
+     "where": "upstream",
+     "line": 17,
+     "sha": "910b36245a2a2cc37c77730ecb4f5d1e8a8ed819"
+    },
+    {
+     "what": "Clip move",
+     "file": "src/timeline2/model/timelinemodel.cpp",
+     "symbol": "requestClipMove",
+     "why": "Public call takes the lock, turns moves of grouped clips into a group move, and pushes one undo entry only if everything succeeded.",
+     "where": "upstream",
+     "line": 69,
+     "sha": "910b36245a2a2cc37c77730ecb4f5d1e8a8ed819"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Qt"
+   ],
+   "change": "GPL-3.0: the pattern is a few lines in any language with closures. Keep the rule that every helper takes the undo and redo chains as arguments.",
+   "risks": "The timeline model is 8,382 lines and was read only around clip moves. Closures capture ids and the model pointer, so they are only safe while the model lives. Undo failure is only caught by a debug assert.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "src/undohelper.hpp",
+    "src/undohelper.cpp",
+    "src/timeline2/model/timelinemodel.cpp",
+    "src/timeline2/model/groupsmodel.cpp (outline)"
+   ]
+  },
+  {
+   "slug": "KDE/krita",
+   "verdict": "reference",
+   "build": [
+    "handle images larger than memory",
+    "swap undo data to disk first",
+    "queue and cancel drawing strokes",
+    "fast low-resolution preview while painting"
+   ],
+   "does": "Painting app. It swaps image tiles to disk when memory runs low and queues brush strokes so they can be cancelled or previewed at low resolution.",
+   "best": [
+    {
+     "what": "Tile swapper",
+     "file": "libs/image/tiles3/swap/kis_tile_data_swapper.cpp",
+     "symbol": "KisTileDataSwapper",
+     "why": "Background thread writes undo-only tiles to disk first, then walks all tiles like a clock hand and takes those not used since the last pass. Soft, hard and emergency limits control how much it does.",
+     "where": "upstream",
+     "line": 19,
+     "sha": "dd8726dc78dcababb9ac6f884be5d8abd2db27a1"
+    },
+    {
+     "what": "Stroke queue",
+     "file": "libs/image/kis_strokes_queue.cpp",
+     "symbol": "startStroke",
+     "why": "Queues a quick low-resolution twin next to the full stroke, so the user sees a result while the full one is still being computed; undo can cancel both.",
+     "where": "upstream",
+     "line": 29,
+     "sha": "dd8726dc78dcababb9ac6f884be5d8abd2db27a1"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Qt"
+   ],
+   "change": "GPL-3.0: learn the design. Order of eviction and the paired preview stroke are the parts to carry over to your own canvas.",
+   "risks": "The emergency limit swaps inside the calling thread, so painting can pause. Lock order between the tile store and swapper is delicate; the source warns against changing it and notes a possible livelock.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "libs/image/tiles3/swap/kis_tile_data_swapper.cpp",
+    "libs/image/tiles3/kis_tile_data_store.cc",
+    "libs/image/kis_strokes_queue.cpp"
+   ]
+  },
+  {
+   "slug": "keepassxreboot/keepassxc",
+   "verdict": "reference",
+   "build": [
+    "merge two offline copies of a database",
+    "sync deletions without losing newer edits",
+    "watch a file on a network share for changes"
+   ],
+   "does": "Password manager. It merges two copies of a database entry by entry and watches the file for changes made by sync tools.",
+   "best": [
+    {
+     "what": "Two-way merge",
+     "file": "src/core/Merger.cpp",
+     "symbol": "mergeHistory",
+     "why": "The newer entry wins and the older one is kept in its history. In the same file, deletions apply only in synchronise mode and only when the item was not edited later; a dry run lists the changes first.",
+     "where": "upstream",
+     "line": 471,
+     "sha": "2413eacab4915fedc98ea90e58400374bcb70429"
+    },
+    {
+     "what": "File watcher",
+     "file": "src/core/FileWatcher.cpp",
+     "symbol": "FileWatcher",
+     "why": "Confirms a change with a checksum so a touch does not count, polls on network or unknown file systems, and pauses around the app's own saves.",
+     "where": "upstream",
+     "line": 18,
+     "sha": "2413eacab4915fedc98ea90e58400374bcb70429"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Qt"
+   ],
+   "change": "GPL: rebuild the merge rules (stable ids, modified time, deletion records, history) in your own data model.",
+   "risks": "Conflicts are settled by clock time to the second, so wrong clocks or two edits in the same second can lose data; the code warns about this. One branch meant to force the remote history item has a condition that looks inverted, so it seems to do nothing. The watcher does not visibly watch the path again after the file is replaced.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "src/core/Merger.cpp",
+    "src/core/FileWatcher.cpp"
+   ]
+  },
+  {
+   "slug": "kovidgoyal/calibre",
+   "verdict": "reference",
+   "build": [
+    "search box with field:value filters",
+    "parse and, or, not with brackets",
+    "saved searches that can include other searches"
+   ],
+   "does": "E-book manager. Its search box understands field names, and, or, not and brackets, using a small hand-written parser.",
+   "best": [
+    {
+     "what": "Search query parser",
+     "file": "src/calibre/utils/search_query_parser.py",
+     "symbol": "SearchQueryParser",
+     "why": "Turns text into a small tree and evaluates it over sets, checking only items still in play. A subclass supplies the matching; it also stops saved searches that call themselves.",
+     "where": "upstream",
+     "line": 335,
+     "sha": "3631acb69c780e4e4e2307bc15bd823fe9ed72ee"
+    }
+   ],
+   "copy_with": [],
+   "deps": [],
+   "change": "GPL-3.0: rebuild it, as the grammar is short and written in the class comment. Or use a permissive parser library such as Lark. For SQL, translate the tree into a WHERE clause.",
+   "risks": "parse() accepts a candidates argument but overwrites it with the full set. An unknown field name is not an error: it is searched as plain text. Candidate narrowing reaches get_matches only when optimize is on.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "src/calibre/utils/search_query_parser.py",
+    "src/calibre/db/locking.py (outline)",
+    "src/calibre/ebooks/oeb/polish/container.py (outline)"
+   ]
+  },
+  {
+   "slug": "LibreOffice/core",
+   "verdict": "reference",
+   "build": [
+    "lock a shared document while editing",
+    "autosave and crash recovery",
+    "warn who has a file open"
+   ],
+   "does": "Office suite. The parts studied are the lock files that warn when someone else has a document open and the autosave that feeds crash recovery.",
+   "best": [
+    {
+     "what": "Document lock file",
+     "file": "svl/source/misc/documentlockfile.cxx",
+     "symbol": "GenDocumentLockFile",
+     "why": "Creates the lock by moving a temp file into place without overwriting, so an existing name means someone else holds it. Checks the owner before removing it.",
+     "where": "upstream",
+     "line": 48,
+     "sha": "3522c0c1d1b0d1ef3ab59d1e3b5622731611688c"
+    },
+    {
+     "what": "Autosave of one document",
+     "file": "framework/source/services/autorecovery.cxx",
+     "symbol": "implts_saveOneDoc",
+     "why": "Records that a save is being tried before trying it, keeps the document password on the recovery copy, writes a new temp file each time, and retries on failure.",
+     "where": "upstream",
+     "line": 821,
+     "sha": "3522c0c1d1b0d1ef3ab59d1e3b5622731611688c"
+    }
+   ],
+   "copy_with": [],
+   "deps": [],
+   "change": "Treat as copyleft: copy the protocol, not the code. A lock file with user, host and time, created without overwrite, is enough for most apps.",
+   "risks": "A crash leaves the lock file behind, so you need a way to take over a stale lock. The code is tied to the UNO component system. The recovery file is 4,343 lines and only the save path was read.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "svl/source/misc/documentlockfile.cxx",
+    "framework/source/services/autorecovery.cxx"
+   ]
+  },
+  {
+   "slug": "logseq/logseq",
+   "verdict": "reference",
+   "build": [
+    "reorder list items in a synced app",
+    "detect when two synced copies differ",
+    "clean incoming sync changes that refer to deleted items"
+   ],
+   "does": "Outline note app on a graph database, with sync between devices. Its sync code orders list items without renumbering and spots when two copies differ.",
+   "best": [
+    {
+     "what": "Order key repair",
+     "file": "deps/db-sync/src/logseq/db_sync/order.cljs",
+     "symbol": "fix-duplicate-orders!",
+     "why": "List order is a text key between two neighbours, so a move changes one item. When two devices pick the same key, this gives the clashing siblings new keys in a fixed order.",
+     "where": "upstream",
+     "line": 5,
+     "sha": "637288608264a4dcbea33530b8094e57f721fcb7"
+    },
+    {
+     "what": "Incremental checksum",
+     "file": "deps/db-sync/src/logseq/db_sync/checksum.cljs",
+     "symbol": "update-checksum",
+     "why": "Sums a hash per block, so a change only subtracts the old hash and adds the new one instead of reading the whole graph.",
+     "where": "upstream",
+     "line": 468,
+     "sha": "637288608264a4dcbea33530b8094e57f721fcb7"
+    },
+    {
+     "what": "Incoming change cleanup",
+     "file": "deps/db-sync/src/logseq/db_sync/tx_sanitize.cljs",
+     "symbol": "sanitize-tx",
+     "why": "Drops timestamp and order updates for items another device deleted, which would bring back empty ghost items, and removes orphaned children.",
+     "where": "upstream",
+     "line": 283,
+     "sha": "637288608264a4dcbea33530b8094e57f721fcb7"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "DataScript"
+   ],
+   "change": "AGPL-3.0: do not copy into a closed or hosted product. Use a permissive fractional-indexing library and rebuild the additive checksum.",
+   "risks": "The checksum is two 32-bit hashes, good for spotting drift but not for security. With encryption on it covers structure only, not titles. Code is ClojureScript tied to DataScript.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "deps/db/src/logseq/db/common/order.cljs",
+    "deps/db-sync/src/logseq/db_sync/order.cljs",
+    "deps/db-sync/src/logseq/db_sync/checksum.cljs",
+    "deps/db-sync/src/logseq/db_sync/tx_sanitize.cljs",
+    "deps/outliner/src/logseq/outliner/core.cljs (outline)"
+   ]
+  },
+  {
+   "slug": "mozilla-firefox/firefox",
+   "verdict": "reference",
+   "build": [
+    "save app settings to a JSON file safely",
+    "recover from a corrupt settings file",
+    "ship signed remote config with an offline default"
+   ],
+   "does": "Web browser. Two of its JavaScript modules are good models for desktop apps: a safe JSON settings file and a signed remote settings client.",
+   "best": [
+    {
+     "what": "JSON settings file",
+     "file": "toolkit/modules/JSONFile.sys.mjs",
+     "symbol": "JSONFile",
+     "why": "Groups frequent saves, writes through a temp file, moves an unreadable file aside as .corrupt, restores from a backup if set, and finishes pending saves at shutdown.",
+     "where": "upstream",
+     "line": 95,
+     "sha": "d3afe0fae96bc8cba019db843c74cc3178fdeb05"
+    },
+    {
+     "what": "Signed remote settings",
+     "file": "services/settings/RemoteSettingsClient.sys.mjs",
+     "symbol": "validateCollectionSignature",
+     "why": "Starts from data shipped with the app, syncs changes, checks the signature over the full merged data, and fetches everything again if the check fails.",
+     "where": "upstream",
+     "line": 749,
+     "sha": "d3afe0fae96bc8cba019db843c74cc3178fdeb05"
+    }
+   ],
+   "copy_with": [],
+   "deps": [],
+   "change": "MPL-2.0: files you copy stay under MPL. Replace IOUtils, PathUtils and the shutdown blocker with your platform's versions; rebuild the remote settings flow around your own signing key.",
+   "risks": "A failed save is passed to a handler or logged, not thrown, so callers may not notice. The remote settings client depends on Mozilla's signature service, IndexedDB wrapper and telemetry.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "toolkit/modules/JSONFile.sys.mjs",
+    "services/settings/RemoteSettingsClient.sys.mjs",
+    "toolkit/modules/DeferredTask.sys.mjs (outline)"
+   ]
+  },
+  {
+   "slug": "mpv-player/mpv",
+   "verdict": "reference",
+   "build": [
+    "run a callback on another thread",
+    "get safe access to a state-owning thread",
+    "keep video in sync with audio"
+   ],
+   "does": "Command-line and embeddable video player. Its dispatch queue lets other threads safely reach into the player, and its video loop decides frame timing and speed changes.",
+   "best": [
+    {
+     "what": "Cross-thread dispatch queue",
+     "file": "misc/dispatch.c",
+     "symbol": "mp_dispatch_lock",
+     "why": "One small API for both queueing work on a target thread and pausing that thread to touch its state directly; wake-ups are written so a signal is not lost.",
+     "where": "upstream",
+     "line": 45,
+     "sha": "af4a2cd74959d5f734f3d772dae7362c661cf740"
+    },
+    {
+     "what": "A/V sync nudging",
+     "file": "player/video.c",
+     "symbol": "adjust_sync",
+     "why": "Corrects a tenth of the measured difference per frame and caps the step at a fraction of the frame time, so correction stays smooth.",
+     "where": "upstream",
+     "line": 382,
+     "sha": "af4a2cd74959d5f734f3d772dae7362c661cf740"
+    }
+   ],
+   "copy_with": [],
+   "deps": [],
+   "change": "GPL-2.0 in this catalogue: embed the player through libmpv rather than copying code. Take the queue design as a pattern for your own language.",
+   "risks": "dispatch.c supports only one processing thread and asserts on re-entry; it also needs mpv's own allocator and thread wrappers. The frame-drop check in player/video.c is called a crappy heuristic in its own comment. The libmpv API file was not read.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "misc/dispatch.c",
+    "player/video.c"
+   ]
+  },
+  {
+   "slug": "notepad-plus-plus/notepad-plus-plus",
+   "verdict": "reference",
+   "build": [
+    "keep unsaved tabs after a crash",
+    "save a file that needs admin rights",
+    "check disk space before saving"
+   ],
+   "does": "Windows text editor. One file handles saving, encodings, unsaved-tab backups and saving to protected folders.",
+   "best": [
+    {
+     "what": "Snapshot backup",
+     "file": "PowerEditor/src/ScintillaComponent/Buffer.cpp",
+     "symbol": "backupCurrentBuffer",
+     "why": "Writes changed tabs to a backup folder and saves the session. Never-saved tabs go to a temp file first and are swapped in, because the backup is their only copy.",
+     "where": "upstream",
+     "line": 1292,
+     "sha": "4ff4bf65d62835e33d7d92394bad2c8228d61673"
+    },
+    {
+     "what": "Save with fallbacks",
+     "file": "PowerEditor/src/ScintillaComponent/Buffer.cpp",
+     "symbol": "saveBuffer",
+     "why": "Checks free space with a timeout, keeps hidden and system flags, and on access denied hands the text to an elevated copy of the program through a protected memory mapping.",
+     "where": "upstream",
+     "line": 1548,
+     "sha": "4ff4bf65d62835e33d7d92394bad2c8228d61673"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Win32",
+    "Scintilla"
+   ],
+   "change": "GPL-3.0: rebuild the flow. Prefer temp file plus replace for every save, not only for untitled tabs.",
+   "risks": "Normal saves write straight over the target file, so a crash mid-write can damage it. With a special encoding only the result of the last block is checked, so an earlier failed write can go unnoticed. Paths are limited to MAX_PATH here. The elevated side was not read.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "PowerEditor/src/ScintillaComponent/Buffer.cpp"
+   ]
+  },
+  {
+   "slug": "obsproject/obs-studio",
+   "verdict": "reference",
+   "build": [
+    "handle a slow network while live streaming",
+    "change video bitrate on the fly",
+    "reconnect with increasing delays"
+   ],
+   "does": "Screen recorder and live streamer. The RTMP output drops frames or lowers bitrate when the network is slow, and the output layer reconnects after a lost connection.",
+   "best": [
+    {
+     "what": "Frame dropping and dynamic bitrate",
+     "file": "plugins/obs-outputs/rtmp-stream.c",
+     "symbol": "check_to_drop_frames",
+     "why": "Measures how many milliseconds are queued and drops the least important video frames first, never audio or keyframes. The same file can lower the bitrate from measured throughput and raise it later.",
+     "where": "upstream",
+     "line": 1752,
+     "sha": "1aa92f2402ef4ef79c867e412a57ddc2f344e276"
+    },
+    {
+     "what": "Reconnect with backoff",
+     "file": "libobs/obs-output.c",
+     "symbol": "output_reconnect",
+     "why": "Starts at a short delay, grows it by a factor with random jitter up to a cap, and can be cancelled while waiting.",
+     "where": "upstream",
+     "line": 2969,
+     "sha": "1aa92f2402ef4ef79c867e412a57ddc2f344e276"
+    }
+   ],
+   "copy_with": [],
+   "deps": [],
+   "change": "GPL-2.0: drive OBS from outside or write a plug-in. For your own streamer, reuse the policy: act on queued milliseconds, drop by priority, change bitrate in steps.",
+   "risks": "The bitrate function contains disabled code. The reconnect code checks pthread_create for a negative result although its errors are positive, so a failed thread start would be missed.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "plugins/obs-outputs/rtmp-stream.c",
+    "libobs/obs-output.c"
+   ]
+  },
+  {
+   "slug": "PrismLauncher/PrismLauncher",
+   "verdict": "reference",
+   "build": [
+    "download files with retry on rate limits",
+    "respect the Retry-After header",
+    "copy large folders without using disk space"
+   ],
+   "does": "Minecraft launcher. Its download layer handles rate limits and odd redirects, and its file helpers can clone files without using extra disk space.",
+   "best": [
+    {
+     "what": "Download request",
+     "file": "launcher/net/Request.cpp",
+     "symbol": "downloadError",
+     "why": "On HTTP 429 it reads Retry-After as seconds or a date, otherwise doubles the wait, and gives up when the wait is over a minute or after four retries. The same file limits redirects to ten.",
+     "where": "upstream",
+     "line": 183,
+     "sha": "40dc36e340238f6966c5f343d2ecd05712079fbc"
+    },
+    {
+     "what": "Copy-on-write clone",
+     "file": "launcher/FileSystem.cpp",
+     "symbol": "clone_file",
+     "why": "One call that checks both paths are on the same file system, then uses the native clone feature on Windows, Linux or macOS and reports not supported otherwise.",
+     "where": "upstream",
+     "line": 1437,
+     "sha": "40dc36e340238f6966c5f343d2ecd05712079fbc"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Qt"
+   ],
+   "change": "GPL-3.0: rebuild with your HTTP client. Fall back to a normal copy when cloning is not supported.",
+   "risks": "Only status 429 is retried; other network errors fail at once. Windows cloning works only on ReFS or Btrfs, not normal NTFS. The per-system clone functions were outlined, not read.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "launcher/net/Request.cpp",
+    "launcher/FileSystem.cpp",
+    "launcher/tasks/ConcurrentTask.cpp (outline)"
+   ]
+  },
+  {
+   "slug": "qbittorrent/qBittorrent",
+   "verdict": "reference",
+   "build": [
+    "import files dropped into a watched folder",
+    "hash a login password",
+    "skip episodes already downloaded"
+   ],
+   "does": "BitTorrent client. Useful side pieces are its login password hashing, its watched folder importer and its TV episode filter for RSS feeds.",
+   "best": [
+    {
+     "what": "Watched folder importer",
+     "file": "src/base/torrentfileswatcher.cpp",
+     "symbol": "processFailedTorrents",
+     "why": "A file that cannot be read yet is retried on a timer, since it may still be copying, and is renamed as rejected after too many tries.",
+     "where": "upstream",
+     "line": 107,
+     "sha": "a423f85fc6eac2907716615091979cdde6aa3d3e"
+    },
+    {
+     "what": "Password hashing",
+     "file": "src/base/utils/password.cpp",
+     "symbol": "slowEquals",
+     "why": "Salted PBKDF2-SHA512 with 100,000 rounds and a comparison that takes the same time whether or not the hash matches.",
+     "where": "upstream",
+     "line": 60,
+     "sha": "a423f85fc6eac2907716615091979cdde6aa3d3e"
+    },
+    {
+     "what": "Episode filter",
+     "file": "src/base/rss/rss_autodownloadrule.cpp",
+     "symbol": "matchesSmartEpisodeFilter",
+     "why": "Turns a title into a season and episode key, skips keys already seen, and still allows one repack or proper version.",
+     "where": "upstream",
+     "line": 362,
+     "sha": "a423f85fc6eac2907716615091979cdde6aa3d3e"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Qt",
+    "OpenSSL"
+   ],
+   "change": "GPL: rebuild the ideas. For passwords use a maintained library such as Argon2 or bcrypt instead.",
+   "risks": "The round count is fixed in code and not stored with the hash, so it cannot be raised without breaking old hashes. Imported files are deleted after the signal is sent, before anything confirms they were added. Magnet files are removed even if a line was invalid.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "src/base/torrentfileswatcher.cpp",
+    "src/base/utils/password.cpp",
+    "src/base/rss/rss_autodownloadrule.cpp"
+   ]
+  },
+  {
+   "slug": "videolan/vlc",
+   "verdict": "reference",
+   "build": [
+    "shuffle a playlist without repeats",
+    "previous button that works in shuffle mode",
+    "keep audio and video clocks aligned"
+   ],
+   "does": "Media player. Its playlist shuffler and its clock are small, separate pieces with ideas that carry over to any player.",
+   "best": [
+    {
+     "what": "Playlist shuffler",
+     "file": "src/playlist/randomizer.c",
+     "symbol": "randomizer_Next",
+     "why": "Shuffles lazily inside one array, so there are no repeats in a cycle, previous works across cycles, and items can be added or removed at any time. It also avoids replaying recent items when a new cycle starts.",
+     "where": "upstream",
+     "line": 413,
+     "sha": "2701b87b6960671e36888705c8753b7154657672"
+    },
+    {
+     "what": "Master clock drift",
+     "file": "src/clock/clock.c",
+     "symbol": "vlc_clock_master_update_coeff",
+     "why": "Averages the ratio between stream time and system time, and starts over when timestamps go backwards or the ratio leaves a sane range.",
+     "where": "upstream",
+     "line": 469,
+     "sha": "2701b87b6960671e36888705c8753b7154657672"
+    }
+   ],
+   "copy_with": [],
+   "deps": [],
+   "change": "The header of the shuffler file says LGPL-2.1 or later, though the repository is listed as GPL-2.0. Use libVLC to play media. The shuffle is easy to rebuild from its header comment, which explains the array layout.",
+   "risks": "GitHub is a mirror; development happens on code.videolan.org. The shuffler uses nrand48, which Windows does not have by default.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "src/playlist/randomizer.c",
+    "src/clock/clock.c"
+   ]
+  },
+  {
+   "slug": "zen-browser/desktop",
+   "verdict": "reference",
+   "build": [
+    "split panes like an editor or tiling window",
+    "drag a pane to the side of another",
+    "remove a pane and let others fill the space"
+   ],
+   "does": "Firefox-based browser with workspaces and split view. The split view keeps panes in a tree of rows and columns sized in percent.",
+   "best": [
+    {
+     "what": "Split pane tree",
+     "file": "src/zen/split-view/ZenViewSplitter.mjs",
+     "symbol": "splitIntoNode",
+     "why": "Adds a pane to any side, reusing the parent when the direction matches and adding a level when it does not. removeNode grows the rest in proportion and collapses levels with one child.",
+     "where": "upstream",
+     "line": 1060,
+     "sha": "77ebce8eda35a5ee6ce422364bdb8511f6cca5fe"
+    },
+    {
+     "what": "Tree to screen layout",
+     "file": "src/zen/split-view/ZenViewSplitter.mjs",
+     "symbol": "applyGridLayout",
+     "why": "Walks the tree once and turns percentages into CSS inset values for each pane and divider, so the panes themselves never move in the DOM.",
+     "where": "upstream",
+     "line": 286,
+     "sha": "77ebce8eda35a5ee6ce422364bdb8511f6cca5fe"
+    }
+   ],
+   "copy_with": [],
+   "deps": [],
+   "change": "MPL-2.0: if you copy this file, keep it under MPL and share your changes to it. Otherwise rebuild the tree (about 200 lines) and drop the browser tab parts.",
+   "risks": "The 3,223-line file mixes the tree with Firefox tab, drag and menu code. Node sizes are plain numbers with no minimum enforced in the functions read. Workspace sync was only outlined.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "src/zen/split-view/ZenViewSplitter.mjs",
+    "src/zen/sync/ZenSpacesSyncApplier.sys.mjs (outline)",
+    "src/zen/sessionstore/ZenSessionManager.sys.mjs (outline)"
+   ]
+  },
+  {
+   "slug": "inkscape/inkscape",
+   "verdict": "skip",
+   "build": [
+    "nothing to reuse from this repository"
+   ],
+   "does": "The GitHub repository holds only a README and a picture that point to GitLab. There is no program code here.",
+   "best": [],
+   "copy_with": [],
+   "deps": [],
+   "change": "Go to gitlab.com/inkscape/inkscape for the vector editor source.",
+   "risks": "Skipped because no code is on GitHub. The real code is on GitLab and was not reviewed.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "README.md"
+   ]
+  },
+  {
+   "slug": "ONLYOFFICE/DesktopEditors",
+   "verdict": "skip",
+   "build": [
+    "nothing to reuse from this repository"
+   ],
+   "does": "A wrapper repository: 12 files and a list of Git submodules for the desktop office suite. There is no program code here.",
+   "best": [],
+   "copy_with": [],
+   "deps": [],
+   "change": "Look in the separate ONLYOFFICE repositories named in .gitmodules, such as core, sdkjs and desktop-apps. This one is AGPL-3.0.",
+   "risks": "Skipped because the repository only points to other repositories. Those were not reviewed here.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    ".gitmodules"
+   ]
+  }
+ ],
+ "picks": [
+  {
+   "category": "frontend-and-mobile/desktop-apps",
+   "task": "Embed a terminal in a desktop app",
+   "start": "alacritty/alacritty",
+   "file": "alacritty_terminal/src/event_loop.rs",
+   "why": "UI-free Rust library that keeps reading the shell while the UI draws.",
+   "otherwise": "For C# on Windows, start from the ConPTY sample in microsoft/terminal."
+  },
+  {
+   "category": "frontend-and-mobile/desktop-apps",
+   "task": "Start a shell inside a Windows pseudo console from C#",
+   "start": "microsoft/terminal",
+   "file": "samples/ConPTY/GUIConsole/GUIConsole.ConPTY/Processes/ProcessFactory.cs",
+   "why": "Small MIT sample that shows how to attach a process to ConPTY.",
+   "otherwise": "For Rust, use the alacritty_terminal crate."
+  },
+  {
+   "category": "frontend-and-mobile/desktop-apps",
+   "task": "Reload a config file when it changes",
+   "start": "alacritty/alacritty",
+   "file": "alacritty/src/config/monitor.rs",
+   "why": "Handles editors that save by rename and groups bursts of events.",
+   "otherwise": "For files on network shares, study the checksum and polling approach in keepassxreboot/keepassxc (GPL, ideas only)."
+  },
+  {
+   "category": "frontend-and-mobile/desktop-apps",
+   "task": "Copy, move and delete files with undo on Windows",
+   "start": "files-community/Files",
+   "file": "src/Files.App/Utils/Storage/History/StorageHistoryOperations.cs",
+   "why": "Permissive code that reverses real file operations.",
+   "otherwise": "For undo inside a document, study the function-chain pattern in KDE/kdenlive (GPL, ideas only)."
+  },
+  {
+   "category": "frontend-and-mobile/desktop-apps",
+   "task": "Snap windows or panels to zones",
+   "start": "microsoft/PowerToys",
+   "file": "src/modules/fancyzones/FancyZonesLib/Layout.cpp",
+   "why": "Finds which zone or zones are under the pointer.",
+   "otherwise": "For resizable split panes inside one window, study the pane tree in zen-browser/desktop (MPL)."
+  },
+  {
+   "category": "frontend-and-mobile/desktop-apps",
+   "task": "Split and run SQL scripts, including SQL written by AI",
+   "start": "dbeaver/dbeaver",
+   "file": "plugins/org.jkiss.dbeaver.model.sql/src/org/jkiss/dbeaver/model/sql/parser/SQLScriptParser.java",
+   "why": "Splits scripts into statements using the rules of each database.",
+   "otherwise": "To add checks before AI-written SQL runs, read ExecuteSQLFunction.java in the same project."
+  },
+  {
+   "category": "frontend-and-mobile/desktop-apps",
+   "task": "Save app settings to a JSON file without losing data",
+   "start": "mozilla-firefox/firefox",
+   "file": "toolkit/modules/JSONFile.sys.mjs",
+   "why": "Temp-file writes, grouped saves, corrupt-file handling and backup restore in one 525-line module.",
+   "otherwise": "MPL-2.0, so copied files stay MPL; for larger documents, study the SQLite approach in audacity/audacity (GPL, ideas only)."
+  }
+ ]
+}

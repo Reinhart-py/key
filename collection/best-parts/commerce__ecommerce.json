@@ -1793,7 +1793,15 @@
    "start": "saleor/saleor",
    "file": "saleor/warehouse/reservations.py",
    "why": "Permissive licence, expiring holds, ordered row locks and several warehouses.",
-   "otherwise": "For one MySQL statement study woocommerce/woocommerce; for MongoDB study grandnode/grandnode2 (do not copy either)."
+   "otherwise": "For one MySQL statement study woocommerce/woocommerce; for MongoDB study grandnode/grandnode2 (do not copy either).",
+   "also": [
+    {
+     "start": "spree/spree",
+     "file": "spree/core/app/services/spree/stock_reservations/reserve.rb",
+     "why": "The only one here with timed holds that expire, and it locks rows in a fixed order.",
+     "otherwise": "If checking stock at payment is enough, learn from vendure-ecommerce/vendure. To choose warehouses and split shipments, use solidusio/solidus."
+    }
+   ]
   },
   {
    "category": "commerce/ecommerce",
@@ -1801,7 +1809,15 @@
    "start": "bagisto/bagisto",
    "file": "packages/Webkul/Stripe/src/Http/Controllers/StripeController.php",
    "why": "Handles the redirect and webhook race, the amount check and early refunds in one file.",
-   "otherwise": "In Python, or for the checkout side without Stripe, use create_order_from_checkout in saleor/saleor."
+   "otherwise": "In Python, or for the checkout side without Stripe, use create_order_from_checkout in saleor/saleor.",
+   "also": [
+    {
+     "start": "spree/spree",
+     "file": "spree/core/app/workflows/spree/payments/handle_webhook.rb",
+     "why": "Handles repeats, late payments and order completion around one order lock.",
+     "otherwise": "For hold-then-capture payments with seller payouts, study sharetribe/sharetribe."
+    }
+   ]
   },
   {
    "category": "commerce/ecommerce",
@@ -1842,22 +1858,6 @@
    "file": "packages/Webkul/DataTransfer/src/Helpers/Importers/Concerns/ValidatesInChunks.php",
    "why": "Resumable chunks, parallel jobs and duplicate checks across chunks.",
    "otherwise": "No other importer was read in this half of the category."
-  },
-  {
-   "category": "commerce/ecommerce",
-   "task": "Hold stock while a shopper pays",
-   "start": "spree/spree",
-   "file": "spree/core/app/services/spree/stock_reservations/reserve.rb",
-   "why": "The only one here with timed holds that expire, and it locks rows in a fixed order.",
-   "otherwise": "If checking stock at payment is enough, learn from vendure-ecommerce/vendure. To choose warehouses and split shipments, use solidusio/solidus."
-  },
-  {
-   "category": "commerce/ecommerce",
-   "task": "Settle orders from payment webhooks without double processing",
-   "start": "spree/spree",
-   "file": "spree/core/app/workflows/spree/payments/handle_webhook.rb",
-   "why": "Handles repeats, late payments and order completion around one order lock.",
-   "otherwise": "For hold-then-capture payments with seller payouts, study sharetribe/sharetribe."
   },
   {
    "category": "commerce/ecommerce",

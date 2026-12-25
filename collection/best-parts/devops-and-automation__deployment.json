@@ -1,0 +1,2569 @@
+{
+ "projects": [
+  {
+   "slug": "actions/starter-workflows",
+   "verdict": "reuse",
+   "build": [
+    "build, push and sign a Docker image in CI",
+    "deploy to a cloud from GitHub Actions",
+    "publish a Python package without stored tokens",
+    "set up code scanning on a repository",
+    "starter CI file for a language"
+   ],
+   "does": "GitHub's own workflow templates: CI for many languages, deployments to the main clouds and code scanning tools. YAML only, no application code.",
+   "best": [
+    {
+     "what": "Build, push and sign a container image",
+     "file": "ci/docker-publish.yml",
+     "why": "Builds with a shared cache, tags from Git, pushes only outside pull requests, and signs the image by digest without a stored key. Third-party actions are pinned to commits.",
+     "where": "local"
+    },
+    {
+     "what": "Python release without a stored token",
+     "file": "ci/python-publish.yml",
+     "why": "Builds in one job and publishes in another that alone may request an identity token, so build code never holds publishing rights.",
+     "where": "local"
+    },
+    {
+     "what": "Deploy to Amazon ECS",
+     "file": "deployments/aws.yml",
+     "why": "Builds and tags by commit, fills the new image into the task definition and waits until the service is stable, so a failed rollout fails the job.",
+     "where": "local"
+    },
+    {
+     "what": "CodeQL scanning",
+     "file": "code-scanning/codeql.yml",
+     "why": "Small permission set and one job per language, with a scheduled run as well as pull requests.",
+     "where": "local"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "GitHub Actions"
+   ],
+   "change": "Replace the $default-branch, $protected-branches, $cron-daily, $cron-weekly and $codeql-languages-matrix placeholders; they are filled in by GitHub's own setup screen, not when the file is copied by hand. Update old action versions.",
+   "risks": "Some templates are dated: aws.yml uses stored access keys and version 1 actions, where an identity token is safer. google-cloudrun-docker.yml writes DOCKER_TAG with an extra $ before the region, which the shell will expand wrongly, and prints the output of a step that has no id. Only some actions are pinned to commits.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "ci/docker-publish.yml",
+    "ci/python-publish.yml",
+    "ci/npm-publish.yml",
+    "deployments/aws.yml",
+    "deployments/google-cloudrun-docker.yml",
+    "deployments/terraform.yml",
+    "code-scanning/codeql.yml"
+   ]
+  },
+  {
+   "slug": "buildkite/agent",
+   "verdict": "reuse",
+   "build": [
+    "redact secrets from streaming logs",
+    "retry API calls honouring Retry-After in Go",
+    "classify retryable network errors in Go"
+   ],
+   "does": "Go CI agent. Its log redactor is a writer that finds secrets across chunk boundaries in one pass; its API client has one generic retry helper that every call goes through.",
+   "best": [
+    {
+     "what": "Streaming secret redactor",
+     "file": "internal/replacer/replacer.go",
+     "symbol": "Replacer",
+     "why": "Matches secrets split over several writes, holds back only bytes that might be part of a match, merges overlapping matches, treats a newline in a secret as any whitespace because terminals rewrite it, and can match by known token prefix plus body length.",
+     "where": "local",
+     "line": 20
+    },
+    {
+     "what": "Generic retry wrapper",
+     "file": "api/retryable.go",
+     "symbol": "Retry",
+     "why": "Stops at once on errors that will not change, honours Retry-After as seconds or date, and treats an HTML error page returned with status 200 by a proxy as retryable.",
+     "where": "local",
+     "line": 135
+    }
+   ],
+   "copy_with": [
+    "internal/redact/redact.go"
+   ],
+   "deps": [
+    "github.com/buildkite/roko (retry only)"
+   ],
+   "change": "replacer.go is under internal/, so copy it rather than import it. Call Flush at end of stream. For retry, swap the Response wrapper for *http.Response.",
+   "risks": "Redaction is literal: a secret that is base64 or URL encoded, or broken up by colour codes, passes through. Retry has no check that the call is safe to repeat, and retryAfter has no upper limit on the wait it accepts.",
+   "readme_gap": "",
+   "missing": [
+    "internal/replacer/replacer.go",
+    "internal/redact/redact.go"
+   ],
+   "read": [
+    "internal/replacer/replacer.go",
+    "api/retryable.go",
+    "api/client.go"
+   ]
+  },
+  {
+   "slug": "kubernetes/kubernetes",
+   "verdict": "reuse",
+   "build": [
+    "leader election between replicas in Go",
+    "deduplicating work queue for a controller",
+    "exponential backoff with jitter in Go",
+    "run only one active instance of a service"
+   ],
+   "does": "Container orchestrator. For other projects the useful parts are its published Go libraries: client-go (leader election, work queue) and apimachinery (wait and backoff helpers), which live under staging/ in this repo.",
+   "best": [
+    {
+     "what": "Leader election",
+     "file": "staging/src/k8s.io/client-go/tools/leaderelection/leaderelection.go",
+     "symbol": "LeaderElector",
+     "why": "Rejects unsafe timing at construction (lease longer than renew deadline, renew deadline longer than jittered retry), stops leading when renewal misses the deadline, can release the lease on shutdown, and has an optional recovery mode with a write gate that blocks writes while leadership is in doubt.",
+     "where": "local",
+     "line": 82
+    },
+    {
+     "what": "Deduplicating work queue",
+     "file": "staging/src/k8s.io/client-go/util/workqueue/queue.go",
+     "symbol": "Typed",
+     "why": "Separate dirty and processing sets mean the same key is never handled by two workers at once, yet a change that arrives while it is being processed is queued again when Done is called.",
+     "where": "local",
+     "line": 127
+    },
+    {
+     "what": "Backoff and polling loops",
+     "file": "staging/src/k8s.io/apimachinery/pkg/util/wait/backoff.go",
+     "symbol": "BackoffUntilWithContext",
+     "why": "Exponential delay with cap and jitter, sliding or fixed periods, panic handling around each run, and correct timer stop and drain when the context is cancelled.",
+     "where": "local",
+     "line": 240
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "k8s.io/client-go",
+    "k8s.io/apimachinery",
+    "a Kubernetes API server for the leader lease"
+   ],
+   "change": "Import k8s.io/client-go and k8s.io/apimachinery as modules instead of copying from staging/. Without a cluster, implement the small resource lock interface on your own store. Your OnStartedLeading function must stop when its context is cancelled.",
+   "risks": "Leader election alone does not fence: OnStartedLeading runs in its own goroutine and may still be working after leadership is lost unless it honours the context. The work queue is in memory only, so queued items are lost on restart. The local copy holds mostly examples and part of pkg/scheduler, not these libraries.",
+   "readme_gap": "",
+   "missing": [
+    "staging/src/k8s.io/client-go/tools/leaderelection",
+    "staging/src/k8s.io/client-go/util/workqueue",
+    "staging/src/k8s.io/apimachinery/pkg/util/wait",
+    "staging/src/k8s.io/client-go/util/retry"
+   ],
+   "read": [
+    "staging/src/k8s.io/client-go/tools/leaderelection/leaderelection.go",
+    "staging/src/k8s.io/client-go/util/workqueue/queue.go",
+    "staging/src/k8s.io/apimachinery/pkg/util/wait/backoff.go"
+   ]
+  },
+  {
+   "slug": "actions/runner",
+   "verdict": "adapt",
+   "build": [
+    "run child process with graceful cancel in C#",
+    "kill process tree on Windows",
+    "self-updating agent in .NET",
+    "http_proxy and no_proxy support in C#"
+   ],
+   "does": ".NET job runner. ProcessInvoker starts a child, streams its output line by line and on cancel escalates through interrupt, terminate and a full process-tree kill; the updater downloads, hash-checks and swaps in a new version through a generated script.",
+   "best": [
+    {
+     "what": "Child process runner with staged cancellation",
+     "file": "src/Runner.Sdk/ProcessInvoker.cs",
+     "symbol": "CancelAndKillProcessTree",
+     "why": "Tries Ctrl+C or SIGINT, then Ctrl+Break or SIGTERM, each with its own timeout, then kills descendants before parents. Closes stdin so tools cannot hang on a prompt, waits for both output streams to drain, and gives up after 5 seconds if a leftover grandchild holds the pipes open.",
+     "where": "local",
+     "line": 334
+    },
+    {
+     "what": "Agent self-update",
+     "file": "src/Runner.Listener/SelfUpdaterV2.cs",
+     "symbol": "DownLoadRunner",
+     "why": "Retries the download under a 15 minute timeout per try, picks another file name if a stale archive is locked, verifies SHA-256, and waits for the running job before handing over to a script that swaps the files.",
+     "where": "local",
+     "line": 202
+    },
+    {
+     "what": "Environment proxy for HttpClient",
+     "file": "src/Runner.Sdk/RunnerWebProxy.cs",
+     "symbol": "RunnerWebProxy",
+     "why": "Reads upper and lower case variables, adds a missing http://, extracts URL-encoded credentials, matches no_proxy by suffix, port and wildcard, and writes both casings back so child tools agree.",
+     "where": "local",
+     "line": 15
+    }
+   ],
+   "copy_with": [
+    "src/Runner.Sdk/ITraceWriter.cs",
+    "src/Runner.Common/ProcessExtensions.cs"
+   ],
+   "deps": [
+    ".NET",
+    "build symbols OS_WINDOWS, OS_LINUX, OS_OSX"
+   ],
+   "change": "Replace ITraceWriter, ArgUtil and StringUtil, and remove the forced GITHUB_ACTIONS and CI environment variables. Define the OS build symbols or the platform code is compiled out.",
+   "risks": "ProcessInvoker writes the full argument string to the trace log, so secrets in arguments leak there. The updater skips the hash check silently when the server sends no hash, and GetStreamAsync is called without the cancellation token. RunnerWebProxy ignores IP addresses in no_proxy, and Uri parsing of no_proxy splits on the first colon, so IPv6 entries do not work.",
+   "readme_gap": "",
+   "missing": [
+    "src/Runner.Sdk/Util"
+   ],
+   "read": [
+    "src/Runner.Sdk/ProcessInvoker.cs",
+    "src/Runner.Listener/SelfUpdaterV2.cs",
+    "src/Runner.Sdk/RunnerWebProxy.cs",
+    "src/Runner.Common/JobServerQueue.cs"
+   ]
+  },
+  {
+   "slug": "argoproj/argo-cd",
+   "verdict": "adapt",
+   "build": [
+    "apply Kubernetes manifests in waves with hooks",
+    "order Kubernetes resources by dependency",
+    "receive git provider webhooks in Go",
+    "two level Redis and memory cache"
+   ],
+   "does": "GitOps controller. Its sync engine is a re-entrant step function: each call looks at live state, then either waits, applies the next phase and wave, or finishes. Also has a queue-backed webhook receiver for many git and registry providers.",
+   "best": [
+    {
+     "what": "Kubernetes sync state machine",
+     "file": "gitops-engine/pkg/sync/sync_context.go",
+     "symbol": "Sync",
+     "why": "Dry-runs everything once before the first change, creates the namespace first, waits for health between waves, detects resources deleted while waiting so it cannot hang, and runs failure hooks and hook clean-up.",
+     "where": "local",
+     "line": 493
+    },
+    {
+     "what": "Resource ordering",
+     "file": "gitops-engine/pkg/sync/sync_tasks.go",
+     "symbol": "adjustDeps",
+     "why": "Sorts by phase, wave, kind and name, then moves namespaces and CRDs ahead of the first object that needs them even when their annotations put them in a later wave.",
+     "where": "local",
+     "line": 143
+    },
+    {
+     "what": "Webhook intake",
+     "file": "util/webhook/scm.go",
+     "symbol": "HandleRequest",
+     "why": "Caps the body size, maps bad signatures and bad payloads to different responses, and hands off to a bounded queue without blocking; when authentication is required, a provider without a secret gets a rejecting parser instead of an open endpoint.",
+     "where": "local",
+     "line": 155
+    },
+    {
+     "what": "Redis plus in-memory cache client",
+     "file": "util/cache/twolevelclient.go",
+     "symbol": "twoLevelClient",
+     "why": "Skips a Redis write when the value is unchanged and still fresh, and keeps a marker key in Redis so it notices a Redis wipe and rewrites everything.",
+     "where": "local",
+     "line": 24
+    }
+   ],
+   "copy_with": [
+    "gitops-engine/pkg/sync",
+    "gitops-engine/pkg/health",
+    "gitops-engine/pkg/utils/kube"
+   ],
+   "deps": [
+    "k8s.io/client-go",
+    "k8s.io/kubectl",
+    "go-playground/webhooks",
+    "Redis (cache)"
+   ],
+   "change": "Import the gitops-engine module instead of copying it; it is separate from the Argo CD API types. For the webhook code supply your own settings object with the secrets.",
+   "risks": "The memory level of the cache can return values another replica has already replaced until the entry expires. Webhook events live in an in-process queue, so a restart or a full queue loses them.",
+   "readme_gap": "",
+   "missing": [
+    "gitops-engine/pkg/sync",
+    "gitops-engine/pkg/health",
+    "gitops-engine/pkg/diff",
+    "gitops-engine/pkg/utils/kube",
+    "util/webhook/scm.go",
+    "util/webhook/webhook.go",
+    "util/cache/twolevelclient.go"
+   ],
+   "read": [
+    "gitops-engine/pkg/sync/sync_context.go",
+    "gitops-engine/pkg/sync/sync_tasks.go",
+    "util/webhook/scm.go",
+    "util/webhook/webhook.go",
+    "util/cache/twolevelclient.go"
+   ]
+  },
+  {
+   "slug": "argoproj/argo-rollouts",
+   "verdict": "adapt",
+   "build": [
+    "canary replica count calculation",
+    "shift traffic to canary safely",
+    "automated canary analysis pass or fail",
+    "blue green deployment controller"
+   ],
+   "does": "Kubernetes controller for canary and blue-green releases. Replica maths, traffic weight decisions and metric verdicts are mostly pure functions over the rollout state, called from a reconcile loop.",
+   "best": [
+    {
+     "what": "Canary and stable replica maths",
+     "file": "utils/replicaset/canary.go",
+     "symbol": "CalculateReplicaCountsForBasicCanary",
+     "why": "Finds the replica split closest to the wanted percentage, considers one surge pod for a better fit, never rounds a 1-99% canary to zero, scales stable up before canary, and stays within maxSurge and maxUnavailable while some pods are not ready.",
+     "where": "local",
+     "line": 124
+    },
+    {
+     "what": "Traffic weight decision",
+     "file": "rollout/trafficrouting.go",
+     "symbol": "reconcileTrafficRouting",
+     "why": "Orders the edge cases: abort, rollback to stable, third version pushed mid-release, canary with no ready pods. Resets weight to zero before pointing the route at an empty new version and does not move traffic until stable can carry its share.",
+     "where": "local",
+     "line": 161
+    },
+    {
+     "what": "Metric verdict",
+     "file": "analysis/analysis.go",
+     "symbol": "assessMetricStatus",
+     "why": "Separates failed, inconclusive and error counts with their own limits, supports consecutive success, and has a next-check time calculation that retries errors sooner than normal samples.",
+     "where": "local",
+     "line": 623
+    }
+   ],
+   "copy_with": [
+    "utils/replicaset",
+    "utils/weightutil",
+    "utils/defaults",
+    "utils/analysis"
+   ],
+   "deps": [
+    "k8s.io/client-go",
+    "Kubernetes API"
+   ],
+   "change": "Run it as a controller if you are on Kubernetes. To reuse the logic elsewhere, port approximateWeightedCanaryStableReplicaCounts and the two assess functions; they need only counts and limits.",
+   "risks": "Metrics that are stopped early with no measurement count as Successful, so ending an analysis before its first sample passes it. A failed weight verification is only logged as a warning and returns nil.",
+   "readme_gap": "",
+   "missing": [
+    "utils/replicaset/canary.go",
+    "utils/replicaset/canary_test.go",
+    "utils/replicaset/replicaset.go",
+    "rollout/trafficrouting.go",
+    "rollout/canary.go",
+    "rollout/bluegreen.go",
+    "analysis/analysis.go",
+    "analysis/analysis_test.go",
+    "utils/weightutil",
+    "utils/analysis"
+   ],
+   "read": [
+    "utils/replicaset/canary.go",
+    "rollout/trafficrouting.go",
+    "analysis/analysis.go"
+   ]
+  },
+  {
+   "slug": "basecamp/kamal",
+   "verdict": "adapt",
+   "build": [
+    "deploy containers to your own servers over SSH",
+    "zero-downtime deploy from a CLI",
+    "lock deploys so only one runs at a time",
+    "run a command on many hosts and report every failure"
+   ],
+   "does": "Ruby command-line tool that deploys Docker containers to plain servers over SSH, with a small proxy for switching traffic. The local copy is the full library.",
+   "best": [
+    {
+     "what": "Boot with a health gate",
+     "file": "lib/kamal/cli/app/boot.rb",
+     "symbol": "start_new_version",
+     "why": "Starts the new container beside the old one, points the proxy at it and only then stops the old one; on failure the new one is stopped and the old one keeps running. The first host acts as a gate: other roles wait until it is healthy, so a broken build does not reach them.",
+     "where": "local",
+     "line": 46
+    },
+    {
+     "what": "Deploy lock over SSH",
+     "file": "lib/kamal/commands/lock.rb",
+     "symbol": "acquire",
+     "why": "mkdir on the primary server is the lock, so nothing needs installing. It records who holds it, which version and why, and the CLI can wait for an automatic lock but refuses to wait for one a person placed.",
+     "where": "local",
+     "line": 6
+    },
+    {
+     "what": "SSH runner fixes",
+     "file": "lib/kamal/sshkit_with_ext.rb",
+     "symbol": "CompleteAll",
+     "why": "Waits for every host to finish and reports all failures instead of stopping at the first; the same file limits simultaneous connection starts and retries only DNS errors.",
+     "where": "local",
+     "line": 194
+    },
+    {
+     "what": "Shell escaping and redaction",
+     "file": "lib/kamal/utils.rb",
+     "symbol": "argumentize",
+     "why": "Builds escaped command arguments and marks secrets so logs show [REDACTED] in their place.",
+     "where": "local",
+     "line": 15
+    }
+   ],
+   "copy_with": [
+    "lib/kamal/cli/healthcheck/barrier.rb",
+    "lib/kamal/cli/healthcheck/poller.rb",
+    "lib/kamal/cli/base.rb",
+    "lib/kamal/commands/base.rb"
+   ],
+   "deps": [
+    "sshkit",
+    "net-ssh",
+    "thor",
+    "concurrent-ruby",
+    "dotenv",
+    "kamal-proxy container"
+   ],
+   "change": "Use the gem as it is if you deploy to your own servers. To reuse parts, replace the global KAMAL object with your own config. The barrier and poller are short and easy to port.",
+   "risks": "A crashed deploy leaves the lock in place and someone must release it. The lock-held check looks for the English text 'cannot create directory'. Escaping leaves ${VAR} unescaped on purpose, so do not pass untrusted values through it. Without the proxy or a health check, 'running' after a fixed delay counts as healthy.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "lib/kamal/cli/app/boot.rb",
+    "lib/kamal/cli/healthcheck/poller.rb",
+    "lib/kamal/cli/healthcheck/barrier.rb",
+    "lib/kamal/commands/lock.rb",
+    "lib/kamal/cli/base.rb",
+    "lib/kamal/sshkit_with_ext.rb",
+    "lib/kamal/secrets.rb",
+    "lib/kamal/utils.rb",
+    "lib/kamal/commands/prune.rb"
+   ]
+  },
+  {
+   "slug": "caddyserver/caddy",
+   "verdict": "adapt",
+   "build": [
+    "share a resource between config reloads in Go",
+    "active and passive upstream health checks",
+    "approve on-demand TLS certificates for customer domains",
+    "reference counted pool"
+   ],
+   "does": "Go web server built from modules. The parts read are a reference-counted pool that keeps resources alive across config reloads, reverse proxy health checking, and the on-demand certificate permission check. The local copy is mostly the config parser and CLI.",
+   "best": [
+    {
+     "what": "Reference-counted resource pool",
+     "file": "usagepool.go",
+     "symbol": "UsagePool",
+     "why": "Builds a value once even under concurrent requests, without holding the pool lock while constructing, passes a constructor error to all waiters, and destroys it only when the last user lets go. Only needs the standard library.",
+     "where": "local",
+     "line": 58
+    },
+    {
+     "what": "Upstream health checks",
+     "file": "modules/caddyhttp/reverseproxy/healthchecks.go",
+     "symbol": "doActiveHealthCheck",
+     "why": "Needs a run of passes or fails before flipping state, can check status and body, caps and drains the body to reuse connections, and has a passive counterpart that counts live failures and forgets them after a while.",
+     "where": "local",
+     "line": 391
+    },
+    {
+     "what": "On-demand TLS permission by HTTP",
+     "file": "modules/caddytls/ondemand.go",
+     "symbol": "PermissionByHTTP",
+     "why": "Asks your own endpoint before issuing a certificate for an unknown host name, with a 10 second limit and redirects refused, which stops strangers from making you request certificates.",
+     "where": "local",
+     "line": 77
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "github.com/caddyserver/certmagic (TLS)",
+    "go.uber.org/zap"
+   ],
+   "change": "Copy usagepool.go alone. For custom-domain HTTPS run Caddy and point the ask endpoint at your app rather than lifting the TLS code.",
+   "risks": "UsagePool.Delete panics if called more often than the value was loaded. countFailure logs through HealthChecks.Active.logger even when only passive checks are set, so an error there would hit a nil pointer. The permission check's comment says it needs status 200, but the code accepts any 2xx.",
+   "readme_gap": "",
+   "missing": [
+    "usagepool.go",
+    "modules/caddyhttp/reverseproxy/healthchecks.go",
+    "modules/caddyhttp/reverseproxy/hosts.go",
+    "modules/caddyhttp/reverseproxy/reverseproxy.go",
+    "modules/caddyhttp/reverseproxy/selectionpolicies.go",
+    "modules/caddytls/ondemand.go",
+    "modules/caddytls/automation.go",
+    "listeners.go",
+    "caddy.go"
+   ],
+   "read": [
+    "usagepool.go",
+    "modules/caddyhttp/reverseproxy/healthchecks.go",
+    "modules/caddytls/ondemand.go",
+    "caddyconfig/httpcaddyfile/addresses.go"
+   ]
+  },
+  {
+   "slug": "caprover/caprover",
+   "verdict": "adapt",
+   "build": [
+    "turn a Docker Compose service into a Swarm service",
+    "keep file paths inside a build folder",
+    "queue one build at a time and replace stale ones",
+    "generate nginx config for many apps",
+    "run a command on a new server over SSH"
+   ],
+   "does": "Self-hosted app platform in TypeScript on Docker Swarm, nginx and certbot. The local copy has the Docker client, build and app logic; the nginx and certificate managers are missing.",
+   "best": [
+    {
+     "what": "Path check that follows symlinks",
+     "file": "src/utils/FileSystemUtils.ts",
+     "symbol": "resolveBuildPath",
+     "why": "Checks the path as text, then again after resolving symlinks, even when the file does not exist yet. writeBuildFile also refuses hard-linked files, so an uploaded archive cannot make you write outside the folder.",
+     "where": "local",
+     "line": 20
+    },
+    {
+     "what": "Compose command to Swarm conversion",
+     "file": "src/utils/DockerComposeToServiceOverride.ts",
+     "symbol": "parseStandardCommandAndEntrypoint",
+     "why": "Maps Compose entrypoint and command to the right Swarm fields, which are easy to swap, splits quoted strings properly and rejects combinations Swarm cannot express.",
+     "where": "local",
+     "line": 71
+    },
+    {
+     "what": "Build queue that replaces stale work",
+     "file": "src/user/ServiceManager.ts",
+     "symbol": "scheduleDeployNewVersion",
+     "why": "Runs one build at a time. A newer build for an app that is already waiting replaces the older one and both callers get the same promise.",
+     "where": "local",
+     "line": 113
+    },
+    {
+     "what": "SSH command without leaking secrets",
+     "file": "src/utils/ClusterSsh.ts",
+     "symbol": "runClusterSsh",
+     "why": "Writes the key to a private temporary folder, sends the command on stdin so tokens do not appear in the process list, ignores the user's SSH config and always cleans up.",
+     "where": "local",
+     "line": 7
+    }
+   ],
+   "copy_with": [
+    "src/models/IOneClickAppModels.ts"
+   ],
+   "deps": [
+    "dockerode",
+    "fs-extra",
+    "yaml",
+    "nginx",
+    "certbot"
+   ],
+   "change": "FileSystemUtils copies out on its own. For ClusterSsh turn host key checking on and replace the error helper. Copy the idea of the build queue, not the class.",
+   "risks": "ClusterSsh accepts any host key and treats any stderr output as a failure. The build queue is in memory, so waiting builds are lost on restart. In the nginx manager a config that fails the test is left in place: the .bak file is not restored, so nginx would not start again after a restart.",
+   "readme_gap": "",
+   "missing": [
+    "src/user/system",
+    "src/user/oneclick"
+   ],
+   "read": [
+    "src/utils/FileSystemUtils.ts",
+    "src/utils/DockerComposeToServiceOverride.ts",
+    "src/user/ServiceManager.ts",
+    "src/user/ImageMaker.ts",
+    "src/utils/ClusterSsh.ts",
+    "src/user/system/LoadBalancerManager.ts",
+    "src/user/system/CertbotManager.ts"
+   ]
+  },
+  {
+   "slug": "cloudflare/cloudflared",
+   "verdict": "adapt",
+   "build": [
+    "self-update a Go binary",
+    "exponential backoff with grace period reset",
+    "keep several tunnel connections alive",
+    "replace a running exe on Windows"
+   ],
+   "does": "Go tunnel client that keeps several outbound connections to Cloudflare's edge. Reusable outside Cloudflare are its backoff helper and its binary self-updater; the supervisor shows how to run and restart a set of connections.",
+   "best": [
+    {
+     "what": "Backoff that resets only after a stable connection",
+     "file": "retry/backoffhandler.go",
+     "symbol": "BackoffHandler",
+     "why": "The retry count is cleared only once a connection has outlived a grace period that grows with the number of earlier failures, so a link that connects and drops at once keeps backing off. Guards against int64 overflow, supports retry-forever with a capped delay, and has a fake clock hook.",
+     "where": "local",
+     "line": 30
+    },
+    {
+     "what": "Binary self-update",
+     "file": "cmd/cloudflared/updater/workers_update.go",
+     "symbol": "Apply",
+     "why": "Downloads next to the target, checks the checksum, refuses to install the version already running, and swaps by rename with rollback if the second rename fails. On Windows it writes a batch file that stops the service, swaps the exe and starts it again.",
+     "where": "local",
+     "line": 83
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "github.com/cloudflare/backoff"
+   ],
+   "change": "Replace buildInfo, cliutil.FileChecksum and the Sentry report in the updater, and the service name cloudflared in the batch template. Add a signature check.",
+   "risks": "The comment on Apply says it validates a signature, but the code only compares a checksum supplied by the same update service. download ignores the HTTP status code and the tar header error, relying on the checksum to catch both. BackoffHandler has no lock, so use one per goroutine.",
+   "readme_gap": "",
+   "missing": [
+    "retry/backoffhandler.go"
+   ],
+   "read": [
+    "retry/backoffhandler.go",
+    "cmd/cloudflared/updater/workers_update.go",
+    "supervisor/supervisor.go",
+    "token/jwks.go"
+   ]
+  },
+  {
+   "slug": "containers/podman",
+   "verdict": "adapt",
+   "build": [
+    "auto-update containers with rollback",
+    "restart systemd unit from Go and wait for result"
+   ],
+   "does": "Go container engine. The part read pulls newer images for labelled containers, restarts the systemd unit that runs them and puts the old image back if the restart fails.",
+   "best": [
+    {
+     "what": "Container auto-update with rollback",
+     "file": "pkg/autoupdate/autoupdate.go",
+     "symbol": "updateUnit",
+     "why": "Groups containers by systemd unit so each unit restarts once, compares registry digests before pulling, waits for systemd's job result rather than assuming success, and on failure re-tags the old image and restarts again. Has a dry-run mode and per-container status.",
+     "where": "local",
+     "line": 158
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "systemd D-Bus",
+    "go.podman.io/common libimage",
+    "podman libpod runtime"
+   ],
+   "change": "Use podman auto-update itself where you can. To port it, keep updateUnit and restartSystemdUnit and swap the image calls for your engine's pull, digest and tag.",
+   "risks": "rollbackImage sets the updatedRawImages entry to false, but the readers only test whether the key exists; a second unit using the same image would then be treated as already pulled and restarted without a new pull. Success depends on the unit's start result, so an app that starts and fails later is not rolled back unless the unit signals readiness.",
+   "readme_gap": "",
+   "missing": [
+    "pkg/autoupdate/autoupdate.go"
+   ],
+   "read": [
+    "pkg/autoupdate/autoupdate.go"
+   ]
+  },
+  {
+   "slug": "coollabsio/coolify",
+   "verdict": "adapt",
+   "build": [
+    "run commands on remote servers over a shared SSH connection",
+    "zero-downtime container swap with rollback",
+    "verify Git webhooks and throttle guesses",
+    "find the base image of a Dockerfile",
+    "build a self-hosted Heroku-style platform"
+   ],
+   "does": "Self-hosted platform (Laravel) that builds and deploys apps and databases to your own servers over SSH, with Docker and a Traefik or Caddy proxy.",
+   "best": [
+    {
+     "what": "Shared SSH connections",
+     "file": "app/Helpers/SshMultiplexingHelper.php",
+     "symbol": "ensureMultiplexedConnection",
+     "why": "Opens one master connection per server under a lock, checks it with a real round trip, replaces it when stuck and falls back to plain SSH. Commands go in on stdin, so secrets do not show in the process list, and users or addresses starting with a dash are refused.",
+     "where": "local",
+     "line": 58
+    },
+    {
+     "what": "Rolling update with rollback",
+     "file": "app/Jobs/ApplicationDeploymentJob.php",
+     "symbol": "rolling_update",
+     "why": "Starts the new container, waits on Docker health for a time based on the health check's own start period and retries, and removes the old one only once the new one is healthy; otherwise the new one is stopped and the old one stays.",
+     "where": "local",
+     "line": 3563
+    },
+    {
+     "what": "Webhook guess throttling",
+     "file": "app/Http/Controllers/Webhook/Concerns/ThrottlesManualWebhookFailures.php",
+     "symbol": "ThrottlesManualWebhookFailures",
+     "why": "Counts only distinct failed secrets per provider, address and application, so a misconfigured hook that repeats one wrong token does not lock itself out. Long secrets are never throttled, so an outsider cannot block real deliveries.",
+     "where": "local",
+     "line": 37
+    },
+    {
+     "what": "Dockerfile base image finder",
+     "file": "app/Services/ImageScan/DockerfileBaseImage.php",
+     "symbol": "DockerfileBaseImage",
+     "why": "Resolves the image the final stage is really built on, following stage aliases and coping with heredocs and line continuations.",
+     "where": "local",
+     "line": 10
+    }
+   ],
+   "copy_with": [
+    "app/Http/Controllers/Webhook/Concerns/MatchesManualWebhookApplications.php"
+   ],
+   "deps": [
+    "Laravel",
+    "OpenSSH client",
+    "Docker on the target servers"
+   ],
+   "change": "The deployment job is one very large class; copy the order of rolling_update, health_check and stop_running_container rather than the file. In the SSH helper change the fixed socket path under /var/www/html/storage and replace the Server model.",
+   "risks": "The default host key mode only warns when a server's key has changed and still connects; use enforce. Apps with mapped host ports, a fixed container name or a custom IP stop the old container first, so they have downtime. On Swarm the health check is not done.",
+   "readme_gap": "The local copy has config, Livewire screens and a few services, not the jobs, actions or helpers.",
+   "missing": [
+    "app/Helpers",
+    "app/Jobs/ApplicationDeploymentJob.php",
+    "app/Actions",
+    "app/Http/Controllers/Webhook",
+    "bootstrap/helpers",
+    "app/Traits/ExecuteRemoteCommand.php",
+    "app/Traits/SshRetryable.php"
+   ],
+   "read": [
+    "app/Helpers/SshMultiplexingHelper.php",
+    "app/Jobs/ApplicationDeploymentJob.php",
+    "app/Services/ImageScan/DockerfileBaseImage.php",
+    "app/Http/Controllers/Webhook/Concerns/ThrottlesManualWebhookFailures.php",
+    "app/Http/Controllers/Webhook/Concerns/MatchesManualWebhookApplications.php"
+   ]
+  },
+  {
+   "slug": "crossplane/crossplane",
+   "verdict": "adapt",
+   "build": [
+    "circuit breaker for a Kubernetes controller",
+    "topological sort of package dependencies in Go",
+    "cache gRPC connections per plugin"
+   ],
+   "does": "Kubernetes control plane that composes cloud resources through gRPC functions. The parts read are a per-object circuit breaker, a small dependency graph and the runner that calls function pods.",
+   "best": [
+    {
+     "what": "Per-target circuit breaker",
+     "file": "internal/circuit/token_bucket.go",
+     "symbol": "TokenBucketBreaker",
+     "why": "Each object has its own token bucket, so one object caught in an update loop is slowed without affecting others; lets a probe through at intervals while open and records which source triggered it most, which tells you what is fighting over the object.",
+     "where": "local",
+     "line": 87
+    },
+    {
+     "what": "Plugin gRPC connection cache",
+     "file": "internal/xfn/function_runner.go",
+     "symbol": "getClientConn",
+     "why": "Rechecks the endpoint on every call, closes and replaces stale connections, and double-checks under the write lock so concurrent callers do not open duplicates.",
+     "where": "local",
+     "line": 186
+    },
+    {
+     "what": "Dependency graph",
+     "file": "internal/dag/dag.go",
+     "symbol": "MapDag",
+     "why": "Adds missing nodes implied by edges and reports them, traces everything a node depends on, and sorts topologically.",
+     "where": "local",
+     "line": 57
+    }
+   ],
+   "copy_with": [
+    "internal/circuit/breaker.go"
+   ],
+   "deps": [
+    "k8s.io/apimachinery",
+    "google.golang.org/grpc"
+   ],
+   "change": "Replace types.NamespacedName with your key type and the metrics interface with yours. The default bucket sizes are doubled because controller-runtime fires twice per update; halve them elsewhere.",
+   "risks": "An open breaker closes only when another event arrives after the cooldown; GetState alone never closes it. Clean-up of old targets scans the whole map each time a new target appears. NewPackagedFunctionRunner uses insecure gRPC credentials unless WithTLSConfig is passed.",
+   "readme_gap": "",
+   "missing": [
+    "internal/circuit/breaker.go",
+    "internal/circuit/token_bucket.go"
+   ],
+   "read": [
+    "internal/circuit/token_bucket.go",
+    "internal/xfn/function_runner.go",
+    "internal/dag/dag.go"
+   ]
+  },
+  {
+   "slug": "dagger/dagger",
+   "verdict": "adapt",
+   "build": [
+    "limit what a remote engine can read on the host",
+    "release a shared resource exactly once",
+    "bridge stdin and stdout to a unix socket"
+   ],
+   "does": "Engine that runs CI pipelines as code in containers, with SDKs in several languages. The local copy is mostly docs and SDK samples; the parts below are small helpers around the client and engine session.",
+   "best": [
+    {
+     "what": "Host access policy for a remote engine",
+     "file": "engine/client/hostpolicy.go",
+     "symbol": "HostPolicy",
+     "why": "Lists which files, secret providers, Git and registry credentials an engine may ask the client for. Resolves symlinks before checking, rejects unknown settings instead of ignoring them, and records the first refusal so the session fails even if the caller swallowed the error.",
+     "where": "local",
+     "line": 59
+    },
+    {
+     "what": "Release-once lifetime leases",
+     "file": "engine/client_scope.go",
+     "symbol": "ClientLifecycleLease",
+     "why": "Lets background work hold a client session open through a lease that is safe to release twice and signals when the session is closing.",
+     "where": "local",
+     "line": 83
+    },
+    {
+     "what": "stdio to socket bridge",
+     "file": "cmd/dialstdio/main.go",
+     "symbol": "dialStdio",
+     "why": "Closes each direction on its own so the last output is not lost, and retries every 10 ms while the server is still starting. Useful behind ssh or docker exec.",
+     "where": "local",
+     "line": 41
+    }
+   ],
+   "copy_with": [
+    "internal/userconfig"
+   ],
+   "deps": [
+    "google.golang.org/grpc",
+    "github.com/pelletier/go-toml"
+   ],
+   "change": "For the policy, keep parsing, AllowsRead and the enforcer, and replace the BuildKit session services with your own request handlers.",
+   "risks": "The policy checks a path and then opens it, so untrusted code must not be able to change those folders during a session. Allowing the env, file or cmd secret providers bypasses the read list. dialStdio supports unix sockets only and uses syscall.Umask, so it does not build on Windows. The core cache in dagql/cache.go was not read.",
+   "readme_gap": "",
+   "missing": [
+    "engine/client/hostpolicy.go",
+    "internal/userconfig"
+   ],
+   "read": [
+    "engine/client/hostpolicy.go",
+    "engine/client_scope.go",
+    "cmd/dialstdio/main.go"
+   ]
+  },
+  {
+   "slug": "docker/compose",
+   "verdict": "adapt",
+   "build": [
+    "start services in dependency order in parallel",
+    "wait for a container to be healthy",
+    "debounce file watcher events in Go",
+    "recursive file watching"
+   ],
+   "does": "Go library and CLI for multi-container apps. The parts read run a function over services in dependency order with parallelism, wait on health conditions, and turn raw file events into batches.",
+   "best": [
+    {
+     "what": "Parallel walk in dependency order",
+     "file": "internal/depgraph/depgraph.go",
+     "symbol": "InDependencyOrder",
+     "why": "Starts each service as soon as everything it depends on is done, runs independent ones together under an optional limit, stops on the first error, and has the reverse walk for shutdown.",
+     "where": "local",
+     "line": 88
+    },
+    {
+     "what": "Dependency condition waiter",
+     "file": "pkg/compose/dependency_wait.go",
+     "symbol": "waitDependencyReached",
+     "why": "Fails at once when a container exits or turns unhealthy instead of waiting for the timeout, tells its own timeout from the caller's, and lets optional dependencies be skipped with a warning.",
+     "where": "local",
+     "line": 113
+    },
+    {
+     "what": "File event batching",
+     "file": "pkg/watch/debounce.go",
+     "symbol": "BatchDebounceEvents",
+     "why": "Waits for 500 ms of quiet, removes duplicates and emits one batch, so an editor save or git checkout triggers one rebuild.",
+     "where": "local",
+     "line": 32
+    },
+    {
+     "what": "Recursive watcher",
+     "file": "pkg/watch/watcher_naive.go",
+     "symbol": "naiveNotify",
+     "why": "Adds watches for every directory where the OS has no recursive mode, watches the parent of files that do not exist yet, and skips unreadable folders instead of failing.",
+     "where": "local",
+     "line": 40
+    }
+   ],
+   "copy_with": [
+    "pkg/watch/notify.go",
+    "pkg/watch/paths.go",
+    "pkg/watch/dockerignore.go",
+    "pkg/utils"
+   ],
+   "deps": [
+    "github.com/compose-spec/compose-go",
+    "github.com/moby/moby client",
+    "github.com/fsnotify/fsnotify",
+    "golang.org/x/sync/errgroup"
+   ],
+   "change": "Import pkg/watch or pkg/compose as a module. depgraph is internal, so copy it and replace types.Project with a map of name to dependencies.",
+   "risks": "BatchDebounceEvents drops pending events when its context is cancelled, sends batches in random order, and blocks if nobody reads the channel; constant changes faster than 500 ms delay the batch without limit. An unknown depends_on condition is only warned about and treated as ready.",
+   "readme_gap": "",
+   "missing": [
+    "internal/depgraph/depgraph.go",
+    "pkg/compose/dependency_wait.go",
+    "pkg/utils"
+   ],
+   "read": [
+    "internal/depgraph/depgraph.go",
+    "pkg/compose/dependency_wait.go",
+    "pkg/watch/debounce.go",
+    "pkg/watch/watcher_naive.go"
+   ]
+  },
+  {
+   "slug": "dokku/dokku",
+   "verdict": "adapt",
+   "build": [
+    "zero-downtime deploy on one Docker host",
+    "health check a new container before switching traffic",
+    "validate tenant supplied log sink settings"
+   ],
+   "does": "Self-hosted Heroku-style platform made of Bash and Go plugins. Its Docker scheduler starts the new container beside the old one, checks it, then records it as current and retires the old one later.",
+   "best": [
+    {
+     "what": "Start, check, then switch one container",
+     "file": "plugins/scheduler-docker-local/bin/scheduler-deploy-process-container",
+     "symbol": "kill_new",
+     "why": "A trap set right after start stops the new container on any failure or signal, so the old one keeps serving; the old container is only queued for retirement after the checks pass.",
+     "where": "upstream",
+     "line": 83,
+     "sha": "b3a8c350c88fe35878919e2e9076095e09515de1"
+    },
+    {
+     "what": "Pre-switch health checks",
+     "file": "plugins/scheduler-docker-local/check-deploy",
+     "symbol": "trigger-scheduler-docker-local-check-deploy",
+     "why": "Uses app.json health checks, adds a minimum-uptime check when none is defined and a port-listening check for web, sends the app's real Host header, and prints the container log on exit.",
+     "where": "upstream",
+     "line": 44,
+     "sha": "b3a8c350c88fe35878919e2e9076095e09515de1"
+    },
+    {
+     "what": "Tenant log sink validation",
+     "file": "plugins/logs/sink_validation.go",
+     "symbol": "validateAppVectorSink",
+     "why": "Blocks the ways an app owner could point a Vector log sink at the host: environment expansion in option names, unix sockets, and file paths that escape their folder through template fields or dates.",
+     "where": "local",
+     "line": 39
+    }
+   ],
+   "copy_with": [
+    "plugins/scheduler-docker-local/internal-functions",
+    "plugins/common/functions"
+   ],
+   "deps": [
+    "docker",
+    "plugn",
+    "docker-container-healthchecker"
+   ],
+   "change": "The scripts call Dokku's plugin triggers for ports, networks and arguments. Keep the order start, check, switch, retire and replace each plugn call.",
+   "risks": "The switch is recorded per container; web traffic moves only when the proxy plugin rebuilds its config, which is outside these files. Checks run through sudo. The sink validator covers Vector's option names as known to this version, so recheck it when Vector is upgraded.",
+   "readme_gap": "",
+   "missing": [
+    "plugins/scheduler-docker-local/bin/scheduler-deploy-process-container",
+    "plugins/scheduler-docker-local/check-deploy",
+    "plugins/scheduler-docker-local/internal-functions",
+    "plugins/common/functions"
+   ],
+   "read": [
+    "plugins/scheduler-docker-local/bin/scheduler-deploy-process-container",
+    "plugins/scheduler-docker-local/check-deploy",
+    "plugins/logs/sink_validation.go"
+   ]
+  },
+  {
+   "slug": "Dokploy/dokploy",
+   "verdict": "adapt",
+   "build": [
+    "reuse SSH connections from Node",
+    "add domains and HTTPS to a Compose file for Traefik",
+    "wait for a Docker Swarm update to finish or roll back",
+    "back up databases in containers to S3",
+    "app templates with generated passwords"
+   ],
+   "does": "Self-hosted deployment platform in TypeScript using Docker Swarm and Traefik. Handles Git builds, Compose apps, databases, backups and remote servers.",
+   "best": [
+    {
+     "what": "SSH connection pool",
+     "file": "packages/server/src/utils/process/sshPool.ts",
+     "symbol": "openSshChannel",
+     "why": "Shares connections up to 8 channels each, closes them after a minute idle, and retries on a new connection only when the server's error proves the command never started, so nothing runs twice.",
+     "where": "local",
+     "line": 80
+    },
+    {
+     "what": "Swarm update watcher",
+     "file": "packages/server/src/utils/docker/swarm-update.ts",
+     "symbol": "waitForSwarmServiceUpdate",
+     "why": "Compares service version and update number so an older or newer update is not mistaken for yours, works out the time limit from the update settings, and adds the failing task's error to the message.",
+     "where": "local",
+     "line": 147
+    },
+    {
+     "what": "Traefik labels for a domain",
+     "file": "packages/server/src/utils/docker/domain.ts",
+     "symbol": "createDomainLabels",
+     "why": "Produces the router, service, TLS and path-rewriting labels, and puts only the redirect on the plain HTTP router.",
+     "where": "local",
+     "line": 356
+    },
+    {
+     "what": "Database backup commands",
+     "file": "packages/server/src/utils/backups/utils.ts",
+     "symbol": "getPostgresBackupCommand",
+     "why": "Passes names and passwords to the container as environment variables instead of building them into the inner command, and uses pipefail so a failed dump is not saved as a good one.",
+     "where": "local",
+     "line": 256
+    }
+   ],
+   "copy_with": [
+    "packages/server/src/utils/process/execAsync.ts",
+    "packages/server/src/utils/docker/types.ts"
+   ],
+   "deps": [
+    "ssh2",
+    "dockerode",
+    "shell-quote",
+    "yaml",
+    "rclone",
+    "Traefik"
+   ],
+   "change": "sshPool.ts and swarm-update.ts copy out nearly alone. Replace the database models in domain.ts and backups. The local packages/server/src/templates/processors.ts fills ${password:16}-style placeholders in app templates.",
+   "risks": "The SSH pool sets no host key check, so a changed server key goes unnoticed. The randomPort template helper can return 0 or a reserved port. S3 keys and database passwords are placed on the command line of rclone and docker exec. Folders named proprietary have a separate licence; do not copy from them.",
+   "readme_gap": "The local copy has the web app, templates and small agents, but not packages/server/src/utils.",
+   "missing": [
+    "packages/server/src/utils/process",
+    "packages/server/src/utils/docker",
+    "packages/server/src/utils/backups",
+    "packages/server/src/utils/builders",
+    "packages/server/src/utils/traefik",
+    "packages/server/src/setup"
+   ],
+   "read": [
+    "packages/server/src/utils/process/sshPool.ts",
+    "packages/server/src/utils/docker/swarm-update.ts",
+    "packages/server/src/utils/docker/domain.ts",
+    "packages/server/src/utils/docker/compose/volume.ts",
+    "packages/server/src/utils/backups/utils.ts",
+    "packages/server/src/templates/processors.ts",
+    "LICENSE.MD"
+   ]
+  },
+  {
+   "slug": "drone/drone",
+   "verdict": "adapt",
+   "build": [
+    "database backed job queue in Go",
+    "cron jobs across several instances",
+    "match CI jobs to waiting runners",
+    "cancel a running background job"
+   ],
+   "does": "Now Harness Open Source: git hosting plus CI in Go. The job package stores jobs in the database and runs them under a global lock; the pipeline queue hands build stages to runners that are long-polling. The local copy has templates, gitspace scripts and web UI files instead.",
+   "best": [
+    {
+     "what": "Database job scheduler",
+     "file": "job/scheduler.go",
+     "symbol": "Scheduler",
+     "why": "Caps running jobs across all instances, sleeps until the next due time and is woken early for new work, survives context cancellation when saving results, cancels a job on whichever instance runs it through pub/sub, and handles cron, retries, deadlines and progress.",
+     "where": "local",
+     "line": 51
+    },
+    {
+     "what": "Runner matching queue",
+     "file": "app/pipeline/scheduler/queue.go",
+     "symbol": "queue",
+     "why": "Matches waiting runners by OS, architecture, kernel and labels while honouring per-pipeline and per-repository concurrency limits, with a one-minute sweep in case a wake-up was missed.",
+     "where": "local",
+     "line": 30
+    }
+   ],
+   "copy_with": [
+    "job",
+    "lock",
+    "pubsub"
+   ],
+   "deps": [
+    "SQL store implementing the job store interface",
+    "Redis for multi-instance lock and pubsub",
+    "github.com/gorhill/cronexpr"
+   ],
+   "change": "Copy the job folder and implement its Store interface; replace the lock and pubsub interfaces with yours.",
+   "risks": "Retry delay is a fixed 15 seconds with no back-off. Handlers must be idempotent because retries re-run the whole job. checkLabels needs an exact label match, so a runner with one extra label gets no labelled jobs.",
+   "readme_gap": "",
+   "missing": [
+    "job",
+    "lock",
+    "pubsub",
+    "app/pipeline/scheduler/queue.go"
+   ],
+   "read": [
+    "job/scheduler.go",
+    "app/pipeline/scheduler/queue.go"
+   ]
+  },
+  {
+   "slug": "fluxcd/flux2",
+   "verdict": "adapt",
+   "build": [
+    "install CLI plugins safely from a catalog",
+    "write a file atomically in Go",
+    "create git deploy key secret for Kubernetes"
+   ],
+   "does": "Command line tool and install manifests for Flux GitOps. The reconcile controllers live in other repositories, so this one is useful for its plugin installer and manifest generators.",
+   "best": [
+    {
+     "what": "Safe plugin download and unpack",
+     "file": "internal/plugin/install.go",
+     "symbol": "writeFileAtomic",
+     "why": "Hashes while downloading, treats names from the server as untrusted, takes only the one regular file it wants from a tar or zip, and writes to a temp file then renames so a symlink at the target is replaced, not followed.",
+     "where": "local",
+     "line": 376
+    },
+    {
+     "what": "Git deploy key secret",
+     "file": "pkg/manifestgen/sourcesecret/sourcesecret.go",
+     "symbol": "ScanHostKey",
+     "why": "Builds a ready Kubernetes Secret from a new key pair, a password or a CA, and records the server's SSH host key alongside it.",
+     "where": "local",
+     "line": 437
+    }
+   ],
+   "copy_with": [
+    "internal/plugin"
+   ],
+   "deps": [
+    "golang.org/x/crypto/ssh",
+    "k8s.io/api",
+    "sigs.k8s.io/yaml"
+   ],
+   "change": "Replace the plugin manifest and platform types with yours. Set a download size limit.",
+   "risks": "The checksum comes from the same catalog as the download, so it catches corruption but not a compromised catalog. ScanHostKey trusts whatever key the server first presents; compare it with a published fingerprint.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "internal/plugin/install.go",
+    "pkg/manifestgen/sourcesecret/sourcesecret.go"
+   ]
+  },
+  {
+   "slug": "gitlab-org/gitlab-foss",
+   "verdict": "adapt",
+   "build": [
+    "block SSRF in outgoing webhooks",
+    "Redis distributed lock in Ruby",
+    "stop webhook infinite loops",
+    "GitLab CI secret scanning template"
+   ],
+   "does": "Rails code base. The parts read: a URL validator that resolves the host and pins the request to the checked IP, a Redis lock taken with one atomic SET NX EX and a random owner id, and a webhook loop breaker. The local copy has only the CI YAML templates.",
+   "best": [
+    {
+     "what": "SSRF guard for user-supplied URLs",
+     "file": "gems/gitlab-http/lib/gitlab/http_v2/url_blocker.rb",
+     "symbol": "validate_url_with_proxy!",
+     "why": "Resolves DNS with a timeout, unwraps IPv4-mapped IPv6, rejects local addresses per option and cloud metadata hosts even when allow-listed, then rewrites the URL to the checked IP and hands back the original hostname for TLS, which closes the DNS-rebinding gap. Also decides correctly when a proxy or IPv6 no_proxy entry applies.",
+     "where": "local",
+     "line": 82
+    },
+    {
+     "what": "Expiring distributed lock",
+     "file": "lib/gitlab/exclusive_lease.rb",
+     "symbol": "ExclusiveLease",
+     "why": "Renew and cancel are Lua scripts that compare the owner id first, so a worker whose lease expired cannot delete or extend another worker's lock. Reports attempts to take a lock inside an open database transaction, and has a throttle helper built on the same lock.",
+     "where": "local",
+     "line": 14
+    },
+    {
+     "what": "Webhook loop breaker",
+     "file": "lib/gitlab/web_hooks/recursion_detection.rb",
+     "symbol": "RecursionDetection",
+     "why": "Carries a UUID header through a chain of hooks and keeps a Redis set of hook ids per UUID; blocks a hook already seen, or any further hook once 100 have fired, so non-looping hooks still work.",
+     "where": "local",
+     "line": 19
+    },
+    {
+     "what": "Secret scanning CI job",
+     "file": "lib/gitlab/ci/templates/Jobs/Secret-Detection.gitlab-ci.yml",
+     "why": "Rule order that runs the job either in the merge request pipeline or the branch pipeline, never both, and does not download earlier artifacts so old reports are not scanned as source.",
+     "where": "local"
+    }
+   ],
+   "copy_with": [
+    "lib/gitlab/web_hooks/recursion_detection/uuid.rb",
+    "lib/gitlab/middleware/webhook_recursion_detection.rb"
+   ],
+   "deps": [
+    "Redis",
+    "ActiveSupport",
+    "addressable (URL parsing)"
+   ],
+   "change": "Replace Gitlab::Redis::SharedState.with with your Redis pool, drop prepend_mod_with, the Gitlab::Database transaction check and the test-only depth counter. The HTTP client must connect to the IP the URL blocker returns and use the original hostname for Host and TLS.",
+   "risks": "validate_url_with_proxy! defaults allow_local_network to true, so pass false for untrusted URLs; rebinding protection is dropped when a proxy is used. The lock is single-Redis with no fencing token, so work that outlives the timeout can overlap. throttle divides the period by count, so it spaces calls evenly rather than allowing a burst. The secret detection job has allow_failure: true, so it never blocks a pipeline.",
+   "readme_gap": "",
+   "missing": [
+    "gems/gitlab-http/lib/gitlab/http_v2/url_blocker.rb",
+    "gems/gitlab-http/spec/gitlab/http_v2/url_blocker_spec.rb",
+    "lib/gitlab/exclusive_lease.rb",
+    "lib/gitlab/web_hooks/recursion_detection.rb",
+    "lib/gitlab/web_hooks/recursion_detection/uuid.rb",
+    "lib/gitlab/middleware/webhook_recursion_detection.rb"
+   ],
+   "read": [
+    "gems/gitlab-http/lib/gitlab/http_v2/url_blocker.rb",
+    "lib/gitlab/exclusive_lease.rb",
+    "lib/gitlab/web_hooks/recursion_detection.rb",
+    "lib/gitlab/ci/templates/Jobs/Secret-Detection.gitlab-ci.yml"
+   ]
+  },
+  {
+   "slug": "go-gitea/gitea",
+   "verdict": "adapt",
+   "build": [
+    "background job queue in Go with a worker pool",
+    "distributed lock with Redis in Go",
+    "per request functions in Go html templates"
+   ],
+   "does": "Self-hosted Git service in Go. The local copy has template and text helpers; the reusable server parts, a persistent worker queue and a distributed lock, are upstream only.",
+   "best": [
+    {
+     "what": "Worker pool over a persistent queue",
+     "file": "modules/queue/workergroup.go",
+     "symbol": "doDispatchBatchToWorker",
+     "why": "Starts workers only when the batch channel is full and stops idle ones, puts back only the items a handler could not process, waits when a whole batch fails, and returns unfinished items to storage on shutdown.",
+     "where": "local",
+     "line": 50
+    },
+    {
+     "what": "Redis lock that renews itself",
+     "file": "modules/globallock/redis_locker.go",
+     "symbol": "redisLocker",
+     "why": "Holds a 30 second lock and extends it at half that time, so a crash frees it quickly but long work keeps it. Unlock ignores the caller's cancelled context, and release is safe to call twice.",
+     "where": "local",
+     "line": 25
+    },
+    {
+     "what": "Per-request template functions",
+     "file": "modules/templates/scopedtmpl/scopedtmpl.go",
+     "symbol": "ScopedTemplate",
+     "why": "Parses and escapes HTML templates once, then runs them with different functions per request, such as the user's language, without re-parsing.",
+     "where": "local",
+     "line": 22
+    }
+   ],
+   "copy_with": [
+    "modules/queue",
+    "modules/globallock"
+   ],
+   "deps": [
+    "github.com/go-redsync/redsync/v4",
+    "Redis client",
+    "LevelDB or Redis for the persistent queue"
+   ],
+   "change": "Copy the queue and globallock folders and replace Gitea's log, setting, graceful and nosql imports. Change the import path gitea.dev.",
+   "risks": "Queue items can run more than once and a failing item is retried without a limit, so handlers must be idempotent and drop bad items. If renewing the Redis lock fails the holder is not told. ScopedTemplate reads private fields of Go's template package through unsafe, so a Go upgrade can break it.",
+   "readme_gap": "",
+   "missing": [
+    "modules/queue",
+    "modules/globallock"
+   ],
+   "read": [
+    "modules/queue/workergroup.go",
+    "modules/queue/workerqueue.go",
+    "modules/globallock/redis_locker.go",
+    "modules/templates/scopedtmpl/scopedtmpl.go"
+   ]
+  },
+  {
+   "slug": "helm/helm",
+   "verdict": "adapt",
+   "build": [
+    "render Kubernetes templates in Go",
+    "parse --set a.b[0]=c flags",
+    "create, update and prune Kubernetes resources"
+   ],
+   "does": "Kubernetes package manager in Go. The rendering engine, the --set parser and the Kubernetes client are separate packages you can import.",
+   "best": [
+    {
+     "what": "Diff based apply and prune",
+     "file": "pkg/kube/client.go",
+     "symbol": "update",
+     "why": "Creates what is new, patches what exists, then deletes what was in the old release but not the new one, honouring a keep annotation. Collects update errors and reports created, updated and deleted lists for rollback.",
+     "where": "local",
+     "line": 575
+    },
+    {
+     "what": "Template engine with include and tpl",
+     "file": "pkg/engine/engine.go",
+     "symbol": "tplFun",
+     "why": "Adds include and tpl to Go templates with a recursion limit, a fixed parse order and readable error locations. DNS lookups are off by default so a chart cannot call out during rendering.",
+     "where": "local",
+     "line": 195
+    },
+    {
+     "what": "Command line value parser",
+     "file": "pkg/strvals/parser.go",
+     "symbol": "MaxNestedNameLevel",
+     "why": "Parses dotted names, list indexes, lists and JSON values into nested maps, with limits on index size and nesting so input cannot exhaust memory.",
+     "where": "local",
+     "line": 38
+    }
+   ],
+   "copy_with": [
+    "pkg/kube",
+    "pkg/engine",
+    "pkg/strvals"
+   ],
+   "deps": [
+    "k8s.io/client-go",
+    "k8s.io/cli-runtime",
+    "github.com/Masterminds/sprig/v3"
+   ],
+   "change": "Import the packages rather than copying; helm.sh/helm is a module. For whole release handling with history, use pkg/action, which is not in the local copy.",
+   "risks": "Update stops before the delete step if any patch failed, leaving old resources in place. If a resource to be removed cannot be looked up, for any reason, it is skipped with only a debug log. In the parser, mixing a list and a map under one name relies on recover to turn a panic into an error.",
+   "readme_gap": "",
+   "missing": [
+    "pkg/action",
+    "pkg/storage"
+   ],
+   "read": [
+    "pkg/kube/client.go",
+    "pkg/engine/engine.go",
+    "pkg/strvals/parser.go"
+   ]
+  },
+  {
+   "slug": "Infisical/infisical",
+   "verdict": "adapt",
+   "build": [
+    "call user-supplied URLs safely from Node",
+    "limit how many jobs run at once with Redis",
+    "stop a user granting more access than they have",
+    "sync secrets to other services"
+   ],
+   "does": "Secrets, certificate and access management platform. The Node backend holds strong general pieces for safe outgoing requests, Redis limits and permission checks.",
+   "best": [
+    {
+     "what": "Safe outgoing HTTP client",
+     "file": "backend/src/lib/validator/safe-request.ts",
+     "symbol": "validateAndPinUrl",
+     "why": "Resolves the host once, refuses private addresses and embedded credentials, then connects to exactly those checked addresses, so DNS cannot answer differently later. Redirects are off, and it has versions for clients that accept only a lookup function, an agent or a plain URL.",
+     "where": "local",
+     "line": 47
+    },
+    {
+     "what": "Redis counters and slots",
+     "file": "backend/src/keystore/keystore.ts",
+     "symbol": "CLAIM_SORTED_SET_SLOT",
+     "why": "Lua scripts that claim, limit and release in one step. They are written so that a crashed worker's slot expires instead of being kept alive by later attempts. Also has a pick-the-least-loaded claim.",
+     "where": "local",
+     "line": 954
+    },
+    {
+     "what": "Permission boundary check",
+     "file": "backend/src/lib/casl/boundary.ts",
+     "symbol": "isOperatorsASubset",
+     "why": "Works out whether one set of rules with equals, in and glob conditions is fully inside another, so nobody can hand out access they lack. It answers no when it cannot prove it.",
+     "where": "local",
+     "line": 46
+    }
+   ],
+   "copy_with": [
+    "backend/src/lib/validator/agent-pool.ts",
+    "backend/src/lib/validator/validate-host.ts",
+    "backend/src/lib/ip/ipRange.ts",
+    "backend/src/lib/casl/glob-subset.ts",
+    "backend/src/lib/casl/index.ts"
+   ],
+   "deps": [
+    "axios",
+    "ioredis",
+    "@casl/ability",
+    "picomatch"
+   ],
+   "change": "In safe-request.ts drop the check for Infisical's own hosts, the metrics and the config object. From keystore.ts copy only the scripts you need. The boundary check must use the same path normalising as your matcher.",
+   "risks": "All address checks are skipped in development mode, when allowPrivateIps is passed, or when internal addresses are allowed in the settings. If an HTTP proxy is set and direct egress is not forced, the proxy resolves the name again and the protection is lost. Slot claims use the app server's clock. Code under any ee folder has a separate licence; do not copy it.",
+   "readme_gap": "The local copy is mostly the frontend, docs and start-up code; of the core backend only the keystore is present.",
+   "missing": [
+    "backend/src/lib/validator",
+    "backend/src/lib/ip",
+    "backend/src/lib/casl",
+    "backend/src/lib/red-lock",
+    "backend/src/services/secret-sync"
+   ],
+   "read": [
+    "backend/src/lib/validator/safe-request.ts",
+    "backend/src/keystore/keystore.ts",
+    "backend/src/lib/casl/boundary.ts",
+    "backend/src/lib/casl/glob-subset.ts",
+    "backend/src/lib/red-lock/index.ts",
+    "backend/src/services/secret-sync/secret-sync-queue.ts",
+    "LICENSE"
+   ]
+  },
+  {
+   "slug": "jenkinsci/jenkins",
+   "verdict": "adapt",
+   "build": [
+    "compute the next run of a cron expression in Java",
+    "spread scheduled jobs so they do not all start together",
+    "write a file atomically in Java",
+    "serve untrusted user files from a separate domain"
+   ],
+   "does": "Java automation server. Beyond the build engine it has a cron engine with load spreading, a crash-safe file writer and a signed-link scheme for untrusted files.",
+   "best": [
+    {
+     "what": "Cron next and previous run",
+     "file": "core/src/main/java/hudson/scheduler/CronTab.java",
+     "symbol": "ceil",
+     "why": "Computes the next and previous matching time with a time zone per line, and throws a clear exception after two years instead of looping on dates that never occur.",
+     "where": "local",
+     "line": 142
+    },
+    {
+     "what": "Stable load spreading",
+     "file": "core/src/main/java/hudson/scheduler/Hash.java",
+     "symbol": "Hash",
+     "why": "Turns a job name into a fixed offset, so H and @daily entries run at different but predictable times.",
+     "where": "local",
+     "line": 45
+    },
+    {
+     "what": "Atomic file writer",
+     "file": "core/src/main/java/hudson/util/AtomicFileWriter.java",
+     "symbol": "AtomicFileWriter",
+     "why": "Writes a temporary file beside the target, flushes it to disk, then moves it into place, with a fallback when atomic moves are not supported and clean-up of leftovers.",
+     "where": "local",
+     "line": 58
+    },
+    {
+     "what": "Signed links on a second domain",
+     "file": "core/src/main/java/jenkins/security/ResourceDomainRootAction.java",
+     "symbol": "Token",
+     "why": "User-made HTML is served from another domain through an HMAC-signed, expiring link. Permissions are checked again as that user on every request, and an expired link sends the browser back to the real page.",
+     "where": "local",
+     "line": 282
+    }
+   ],
+   "copy_with": [
+    "core/src/main/java/hudson/util/FileChannelWriter.java",
+    "core/src/main/java/hudson/scheduler/BaseParser.java"
+   ],
+   "deps": [
+    "ANTLR 4, for the cron grammar",
+    "Stapler, for the resource domain code"
+   ],
+   "change": "Take the scheduler package together with the grammar files in core/src/main/antlr4/hudson/scheduler and swap the message bundles. Rebuild the signed-link idea on your own web framework.",
+   "risks": "ceil changes the Calendar passed to it. Hash uses MD5, which is fine for spreading but not for security. The build queue (hudson/model/Queue.java) is one large class behind a single lock and tied to the rest of Jenkins; do not try to lift it.",
+   "readme_gap": "The local copy has the frontend and build files, not the Java core.",
+   "missing": [
+    "core/src/main/java/hudson/scheduler",
+    "core/src/main/antlr4/hudson/scheduler",
+    "core/src/main/java/hudson/util/AtomicFileWriter.java",
+    "core/src/main/java/hudson/util/FileChannelWriter.java",
+    "core/src/main/java/jenkins/security/ResourceDomainRootAction.java"
+   ],
+   "read": [
+    "core/src/main/java/hudson/scheduler/CronTab.java",
+    "core/src/main/java/hudson/scheduler/Hash.java",
+    "core/src/main/java/hudson/util/AtomicFileWriter.java",
+    "core/src/main/java/jenkins/security/ResourceDomainRootAction.java",
+    "core/src/main/java/hudson/model/Queue.java"
+   ]
+  },
+  {
+   "slug": "k3s-io/k3s",
+   "verdict": "adapt",
+   "build": [
+    "join a node to a cluster with a pinned CA token",
+    "client-side TCP load balancer with failover in Go",
+    "scheduled etcd snapshots with retention",
+    "trust a self-signed server CA by hash"
+   ],
+   "does": "Kubernetes distribution in one binary. The code k3s itself owns, around the upstream Kubernetes parts, is node joining, an agent-side load balancer across servers, embedded etcd management and snapshots.",
+   "best": [
+    {
+     "what": "Join token with CA pinning",
+     "file": "pkg/clientaccess/token.go",
+     "symbol": "ParseAndValidateToken",
+     "why": "The token carries a SHA-256 of the server's CA, so a new node can check a self-signed server before trusting it. For a bundle it hashes the root certificate, not the file, so the intermediate can be renewed without breaking old tokens. Also accepts bare passwords and kubeadm-style tokens.",
+     "where": "local",
+     "line": 128
+    },
+    {
+     "what": "Server health state machine for a client-side load balancer",
+     "file": "pkg/agent/loadbalancer/servers.go",
+     "symbol": "recordSuccess",
+     "why": "Moves each server through failed, recovering, preferred, healthy and active based on real dials as well as health checks, closes connections to the losing servers so traffic does not stay split after a failover, and keeps a server that just came back preferred for a minute.",
+     "where": "local",
+     "line": 229
+    },
+    {
+     "what": "etcd snapshot with one-at-a-time guard",
+     "file": "pkg/etcd/snapshot.go",
+     "symbol": "snapshot",
+     "why": "TryLock refuses overlapping runs, learner members are skipped, and a failed save is still recorded as a failed snapshot with its error so operators can see it.",
+     "where": "local",
+     "line": 226
+    }
+   ],
+   "copy_with": [
+    "pkg/agent/loadbalancer/loadbalancer.go",
+    "pkg/agent/loadbalancer/config.go"
+   ],
+   "deps": [
+    "k8s.io/client-go",
+    "go.etcd.io/etcd",
+    "sirupsen/logrus"
+   ],
+   "change": "The load balancer is all unexported; copy the whole pkg/agent/loadbalancer folder and drop the metrics. For the token, replace the kubeadm bootstrap-token parser if you do not need that form. The snapshot code is tied to k3s config and ConfigMaps, so follow its order rather than lifting it.",
+   "risks": "With no CA hash in the token (a bare password) it only warns and continues. If the server's certificate is already trusted by the operating system's CA bundle, the hash in the token is not checked. recordSuccess and recordFailure read the server state before taking the list lock and only re-check for an identical state afterwards. A second snapshot request while one runs is an error, not queued.",
+   "readme_gap": "",
+   "missing": [
+    "pkg/agent/loadbalancer",
+    "pkg/clientaccess",
+    "pkg/etcd/s3"
+   ],
+   "read": [
+    "pkg/clientaccess/token.go",
+    "pkg/agent/loadbalancer/servers.go",
+    "pkg/etcd/snapshot.go"
+   ]
+  },
+  {
+   "slug": "moby/moby",
+   "verdict": "adapt",
+   "build": [
+    "rotate and follow log files in Go",
+    "split Docker attach output into stdout and stderr",
+    "restart a crashed process with backoff",
+    "call a local plugin over a Unix socket"
+   ],
+   "does": "The Docker engine. Outside the container runtime itself it holds several self-contained Go pieces: a rotating log file that can be followed while it rotates, the attach stream format, restart back-off and an HTTP plugin client.",
+   "best": [
+    {
+     "what": "Rotating log file with live followers",
+     "file": "daemon/logger/loggerutils/logfile.go",
+     "symbol": "LogFile",
+     "why": "Rotates by size, gzips old files in the background, stores the last timestamp in the gzip header, and gives readers a position with a rotation number so a follower neither loses nor repeats lines across a rotation. A lock keeps readers from opening files mid-rename.",
+     "where": "local",
+     "line": 31
+    },
+    {
+     "what": "Docker stream demultiplexer",
+     "file": "api/pkg/stdcopy/stdcopy.go",
+     "symbol": "StdCopy",
+     "why": "Decodes the 8-byte header frames that attach, exec and logs return without a TTY, handles partial reads, and turns the daemon's own error frames into a Go error instead of printing them.",
+     "where": "local",
+     "line": 50
+    },
+    {
+     "what": "Restart policy with back-off",
+     "file": "daemon/internal/restartmanager/restartmanager.go",
+     "symbol": "ShouldRestart",
+     "why": "Doubles the wait from 100 ms to 1 minute, resets it once the process has run 10 seconds, respects always, unless-stopped and on-failure with a maximum, and can be cancelled while waiting.",
+     "where": "local",
+     "line": 46
+    },
+    {
+     "what": "Plugin HTTP client",
+     "file": "pkg/plugins/client.go",
+     "symbol": "callWithRetry",
+     "why": "Retries only connection failures, with exponential waits up to a total time limit, and keeps the request context alive until the caller closes the response body.",
+     "where": "local",
+     "line": 171
+    }
+   ],
+   "copy_with": [
+    "daemon/logger/loggerutils/follow.go",
+    "daemon/logger/loggerutils/sharedtemp.go"
+   ],
+   "deps": [
+    "github.com/moby/moby/api for types"
+   ],
+   "change": "Import stdcopy from the moby api module. For LogFile, copy the loggerutils folder, supply your own decoder and tail reader, and remove the tracing and containerd log calls. restartmanager is an internal package, so copy it and replace container.RestartPolicy.",
+   "risks": "StdCopy grows its buffer to whatever size the frame header says, so do not feed it untrusted input. StdCopy returns nil when the stream ends in the middle of a frame. If renaming fails during rotation the log is truncated and data is lost, with only a warning. The plugin client reuses the same request reader on retry, so a body already partly sent is not resent in full. Only the plugin client is in the local copy.",
+   "readme_gap": "",
+   "missing": [
+    "daemon/logger/loggerutils",
+    "daemon/internal/restartmanager",
+    "api/pkg/stdcopy"
+   ],
+   "read": [
+    "daemon/logger/loggerutils/logfile.go",
+    "daemon/internal/restartmanager/restartmanager.go",
+    "api/pkg/stdcopy/stdcopy.go",
+    "pkg/plugins/client.go"
+   ]
+  },
+  {
+   "slug": "nektos/act",
+   "verdict": "adapt",
+   "build": [
+    "evaluate GitHub Actions expressions",
+    "match branch and path filters like GitHub Actions",
+    "plan jobs from needs into parallel stages",
+    "expand a CI build matrix",
+    "local GitHub Actions cache server"
+   ],
+   "does": "Runs GitHub Actions workflows in local containers. It parses workflow YAML, orders jobs into stages from their needs, evaluates the ${{ }} expressions and runs the steps.",
+   "best": [
+    {
+     "what": "GitHub expression evaluator",
+     "file": "pkg/exprparser/interpreter.go",
+     "symbol": "Evaluate",
+     "why": "Uses actionlint's parser, then evaluates with GitHub's loose comparison and type conversion, and adds the implied success() check when a condition has no status function, a rule most reimplementations miss.",
+     "where": "local",
+     "line": 81
+    },
+    {
+     "what": "Branch and path filter matcher",
+     "file": "pkg/workflowpattern/workflow_pattern.go",
+     "symbol": "PatternToRegex",
+     "why": "Turns GitHub's own glob dialect (**, +, ?, character ranges, backslash escapes, ! negation) into a regular expression and reports every syntax error with its position. Skip and Filter apply the include and ignore rules in order.",
+     "where": "local",
+     "line": 38
+    },
+    {
+     "what": "Job planner",
+     "file": "pkg/model/planner.go",
+     "symbol": "createStages",
+     "why": "Pulls in all transitive needs, groups jobs into stages that can run in parallel, and fails clearly on a cycle or a missing job.",
+     "where": "local",
+     "line": 343
+    },
+    {
+     "what": "Matrix expansion",
+     "file": "pkg/model/workflow.go",
+     "symbol": "GetMatrixes",
+     "why": "Builds the cross product and applies include and exclude the way GitHub does, including failing on an exclude key that is not in the matrix.",
+     "where": "local",
+     "line": 401
+    }
+   ],
+   "copy_with": [
+    "pkg/exprparser/functions.go",
+    "pkg/model/github_context.go",
+    "pkg/common/cartesian.go"
+   ],
+   "deps": [
+    "rhysd/actionlint",
+    "sirupsen/logrus",
+    "go.yaml.in or gopkg.in/yaml.v3",
+    "Docker, for running steps"
+   ],
+   "change": "workflowpattern copies out on its own. exprparser needs the model package for its context types. The runner itself (pkg/runner, pkg/container) is not in the local copy, so run act as a program if you want to execute whole workflows.",
+   "risks": "Matrix include and exclude entries use unchecked type assertions, so malformed YAML panics. Jobs inside a stage come from a Go map, so their order changes between runs. The character range check accepts A to z, which also lets in punctuation such as [ and _. Stage planning makes a job wait for its whole previous stage, not only for its own needs.",
+   "readme_gap": "",
+   "missing": [
+    "pkg/runner",
+    "pkg/container"
+   ],
+   "read": [
+    "pkg/exprparser/interpreter.go",
+    "pkg/workflowpattern/workflow_pattern.go",
+    "pkg/common/executor.go",
+    "pkg/model/planner.go",
+    "pkg/artifactcache/handler.go",
+    "pkg/model/workflow.go"
+   ]
+  },
+  {
+   "slug": "nginx/nginx",
+   "verdict": "adapt",
+   "build": [
+    "leaky bucket rate limiter algorithm",
+    "smooth weighted round robin load balancing",
+    "parse QUIC variable length integers",
+    "OCSP stapling refresh"
+   ],
+   "does": "C web server. The parts read are the shared-memory request limiter, the weighted upstream picker, incremental HTTP/3 parsers and the OCSP stapling cache. The local copy has the event, HTTP/3 and mail code, not the core library or the main HTTP modules.",
+   "best": [
+    {
+     "what": "Leaky bucket limiter with delay",
+     "file": "src/http/modules/ngx_http_limit_req_module.c",
+     "symbol": "ngx_http_limit_req_lookup",
+     "why": "Stores one excess counter in thousandths plus a timestamp per key instead of a token list, tolerates clock jumps, evicts idle keys from the tail when memory is short, and checks several limits before charging any, so a rejected request is not counted. A second function turns the excess into a delay.",
+     "where": "local",
+     "line": 68
+    },
+    {
+     "what": "Smooth weighted round robin with passive failure tracking",
+     "file": "src/http/ngx_http_upstream_round_robin.c",
+     "symbol": "ngx_http_upstream_get_peer",
+     "why": "Raises each peer by its effective weight and lowers the winner by the total, which interleaves heavy and light peers instead of bursting. Skips peers already tried for this request, over max_fails or max_conns, and lets a failed peer's weight recover one step per pick.",
+     "where": "local",
+     "line": 23
+    },
+    {
+     "what": "Incremental HTTP/3 integer and field parsers",
+     "file": "src/http/v3/ngx_http_v3_parse.c",
+     "symbol": "ngx_http_v3_parse_varlen_int",
+     "why": "State machines that can stop at any byte and resume with the next buffer, including QPACK prefixed integers with an overflow limit.",
+     "where": "local",
+     "line": 23
+    },
+    {
+     "what": "OCSP stapling with background refresh",
+     "file": "src/event/ngx_event_openssl_stapling.c",
+     "symbol": "ngx_ssl_stapling_update",
+     "why": "Serves the cached response only while valid and refreshes it off the handshake: between 5 minutes and 1 hour ahead, retry after 5 minutes on error, one refresh in flight.",
+     "where": "local",
+     "line": 161
+    }
+   ],
+   "copy_with": [
+    "src/http/v3/ngx_http_v3_parse.h",
+    "src/core/ngx_rbtree.c",
+    "src/core/ngx_slab.c"
+   ],
+   "deps": [
+    "nginx core",
+    "OpenSSL (stapling)"
+   ],
+   "change": "Everything uses nginx types, pools and shared memory, so port the algorithm rather than the file: for the limiter keep excess and last per key; for the balancer keep weight, effective_weight, current_weight, fails and checked per peer.",
+   "risks": "The limiter's timestamps come from the cached event-loop clock and each lookup holds a mutex on the whole zone. If a node still cannot be allocated after eviction the request is rejected with the limit status.",
+   "readme_gap": "",
+   "missing": [
+    "src/http/modules/ngx_http_limit_req_module.c",
+    "src/http/ngx_http_upstream_round_robin.c",
+    "src/http/ngx_http_upstream_round_robin.h",
+    "src/core/ngx_rbtree.c",
+    "src/core/ngx_rbtree.h",
+    "src/core/ngx_slab.c"
+   ],
+   "read": [
+    "src/http/modules/ngx_http_limit_req_module.c",
+    "src/http/ngx_http_upstream_round_robin.c",
+    "src/http/v3/ngx_http_v3_parse.c",
+    "src/event/ngx_event_openssl_stapling.c",
+    "src/event/ngx_event_pipe.c"
+   ]
+  },
+  {
+   "slug": "NginxProxyManager/nginx-proxy-manager",
+   "verdict": "adapt",
+   "build": [
+    "generate nginx site config from a database",
+    "stop config injection in generated nginx files",
+    "request and renew certificates with certbot from Node",
+    "web UI for reverse proxy hosts"
+   ],
+   "does": "Web app that manages nginx proxy hosts, redirects, streams and certificates. The backend writes nginx config from templates and drives certbot.",
+   "best": [
+    {
+     "what": "Write, test and roll back nginx config",
+     "file": "backend/internal/nginx.js",
+     "symbol": "configure",
+     "why": "Tests nginx before and after writing the file. When the new file fails, it saves the error on the host record, keeps the file with an .err name and leaves nginx able to reload, so one bad host does not break the others.",
+     "where": "local",
+     "line": 31
+    },
+    {
+     "what": "Config injection guard",
+     "file": "backend/lib/nginx-values.js",
+     "symbol": "assertHostRenderable",
+     "why": "Refuses spaces, semicolons, braces, quotes and similar in values that go into the template, both at the API and again just before rendering.",
+     "where": "local",
+     "line": 99
+    },
+    {
+     "what": "Certbot runner with readable errors",
+     "file": "backend/internal/certificate.js",
+     "symbol": "redactCertbotOutput",
+     "why": "Strips credentials from certbot output before storing it; the same file maps common certbot failures to plain advice and runs HTTP and DNS challenges and renewals.",
+     "where": "local",
+     "line": 115
+    }
+   ],
+   "copy_with": [
+    "backend/templates/proxy_host.conf"
+   ],
+   "deps": [
+    "nginx",
+    "certbot",
+    "liquidjs",
+    "objection",
+    "lodash"
+   ],
+   "change": "Keep the order in configure and the value guard; replace the Objection model updates and the fixed paths /usr/sbin/nginx, /data/nginx and /etc/letsencrypt.",
+   "risks": "The old working file is deleted before the new one is made, so a bad edit takes that site offline until it is fixed. The advanced_config field is raw nginx config, so only trusted admins should be able to set it.",
+   "readme_gap": "The local copy lacks backend/lib and backend/models.",
+   "missing": [
+    "backend/lib",
+    "backend/models"
+   ],
+   "read": [
+    "backend/internal/nginx.js",
+    "backend/lib/nginx-values.js",
+    "backend/internal/certificate.js",
+    "backend/lib/access.js"
+   ]
+  },
+  {
+   "slug": "portainer/portainer",
+   "verdict": "adapt",
+   "build": [
+    "issue and check API keys in Go",
+    "allow outgoing connections only to approved hosts",
+    "tell whether a running container's image is out of date",
+    "encrypt a backup file with a password",
+    "reach a Docker host behind a firewall"
+   ],
+   "does": "Web interface for Docker, Swarm and Kubernetes, with agents for remote hosts. The Go server has clean, separate pieces for keys, encryption and image checks.",
+   "best": [
+    {
+     "what": "API key service",
+     "file": "api/apikey/service.go",
+     "symbol": "GenerateApiKey",
+     "why": "Keys have a recognisable prefix, only a hash is stored, the full key is shown once, and a small cache avoids a database read on each request and can be cleared per user.",
+     "where": "local",
+     "line": 59
+    },
+    {
+     "what": "Outgoing connection allow list",
+     "file": "pkg/libhttp/ssrf/ssrf.go",
+     "symbol": "PinnedHost",
+     "why": "Checks every address a name resolves to against allowed hosts and ranges, returns the checked address to connect to, and has an audit mode that only logs, which helps when switching it on.",
+     "where": "upstream",
+     "line": 167,
+     "sha": "8c2f7164747030c85ad0e183810e32e4cea38861"
+    },
+    {
+     "what": "Image update check",
+     "file": "api/docker/images/status.go",
+     "symbol": "ContainerImageStatus",
+     "why": "Compares the running image's digests with the registry's, eight at a time with short caching, and combines the results for a whole service.",
+     "where": "local",
+     "line": 116
+    },
+    {
+     "what": "Password-encrypted file stream",
+     "file": "api/crypto/aes.go",
+     "symbol": "AesEncrypt",
+     "why": "Encrypts in 1 MB authenticated blocks with a key derived from the password, and marks the format in the header so old files still open.",
+     "where": "local",
+     "line": 64
+    }
+   ],
+   "copy_with": [
+    "api/apikey/cache.go",
+    "api/apikey/apikey.go",
+    "api/crypto/nonce.go",
+    "pkg/libhttp/ssrf/builder.go"
+   ],
+   "deps": [
+    "hashicorp/golang-lru",
+    "golang.org/x/crypto",
+    "docker/docker client",
+    "rs/zerolog"
+   ],
+   "change": "Replace the portainer model types and repositories. The API key package is in the local copy and needs only that. api/chisel/tunnel.go shows on-demand reverse tunnels with one-time credentials.",
+   "risks": "The allow list does nothing until Configure is called or when its mode is off. The encrypted format has no end marker, so a file cut exactly at a block boundary opens as if complete, and decryption holds the whole file in memory. Revoked login tokens are kept in memory only, so a restart makes them valid again until they expire.",
+   "readme_gap": "The local copy lacks most of the server, including the proxy, Docker, tunnel and encryption code.",
+   "missing": [
+    "pkg/libhttp/ssrf",
+    "api/docker/images",
+    "api/crypto",
+    "api/chisel",
+    "api/http/security"
+   ],
+   "read": [
+    "api/apikey/service.go",
+    "api/apikey/cache.go",
+    "pkg/libhttp/ssrf/ssrf.go",
+    "api/git/ssrf_transport.go",
+    "api/docker/images/status.go",
+    "api/crypto/aes.go",
+    "api/chisel/tunnel.go",
+    "api/http/security/bouncer.go"
+   ]
+  },
+  {
+   "slug": "pulumi/pulumi",
+   "verdict": "adapt",
+   "build": [
+    "lazy values that track secrets and dependencies",
+    "find everything that depends on a resource",
+    "run ordered steps in parallel with cancellation",
+    "encrypt log files and rotate them"
+   ],
+   "does": "Infrastructure as code from ordinary languages. A program registers resources, the Go engine diffs them against a saved snapshot, and a step executor applies creates, updates and deletes in dependency order.",
+   "best": [
+    {
+     "what": "Output values",
+     "file": "sdk/nodejs/output.ts",
+     "symbol": "OutputImpl",
+     "why": "A promise-like value that also carries which resources it came from, whether it is known yet and whether it is secret, and passes all three through apply and property access. Guards against accidental await and JSON or string conversion.",
+     "where": "local",
+     "line": 65
+    },
+    {
+     "what": "Dependency graph over a snapshot",
+     "file": "pkg/resource/graph/dependency_graph.go",
+     "symbol": "DependencyGraph",
+     "why": "Because the snapshot is already in dependency order, one forward pass finds all dependents, counting parents, providers, property dependencies and delete-with links.",
+     "where": "local",
+     "line": 30
+    },
+    {
+     "what": "Step executor",
+     "file": "pkg/resource/deploy/step_executor.go",
+     "symbol": "stepExecutor",
+     "why": "Runs chains in order and independent steps in parallel with completion tokens, recovers panics in workers, and cancels the rest on the first error unless told to continue.",
+     "where": "local",
+     "line": 99
+    },
+    {
+     "what": "Self-encrypting log file",
+     "file": "pkg/logging/encrypted.go",
+     "symbol": "UpgradeToEncrypted",
+     "why": "Starts a compressed log at once and switches it to encrypted form when a secrets manager becomes available.",
+     "where": "local",
+     "line": 148
+    }
+   ],
+   "copy_with": [
+    "pkg/logging/rotation.go"
+   ],
+   "deps": [
+    "Pulumi SDK types",
+    "Node.js for the output class"
+   ],
+   "change": "Use @pulumi/pulumi or the Automation API rather than copying the engine. The output class can be lifted if you replace Resource and the unknown-value helpers. The Go graph and executor are tied to Pulumi resource state, so copy the approach.",
+   "risks": "The engine core (pkg/resource) is missing from the local copy. The Output proxy turns any property read into a new Output, so typos are not caught at run time. The log is plain gzip on disk until the upgrade happens, and stays that way if preparing the key fails. The upgrade reads the whole old log into memory.",
+   "readme_gap": "",
+   "missing": [
+    "pkg/resource/deploy",
+    "pkg/resource/graph"
+   ],
+   "read": [
+    "sdk/nodejs/output.ts",
+    "pkg/resource/graph/dependency_graph.go",
+    "pkg/resource/deploy/step_executor.go",
+    "pkg/workspace/creds.go",
+    "pkg/logging/encrypted.go"
+   ]
+  },
+  {
+   "slug": "traefik/traefik",
+   "verdict": "adapt",
+   "build": [
+    "retry failed upstream requests safely in Go",
+    "trust X-Forwarded headers only from known proxies",
+    "distributed rate limit with Redis",
+    "renew Let's Encrypt certificates automatically",
+    "pick a backend by in-flight load"
+   ],
+   "does": "Reverse proxy that configures itself from Docker, Kubernetes and other sources. Its middlewares are standard net/http handlers that can be lifted into a Go service.",
+   "best": [
+    {
+     "what": "Retry middleware that never repeats a sent request",
+     "file": "pkg/middlewares/retry/retry.go",
+     "symbol": "WrapHandler",
+     "why": "Uses httptrace to see whether request headers were written upstream and retries only when nothing was sent. Retrying on status codes is limited to idempotent methods unless you opt in, and stops once the client has received bytes or the connection was hijacked.",
+     "where": "local",
+     "line": 53
+    },
+    {
+     "what": "X-Forwarded header cleaning",
+     "file": "pkg/middlewares/forwardedheaders/forwarded_header.go",
+     "symbol": "XForwarded",
+     "why": "Removes forwarded headers from untrusted addresses, including underscore spellings that some backends treat as the same header, and stops a client using the Connection header to have the proxy's own X- headers deleted.",
+     "where": "local",
+     "line": 78
+    },
+    {
+     "what": "Atomic token bucket in Redis",
+     "file": "pkg/middlewares/ratelimiter/lua.go",
+     "symbol": "AllowTokenBucketRaw",
+     "why": "One Lua script refills and takes a token, gives it back when the wait would be too long, and expires idle keys, so several instances share one limit without races.",
+     "where": "local",
+     "line": 22
+    },
+    {
+     "what": "ACME certificate manager",
+     "file": "pkg/provider/acme/provider.go",
+     "symbol": "resolveCertificate",
+     "why": "Marks domains in progress so parallel requests do not order the same certificate twice, skips names a wildcard already covers, and sizes the renewal window to the certificate's lifetime.",
+     "where": "local",
+     "line": 720
+    }
+   ],
+   "copy_with": [
+    "pkg/server/service/loadbalancer/p2c/p2c.go",
+    "pkg/middlewares/ratelimiter/rate_limiter.go"
+   ],
+   "deps": [
+    "redis/go-redis",
+    "cenkalti/backoff",
+    "go-acme/lego",
+    "rs/zerolog"
+   ],
+   "change": "Replace the dynamic config structs with your own options and drop the observability wrappers. The retry and forwarded header middlewares are the easiest to lift. For ACME, use lego directly and copy only the locking and renewal rules. p2c.go in the load balancer folder is a compact power-of-two-choices balancer.",
+   "risks": "Read, not run: with an average of 0 the Redis limiter returns no delay value, which the handler treats as over the limit, so 'unlimited' looks like it would reject everything. The Lua bucket uses each instance's own clock, so clock drift changes the limit. Status retries buffer the request body and are switched off above the size limit.",
+   "readme_gap": "The local copy holds the API, docs and web UI, not the proxy itself.",
+   "missing": [
+    "pkg/middlewares/retry",
+    "pkg/middlewares/forwardedheaders",
+    "pkg/middlewares/ratelimiter",
+    "pkg/server/service/loadbalancer",
+    "pkg/provider/acme"
+   ],
+   "read": [
+    "pkg/middlewares/retry/retry.go",
+    "pkg/middlewares/forwardedheaders/forwarded_header.go",
+    "pkg/middlewares/ratelimiter/lua.go",
+    "pkg/middlewares/ratelimiter/rate_limiter.go",
+    "pkg/server/service/loadbalancer/p2c/p2c.go",
+    "pkg/provider/acme/provider.go"
+   ]
+  },
+  {
+   "slug": "woodpecker-ci/woodpecker",
+   "verdict": "adapt",
+   "build": [
+    "job queue with leases and dependencies in Go",
+    "mask secrets in build logs",
+    "turn step dependencies into parallel stages",
+    "expand a build matrix with limits",
+    "agent protocol for a CI server"
+   ],
+   "does": "CI server with remote agents. Useful parts are its lease-based task queue, the secret-masking log writer and the compiler that turns pipeline YAML into stages.",
+   "best": [
+    {
+     "what": "Lease-based task queue",
+     "file": "server/queue/fifo.go",
+     "symbol": "fifo",
+     "why": "Workers hold a task by extending a lease under their agent ID; expired tasks go back to the front. Tasks wait for dependencies, workers are chosen by best label match, and it can pause, resume and drop agents.",
+     "where": "local",
+     "line": 45
+    },
+    {
+     "what": "Secret-masking log writer",
+     "file": "pipeline/shared/secrets_writer.go",
+     "symbol": "NewSecretsReplaceWriter",
+     "why": "Replaces longer secrets first so a secret that contains another is fully hidden, and splits multi-line secrets so each line is masked.",
+     "where": "local",
+     "line": 40
+    },
+    {
+     "what": "Steps to stages with clear errors",
+     "file": "pipeline/frontend/yaml/compiler/dag.go",
+     "symbol": "convertDAGToStages",
+     "why": "Reports the exact cycle path, handles optional dependencies, rejects duplicate names and gives the same order on every run.",
+     "where": "local",
+     "line": 82
+    },
+    {
+     "what": "Agent call checks",
+     "file": "server/rpc/rpc.go",
+     "symbol": "Update",
+     "why": "Checks that the step belongs to the workflow and that the calling agent owns it before accepting a state change, and refuses impossible transitions.",
+     "where": "local",
+     "line": 157
+    }
+   ],
+   "copy_with": [
+    "server/queue/persistent.go",
+    "server/queue/queue.go",
+    "server/queue/concurrency.go"
+   ],
+   "deps": [
+    "rs/zerolog",
+    "google.golang.org/grpc"
+   ],
+   "change": "Copy server/queue and replace model.Task with your own task type; keep persistent.go so waiting tasks survive a restart. Feed the masking writer whole lines.",
+   "risks": "The queue lives in one process and is scanned every 100 ms, so it does not support several servers. If a worker disconnects just as it is given a task, the task stays taken until the lease ends. Secrets of 3 characters or fewer are not masked, and a secret split across two writes gets through.",
+   "readme_gap": "The local copy has the RPC server and agent but not server/queue or pipeline.",
+   "missing": [
+    "server/queue",
+    "pipeline"
+   ],
+   "read": [
+    "server/queue/fifo.go",
+    "server/queue/persistent.go",
+    "pipeline/shared/secrets_writer.go",
+    "pipeline/frontend/yaml/compiler/dag.go",
+    "pipeline/frontend/yaml/matrix/matrix.go",
+    "server/rpc/rpc.go"
+   ]
+  },
+  {
+   "slug": "acmesh-official/acme.sh",
+   "verdict": "reference",
+   "build": [
+    "get a Let's Encrypt certificate from a shell script",
+    "retry ACME requests correctly",
+    "schedule certificate renewals"
+   ],
+   "does": "ACME client in one shell script with many DNS and deploy hooks. Run it as a program to issue, install and renew certificates.",
+   "best": [
+    {
+     "what": "Signed ACME request loop",
+     "file": "acme.sh",
+     "symbol": "_send_signed_request",
+     "why": "Fetches a fresh nonce for each try, tells connection failures, gateway errors and bad nonces apart, follows Retry-After in either form and gives up when the wait is over ten minutes.",
+     "where": "upstream",
+     "line": 2919,
+     "sha": "f5e0d74f8472e1088ee9c9b116da1e1ef609fe75"
+    },
+    {
+     "what": "Renewal time calculation",
+     "file": "acme.sh",
+     "symbol": "_calc_ari_renew_time",
+     "why": "Picks a random point in the window the certificate authority suggests, so certificates issued together do not renew together, and never lets that window delay a date the user fixed.",
+     "where": "upstream",
+     "line": 2287,
+     "sha": "f5e0d74f8472e1088ee9c9b116da1e1ef609fe75"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "openssl",
+    "curl or wget",
+    "cron",
+    "socat for standalone mode"
+   ],
+   "change": "GPL-3.0: call it as a separate command, or write your own client from the behaviour described. In a Go or Node service use an ACME library instead.",
+   "risks": "The installed certificate and key files are overwritten in place, not swapped atomically, and the reload command is run with eval, so its text must be trusted. Install writes the certificate before the key, so a failure between them leaves a mismatched pair.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "acme.sh"
+   ]
+  },
+  {
+   "slug": "ansible/ansible",
+   "verdict": "reference",
+   "build": [
+    "encrypt a secrets file with a password",
+    "retry SSH commands without locking accounts",
+    "configure many servers over SSH"
+   ],
+   "does": "Runs configuration tasks on many machines over SSH without an agent. Best used as a program; the vault format and the SSH retry rules are worth studying.",
+   "best": [
+    {
+     "what": "SSH retry rules",
+     "file": "lib/ansible/plugins/connection/ssh.py",
+     "symbol": "_ssh_retry",
+     "why": "Retries only when ssh itself failed to connect, with growing pauses up to 30 seconds. It never retries a wrong password, which could lock the account, and allows one immediate retry when a shared connection has just closed.",
+     "where": "upstream",
+     "line": 550,
+     "sha": "c27ae0968dfa143a908519e396b89db35d1a12bd"
+    },
+    {
+     "what": "Password-based file encryption",
+     "file": "lib/ansible/parsing/vault/__init__.py",
+     "symbol": "VaultAES256",
+     "why": "Derives separate encryption and signing keys from the password with a random salt, and checks the signature before decrypting anything.",
+     "where": "upstream",
+     "line": 1116,
+     "sha": "c27ae0968dfa143a908519e396b89db35d1a12bd"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Python",
+    "cryptography"
+   ],
+   "change": "GPL-3.0: run ansible as a separate program, or write your own version from the behaviour described here. For new secret files prefer age or sops.",
+   "risks": "Vault uses 10,000 PBKDF2 rounds, which is low by current advice, so choose a long password. Derived keys are cached by password for the life of the process.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "lib/ansible/parsing/vault/__init__.py",
+    "lib/ansible/plugins/connection/ssh.py"
+   ]
+  },
+  {
+   "slug": "getsops/sops",
+   "verdict": "reference",
+   "build": [
+    "encrypt secrets in YAML or JSON files for git",
+    "choose which keys in a config file to encrypt",
+    "split a key among several people"
+   ],
+   "does": "Go tool that encrypts the values in config files while leaving the keys readable, with the data key wrapped by a cloud key service, age or PGP. MPL-2.0, so use it as a tool or library and do not copy files into closed code.",
+   "best": [
+    {
+     "what": "Per-value encryption",
+     "file": "aes/cipher.go",
+     "symbol": "Encrypt",
+     "why": "Each value is sealed on its own with its key path as authenticated data, so a value cannot be moved to another key unnoticed. It keeps the type and reuses the old ciphertext when the value did not change, which keeps git diffs small.",
+     "where": "upstream",
+     "line": 139,
+     "sha": "79a77554e47bd21d9d96d194c6bcd15407384f24"
+    },
+    {
+     "what": "Choosing what to encrypt",
+     "file": "sops.go",
+     "symbol": "shouldBeEncrypted",
+     "why": "Shows the rules for picking fields by suffix, regex or a comment above them, applied while walking nested maps and lists.",
+     "where": "upstream",
+     "line": 474,
+     "sha": "79a77554e47bd21d9d96d194c6bcd15407384f24"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "cloud KMS, age or PGP for the master key"
+   ],
+   "change": "Call the sops command or import the Go module. Copy only the idea: seal each value with its path as additional data, plus one MAC over the whole file.",
+   "risks": "Empty strings are left as they are, and key names stay readable. The selection rules ignore regex errors, so a bad encrypted_regex can leave every value in clear text at this level.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "aes/cipher.go",
+    "sops.go",
+    "shamir/shamir.go"
+   ]
+  },
+  {
+   "slug": "gitlabhq/gitlabhq",
+   "verdict": "reference",
+   "build": [
+    "hand CI jobs to runners without double assignment",
+    "change a busy PostgreSQL table without blocking it",
+    "Redis lock with owner check and renewal"
+   ],
+   "does": "Complete DevOps platform in Ruby on Rails. As a library source its value is in patterns for busy databases: job assignment, lock retries and Redis leases.",
+   "best": [
+    {
+     "what": "Schema change with short lock attempts",
+     "file": "lib/gitlab/database/with_lock_retries.rb",
+     "symbol": "WithLockRetries",
+     "why": "Tries a migration with a very short lock timeout, backs off and repeats many times, so waiting for a table lock does not queue up all other queries behind it.",
+     "where": "upstream",
+     "line": 10,
+     "sha": "d7b9a6176ab4e279465ba3ee09922cde2b74de47"
+    },
+    {
+     "what": "Assigning a queued job to a runner",
+     "file": "app/services/ci/register_job_service.rb",
+     "symbol": "RegisterJobService",
+     "why": "Combines a brief Redis lock with optimistic row locking so two runners cannot take one job, limits how deep it searches, and tells the runner to ask again when a read replica was behind.",
+     "where": "upstream",
+     "line": 6,
+     "sha": "d7b9a6176ab4e279465ba3ee09922cde2b74de47"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Rails",
+    "PostgreSQL",
+    "Redis"
+   ],
+   "change": "Mostly MIT, but ee/ and jh/ have their own licences, so treat it as reading material and write your own version. lib/gitlab/exclusive_lease.rb shows a small Redis lease that only the owner can renew or release.",
+   "risks": "By default WithLockRetries runs the change with no lock timeout once all attempts fail; ask it to raise instead. The code depends heavily on GitLab's own classes.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "app/services/ci/register_job_service.rb",
+    "lib/gitlab/database/with_lock_retries.rb",
+    "lib/gitlab/exclusive_lease.rb",
+    "LICENSE"
+   ]
+  },
+  {
+   "slug": "hashicorp/nomad",
+   "verdict": "reference",
+   "build": [
+    "job queue with acknowledge and retry",
+    "run only one job per customer at a time"
+   ],
+   "does": "Workload scheduler for containers and other programs. The part read is the leader's in-memory queue that hands scheduling work to workers. BSL-1.1, so study it and write your own.",
+   "best": [
+    {
+     "what": "At-least-once work queue",
+     "file": "nomad/eval_broker.go",
+     "symbol": "EvalBroker",
+     "why": "Each hand-out gets a token and a timer: no acknowledgement in time returns it to the queue, and a late worker's token is rejected. Only one item per job is out at once, newer ones wait and outdated ones are cancelled, and items that keep failing move to a separate failed queue.",
+     "where": "upstream",
+     "line": 53,
+     "sha": "d7d6b9c2844222284be750cc647d8c363498c5b4"
+    }
+   ],
+   "copy_with": [],
+   "deps": [],
+   "change": "Write your own. For copyable code use drone/drone's job scheduler, which is Apache-2.0 and stores jobs in a database.",
+   "risks": "The queue lives in memory on the leader and is rebuilt after an election, so it relies on another store for durability. Retry delay grows in even steps, not exponentially.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "nomad/eval_broker.go"
+   ]
+  },
+  {
+   "slug": "hashicorp/terraform",
+   "verdict": "reference",
+   "build": [
+    "run dependent steps in parallel from a graph",
+    "skip steps whose dependency failed"
+   ],
+   "does": "Infrastructure-as-code tool in Go. The part read walks a dependency graph with one goroutine per node. BSL-1.1, so study it and write your own.",
+   "best": [
+    {
+     "what": "Parallel graph walker",
+     "file": "internal/dag/walk.go",
+     "symbol": "Walker",
+     "why": "Every node waits on its dependencies' done channels, so independent work runs at once. A failure marks everything below it as skipped while unrelated branches carry on, and only the original errors are reported, not one per skipped node.",
+     "where": "upstream",
+     "line": 30,
+     "sha": "ff79b3b490ca06ec4acc0003212f46a0e89c9008"
+    }
+   ],
+   "copy_with": [],
+   "deps": [],
+   "change": "Write your own version, or start from docker/compose's depgraph, which is Apache-2.0 but stops at the first error.",
+   "risks": "The walker itself has no concurrency limit; callers must add one in the callback. Cycles are not checked here, so an unvalidated graph would wait forever.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "internal/dag/walk.go"
+   ]
+  },
+  {
+   "slug": "hashicorp/vault",
+   "verdict": "reference",
+   "build": [
+    "renew a token before it expires",
+    "encrypt stored data with key rotation"
+   ],
+   "does": "Secrets manager server. The parts read are the client-side lease renewer and the storage encryption layer. The server is BSL-1.1, so study them and write your own; the api/ client module has its own MPL-2.0 licence and can be used as a library.",
+   "best": [
+    {
+     "what": "Token and lease renewer",
+     "file": "api/lifetime_watcher.go",
+     "symbol": "LifetimeWatcher",
+     "why": "Renews at about two thirds of the remaining lifetime with random spread, backs off on errors, makes one last try just before the grace period, and then tells the caller to sign in again.",
+     "where": "upstream",
+     "line": 82,
+     "sha": "8daa387cc473dbca4749ec00602b6d16f98a5235"
+    },
+    {
+     "what": "Encryption with key versions",
+     "file": "vault/barrier_aes_gcm.go",
+     "symbol": "aeadForTerm",
+     "why": "Every stored value begins with the number of the key that sealed it, so keys can be rotated without rewriting old data, and the storage path is authenticated so values cannot be swapped between paths.",
+     "where": "upstream",
+     "line": 975,
+     "sha": "8daa387cc473dbca4749ec00602b6d16f98a5235"
+    }
+   ],
+   "copy_with": [],
+   "deps": [],
+   "change": "Take the two ideas: put a key version in front of each ciphertext, and schedule renewal from remaining lifetime rather than a fixed interval.",
+   "risks": "Start blocks until renewal ends, so run it in a goroutine and read its done channel. It detects a permission error by matching text in the message. Only the version 2 ciphertext format authenticates the path.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "api/lifetime_watcher.go",
+    "vault/barrier_aes_gcm.go"
+   ]
+  },
+  {
+   "slug": "opentofu/opentofu",
+   "verdict": "reference",
+   "build": [
+    "run a dependency graph in parallel",
+    "lock and version a local state file",
+    "encrypt state with key rotation"
+   ],
+   "does": "Terraform fork that plans and applies infrastructure from HCL. Core pieces are a parallel graph walker, state managers with locking, and client-side encryption of state and plan files.",
+   "best": [
+    {
+     "what": "Parallel graph walker",
+     "file": "internal/dag/walk.go",
+     "symbol": "Walker",
+     "why": "Starts each vertex once its dependencies finish, skips everything downstream of a failure without reporting those skips as separate errors, and lets the graph change while it is being walked.",
+     "where": "upstream",
+     "line": 42,
+     "sha": "4a6a490e3ab964a68823cbfe683bc022bf2fbaeb"
+    },
+    {
+     "what": "Encryption with fallback methods",
+     "file": "internal/encryption/base.go",
+     "symbol": "baseEncryption",
+     "why": "Tries the configured methods in order when decrypting and reports whether the data was written with an old key, so callers can re-encrypt during rotation. Refuses plain data unless an unencrypted method is explicitly allowed.",
+     "where": "upstream",
+     "line": 27,
+     "sha": "4a6a490e3ab964a68823cbfe683bc022bf2fbaeb"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Go",
+    "hashicorp/hcl"
+   ],
+   "change": "MPL-2.0: use the tofu program or keep any copied file under MPL. The packages are under internal/, so they cannot be imported. Write your own version from the behaviour described here.",
+   "risks": "The local state manager (internal/states/statemgr/filesystem.go) returns nil when it cannot create the state or backup file, so a failed save looks like success, and it truncates and rewrites the file in place, so a crash mid-write can damage it; it does keep a backup. The walker has no concurrency limit of its own.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "internal/dag/walk.go",
+    "internal/states/statemgr/filesystem.go",
+    "internal/encryption/base.go"
+   ]
+  },
+  {
+   "slug": "veggiemonk/awesome-docker",
+   "verdict": "reference",
+   "build": [
+    "check a list for dead links",
+    "flag abandoned GitHub projects"
+   ],
+   "does": "A curated list of Docker tools, not an application. It comes with a small Go program that checks the list's links and how recently each repository was updated.",
+   "best": [
+    {
+     "what": "Concurrent link checker",
+     "file": "internal/checker/http.go",
+     "symbol": "CheckLinks",
+     "why": "Tries a light HEAD request first and repeats with GET for servers that refuse HEAD, limits how many run at once, supports an exclude list and reports redirects.",
+     "where": "upstream",
+     "line": 94,
+     "sha": "f58cc91d46aaa3d18cee8348815580a819412baf"
+    },
+    {
+     "what": "Repository health rating",
+     "file": "internal/scorer/scorer.go",
+     "symbol": "Score",
+     "why": "Simple order of rules: disabled, archived, no push for two years, no push for one year, otherwise healthy.",
+     "where": "upstream",
+     "line": 56,
+     "sha": "f58cc91d46aaa3d18cee8348815580a819412baf"
+    }
+   ],
+   "copy_with": [
+    "internal/cache"
+   ],
+   "deps": [
+    "GitHub API token for repository data"
+   ],
+   "change": "Small enough to rewrite. Add a retry before calling a link dead.",
+   "risks": "No retry or per-host limit, so many links to one site can be refused and look broken. The health rating uses only the last push date, so finished, stable projects are marked stale.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "internal/checker/http.go",
+    "internal/scorer/scorer.go"
+   ]
+  }
+ ],
+ "picks": [
+  {
+   "category": "devops-and-automation/deployment",
+   "task": "Replace a container on one server without downtime",
+   "start": "dokku/dokku",
+   "file": "plugins/scheduler-docker-local/bin/scheduler-deploy-process-container",
+   "why": "Starts the new container beside the old one, checks it, and only then retires the old one; any failure leaves the old one serving.",
+   "otherwise": "containers/podman if systemd runs your containers and you want automatic image updates with rollback.",
+   "also": [
+    {
+     "start": "basecamp/kamal",
+     "file": "lib/kamal/cli/app/boot.rb",
+     "why": "Small, complete in the local copy, and stops a bad build at the first host while the old version keeps serving.",
+     "otherwise": "Use coollabsio/coolify or Dokploy/dokploy when people need a web interface; kubernetes/kubernetes when you need scheduling across many machines."
+    }
+   ]
+  },
+  {
+   "category": "devops-and-automation/deployment",
+   "task": "Canary release on Kubernetes",
+   "start": "argoproj/argo-rollouts",
+   "file": "utils/replicaset/canary.go",
+   "why": "Works out how many old and new pods to run at each traffic percentage while respecting surge and unavailable limits.",
+   "otherwise": ""
+  },
+  {
+   "category": "devops-and-automation/deployment",
+   "task": "Apply a set of Kubernetes manifests in the right order",
+   "start": "argoproj/argo-cd",
+   "file": "gitops-engine/pkg/sync/sync_context.go",
+   "why": "Runs hooks and resources in ordered waves and tracks the result of each one.",
+   "otherwise": "helm/helm pkg/kube/client.go for a simpler create, update and delete against the previous release."
+  },
+  {
+   "category": "devops-and-automation/deployment",
+   "task": "Start services in dependency order",
+   "start": "docker/compose",
+   "file": "internal/depgraph/depgraph.go",
+   "why": "Runs independent services in parallel, waits for dependencies and reverses the order for shutdown.",
+   "otherwise": "crossplane/crossplane internal/dag/dag.go if you only need a sorted list."
+  },
+  {
+   "category": "devops-and-automation/deployment",
+   "task": "Run background and cron jobs across several servers",
+   "start": "drone/drone",
+   "file": "job/scheduler.go",
+   "why": "Keeps jobs in your database with a cluster-wide limit, retries, deadlines and cancel.",
+   "otherwise": "go-gitea/gitea modules/queue/workergroup.go for a high volume of small items with no schedule."
+  },
+  {
+   "category": "devops-and-automation/deployment",
+   "task": "Hide secrets in build logs",
+   "start": "buildkite/agent",
+   "file": "internal/replacer/replacer.go",
+   "why": "Masks secrets in a stream even when one is split across two writes.",
+   "otherwise": ""
+  },
+  {
+   "category": "devops-and-automation/deployment",
+   "task": "Make a command line tool or agent update itself",
+   "start": "cloudflare/cloudflared",
+   "file": "cmd/cloudflared/updater/workers_update.go",
+   "why": "Checks the download, swaps the file with rollback and handles a running Windows exe. Add a signature check.",
+   "otherwise": "actions/runner src/Runner.Listener/SelfUpdaterV2.cs for a C# agent made of many files."
+  },
+  {
+   "category": "devops-and-automation/deployment",
+   "task": "Issue HTTPS certificates for customers' own domains",
+   "start": "caddyserver/caddy",
+   "file": "modules/caddytls/ondemand.go",
+   "why": "Asks your app whether a domain is allowed before requesting a certificate, which stops abuse.",
+   "otherwise": ""
+  },
+  {
+   "category": "devops-and-automation/deployment",
+   "task": "Run commands on remote servers from a Node or PHP app",
+   "start": "Dokploy/dokploy",
+   "file": "packages/server/src/utils/process/sshPool.ts",
+   "why": "About 130 lines, shares connections and never runs a command twice. Add a host key check.",
+   "otherwise": "Use coollabsio/coolify's SshMultiplexingHelper when you call the ssh program or want host key modes; study ansible/ansible for retry rules."
+  },
+  {
+   "category": "devops-and-automation/deployment",
+   "task": "Queue jobs for remote workers with leases",
+   "start": "woodpecker-ci/woodpecker",
+   "file": "server/queue/fifo.go",
+   "why": "Leases, dependencies, label matching and restart recovery in one small package.",
+   "otherwise": "Use kubernetes/kubernetes' work queue for a controller inside one process; study gitlabhq/gitlabhq for many servers sharing one database."
+  },
+  {
+   "category": "devops-and-automation/deployment",
+   "task": "Add CI and release workflows to a GitHub repository",
+   "start": "actions/starter-workflows",
+   "file": "ci/docker-publish.yml",
+   "why": "Ready files with small permissions and signed images.",
+   "otherwise": "Use nektos/act to run or check workflows on your own machine."
+  },
+  {
+   "category": "devops-and-automation/deployment",
+   "task": "Put safe proxy behaviour in front of a Go service",
+   "start": "traefik/traefik",
+   "file": "pkg/middlewares/retry/retry.go",
+   "why": "Standard Go handlers for retries, forwarded headers and shared rate limits, with the edge cases handled.",
+   "otherwise": "Use NginxProxyManager/nginx-proxy-manager when nginx is the proxy and you generate its config."
+  },
+  {
+   "category": "devops-and-automation/deployment",
+   "task": "Generate nginx site config from user input",
+   "start": "NginxProxyManager/nginx-proxy-manager",
+   "file": "backend/internal/nginx.js",
+   "why": "Tests each change, blocks injected config and removes a bad file so other sites keep working.",
+   "otherwise": "caprover/caprover has a simpler version with one file for all apps, but it leaves a bad config in place."
+  },
+  {
+   "category": "devops-and-automation/deployment",
+   "task": "Run only one active copy of a service",
+   "start": "kubernetes/kubernetes",
+   "file": "staging/src/k8s.io/client-go/tools/leaderelection/leaderelection.go",
+   "why": "Well-defined timing rules and release on shutdown, available as a Go library.",
+   "otherwise": "Without a cluster, study gitlabhq/gitlabhq's Redis lease, or use the red-lock module in Infisical/infisical."
+  },
+  {
+   "category": "devops-and-automation/deployment",
+   "task": "Fetch URLs that users supply",
+   "start": "Infisical/infisical",
+   "file": "backend/src/lib/validator/safe-request.ts",
+   "why": "Connects only to the addresses it checked and covers awkward clients as well as plain HTTP.",
+   "otherwise": "In Go, or when only listed hosts should be reachable, use portainer/portainer's allow list in pkg/libhttp/ssrf."
+  }
+ ]
+}

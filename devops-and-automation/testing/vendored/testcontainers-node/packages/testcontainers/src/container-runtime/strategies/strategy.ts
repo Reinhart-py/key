@@ -1,0 +1,6 @@
+import type { ContainerRuntimeClientStrategyResult } from "./types";
+
+export interface ContainerRuntimeClientStrategy {
+  getName(): string;
+  getResult(): Promise<ContainerRuntimeClientStrategyResult | undefined>;
+}

@@ -2640,7 +2640,15 @@
    "start": "docker/mcp-gateway",
    "file": "pkg/remoteurl/remoteurl.go",
    "why": "Checks at dial time and connects to the checked IP, uses only the Go standard library and has tests.",
-   "otherwise": "In Python use ssrf.py from PrefectHQ/fastmcp. modelcontextprotocol/registry has a smaller Go dialer that tries several addresses."
+   "otherwise": "In Python use ssrf.py from PrefectHQ/fastmcp. modelcontextprotocol/registry has a smaller Go dialer that tries several addresses.",
+   "also": [
+    {
+     "start": "modelcontextprotocol/inspector",
+     "file": "core/mcp/node/fetchGuard.ts",
+     "why": "Checks each redirect and connects only to the address it checked.",
+     "otherwise": "sooperset/mcp-atlassian for Python. For a public server, also block private networks."
+    }
+   ]
   },
   {
    "category": "ai-and-agents/mcp",
@@ -2672,7 +2680,15 @@
    "start": "PrefectHQ/fastmcp",
    "file": "fastmcp_slim/fastmcp/server/auth/oauth_proxy/proxy.py",
    "why": "Bridges clients that register themselves and providers that need one fixed app.",
-   "otherwise": "If only browser CORS is the problem, the small token proxy in googleapis/mcp-toolbox is enough."
+   "otherwise": "If only browser CORS is the problem, the small token proxy in googleapis/mcp-toolbox is enough.",
+   "also": [
+    {
+     "start": "mcp-use/mcp-use",
+     "file": "libraries/typescript/packages/server/src/oauth/proxy/runtime.ts",
+     "why": "Full OAuth proxy with one-time codes, token rotation and locks across instances.",
+     "otherwise": "redis/mcp-redis if you only need to check JWTs from a login provider you already run."
+    }
+   ]
   },
   {
    "category": "ai-and-agents/mcp",
@@ -2700,14 +2716,6 @@
   },
   {
    "category": "ai-and-agents/mcp",
-   "task": "Add login to a remote MCP server",
-   "start": "mcp-use/mcp-use",
-   "file": "libraries/typescript/packages/server/src/oauth/proxy/runtime.ts",
-   "why": "Full OAuth proxy with one-time codes, token rotation and locks across instances.",
-   "otherwise": "redis/mcp-redis if you only need to check JWTs from a login provider you already run."
-  },
-  {
-   "category": "ai-and-agents/mcp",
    "task": "Connect to MCP servers that need OAuth",
    "start": "modelcontextprotocol/typescript-sdk",
    "file": "packages/client/src/client/auth.ts",
@@ -2729,14 +2737,6 @@
    "file": "packages/mcp-server-supabase/src/tools/confirmation.ts",
    "why": "Ties the approval to the exact arguments and handles declined, cancelled and expired.",
    "otherwise": "eqtylab/mcp-guardian to study approval in a separate proxy, without changing the server."
-  },
-  {
-   "category": "ai-and-agents/mcp",
-   "task": "Fetch URLs that a user or server supplied",
-   "start": "modelcontextprotocol/inspector",
-   "file": "core/mcp/node/fetchGuard.ts",
-   "why": "Checks each redirect and connects only to the address it checked.",
-   "otherwise": "sooperset/mcp-atlassian for Python. For a public server, also block private networks."
   },
   {
    "category": "ai-and-agents/mcp",

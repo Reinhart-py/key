@@ -4,6 +4,10 @@
 
 Production Dockerfiles, Caddyfile, GitHub Actions starter workflows, self-hosted PaaS (Coolify, Dokploy), reverse proxies, and secrets management.
 
+<!-- best:start -->
+**Building something? Read [BEST-PARTS.md](./BEST-PARTS.md) first.** It names the exact file and function to reuse from each project, based on reading the code.
+<!-- best:end -->
+
 ## What This Category Contains
 
 - [`workflows/github-starter-workflows/`](./workflows/github-starter-workflows/) - Official GitHub Actions CI, Deployment & Code-Scanning workflows (`MIT`)

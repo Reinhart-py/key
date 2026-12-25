@@ -4,6 +4,10 @@
 
 Unit testing (Vitest, Jest, Pytest), E2E browser testing (Playwright, Cypress), Testcontainers, and load testing (Locust, k6, Artillery).
 
+<!-- best:start -->
+**Building something? Read [BEST-PARTS.md](./BEST-PARTS.md) first.** It names the exact file and function to reuse from each project, based on reading the code.
+<!-- best:end -->
+
 ## What This Category Contains
 
 - [`examples/vitest-examples/`](./examples/vitest-examples/) - Vitest unit & React Testing Library examples (`MIT`)
@@ -89,7 +93,7 @@ ls devops-and-automation/testing/examples/locust-examples/examples
 
 | Project | What it provides | Checked licence | Stars | Local copy | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- |
-| [vitest-dev/vitest](https://github.com/vitest-dev/vitest) | Vite-native runner. Browser Mode runs component tests in real Chromium through Playwright and has been stable since Vitest 4.0. | `MIT` | 17.7k | [`examples/vitest-examples`](examples/vitest-examples/) | **In this repo** |
+| [vitest-dev/vitest](https://github.com/vitest-dev/vitest) | Vite-native runner. Browser Mode runs component tests in real Chromium through Playwright and has been stable since Vitest 4.0. | `MIT` | 17.7k | [`vendored/vitest`](vendored/vitest/) | **In this repo** |
 | [jestjs/jest](https://github.com/jestjs/jest) | Established JavaScript runner with snapshots and mocking. | `MIT` | 45.5k | [`vendored/jest`](vendored/jest/) | **In this repo** |
 | [mochajs/mocha](https://github.com/mochajs/mocha) | Flexible Node test framework. | `MIT` | 22.9k | [`vendored/mocha`](vendored/mocha/) | **In this repo** |
 | [pytest-dev/pytest](https://github.com/pytest-dev/pytest) | Python testing with fixtures and plugins. | `MIT` | 15.0k | [`vendored/pytest`](vendored/pytest/) | **In this repo** |
@@ -120,7 +124,7 @@ ls devops-and-automation/testing/examples/locust-examples/examples
 | Project | What it provides | Checked licence | Stars | Local copy | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | [grafana/k6](https://github.com/grafana/k6) | JavaScript-scripted load testing. | `AGPL-3.0` | 32.6k | - | Link only (licence) |
-| [locustio/locust](https://github.com/locustio/locust) | Python load tests with a web UI and distributed workers. | `MIT` | 28.4k | [`examples/locust-examples`](examples/locust-examples/) | **In this repo** |
+| [locustio/locust](https://github.com/locustio/locust) | Python load tests with a web UI and distributed workers. | `MIT` | 28.4k | [`vendored/locust`](vendored/locust/) | **In this repo** |
 | [apache/jmeter](https://github.com/apache/jmeter) | GUI and CLI load testing with many protocols. | `Apache-2.0` | 9.6k | [`vendored/jmeter`](vendored/jmeter/) | **In this repo** |
 | [tsenart/vegeta](https://github.com/tsenart/vegeta) | HTTP load tester. | `MIT` | 25.3k | [`vendored/vegeta`](vendored/vegeta/) | **In this repo** |
 | [GoogleChrome/lighthouse](https://github.com/GoogleChrome/lighthouse) | Web performance and accessibility audits. | `Apache-2.0` | 31.4k | [`vendored/lighthouse`](vendored/lighthouse/) | **In this repo** |

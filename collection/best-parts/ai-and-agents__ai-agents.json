@@ -2068,7 +2068,15 @@
    "start": "BerriAI/litellm",
    "file": "litellm/litellm_core_utils/url_utils.py",
    "why": "Checks each redirect and pins HTTP to the checked address, which closes the DNS gap that gpt-researcher admits.",
-   "otherwise": "Use assafelovic/gpt-researcher url_security.py for a much smaller file. Use microsoft/semantic-kernel for calls built from an OpenAPI spec."
+   "otherwise": "Use assafelovic/gpt-researcher url_security.py for a much smaller file. Use microsoft/semantic-kernel for calls built from an OpenAPI spec.",
+   "also": [
+    {
+     "start": "pydantic/pydantic-ai",
+     "file": "pydantic_ai_slim/pydantic_ai/_ssrf.py",
+     "why": "The most complete check of the ones read: it connects to the checked address, drops credentials on a new origin and caps the size.",
+     "otherwise": "In Node use FlowiseAI/Flowise httpSecurity.ts, but strip Authorization on redirects. vercel/ai does not resolve DNS."
+    }
+   ]
   },
   {
    "category": "ai-and-agents/ai-agents",
@@ -2076,7 +2084,15 @@
    "start": "microsoft/semantic-kernel",
    "file": "python/semantic_kernel/contents/history_reducer/chat_history_reducer_utils.py",
    "why": "Small, easy to port, and keeps every remaining tool result with its call.",
-   "otherwise": "Use google/adk-python when confirmations or logins can still be open. Use langchain-ai/langchain to clear only old tool outputs."
+   "otherwise": "Use google/adk-python when confirmations or logins can still be open. Use langchain-ai/langchain to clear only old tool outputs.",
+   "also": [
+    {
+     "start": "microsoft/agent-framework",
+     "file": "python/packages/core/agent_framework/_compaction.py",
+     "why": "Several strategies, never splits a tool call from its result, and changes nothing if the summary fails.",
+     "otherwise": "In TypeScript use the token limiter in mastra-ai/mastra, or pruneMessages in vercel/ai for a simple cut."
+    }
+   ]
   },
   {
    "category": "ai-and-agents/ai-agents",
@@ -2084,7 +2100,15 @@
    "start": "kubernetes-sigs/agent-sandbox",
    "file": "extensions/controllers/sandboxclaim_controller.go",
    "why": "On Kubernetes it gives each agent its own pod and hands out warm ones with careful ownership transfer.",
-   "otherwise": "Use opensandbox-group/OpenSandbox for isolation inside one Linux container and for domain-level egress rules. camel-ai/camel DockerRuntime suits a local test only, because its server has no login."
+   "otherwise": "Use opensandbox-group/OpenSandbox for isolation inside one Linux container and for domain-level egress rules. camel-ai/camel DockerRuntime suits a local test only, because its server has no login.",
+   "also": [
+    {
+     "start": "microsoft/autogen",
+     "file": "python/packages/autogen-ext/src/autogen_ext/code_executors/docker/_docker_code_executor.py",
+     "why": "Short Docker runner with time limit, cancel and clean-up.",
+     "otherwise": "Add memory, network and user limits first; it sets none. The project is archived, so you own the copy."
+    }
+   ]
   },
   {
    "category": "ai-and-agents/ai-agents",
@@ -2116,23 +2140,15 @@
    "start": "assafelovic/gpt-researcher",
    "file": "gpt_researcher/skills/deep_research.py",
    "why": "The only one here with a finished search, follow-up and report loop, including limits on breadth and depth.",
-   "otherwise": "Use langchain-ai/langgraph to write your own loop when you need saved state or checked citations."
-  },
-  {
-   "category": "ai-and-agents/ai-agents",
-   "task": "Fetch URLs that users or models supply",
-   "start": "pydantic/pydantic-ai",
-   "file": "pydantic_ai_slim/pydantic_ai/_ssrf.py",
-   "why": "The most complete check of the ones read: it connects to the checked address, drops credentials on a new origin and caps the size.",
-   "otherwise": "In Node use FlowiseAI/Flowise httpSecurity.ts, but strip Authorization on redirects. vercel/ai does not resolve DNS."
-  },
-  {
-   "category": "ai-and-agents/ai-agents",
-   "task": "Shorten long agent history",
-   "start": "microsoft/agent-framework",
-   "file": "python/packages/core/agent_framework/_compaction.py",
-   "why": "Several strategies, never splits a tool call from its result, and changes nothing if the summary fails.",
-   "otherwise": "In TypeScript use the token limiter in mastra-ai/mastra, or pruneMessages in vercel/ai for a simple cut."
+   "otherwise": "Use langchain-ai/langgraph to write your own loop when you need saved state or checked citations.",
+   "also": [
+    {
+     "start": "langchain-ai/open_deep_research",
+     "file": "src/open_deep_research/deep_researcher.py",
+     "why": "A complete small graph: scope, parallel researchers, then a report.",
+     "otherwise": "If you only need search over your own documents, start with run-llama/llama_index."
+    }
+   ]
   },
   {
    "category": "ai-and-agents/ai-agents",
@@ -2149,22 +2165,6 @@
    "file": "apps/riptide-daemon/src/effects/services/claude-sessions/workflows/approvals.ts",
    "why": "Shows the full wait: allow list, saved request, decision, abort, and deny on error.",
    "otherwise": "If approvals come back from a browser, add the signatures from vercel/ai. For an MCP server, see confirm-delete.ts in modelcontextprotocol/servers."
-  },
-  {
-   "category": "ai-and-agents/ai-agents",
-   "task": "Deep research agent",
-   "start": "langchain-ai/open_deep_research",
-   "file": "src/open_deep_research/deep_researcher.py",
-   "why": "A complete small graph: scope, parallel researchers, then a report.",
-   "otherwise": "If you only need search over your own documents, start with run-llama/llama_index."
-  },
-  {
-   "category": "ai-and-agents/ai-agents",
-   "task": "Run code written by a model",
-   "start": "microsoft/autogen",
-   "file": "python/packages/autogen-ext/src/autogen_ext/code_executors/docker/_docker_code_executor.py",
-   "why": "Short Docker runner with time limit, cancel and clean-up.",
-   "otherwise": "Add memory, network and user limits first; it sets none. The project is archived, so you own the copy."
   },
   {
    "category": "ai-and-agents/ai-agents",

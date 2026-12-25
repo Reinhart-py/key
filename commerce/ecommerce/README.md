@@ -69,7 +69,7 @@ npm install
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | [medusajs/medusa](https://github.com/medusajs/medusa) | Node.js and TypeScript headless commerce. Modular commerce modules, workflows, admin API, store API, events, and plugin architecture. | `MIT + Enterprise` | 37.9k | - | Link only (licence) |
 | [saleor/saleor](https://github.com/saleor/saleor) | Python, Django, GraphQL. Multi-channel commerce, checkout, promotions, permissions, dashboard, and webhooks. | `BSD-3-Clause` | 23.7k | [`vendored/saleor`](../../saas-and-billing/saas/vendored/saleor/) | **In this repo** |
-| [bagisto/bagisto](https://github.com/bagisto/bagisto) | PHP, Laravel, Vue. Multi-store, multi-currency, inventory, REST and GraphQL APIs, and an admin panel. | `MIT` | 28.6k | [`vendored/bagisto`](../../saas-and-billing/saas/vendored/bagisto/) | **In this repo** |
+| [bagisto/bagisto](https://github.com/bagisto/bagisto) | Laravel shop with multi-store, inventory, taxes, REST and GraphQL APIs. The multi-vendor marketplace is a separate product. | `MIT` | 28.6k | [`vendored/bagisto`](../../saas-and-billing/saas/vendored/bagisto/) | **In this repo** |
 
 ### Documents, meetings, tax, shipping, and identity
 
@@ -107,7 +107,7 @@ npm install
 | Project | What it provides | Checked licence | Stars | Local copy | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | [sharetribe/sharetribe](https://github.com/sharetribe/sharetribe) | Peer-to-peer marketplace with listings, bookings, payments, and profiles. | `Sharetribe Community licence` | 2.5k | - | Link only (licence) |
-| [Cocolabs-SAS/cocorico](https://github.com/Cocolabs-SAS/cocorico) | Service marketplace with providers, bookings, commissions, and Stripe payments. | `MIT` | 874 | [`vendored/cocorico`](vendored/cocorico/) | **In this repo** |
+| [Cocolabs-SAS/cocorico](https://github.com/Cocolabs-SAS/cocorico) | Symfony marketplace for time-based services: bookings, fees and refund rules. No Stripe code; payment is left to you. | `MIT` | 874 | [`vendored/cocorico`](vendored/cocorico/) | **In this repo** |
 | [getdokan/dokan](https://github.com/getdokan/dokan) | WooCommerce multi-vendor marketplace with seller dashboards, commissions, and withdrawals. | `No licence file` | 285 | - | Link only (licence); listed as `wedevs/dokan` |
 | [WCfM/WCfM](https://wordpress.org/plugins/wc-multivendor-marketplace/) | WooCommerce multi-vendor marketplace with vendor stores, commissions, and shipping. | - | - | - | **Unavailable**: the listed repo returns 404; link goes to the official source |
 | [cs-cart/cs-cart](https://www.cs-cart.com/) | Multi-vendor marketplace and eCommerce platform with vendor plans and commissions. | - | - | - | **Unavailable**: the listed repo returns 404; link goes to the official source |
@@ -121,7 +121,7 @@ npm install
 | [saleor/saleor-storefront](https://github.com/saleor/saleor-storefront) | Next.js storefront for Saleor with catalog, cart, checkout, and account pages. | `BSD-3-Clause` | 773 | [`vendored/saleor-storefront`](vendored/saleor-storefront/) | **In this repo**; archived upstream |
 | [bagisto/nextjs-commerce](https://github.com/bagisto/nextjs-commerce) | Headless Bagisto storefront with modern Next.js patterns. | `MIT` | 6.6k | [`vendored/nextjs-commerce`](vendored/nextjs-commerce/) | **In this repo** |
 | [Shopify/hydrogen](https://github.com/Shopify/hydrogen) | React framework for Shopify storefronts with cart, search, and customer accounts. | `MIT` | 2.2k | [`vendored/hydrogen`](vendored/hydrogen/) | **In this repo** |
-| [vendurehq/storefront](https://github.com/vendurehq/storefront) | Angular storefront for Vendure with catalog, cart, and checkout. | `MIT` | 1 | [`vendored/storefront`](vendored/storefront/) | **In this repo**; archived upstream; listed as `vendure-ecommerce/storefront` |
+| [vendurehq/storefront](https://github.com/vendurehq/storefront) | Empty Next.js monorepo scaffold. No catalog, cart or checkout code. | `MIT` | 1 | [`vendored/storefront`](vendored/storefront/) | **In this repo**; archived upstream; listed as `vendure-ecommerce/storefront` |
 | [scottyzen/woonuxt](https://github.com/scottyzen/woonuxt) | Nuxt storefront for WooCommerce with cart, checkout, and product filtering. | `GPL-3.0` | 973 | - | Link only (licence); listed as `woonuxt/woonuxt` |
 
 ### Additional commerce platforms

@@ -4,6 +4,10 @@
 
 Cross-platform mobile (Expo/React Native, Flutter, Ionic/Capacitor), PWA offline caching (Workbox), file uploaders (Uppy, FilePond), and S3 object storage.
 
+<!-- best:start -->
+**Building something? Read [BEST-PARTS.md](./BEST-PARTS.md) first.** It names the exact file and function to reuse from each project, based on reading the code.
+<!-- best:end -->
+
 ## What This Category Contains
 
 - [`configs/docker-compose.seaweedfs.yml`](./configs/docker-compose.seaweedfs.yml) - SeaweedFS S3-compatible object storage Compose config (`Apache-2.0`)

@@ -2506,7 +2506,15 @@
    "start": "docsifyjs/docsify",
    "file": "src/plugins/search/search.js",
    "why": "Readable browser code that indexes by heading and scores titles above body text.",
-   "otherwise": "Choose sphinx for a prebuilt index with stemming, mkdocs for an index built from finished HTML, docsearch if you pay for or qualify for Algolia, and typesense or meilisearch as a separate server for typo tolerance on large content."
+   "otherwise": "Choose sphinx for a prebuilt index with stemming, mkdocs for an index built from finished HTML, docsearch if you pay for or qualify for Algolia, and typesense or meilisearch as a separate server for typo tolerance on large content.",
+   "also": [
+    {
+     "start": "vuejs/vitepress",
+     "file": "src/node/plugins/localSearchPlugin.ts",
+     "why": "Shows the full path from Markdown to a small index per language with no server.",
+     "otherwise": "Use oramasearch/orama for filters, typo tolerance or vector search, or Redocly/redoc for API operations."
+    }
+   ]
   },
   {
    "category": "data-and-backend/documentation",
@@ -2546,7 +2554,15 @@
    "start": "BookStackApp/BookStack",
    "file": "app/Permissions/PermissionApplicator.php",
    "why": "Applies the check inside the SQL query, so lists, counts and search agree.",
-   "otherwise": "Choose onyx when documents come from other systems and access is a set of tags matched in a search index."
+   "otherwise": "Choose onyx when documents come from other systems and access is a set of tags matched in a search index.",
+   "also": [
+    {
+     "start": "docmost/docmost",
+     "file": "apps/server/src/database/repos/page/page-permission.repo.ts",
+     "why": "Shows inherited restrictions done in SQL. AGPL-3.0, so read it and write your own.",
+     "otherwise": "Read requarks/wiki for rules by path and tag. It is AGPL-3.0 too."
+    }
+   ]
   },
   {
    "category": "data-and-backend/documentation",
@@ -2563,14 +2579,6 @@
    "file": "packages/core/src/source/page-tree/builder.ts",
    "why": "It is separate from any page design and stops a page appearing twice.",
    "otherwise": "Use withastro/starlight on Astro, or facebook/docusaurus for a ready React site."
-  },
-  {
-   "category": "data-and-backend/documentation",
-   "task": "Search for a docs site",
-   "start": "vuejs/vitepress",
-   "file": "src/node/plugins/localSearchPlugin.ts",
-   "why": "Shows the full path from Markdown to a small index per language with no server.",
-   "otherwise": "Use oramasearch/orama for filters, typo tolerance or vector search, or Redocly/redoc for API operations."
   },
   {
    "category": "data-and-backend/documentation",
@@ -2602,14 +2610,6 @@
    "file": "packages/starlight/src/utils/git.ts",
    "why": "One git call covers every page.",
    "otherwise": "Use facebook/docusaurus when you need the oldest commit with renames."
-  },
-  {
-   "category": "data-and-backend/documentation",
-   "task": "Page permissions in a wiki",
-   "start": "docmost/docmost",
-   "file": "apps/server/src/database/repos/page/page-permission.repo.ts",
-   "why": "Shows inherited restrictions done in SQL. AGPL-3.0, so read it and write your own.",
-   "otherwise": "Read requarks/wiki for rules by path and tag. It is AGPL-3.0 too."
   }
  ]
 }

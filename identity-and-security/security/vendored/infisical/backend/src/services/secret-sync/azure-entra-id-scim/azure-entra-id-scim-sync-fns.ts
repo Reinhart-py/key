@@ -1,0 +1,147 @@
+import { AzureEntraIdClient, TConnectionAccessService } from "@app/domains/platform/app-connections/ce/module";
+import { request } from "@app/lib/config/request";
+import { BadRequestError } from "@app/lib/errors";
+import { TOidcIssuerServiceFactory } from "@app/services/oidc-issuer/oidc-issuer-service";
+import { SecretSyncError } from "@app/services/secret-sync/secret-sync-errors";
+import { TSecretSyncPayload } from "@app/services/secret-sync/secret-sync-payload";
+import {
+  TPreSaveTransformDestinationConfigFn,
+  TPreSaveTransformSyncOptionsFn,
+  TSecretMap
+} from "@app/services/secret-sync/secret-sync-types";
+
+import { TAzureEntraIdScimSyncWithCredentials } from "./azure-entra-id-scim-sync-types";
+
+type TAzureEntraIdScimSyncFactoryDeps = {
+  connectionAccessService: Pick<TConnectionAccessService, "findById" | "reveal" | "saveRefreshedCredentials">;
+  oidcIssuerService: Pick<TOidcIssuerServiceFactory, "signToken">;
+};
+
+export const AzureEntraIdScimSyncFns = {
+  syncSecrets: async (
+    secretSync: TAzureEntraIdScimSyncWithCredentials,
+    payload: TSecretSyncPayload,
+    { connectionAccessService, oidcIssuerService }: TAzureEntraIdScimSyncFactoryDeps
+  ): Promise<void> => {
+    const secretMap = payload.flatten();
+    const { servicePrincipalId } = secretSync.destinationConfig;
+    const { secretId } = secretSync.syncOptions;
+
+    if (!secretId) {
+      throw new SecretSyncError({
+        error: new Error("No secret is configured for this SCIM token sync. Please reconfigure syncOptions.secretKey."),
+        shouldRetry: false
+      });
+    }
+
+    const secretEntry = Object.entries(secretMap).find(([, s]) => s.id === secretId);
+    if (!secretEntry) {
+      throw new SecretSyncError({
+        error: new Error(
+          `Secret with ID "${secretId}" not found in source. Verify if the secret used for this sync wasn't deleted or moved.`
+        ),
+        shouldRetry: false
+      });
+    }
+    const [, secret] = secretEntry;
+
+    const accessToken = await new AzureEntraIdClient(secretSync.connection, {
+      connectionAccessService,
+      oidcIssuerService
+    }).getAccessToken();
+
+    await request.put(
+      `https://graph.microsoft.com/v1.0/servicePrincipals/${servicePrincipalId}/synchronization/secrets`,
+      {
+        value: [{ key: "SecretToken", value: secret.value }]
+      },
+      {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          "Content-Type": "application/json"
+        }
+      }
+    );
+  },
+
+  getSecrets: async (): Promise<TSecretMap> => {
+    // Import is not supported for SCIM token sync
+    return {};
+  },
+
+  removeSecrets: async (): Promise<void> => {
+    // No-op: removing SCIM token is not supported
+  }
+};
+
+// Resolves secret key to secret ID before saving.
+// On update, if the source folder changed but no new secretKey was provided, will validate that the existing secret still exists in the new folder.
+export const azureEntraIdScimPreSaveTransformSyncOptions: TPreSaveTransformSyncOptionsFn = async (
+  { syncOptions, existingSyncOptions, folderId },
+  { secretV2BridgeDAL }
+) => {
+  // If a new secretKey is provided, resolve it to a secretId
+  if (syncOptions && "secretKey" in syncOptions) {
+    const { secretKey, ...rest } = syncOptions;
+    const secret = await secretV2BridgeDAL.findOne({ key: secretKey as string, folderId });
+    if (!secret) {
+      throw new BadRequestError({
+        message: `Secret with key "${secretKey as string}" not found in the specified source folder`
+      });
+    }
+    return { ...existingSyncOptions, ...rest, secretId: secret.id };
+  }
+
+  // If no new secretKey provided, preserve the existing secretId and validate it still exists in the (possibly new) folder
+  const existingSecretId = existingSyncOptions?.secretId as string | undefined;
+  if (existingSecretId) {
+    const secret = await secretV2BridgeDAL.findOne({ id: existingSecretId, folderId });
+    if (!secret) {
+      throw new BadRequestError({
+        message:
+          "The previously configured secret no longer exists in the source folder. Please re-specify syncOptions.secretKey."
+      });
+    }
+    return { ...existingSyncOptions, ...syncOptions, secretId: existingSecretId };
+  }
+
+  return syncOptions;
+};
+
+// Fetches service principal display name from Azure Graph API and stores it in destinationConfig
+export const azureEntraIdScimPreSaveTransformDestinationConfig: TPreSaveTransformDestinationConfigFn = async (
+  { destinationConfig, connectionId },
+  { connectionAccessService, oidcIssuerService }
+) => {
+  if (!destinationConfig) return destinationConfig;
+
+  const { servicePrincipalId } = destinationConfig;
+  if (!servicePrincipalId) return destinationConfig;
+
+  try {
+    const accessToken = await new AzureEntraIdClient(
+      { id: connectionId },
+      { connectionAccessService, oidcIssuerService }
+    ).getAccessToken();
+
+    const { data } = await request.get<{ displayName?: string }>(
+      `https://graph.microsoft.com/v1.0/servicePrincipals/${servicePrincipalId as string}`,
+      {
+        headers: {
+          Authorization: `Bearer ${accessToken}`
+        },
+        params: {
+          $select: "displayName"
+        }
+      }
+    );
+
+    return {
+      ...destinationConfig,
+      ...(data.displayName && { servicePrincipalDisplayName: data.displayName })
+    };
+  } catch {
+    // If we can't fetch the name, proceed without it
+    return destinationConfig;
+  }
+};

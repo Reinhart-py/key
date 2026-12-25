@@ -4,6 +4,10 @@
 
 Self-hosted workflow engines (n8n, Activepieces, Windmill, Huginn), Docker Compose stack, and webhook-to-CRM workflow blueprint.
 
+<!-- best:start -->
+**Building something? Read [BEST-PARTS.md](./BEST-PARTS.md) first.** It names the exact file and function to reuse from each project, based on reading the code.
+<!-- best:end -->
+
 ## What This Category Contains
 
 - [`configs/docker-compose.automation.yml`](./configs/docker-compose.automation.yml) - Self-hosted Activepieces + PostgreSQL + Valkey Compose stack
@@ -82,7 +86,7 @@ docker compose -f devops-and-automation/automation/configs/docker-compose.automa
 
 | Project | What it provides | Checked licence | Stars | Local copy | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- |
-| [humanlayer/humanlayer](https://github.com/humanlayer/humanlayer) | Human-in-the-loop approvals for AI agents across email, Slack, and APIs, with audit trails and access controls. | `Apache-2.0` | 13.1k | [`vendored/humanlayer`](../../ai-and-agents/ai-agents/vendored/humanlayer/) | **In this repo** |
+| [humanlayer/humanlayer](https://github.com/humanlayer/humanlayer) | Platform for running coding agents with a daemon, API and web UI, where a person can approve tool calls. | `Apache-2.0` | 13.1k | [`vendored/humanlayer`](../../ai-and-agents/ai-agents/vendored/humanlayer/) | **In this repo** |
 
 ### Social media scheduling and publishing
 

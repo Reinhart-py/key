@@ -1,0 +1,169 @@
+from __future__ import annotations
+
+import re
+from collections.abc import Iterator, Mapping, Sequence
+from typing import TYPE_CHECKING
+
+from schemathesis.core.error_feedback.parsers import PARSERS
+from schemathesis.core.error_feedback.parsers.extractors import (
+    ClassificationResult,
+    RegexHandler,
+    messages_by_field,
+    named_format,
+    numeric_bound,
+    observe,
+    size_bound,
+    split_field_path,
+)
+from schemathesis.core.error_feedback.store import (
+    BoundDirection,
+    Observation,
+    ObservationKind,
+    ParameterPath,
+    TypeMismatchPayload,
+)
+
+if TYPE_CHECKING:
+    from schemathesis.generation.case import Case
+    from schemathesis.schemas import APIOperation
+
+WalkPair = tuple[ParameterPath, str]
+LaravelShape = Mapping[str, Sequence[str]]
+
+# Substrings that identify Laravel messages.
+_LARAVEL_VOCABULARY: frozenset[str] = frozenset(
+    {
+        " field is required.",
+        " field must have",
+        " field must not have",
+        " field format is invalid.",
+        " field must be true or false.",
+        " field must be a valid email address.",
+        " field must be a valid URL.",
+        " field must be a valid UUID.",
+        " field must be a valid date.",
+        " field must be an integer.",
+        " field must be a number.",
+        " field must be at least ",
+        " field must not be greater than ",
+        " field must be greater than ",
+        " field must be less than ",
+        "The selected ",
+    }
+)
+
+
+def _walk(body: LaravelShape) -> Iterator[WalkPair]:
+    """Yield `(path, message)` pairs; Laravel emits dotted keys for nested attributes."""
+    for raw_key, messages in body.items():
+        key_path = split_field_path(raw_key)
+        for message in messages:
+            if message:
+                yield (key_path, message)
+
+
+def _type_mismatch(type_name: str) -> ClassificationResult:
+    return ObservationKind.TYPE_MISMATCH, TypeMismatchPayload(type_name=type_name)
+
+
+_STATIC_PATTERNS: tuple[tuple[re.Pattern[str], ClassificationResult], ...] = (
+    (re.compile(r"^The .+? field is required\.$"), (ObservationKind.MUST_NOT_BE_BLANK, None)),
+    (re.compile(r"^The .+? field must be a valid email address\.$"), named_format("email")),
+    (re.compile(r"^The .+? field must be a valid URL\.$"), named_format("uri")),
+    (re.compile(r"^The .+? field must be a valid UUID\.$"), named_format("uuid")),
+    (re.compile(r"^The .+? field must be a valid date\.$"), named_format("date")),
+    (re.compile(r"^The .+? field must be an integer\.$"), _type_mismatch("integer")),
+    (re.compile(r"^The .+? field must be a number\.$"), _type_mismatch("number")),
+    (re.compile(r"^The .+? field must be true or false\.$"), _type_mismatch("boolean")),
+)
+
+
+_DYNAMIC_PATTERNS: tuple[tuple[re.Pattern[str], RegexHandler], ...] = (
+    (
+        re.compile(r"^The .+? field must be at least (\d+) characters?\.$"),
+        size_bound(direction=BoundDirection.MIN),
+    ),
+    (
+        re.compile(r"^The .+? field must not be greater than (\d+) characters?\.$"),
+        size_bound(direction=BoundDirection.MAX),
+    ),
+    (
+        re.compile(r"^The .+? field must have at least (\d+) items?\.$"),
+        size_bound(direction=BoundDirection.MIN),
+    ),
+    (
+        re.compile(r"^The .+? field must not have more than (\d+) items?\.$"),
+        size_bound(direction=BoundDirection.MAX),
+    ),
+    (
+        re.compile(r"^The .+? field must be at least (-?\d+(?:\.\d+)?)\.$"),
+        numeric_bound(direction=BoundDirection.MIN, exclusive=False),
+    ),
+    (
+        re.compile(r"^The .+? field must not be greater than (-?\d+(?:\.\d+)?)\.$"),
+        numeric_bound(direction=BoundDirection.MAX, exclusive=False),
+    ),
+    (
+        re.compile(r"^The .+? field must be greater than (-?\d+(?:\.\d+)?)\.$"),
+        numeric_bound(direction=BoundDirection.MIN, exclusive=True),
+    ),
+    (
+        re.compile(r"^The .+? field must be less than (-?\d+(?:\.\d+)?)\.$"),
+        numeric_bound(direction=BoundDirection.MAX, exclusive=True),
+    ),
+)
+
+
+def _classify(message: str) -> ClassificationResult | None:
+    for pattern, result in _STATIC_PATTERNS:
+        if pattern.match(message):
+            return result
+    for pattern, handler in _DYNAMIC_PATTERNS:
+        match = pattern.match(message)
+        if match is not None:
+            return handler(match)
+    return None
+
+
+def _extract_errors(body: object) -> LaravelShape | None:
+    """The `errors` dict of a Laravel envelope, or `None` for other bodies."""
+    if not isinstance(body, dict):
+        return None
+    if not isinstance(body.get("message"), str):
+        return None
+    # ASP.NET ProblemDetails contains these markers; Laravel envelopes lack them.
+    if "type" in body or "title" in body or "status" in body:
+        return None
+    return messages_by_field(body.get("errors"))
+
+
+def _has_laravel_vocabulary(errors: LaravelShape) -> bool:
+    return any(
+        phrase in message for messages in errors.values() for message in messages for phrase in _LARAVEL_VOCABULARY
+    )
+
+
+@PARSERS.register
+class LaravelParser:
+    """Parser for Laravel validation envelopes: `{"message": "...", "errors": {<field>: ["...", ...]}}`."""
+
+    priority = 5
+
+    def can_parse(self, *, body: object) -> bool:
+        errors = _extract_errors(body)
+        return errors is not None and _has_laravel_vocabulary(errors)
+
+    def parse(self, *, operation: APIOperation, body: object, case: Case) -> tuple[Observation, ...]:
+        errors = _extract_errors(body)
+        if errors is None:
+            return ()
+        observations: list[Observation] = []
+        for path, message in _walk(errors):
+            classification = _classify(message)
+            if classification is None:
+                continue
+            observations.append(observe(operation, path, classification, message, case))
+        return tuple(observations)
+
+
+__all__ = ["LaravelParser"]

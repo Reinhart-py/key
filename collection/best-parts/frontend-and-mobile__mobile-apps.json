@@ -1,0 +1,2273 @@
+{
+ "projects": [
+  {
+   "slug": "dropzone/dropzone",
+   "verdict": "reuse",
+   "build": [
+    "drag and drop file upload",
+    "upload large file in chunks from browser",
+    "upload dropped folder",
+    "resize image before upload"
+   ],
+   "does": "Browser upload widget in TypeScript over XMLHttpRequest, with previews, a queue, chunked uploads and client-side image resizing. It has no runtime dependencies.",
+   "best": [
+    {
+     "what": "Upload queue with chunks",
+     "file": "packages/dropzone/src/dropzone.ts",
+     "symbol": "uploadFiles",
+     "why": "Slices the transformed file, runs one or several chunks at a time, retries a failed chunk up to a limit, frees finished chunk data, and calls chunksUploaded before marking the file done so the server can join the parts.",
+     "where": "local",
+     "line": 1335
+    },
+    {
+     "what": "Dropped folder reader",
+     "file": "packages/dropzone/src/dropzone.ts",
+     "symbol": "_addFilesFromDirectory",
+     "why": "Calls readEntries until it returns nothing, since browsers deliver folders in batches, walks subfolders, keeps the full path, and still resolves when a file cannot be read.",
+     "where": "local",
+     "line": 799
+    }
+   ],
+   "copy_with": [
+    "packages/dropzone/src"
+   ],
+   "deps": [],
+   "change": "Install the dropzone package. Set chunking, forceChunking, retryChunks and parallelChunkUploads, and write the server side that joins chunks. Validate type and size again on the server.",
+   "risks": "Chunk retries are immediate, with no delay, and also repeat on permanent errors such as 403. Nothing is saved between page loads, so an interrupted upload cannot resume after a refresh. A 2xx reply with broken JSON still counts as success.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "packages/dropzone/src/dropzone.ts",
+    "packages/dropzone/package.json"
+   ]
+  },
+  {
+   "slug": "facebook/react-native",
+   "verdict": "reuse",
+   "build": [
+    "virtualized list for long feeds",
+    "build native app with React",
+    "estimate row heights while scrolling",
+    "decide which list rows to render"
+   ],
+   "does": "Framework for native apps in React. Its list code tracks measured row sizes and works out which rows to mount around the visible area.",
+   "best": [
+    {
+     "what": "Render window calculation",
+     "file": "packages/virtualized-lists/Lists/VirtualizeUtils.js",
+     "symbol": "computeWindowedRenderLimits",
+     "why": "Grows the window from the visible rows outward, limits new rows per batch, fills in the scroll direction first, and handles the list shrinking below the current scroll position.",
+     "where": "local",
+     "line": 96
+    },
+    {
+     "what": "Measured and estimated row sizes",
+     "file": "packages/virtualized-lists/Lists/ListMetricsAggregator.js",
+     "symbol": "ListMetricsAggregator",
+     "why": "Estimates unmeasured rows from the last measured row plus the running average, converts offsets for right-to-left horizontal lists, and resets when the orientation changes.",
+     "where": "local",
+     "line": 59
+    }
+   ],
+   "copy_with": [
+    "packages/virtualized-lists"
+   ],
+   "deps": [
+    "react",
+    "react-native"
+   ],
+   "change": "Use it as the framework, or install @react-native/virtualized-lists. The two files are Flow-typed; strip the types and the feature flag check to use the maths elsewhere.",
+   "risks": "The average keeps the sizes of rows that were later removed, because metrics are only cleared on an orientation change. Window growth is one row per loop step, so a huge window costs time. An impossible window throws an error.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "packages/virtualized-lists/Lists/VirtualizeUtils.js",
+    "packages/virtualized-lists/Lists/ListMetricsAggregator.js"
+   ]
+  },
+  {
+   "slug": "flutter/flutter",
+   "verdict": "reuse",
+   "build": [
+    "build iOS and Android app from one codebase",
+    "accessible autocomplete in Flutter",
+    "estimate fling velocity from touch points",
+    "resolve competing gestures"
+   ],
+   "does": "Cross-platform UI framework in Dart. The parts read decide which gesture wins a touch, compute fling speed, and drive a keyboard-usable autocomplete.",
+   "best": [
+    {
+     "what": "Gesture conflict resolution",
+     "file": "packages/flutter/lib/src/gestures/arena.dart",
+     "symbol": "GestureArenaManager",
+     "why": "One arena per pointer: recognisers may accept early, reject, or hold the decision (double tap), the last one left wins, and a sweep on pointer up picks the first.",
+     "where": "local",
+     "line": 117
+    },
+    {
+     "what": "Fling velocity estimate",
+     "file": "packages/flutter/lib/src/gestures/velocity_tracker.dart",
+     "symbol": "VelocityTracker",
+     "why": "Fits a quadratic by least squares over the last 100 ms, ends the sample at a 40 ms pause so a stop before release gives zero, and has separate variants for iOS scrolling.",
+     "where": "local",
+     "line": 138
+    },
+    {
+     "what": "Headless autocomplete",
+     "file": "packages/flutter/lib/src/widgets/autocomplete.dart",
+     "symbol": "RawAutocomplete",
+     "why": "Covers arrow, page and first/last keys with Apple and non-Apple shortcuts, dismiss, focus tracking and an overlay, while you supply the field and the option list.",
+     "where": "local",
+     "line": 171
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Flutter SDK"
+   ],
+   "change": "Import from the SDK; do not copy. Use RawAutocomplete when the Material version does not fit your design.",
+   "risks": "The arena and velocity code rely on GestureBinding and debug helpers, so they do not run outside Flutter. With fewer than three samples the fling velocity is reported as zero.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "packages/flutter/lib/src/gestures/arena.dart",
+    "packages/flutter/lib/src/gestures/velocity_tracker.dart",
+    "packages/flutter/lib/src/widgets/autocomplete.dart"
+   ]
+  },
+  {
+   "slug": "GoogleChrome/workbox",
+   "verdict": "reuse",
+   "build": [
+    "make web app work offline",
+    "queue failed requests until online",
+    "network first with cache fallback",
+    "precache build files in service worker"
+   ],
+   "does": "Service worker libraries for caching and offline use. Strategies, precaching, expiry and a request queue stored in IndexedDB are separate packages.",
+   "best": [
+    {
+     "what": "Offline request queue",
+     "file": "packages/workbox-background-sync/src/Queue.ts",
+     "symbol": "Queue",
+     "why": "Stores requests in IndexedDB, drops entries past the retention time, puts a failed request back at the front to keep order, re-registers if requests arrive during a replay, and replays at start-up where Background Sync is missing.",
+     "where": "local",
+     "line": 78
+    },
+    {
+     "what": "Precache with integrity repair",
+     "file": "packages/workbox-precaching/src/PrecacheStrategy.ts",
+     "symbol": "PrecacheStrategy",
+     "why": "Fails the install if any file does not cache, and when a file was evicted later it refetches it and restores the cache only when an integrity hash protects it.",
+     "where": "local",
+     "line": 36
+    },
+    {
+     "what": "Network first with timeout",
+     "file": "packages/workbox-strategies/src/NetworkFirst.ts",
+     "symbol": "NetworkFirst",
+     "why": "Serves the cache after the timeout but lets the network response finish and update the cache; if the cache was empty it waits for the network anyway.",
+     "where": "local",
+     "line": 39
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "workbox-core",
+    "idb"
+   ],
+   "change": "Install the packages you need. Pass your own onSync when a server error should count as a failure.",
+   "risks": "The default replay only treats a rejected fetch as failure: a 500 answer counts as sent and the request is lost. Each request is removed from the store before it is sent, so a worker killed mid-request loses it. CacheExpiration clears its running flag without a finally, so one storage error stops later clean-ups in that worker lifetime.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "packages/workbox-background-sync/src/Queue.ts",
+    "packages/workbox-background-sync/package.json",
+    "packages/workbox-precaching/src/PrecacheStrategy.ts",
+    "packages/workbox-strategies/src/NetworkFirst.ts",
+    "packages/workbox-expiration/src/CacheExpiration.ts"
+   ]
+  },
+  {
+   "slug": "deckerst/aves",
+   "verdict": "adapt",
+   "build": [
+    "prioritised async task queue in Flutter",
+    "pause off-screen thumbnail loading",
+    "edit XMP metadata in Dart",
+    "diff two texts in Dart"
+   ],
+   "does": "Flutter photo gallery for Android. Dart code queues platform calls by priority and edits XMP packets; Kotlin code (not in the local copy) reads image metadata.",
+   "best": [
+    {
+     "what": "Priority queue for slow platform calls",
+     "file": "lib/services/common/service_policy.dart",
+     "symbol": "ServicePolicy",
+     "why": "Runs at most max(4, CPU count) calls at once, lowest priority number first, and lets a queued call be cancelled or paused and later resumed with the same future. That is what keeps thumbnails responsive while scrolling fast.",
+     "where": "local",
+     "line": 12
+    },
+    {
+     "what": "XMP packet editor",
+     "file": "lib/utils/xmp_utils.dart",
+     "symbol": "XMP",
+     "why": "edit creates the xmpmeta, RDF and Description nodes when missing, removes a property whether it was stored as attribute or element, supports update-only-if-present, stamps modify dates, and returns null when nothing meaningful is left.",
+     "where": "local",
+     "line": 6
+    },
+    {
+     "what": "Text diff, match and patch",
+     "file": "lib/utils/diff_match.dart",
+     "symbol": "Diff",
+     "why": "Local Dart adaptation of the Google diff-match-patch library, in one 1,480-line file with its Apache notice kept.",
+     "where": "local",
+     "line": 36
+    }
+   ],
+   "copy_with": [
+    "lib/services/common/service_policy.dart"
+   ],
+   "deps": [
+    "flutter",
+    "collection",
+    "xml (XMP editor)"
+   ],
+   "change": "In ServicePolicy replace device.availableProcessors with Platform.numberOfProcessors and use your own priority constants. For XMP bring the namespace, element and enum definitions it imports. Keep the Apache-2.0 notice on diff_match.dart.",
+   "risks": "If a key is queued twice at the same priority, the second task overwrites the first in the map and the first future never completes. The default key is the closure hashCode, so pass an explicit key. Running calls cannot be cancelled, only queued ones. The source uses very new Dart syntax (primary constructors, `new` named constructors), so older SDKs will not parse it. The local copy has utilities and themes but not the media services, viewer or Android metadata code.",
+   "readme_gap": "",
+   "missing": [
+    "lib/services/common",
+    "lib/services/media",
+    "plugins/aves_magnifier/lib/src",
+    "lib/widgets/common/behaviour/eager_scale_gesture_recognizer.dart",
+    "android/app/src/main/kotlin/deckers/thibault/aves/metadata",
+    "plugins/aves_model/lib/src/metadata",
+    "lib/model/source",
+    "lib/widgets/common/grid"
+   ],
+   "read": [
+    "lib/services/common/service_policy.dart",
+    "lib/utils/xmp_utils.dart",
+    "lib/utils/diff_match.dart",
+    "lib/widgets/common/behaviour/eager_scale_gesture_recognizer.dart"
+   ]
+  },
+  {
+   "slug": "florisboard/florisboard",
+   "verdict": "adapt",
+   "build": [
+    "swipe typing word recognition",
+    "detect glide gesture on Android keyboard",
+    "build custom Android keyboard"
+   ],
+   "does": "Android keyboard in Kotlin and Compose. Swipe typing compares the drawn path with the ideal path of dictionary words, by shape and by position, weighted by word frequency.",
+   "best": [
+    {
+     "what": "Swipe typing recogniser",
+     "file": "app/src/main/kotlin/dev/patrickgold/florisboard/ime/text/gestures/StatisticalGlideTypingClassifier.kt",
+     "symbol": "StatisticalGlideTypingClassifier",
+     "why": "Narrows the dictionary by the two nearest start and end keys and by path length before the costly comparison, resamples both paths to 200 points, handles accents by their base letter, and adds a looped path for double letters.",
+     "where": "local",
+     "line": 45
+    },
+    {
+     "what": "Glide versus tap detector",
+     "file": "app/src/main/kotlin/dev/patrickgold/florisboard/ime/text/gestures/GlideTypingGesture.kt",
+     "symbol": "GlideTypingGesture",
+     "why": "Decides within 500 ms from distance and speed, reads the batched historical touch points Android delivers, excludes delete, shift and space keys, and replays earlier points once it is sure.",
+     "where": "local",
+     "line": 31
+    }
+   ],
+   "copy_with": [
+    "app/src/main/kotlin/dev/patrickgold/florisboard/ime/text/gestures/GlideTypingClassifier.kt",
+    "app/src/main/kotlin/dev/patrickgold/florisboard/ime/text/gestures/GlideTypingManager.kt"
+   ],
+   "deps": [
+    "Android SDK",
+    "androidx.collection",
+    "a word list with frequencies"
+   ],
+   "change": "Swap TextKey for a small key class with a code and bounds, and pass in a word list and frequency function instead of nlpManager. Tune the shape and location constants for your layout.",
+   "risks": "Constants are fixed numbers in the code. A drawn path keeps at most 500 points; later ones are dropped silently. The ideal length is cached per word, so for double letters the looped path reuses the plain length. Recognition runs over every remaining word on each uncached call. The local copy has the settings and extension screens and shared libraries, not the keyboard, input or gesture code.",
+   "readme_gap": "",
+   "missing": [
+    "app/src/main/kotlin/dev/patrickgold/florisboard/ime/text/gestures",
+    "app/src/main/kotlin/dev/patrickgold/florisboard/ime/text/keyboard",
+    "app/src/main/kotlin/dev/patrickgold/florisboard/ime/text/key",
+    "app/src/main/kotlin/dev/patrickgold/florisboard/ime/nlp",
+    "app/src/main/kotlin/dev/patrickgold/florisboard/ime/editor",
+    "app/src/main/kotlin/dev/patrickgold/florisboard/ime/clipboard"
+   ],
+   "read": [
+    "app/src/main/kotlin/dev/patrickgold/florisboard/ime/text/gestures/StatisticalGlideTypingClassifier.kt",
+    "app/src/main/kotlin/dev/patrickgold/florisboard/ime/text/gestures/GlideTypingGesture.kt",
+    "lib/android/src/main/kotlin/org/florisboard/lib/android/SystemSettingObserver.kt"
+   ]
+  },
+  {
+   "slug": "localsend/localsend",
+   "verdict": "adapt",
+   "build": [
+    "find devices on local network",
+    "send files between phones over Wi-Fi",
+    "pin self-signed TLS certificate in Rust",
+    "stream upload to disk with checksum"
+   ],
+   "does": "Local file transfer app: a Flutter interface over a Rust core. The core finds peers by multicast with an HTTP scan as fallback, talks HTTPS with self-signed certificates pinned by fingerprint, and streams uploads to disk.",
+   "best": [
+    {
+     "what": "LAN device discovery",
+     "file": "packages/core/src/discovery/mod.rs",
+     "symbol": "discover_staged",
+     "why": "Announces by multicast while probing previously known addresses, waits a grace period, and scans the /24 only if nobody was confirmed. Probing takes the identity from the TLS certificate, not from what the peer claims, and only one scan per interface runs at a time.",
+     "where": "local",
+     "line": 349
+    },
+    {
+     "what": "Fingerprint-pinned TLS for self-signed peers",
+     "file": "packages/core/src/http/client/server_cert_verifier.rs",
+     "symbol": "PinnedServerCertVerifier",
+     "why": "Replaces CA and host name checks with certificate validity, self-signature and SHA-256 fingerprint, but still delegates the handshake signature check, which naive \"accept any certificate\" verifiers skip.",
+     "where": "local",
+     "line": 66
+    },
+    {
+     "what": "Upload stream to file",
+     "file": "packages/core/src/http/server/common/save.rs",
+     "symbol": "save_req_to_target",
+     "why": "Hashes while writing through a bounded channel so a slow disk slows the sender, accepts a path, a consumer stream or an Android file descriptor, and separates aborted uploads from checksum mismatch.",
+     "where": "local",
+     "line": 106
+    },
+    {
+     "what": "Self-signed certificate helper",
+     "file": "packages/core/src/crypto/cert.rs",
+     "symbol": "generate_self_signed",
+     "why": "Creates an RSA-2048 key and certificate and the upper-case hex fingerprint that peers compare.",
+     "where": "upstream",
+     "line": 32,
+     "sha": "c9c3e3fc01fbf96a835838b067a30f51787344bc"
+    }
+   ],
+   "copy_with": [
+    "packages/core/src/crypto",
+    "packages/core/src/http",
+    "packages/core/src/multicast",
+    "packages/core/src/discovery"
+   ],
+   "deps": [
+    "Rust: tokio, hyper, rustls, rcgen, rsa, x509-parser, sha2, futures-util"
+   ],
+   "change": "Depend on packages/core as a crate rather than copying single files; the modules use each other. Change certificate common name, port and multicast group for your own product. Keep the LocalSend DTOs only if you want protocol compatibility.",
+   "risks": "The subnet scan always assumes a /24. Discovery probes use an unpinned client, so a first contact is trusted on first use, and over plain HTTP the fingerprint is just what the peer says. The local copy holds Flutter pages and server/src/main.rs, whose config, controller and util modules are absent, so that server cannot build from it.",
+   "readme_gap": "",
+   "missing": [
+    "packages/core/src/discovery",
+    "packages/core/src/multicast",
+    "packages/core/src/http",
+    "packages/core/src/crypto",
+    "packages/core/src/webrtc",
+    "packages/core/src/model",
+    "packages/core/tests",
+    "server/src",
+    "app/lib/provider/network"
+   ],
+   "read": [
+    "packages/core/src/discovery/mod.rs",
+    "packages/core/src/http/client/server_cert_verifier.rs",
+    "packages/core/src/http/server/common/save.rs",
+    "packages/core/src/crypto/cert.rs",
+    "packages/core/src/crypto/token.rs",
+    "server/src/main.rs"
+   ]
+  },
+  {
+   "slug": "mihonapp/mihon",
+   "verdict": "adapt",
+   "build": [
+    "run app upgrade migrations on Android",
+    "rate limit OkHttp requests",
+    "resumable image downloads on Android",
+    "read images from an EPUB",
+    "write a CBZ or ZIP file on Android"
+   ],
+   "does": "Manga reader for Android. Reusable pieces include a small version-migration runner, a fair OkHttp rate limiter, a per-source download queue, and archive and EPUB readers built on libarchive.",
+   "best": [
+    {
+     "what": "OkHttp rate limiter",
+     "file": "core/common/src/main/kotlin/eu/kanade/tachiyomi/network/interceptor/RateLimitInterceptor.kt",
+     "symbol": "RateLimitInterceptor",
+     "why": "Sliding window limit with a fair lock so requests go in order; responses served from cache give their slot back, cancelled calls leave the queue, and it uses the monotonic clock. Can be limited to one host.",
+     "where": "local",
+     "line": 58
+    },
+    {
+     "what": "Resumable parallel downloader",
+     "file": "app/src/main/java/eu/kanade/tachiyomi/data/download/Downloader.kt",
+     "symbol": "Downloader",
+     "why": "One active chapter per source with shared page slots, continues partial .tmp files by byte range (append only on HTTP 206, restart on 416), backs off 2/4/8 seconds, checks free space, and works in a temporary folder that is renamed only when every page is present.",
+     "where": "local",
+     "line": 80
+    },
+    {
+     "what": "App upgrade migration runner",
+     "file": "app/src/main/java/mihon/core/migration/Migrator.kt",
+     "symbol": "Migrator",
+     "why": "Runs only the migrations between the old and new version in order, one after another, keeps going if one fails, supports 'always' migrations, first install and dry runs, and lets the UI wait for the end.",
+     "where": "local",
+     "line": 9
+    },
+    {
+     "what": "EPUB image order reader",
+     "file": "core/archive/src/main/kotlin/mihon/core/archive/EpubReader.kt",
+     "symbol": "EpubReader",
+     "why": "Follows container.xml, manifest and spine to list images in reading order, including SVG image tags, and copes with archives made with backslash paths.",
+     "where": "local",
+     "line": 13
+    }
+   ],
+   "copy_with": [
+    "app/src/main/java/mihon/core/migration",
+    "core/archive/src/main/kotlin/mihon/core/archive"
+   ],
+   "deps": [
+    "okhttp",
+    "kotlinx-coroutines",
+    "libarchive Android bindings",
+    "jsoup",
+    "com.hippo.unifile"
+   ],
+   "change": "The rate limiter and the migration folder lift out almost alone: replace logcat calls and the Android clock. The downloader needs its provider, cache, notifier and source types replaced. For EpubReader pass any reader that opens entries by name.",
+   "risks": "Local copy holds mostly screens; the downloader, rate limiter, extension loader, sync and backup code are not in it. Migrator is a global object, and a failed migration is only logged, never retried. The rate limiter blocks the calling thread while waiting. EpubReader throws if a spine page is missing from the archive and does not URL-decode paths.",
+   "missing": [
+    "core/common/src/main/kotlin/eu/kanade/tachiyomi/network/interceptor/RateLimitInterceptor.kt",
+    "core/common/src/main/kotlin/eu/kanade/tachiyomi/network/interceptor/SpecificHostRateLimitInterceptor.kt",
+    "app/src/main/java/eu/kanade/tachiyomi/data/download/Downloader.kt",
+    "app/src/main/java/eu/kanade/tachiyomi/data/download/DownloadCache.kt",
+    "app/src/main/java/eu/kanade/domain/chapter/interactor/SyncChaptersWithSource.kt",
+    "core/common/src/main/kotlin/eu/kanade/tachiyomi/util/storage/DiskUtil.kt",
+    "app/src/test/java/mihon/core/migration/MigratorTest.kt"
+   ],
+   "read": [
+    "core/common/src/main/kotlin/eu/kanade/tachiyomi/network/interceptor/RateLimitInterceptor.kt",
+    "app/src/main/java/eu/kanade/tachiyomi/data/download/Downloader.kt",
+    "app/src/main/java/mihon/core/migration/Migrator.kt",
+    "app/src/main/java/mihon/core/migration/MigrationStrategy.kt",
+    "app/src/main/java/mihon/core/migration/MigrationJobFactory.kt",
+    "core/archive/src/main/kotlin/mihon/core/archive/EpubReader.kt",
+    "core/archive/src/main/kotlin/mihon/core/archive/ZipWriter.kt",
+    "app/src/main/java/mihon/data/cache/ChapterCache.kt",
+    "app/src/main/java/eu/kanade/domain/chapter/interactor/SyncChaptersWithSource.kt"
+   ],
+   "readme_gap": ""
+  },
+  {
+   "slug": "mpv-android/mpv-android",
+   "verdict": "adapt",
+   "build": [
+    "embed mpv player in an Android app",
+    "swipe gestures for volume brightness and seek",
+    "play any video format on Android"
+   ],
+   "does": "Video player that wraps the native libmpv library. A JNI layer passes commands, properties and events between mpv and Kotlin, and a SurfaceView subclass handles start-up and the surface life cycle.",
+   "best": [
+    {
+     "what": "Player touch gestures",
+     "file": "app/src/main/java/is/xyz/mpv/TouchGestures.kt",
+     "symbol": "TouchGestures",
+     "why": "Self-contained state machine: locks to one direction after a trigger distance, splits left and right halves for brightness and volume, tells double taps by zone, ignores the top and bottom 5% so system bars still work, and rejects NaN touch points.",
+     "where": "local",
+     "line": 28
+    },
+    {
+     "what": "mpv surface view",
+     "file": "app/src/main/java/is/xyz/mpv/BaseMPVView.kt",
+     "symbol": "BaseMPVView",
+     "why": "Gets the order right: options before init, file loaded only after the surface exists, video output switched off before the surface is detached and restored when it returns.",
+     "where": "local",
+     "line": 11
+    },
+    {
+     "what": "mpv event bridge",
+     "file": "app/src/main/jni/event.cpp",
+     "symbol": "event_thread",
+     "why": "Dedicated native thread that turns typed mpv properties and events into Java calls, frees local references so long sessions do not leak, and drops log lines with bytes that would crash JNI string creation.",
+     "where": "local",
+     "line": 71
+    },
+    {
+     "what": "Frame grab for thumbnails",
+     "file": "app/src/main/jni/thumbnail.cpp",
+     "symbol": "grabThumbnail",
+     "why": "Takes a raw screenshot from mpv, checks format and stride, crops to a square and scales it into an Android bitmap without touching the disk.",
+     "where": "local",
+     "line": 17
+    }
+   ],
+   "copy_with": [
+    "app/src/main/java/is/xyz/mpv/MPVLib.kt",
+    "app/src/main/jni"
+   ],
+   "deps": [
+    "libmpv and ffmpeg built for Android"
+   ],
+   "change": "TouchGestures can be taken alone: replace the R.string defaults in syncSettings and rename the package. For the player, copy BaseMPVView, MPVLib and the jni folder, and add the upstream buildscripts to build libmpv.",
+   "risks": "The scripts that build libmpv and ffmpeg are not in the local copy, so the native part cannot be built from it. State is global (one g_mpv), so only one player per process. MIT covers this code only; the licence of your mpv and ffmpeg build applies separately. No tests seen for the gestures.",
+   "missing": [
+    "buildscripts"
+   ],
+   "read": [
+    "app/src/main/java/is/xyz/mpv/TouchGestures.kt",
+    "app/src/main/java/is/xyz/mpv/BaseMPVView.kt",
+    "app/src/main/jni/event.cpp",
+    "app/src/main/jni/thumbnail.cpp"
+   ],
+   "readme_gap": ""
+  },
+  {
+   "slug": "organicmaps/organicmaps",
+   "verdict": "adapt",
+   "build": [
+    "typo-tolerant search over many words",
+    "fall back from Google fused location to native GPS",
+    "simplify GPS track or polyline",
+    "compress GPS track for upload"
+   ],
+   "does": "Offline maps engine in C++ with Android and iOS shells. The parts read build an automaton that matches a word within N typos, watch Android location providers for stalls, thin out polylines, and pack GPS points as deltas.",
+   "best": [
+    {
+     "what": "Typo-tolerant matcher as an automaton",
+     "file": "libs/base/levenshtein_dfa.cpp",
+     "symbol": "LevenshteinDFA",
+     "why": "Builds the state machine once per query word, so each candidate costs one table step per letter and can be dropped at the first rejecting state. Handles swapped letters, reports errors made so far on prefixes, and can restrict which typos are allowed in the first letters.",
+     "where": "local",
+     "line": 280
+    },
+    {
+     "what": "Location source watchdog with fallback",
+     "file": "android/sdk/src/main/java/app/organicmaps/sdk/location/LocationHelper.java",
+     "symbol": "LocationHelper",
+     "why": "Puts separate deadlines on the settings check, registration and first fix, and on fixes that stop arriving, then switches to the native provider. A generation counter ignores callbacks from the replaced provider; stale and inaccurate fixes are filtered.",
+     "where": "local",
+     "line": 37
+    },
+    {
+     "what": "Polyline simplification",
+     "file": "libs/geometry/simplification.hpp",
+     "symbol": "SimplifyNearOptimal",
+     "why": "Header-only. Besides an iterative Douglas-Peucker (explicit stack, no recursion) it has a dynamic-programming version that minimises the number of kept points, with a look-ahead cap to bound the cost.",
+     "where": "local",
+     "line": 92
+    },
+    {
+     "what": "GPS track archive format",
+     "file": "libs/tracking/archive.hpp",
+     "symbol": "BasicArchive",
+     "why": "Ring buffer with a minimum time between points; the traits store latitude, longitude and time as variable-length integers, using a tighter value range for deltas, with zlib helpers around it.",
+     "where": "local",
+     "line": 76
+    }
+   ],
+   "copy_with": [
+    "libs/base/levenshtein_dfa.hpp",
+    "libs/tracking/archive.cpp"
+   ],
+   "deps": [
+    "C++ standard library",
+    "boost circular_buffer (track archive)",
+    "Google Play services location (fused provider only)"
+   ],
+   "change": "For the matcher, replace strings::UniString and the ASSERT macros with std::u32string and assert. simplification.hpp only needs your own distance function. For LocationHelper, remove the LocationState native calls and the map object, and keep the provider interface, generation counter and deadlines.",
+   "risks": "The code leans on the project base library (UniString, ASSERT, Logger, ObserverList), so nothing compiles alone. A matcher state may hold at most 24 positions, guarded only by an assertion. LocationHelper must run on the UI thread. The local copy has routing cost models, shaders and tracking but not these stronger parts.",
+   "readme_gap": "",
+   "missing": [
+    "libs/base/levenshtein_dfa.cpp",
+    "libs/base/levenshtein_dfa.hpp",
+    "libs/geometry/simplification.hpp",
+    "libs/coding/varint.hpp",
+    "android/sdk/src/main/java/app/organicmaps/sdk/location/LocationHelper.java",
+    "android/sdk/src/main/java/app/organicmaps/sdk/location/AndroidNativeProvider.java",
+    "android/sdk/src/main/java/app/organicmaps/sdk/location/LocationProviderFactory.java",
+    "android/sdk/src/test/java/app/organicmaps/sdk/location/LocationHelperTest.java"
+   ],
+   "read": [
+    "libs/base/levenshtein_dfa.cpp",
+    "libs/base/levenshtein_dfa.hpp",
+    "android/sdk/src/main/java/app/organicmaps/sdk/location/LocationHelper.java",
+    "libs/geometry/simplification.hpp",
+    "libs/tracking/archive.hpp"
+   ]
+  },
+  {
+   "slug": "seaweedfs/seaweedfs",
+   "verdict": "adapt",
+   "build": [
+    "verify AWS Signature V4 in Go server",
+    "accept S3 aws-chunked uploads",
+    "rebuild erasure coded shards safely",
+    "self-host S3 compatible storage"
+   ],
+   "does": "Distributed object and file store in Go. The parts read authenticate S3 requests, decode signed streaming uploads, rebuild erasure-coded shards and merge overlapping file writes.",
+   "best": [
+    {
+     "what": "S3 Signature V4 verification",
+     "file": "weed/s3api/auth_signature_v4.go",
+     "symbol": "verifyV4Signature",
+     "why": "Rejects x-amz headers that were not signed, limits presigned links to seven days, tries raw and decoded paths and proxy host variants, trusts X-Forwarded-Prefix only from known proxies, and refuses a request whose signed host names a different bucket.",
+     "where": "local",
+     "line": 259
+    },
+    {
+     "what": "Signed streaming upload reader",
+     "file": "weed/s3api/chunked_reader_v4.go",
+     "symbol": "s3ChunkedReader",
+     "why": "An io.Reader state machine that checks the chained signature of each chunk and of the trailer, verifies CRC32, CRC32C, CRC64NVME, SHA-1 or SHA-256 trailers, refuses unsigned chunks on a signed stream and limits header line length.",
+     "where": "local",
+     "line": 174
+    },
+    {
+     "what": "Erasure shard rebuild",
+     "file": "weed/storage/erasure_coding/ec_encoder.go",
+     "symbol": "generateMissingEcFiles",
+     "why": "Checks present shards against stored checksums before using them as input, writes to .rebuilding files, verifies the result, then renames and fsyncs the directory. Stops if so many shards mismatch that the checksum file itself is suspect.",
+     "where": "local",
+     "line": 257
+    },
+    {
+     "what": "Overlapping writes resolved to intervals",
+     "file": "weed/filer/interval_list.go",
+     "symbol": "IntervalList",
+     "why": "Generic linked list that splits and trims ranges so the newest timestamp wins, which is the core of reading a file written in overlapping chunks.",
+     "where": "local",
+     "line": 27
+    }
+   ],
+   "copy_with": [
+    "weed/s3api/s3err",
+    "weed/s3api/s3_constants"
+   ],
+   "deps": [
+    "Go",
+    "klauspost/reedsolomon (erasure code)",
+    "minio/crc64nvme",
+    "dustin/go-humanize"
+   ],
+   "change": "interval_list.go is nearly standalone. For the S3 code, replace the IdentityAccessManagement lookups with your own key lookup and drop the STS and FIPS branches. To just get storage, run SeaweedFS instead of extracting code.",
+   "risks": "The S3 code is tied to the IAM type, glog and s3err. A chunk is handed to the caller before its signature is checked at the end of the chunk, so discard the object if the reader later returns an error. The local copy has mostly the IAM API, Helm charts and Terraform; its main storage and S3 code is absent.",
+   "readme_gap": "",
+   "missing": [
+    "weed/s3api/auth_signature_v4.go",
+    "weed/s3api/chunked_reader_v4.go",
+    "weed/s3api/s3err",
+    "weed/s3api/s3_constants",
+    "weed/storage/erasure_coding",
+    "weed/filer/interval_list.go",
+    "weed/filer/filechunks.go",
+    "weed/filer/filechunks_read.go",
+    "weed/filer/reader_at.go"
+   ],
+   "read": [
+    "weed/s3api/auth_signature_v4.go",
+    "weed/s3api/chunked_reader_v4.go",
+    "weed/storage/erasure_coding/ec_encoder.go",
+    "weed/filer/interval_list.go"
+   ]
+  },
+  {
+   "slug": "thunderbird/thunderbird-android",
+   "verdict": "adapt",
+   "build": [
+    "IMAP IDLE push email on Android",
+    "sanitize HTML email with jsoup",
+    "find mail server settings from an email address",
+    "IMAP client in Kotlin"
+   ],
+   "does": "Full email client (formerly K-9 Mail). Has its own IMAP, POP3 and SMTP code, IMAP push that survives Android sleep, automatic server setup lookup and an HTML mail cleaner.",
+   "best": [
+    {
+     "what": "IMAP IDLE loop",
+     "file": "mail/protocols/imap/src/main/java/com/fsck/k9/mail/store/imap/RealImapFolderIdler.kt",
+     "symbol": "RealImapFolderIdler",
+     "why": "Releases the wake lock only while waiting for the server, renews IDLE on a timer before servers drop it, handles servers that answer without a continuation, catches changes that arrive right after the command and never sends DONE twice.",
+     "where": "local",
+     "line": 8
+    },
+    {
+     "what": "Shared alarm for many timers",
+     "file": "backend/imap/src/main/java/com/fsck/k9/backend/imap/BackendIdleRefreshManager.kt",
+     "symbol": "BackendIdleRefreshManager",
+     "why": "Uses one system alarm for all open IDLE connections and fires timers that are nearly due together, so the phone wakes up less often.",
+     "where": "local",
+     "line": 16
+    },
+    {
+     "what": "HTML email sanitizer",
+     "file": "library/html-cleaner/src/main/kotlin/app/k9mail/html/cleaner/BodyCleaner.kt",
+     "symbol": "BodyCleaner",
+     "why": "jsoup allow-list tuned for real mail: keeps old layout attributes and inline styles, allows cid and data images, keeps safe body attributes and moves style tags out of links.",
+     "where": "local",
+     "line": 7
+    }
+   ],
+   "copy_with": [
+    "library/html-cleaner/src/main/kotlin/app/k9mail/html/cleaner"
+   ],
+   "deps": [
+    "jsoup",
+    "okhttp"
+   ],
+   "change": "html-cleaner is a small module you can copy whole. The IMAP module needs the mail/common module and logger interfaces. Supply your own alarm and wake lock implementations.",
+   "risks": "Local copy has only demo backend, catalogue screens and templates; no mail protocol code. The sanitizer removes the protocol check on links and allows style tags and remote images, so the page showing it must still block scripts, unsafe link schemes and tracking images. Automatic setup by default also tries plain HTTP (httpsOnly is false).",
+   "missing": [
+    "library/html-cleaner",
+    "mail/protocols/imap",
+    "mail/common",
+    "backend/imap",
+    "feature/autodiscovery/autoconfig",
+    "feature/autodiscovery/api"
+   ],
+   "read": [
+    "mail/protocols/imap/src/main/java/com/fsck/k9/mail/store/imap/RealImapFolderIdler.kt",
+    "backend/imap/src/main/java/com/fsck/k9/backend/imap/BackendIdleRefreshManager.kt",
+    "library/html-cleaner/src/main/kotlin/app/k9mail/html/cleaner/BodyCleaner.kt",
+    "feature/autodiscovery/service/src/main/kotlin/app/k9mail/autodiscovery/service/RealAutoDiscoveryRegistry.kt",
+    "legacy/core/src/main/java/com/fsck/k9/controller/push/PushController.kt"
+   ],
+   "readme_gap": ""
+  },
+  {
+   "slug": "AdAway/AdAway",
+   "verdict": "reference",
+   "build": [
+    "block ads on Android with local VPN",
+    "DNS filter without root",
+    "answer DNS queries from an app"
+   ],
+   "does": "Android ad blocker. In VPN mode it receives only DNS packets, answers blocked names itself and forwards the rest to the real server.",
+   "best": [
+    {
+     "what": "DNS filter over a VPN tunnel",
+     "file": "app/src/main/java/org/adaway/vpn/dns/DnsPacketProxy.java",
+     "symbol": "DnsPacketProxy",
+     "why": "Parses IPv4 and IPv6 UDP packets, maps the fake DNS address back to the real one, answers a blocked name as \"no data\" with an SOA record so clients cache it, supports redirects to A or AAAA, and rebuilds the reply packet with addresses swapped and checksums fixed.",
+     "where": "upstream",
+     "line": 58,
+     "sha": "928cda71929da85031e72d644d385404ee709066"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "pcap4j",
+    "dnsjava",
+    "Android VpnService"
+   ],
+   "change": "GPL-3.0: use as a design reference for a DNS-only VpnService. The packet and DNS libraries it uses are separate projects with their own licences.",
+   "risks": "DNS over TCP packets are dropped. A redirect answers with an A or AAAA record whatever type was asked. Names not found in the list are allowed.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "app/src/main/java/org/adaway/vpn/dns/DnsPacketProxy.java"
+   ]
+  },
+  {
+   "slug": "ankidroid/Anki-Android",
+   "verdict": "reference",
+   "build": [
+    "migrate app settings between versions",
+    "long sync with progress notification",
+    "flashcard app for Android"
+   ],
+   "does": "Anki flashcards for Android in Kotlin over a shared Rust backend. The parts read upgrade stored settings step by step and run media sync as background work.",
+   "best": [
+    {
+     "what": "Numbered settings upgrades",
+     "file": "AnkiDroid/src/main/java/com/ichi2/anki/servicelayer/PreferenceUpgradeService.kt",
+     "symbol": "PreferenceUpgradeService",
+     "why": "Each change is a small class with its own number, runs once, and stores its number right after it finishes, so an interrupted upgrade continues at the next step. A new install can be marked as up to date without running them.",
+     "where": "upstream",
+     "line": 52,
+     "sha": "a3e1431a880a3ae85a2db1891e6590355ebeee2c"
+    },
+    {
+     "what": "Background sync worker",
+     "file": "AnkiDroid/src/main/java/com/ichi2/anki/worker/SyncMediaWorker.kt",
+     "symbol": "SyncMediaWorker",
+     "why": "Holds a lock against parallel syncs, waits a second before showing a notification so short syncs stay silent, updates it only when the progress changed, and stops the backend when the user cancels.",
+     "where": "upstream",
+     "line": 56,
+     "sha": "a3e1431a880a3ae85a2db1891e6590355ebeee2c"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "androidx.work",
+    "Kotlin coroutines"
+   ],
+   "change": "GPL-3.0: copy the pattern, which needs only a list of steps and one stored number.",
+   "risks": "Upgrade steps run in list order, and a crash between a step and saving its number runs that step again, so each must be repeatable. BackupManager.repairCollection puts the database path unquoted in a shell command and does not check the exit code.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "AnkiDroid/src/main/java/com/ichi2/anki/servicelayer/PreferenceUpgradeService.kt",
+    "AnkiDroid/src/main/java/com/ichi2/anki/worker/SyncMediaWorker.kt",
+    "AnkiDroid/src/main/java/com/ichi2/anki/BackupManager.kt"
+   ]
+  },
+  {
+   "slug": "AntennaPod/AntennaPod",
+   "verdict": "reference",
+   "build": [
+    "resume interrupted download on Android",
+    "download podcast episodes",
+    "conditional feed refresh"
+   ],
+   "does": "Podcast player for Android in Java. The part read downloads feeds and episodes with OkHttp.",
+   "best": [
+    {
+     "what": "Resumable downloader",
+     "file": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/remote/HttpDownloader.java",
+     "symbol": "HttpDownloader",
+     "why": "Continues with Range plus If-Range so a changed file restarts, uses the server Content-Range as the true start, refuses small text pages sent in place of audio, checks free space and final size, and retries once on HTTP/1.1 after a protocol error.",
+     "where": "upstream",
+     "line": 43,
+     "sha": "e696b5cb6a2360c369443afd09e6449dc7d54725"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "OkHttp",
+    "commons-io"
+   ],
+   "change": "GPL-3.0: reimplement the header logic with your own OkHttp client.",
+   "risks": "A read error in the middle of a download is only logged; if the server gave no length, the cut-off file is then reported as a success. A text reply with no length counts as small and is refused. If-Modified-Since is not sent when the last change is over three days old, so old feeds are downloaded in full.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/remote/HttpDownloader.java"
+   ]
+  },
+  {
+   "slug": "AppFlowy-IO/AppFlowy",
+   "verdict": "reference",
+   "build": [
+    "nested and/or filters for a table view",
+    "update filtered rows live",
+    "build a Notion-like database view"
+   ],
+   "does": "Workspace app with a Flutter interface and a Rust core. The part read filters database rows by a tree of conditions and tells the interface which rows appear or vanish.",
+   "best": [
+    {
+     "what": "Nested filter engine",
+     "file": "frontend/rust-lib/flowy-database2/src/services/filter/controller.rs",
+     "symbol": "FilterController",
+     "why": "Edits a tree of and/or filters by id, removes all filters of a deleted field, re-checks a single changed row as an urgent task and the whole view in the background, filters rows in parallel, and pre-fills a new row so it passes the active filters.",
+     "where": "upstream",
+     "line": 41,
+     "sha": "8fcee27d9bd93aad4ee0191d5d8d915d6a9a4e93"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Rust: tokio, rayon, dashmap"
+   ],
+   "change": "AGPL-3.0: learn the structure and write your own.",
+   "risks": "Tied to the project task scheduler, protobuf types and collab storage. Failed filter edits are only logged, so the caller is not told. Removing hidden rows scans the hidden list for every row, which is quadratic on large tables.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "frontend/rust-lib/flowy-database2/src/services/filter/controller.rs",
+    "frontend/rust-lib/flowy-database2/src/services/group/controller.rs"
+   ]
+  },
+  {
+   "slug": "beemdevelopment/Aegis",
+   "verdict": "reference",
+   "build": [
+    "encrypted vault with password and biometric unlock",
+    "keep last N backups in user folder",
+    "two-factor code app for Android"
+   ],
+   "does": "Two-factor code app for Android in Java. The parts read store one master key wrapped separately for each unlock method, and write rotating backups to a folder the user chose.",
+   "best": [
+    {
+     "what": "Several unlock methods for one vault",
+     "file": "app/src/main/java/com/beemdevelopment/aegis/vault/slots/Slot.java",
+     "symbol": "Slot",
+     "why": "The vault has one master key; every password or biometric key wraps its own copy with its own parameters. Adding or removing an unlock method therefore never re-encrypts the content. SlotList can leave out regular password slots when a separate backup password exists.",
+     "where": "upstream",
+     "line": 28,
+     "sha": "d5b5246efee1fa2c0cf2466e3df87a4f8b33a2f8"
+    },
+    {
+     "what": "Rotating backups through the file picker",
+     "file": "app/src/main/java/com/beemdevelopment/aegis/vault/VaultBackupManager.java",
+     "symbol": "VaultBackupManager",
+     "why": "Runs on one background thread, checks that the saved folder permission still exists, writes a dated file, and deletes only old files whose names match its own pattern. The result is saved so the app can show a failed backup.",
+     "where": "upstream",
+     "line": 36,
+     "sha": "d5b5246efee1fa2c0cf2466e3df87a4f8b33a2f8"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Android SDK",
+    "androidx.documentfile"
+   ],
+   "change": "GPL-3.0: use as a design for a multi-unlock vault and for backup rotation.",
+   "risks": "A backup that fails while copying leaves the partial file in the folder, and it later counts as one of the recent versions. The copy is not read back to check it.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "app/src/main/java/com/beemdevelopment/aegis/vault/slots/Slot.java",
+    "app/src/main/java/com/beemdevelopment/aegis/vault/slots/SlotList.java",
+    "app/src/main/java/com/beemdevelopment/aegis/vault/VaultBackupManager.java",
+    "app/src/main/java/com/beemdevelopment/aegis/vault/VaultRepository.java"
+   ]
+  },
+  {
+   "slug": "bitwarden/android",
+   "verdict": "reference",
+   "build": [
+    "build Android autofill service",
+    "detect login and card fields on screen",
+    "password manager for Android"
+   ],
+   "does": "Password manager for Android in Kotlin. The part read turns the screen structure of an autofill request into fields that can be filled.",
+   "best": [
+    {
+     "what": "Autofill screen parser",
+     "file": "app/src/main/kotlin/com/x8bit/bitwarden/data/autofill/parser/AutofillParserImpl.kt",
+     "symbol": "AutofillParserImpl",
+     "why": "Walks the view tree, takes the website from the browser address bar where needed, finds the focused field and fills only fields of the same kind (login, card or identity). Skips blocked sites and logs a clear reason whenever nothing can be filled.",
+     "where": "upstream",
+     "line": 105,
+     "sha": "5065b15ffa0c37449df73ac6adfdb500c322c602"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Android autofill framework"
+   ],
+   "change": "GPL-3.0: use it as a guide to the cases an autofill service must handle.",
+   "risks": "Browser support depends on a fixed list of address bar ids, which must follow browser changes. Several paths depend on feature flags and on site rules from a separate manager. Only the first 330 of about 715 lines were read.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "app/src/main/kotlin/com/x8bit/bitwarden/data/autofill/parser/AutofillParserImpl.kt"
+   ]
+  },
+  {
+   "slug": "briar/briar",
+   "verdict": "reference",
+   "build": [
+    "rotate message keys by time period",
+    "recognise peers by one-time tags",
+    "messenger over Bluetooth, Wi-Fi and Tor"
+   ],
+   "does": "Peer-to-peer messenger in Java. The part read manages the rotating keys and one-time tags that let a device recognise an incoming stream without the sender revealing an identity.",
+   "best": [
+    {
+     "what": "Rotating keys with a replay window",
+     "file": "bramble-core/src/main/java/org/briarproject/bramble/transport/TransportKeyManagerImpl.java",
+     "symbol": "TransportKeyManagerImpl",
+     "why": "Calculates the expected tags in advance, removes a tag once seen so it cannot be replayed, slides a window to allow streams out of order, updates keys at each time period, and activates a new outgoing key only after the peer has used the matching set.",
+     "where": "upstream",
+     "line": 49,
+     "sha": "8d30232061ceed195e9e1a3cfab07fd79a600b01"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Java",
+    "the project crypto and database modules"
+   ],
+   "change": "GPL-3.0: study the state machine. Do not design your own protocol from this single file.",
+   "risks": "If saving a key update to the database fails, the error is logged but the next update is not scheduled, so rotation stops until restart. Peers need roughly correct clocks because keys follow time periods.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "bramble-core/src/main/java/org/briarproject/bramble/transport/TransportKeyManagerImpl.java"
+   ]
+  },
+  {
+   "slug": "ceph/ceph",
+   "verdict": "reference",
+   "build": [
+    "place data across servers without a lookup table",
+    "weighted consistent hashing",
+    "self-host distributed storage"
+   ],
+   "does": "Distributed storage system in C++. The part read is CRUSH, which computes where data lives from an id and a weighted map of the cluster.",
+   "best": [
+    {
+     "what": "Weighted placement (straw2)",
+     "file": "src/crush/mapper.c",
+     "symbol": "bucket_straw2_choose",
+     "why": "Each item draws a hash-based value scaled by its weight and the highest wins, so a weight change only moves data to or from that item. Uses an integer logarithm table, so every machine gets the identical answer, and gives zero-weight items no chance.",
+     "where": "upstream",
+     "line": 342,
+     "sha": "95c0b26c378635df3fa308071382a73335e4fd2c"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "C compiler; no external library for the placement code"
+   ],
+   "change": "LGPL: link to the library or run Ceph. For a small system, reimplement the idea (weighted rendezvous hashing) rather than taking the file.",
+   "risks": "Older bucket types (list, tree, straw) remain in the same file for compatibility. An unknown bucket type quietly returns its first item. Two copies of the rule engine (classic and MSR) make the file about 2,000 lines.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "src/crush/mapper.c"
+   ]
+  },
+  {
+   "slug": "Droid-ify/client",
+   "verdict": "reference",
+   "build": [
+    "install APK from inside an app",
+    "queue app installs",
+    "update a repository index with diffs"
+   ],
+   "does": "F-Droid client for Android in Kotlin. The parts read install APKs through the system, queue installs and update the app index.",
+   "best": [
+    {
+     "what": "APK install as a suspending call",
+     "file": "app/src/main/kotlin/com/looker/droidify/installer/installers/session/SessionInstaller.kt",
+     "symbol": "SessionInstaller",
+     "why": "Wraps a system install session in one suspending function that returns the result, abandons the session when cancelled or on a file error, and asks for silent updates on Android 12 and later.",
+     "where": "upstream",
+     "line": 23,
+     "sha": "f87855516d84bde32462b5bd3b7d4657de670f6a"
+    },
+    {
+     "what": "Install queue",
+     "file": "app/src/main/kotlin/com/looker/droidify/installer/InstallManager.kt",
+     "symbol": "InstallManager",
+     "why": "Handles one install at a time, ignores a package that is already queued, exposes the state of each package, and picks the installer (system, Shizuku or root) from the settings when each item starts.",
+     "where": "upstream",
+     "line": 34,
+     "sha": "f87855516d84bde32462b5bd3b7d4657de670f6a"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Android PackageInstaller",
+    "Kotlin coroutines"
+   ],
+   "change": "GPL-3.0: reimplement the wrapper using the Android documentation. Install permission must be declared and granted by the user.",
+   "risks": "The downloader asks for the rest of a file but does not check for a 206 answer before appending, so a server that sends the whole file could corrupt it. The uninstall call returns before the uninstall is finished. The index sync only logs whether the diff merge succeeded.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "app/src/main/kotlin/com/looker/droidify/installer/InstallManager.kt",
+    "app/src/main/kotlin/com/looker/droidify/installer/installers/session/SessionInstaller.kt",
+    "app/src/main/kotlin/com/looker/droidify/sync/v2/EntrySyncable.kt",
+    "app/src/main/kotlin/com/looker/droidify/network/OkHttpDownloader.kt"
+   ]
+  },
+  {
+   "slug": "element-hq/element-android",
+   "verdict": "reference",
+   "build": [
+    "encrypt file before upload",
+    "Matrix chat app for Android",
+    "stream encryption with checksum"
+   ],
+   "does": "Matrix chat client for Android in Kotlin. The part read encrypts attachments before upload and checks them after download.",
+   "best": [
+    {
+     "what": "Attachment encryption",
+     "file": "matrix-sdk-android/src/main/java/org/matrix/android/sdk/internal/crypto/attachments/MXEncryptedAttachments.kt",
+     "symbol": "MXEncryptedAttachments",
+     "why": "Encrypts a stream with a new AES-256 key per file, hashes the encrypted bytes in the same pass, and returns key, start value and hash in the format Matrix clients share. Large files go straight to disk.",
+     "where": "upstream",
+     "line": 38,
+     "sha": "06ae34f17c380325de2c6cdcd6ce11ba5d6dff88"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Java cryptography",
+    "Android Base64"
+   ],
+   "change": "AGPL-3.0: follow the Matrix specification for the format. For a new design use an authenticated mode such as AES-GCM in chunks.",
+   "risks": "Decryption writes plain data to the output before the hash is checked at the end, so the caller must discard the output when it returns false. There is a second encrypt function that keeps the whole file in memory. Progress uses an estimated size.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "matrix-sdk-android/src/main/java/org/matrix/android/sdk/internal/crypto/attachments/MXEncryptedAttachments.kt"
+   ]
+  },
+  {
+   "slug": "ente/ente",
+   "verdict": "reference",
+   "build": [
+    "resume multipart S3 upload on mobile",
+    "upload encrypted files with presigned URLs",
+    "end-to-end encrypted photo backup"
+   ],
+   "does": "End-to-end encrypted photo and file apps. The part read uploads an encrypted file in parts to presigned S3 links and can continue after the app is killed.",
+   "best": [
+    {
+     "what": "Resumable multipart upload",
+     "file": "mobile/apps/photos/lib/module/upload/service/multipart.dart",
+     "symbol": "MultiPartUploader",
+     "why": "Saves every finished part and its ETag in a local database, continues from the first missing part, sends an MD5 per part, requests new links for the same encrypted file when old ones get 401, 403 or 404, and stops if the file size changed.",
+     "where": "upstream",
+     "line": 29,
+     "sha": "b3d918e84e2dce4bfe25fff319807313a273a2d1"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "dio",
+    "a local SQLite table",
+    "S3-compatible storage"
+   ],
+   "change": "AGPL-3.0: copy the design, not the code. The database states pending, uploaded and completed are the key idea.",
+   "risks": "Parts are sent one at a time. Only HTTP 520 is retried here, up to a limit and with no delay; other errors go to the caller. In debug builds it throws on purpose on the fourth part to exercise resuming. Resume counts only parts finished in order from the start.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "mobile/apps/photos/lib/module/upload/service/multipart.dart"
+   ]
+  },
+  {
+   "slug": "Etar-Group/Etar-Calendar",
+   "verdict": "reference",
+   "build": [
+    "edit one or all future repeating events",
+    "split a recurring event series",
+    "calendar app for Android"
+   ],
+   "does": "Android calendar in Java over the system calendar provider. The part read saves edits to events, including changes to one, all following or all events of a series.",
+   "best": [
+    {
+     "what": "Edits to repeating events",
+     "file": "app/src/main/java/com/android/calendar/event/EditEventHelper.java",
+     "symbol": "saveEvent",
+     "why": "Builds a single batch of provider operations for each case: an exception row for one event, splitting the series for this and following, delete and insert when the repeat rule is removed, and moving to another calendar.",
+     "where": "upstream",
+     "line": 311,
+     "sha": "709591230e9f7d02bdf9037c1bf5882396903e1d"
+    },
+    {
+     "what": "Ending a series at a date",
+     "file": "app/src/main/java/com/android/calendar/event/EditEventHelper.java",
+     "symbol": "updatePastEvents",
+     "why": "For rules with a count it expands the series to find how many events are past, and gives the rest to the new series; other rules get an end date one second before the split.",
+     "where": "upstream",
+     "line": 448,
+     "sha": "709591230e9f7d02bdf9037c1bf5882396903e1d"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Android calendar provider"
+   ],
+   "change": "GPL-3.0: use the case list as a checklist for your own repeat editing. For the rule expansion choose a permissively licensed RRULE library.",
+   "risks": "Splitting at the first event throws an exception, so callers must test for that first, as saveEvent does. The expansion ignores extra dates and excluded dates. The file is about 1,640 lines and still uses the old Time class style.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "app/src/main/java/com/android/calendar/event/EditEventHelper.java"
+   ]
+  },
+  {
+   "slug": "f-droid/fdroidclient",
+   "verdict": "reference",
+   "build": [
+    "verify a signed app index",
+    "try download mirrors in order",
+    "apply JSON patch to Kotlin data class"
+   ],
+   "does": "F-Droid client and libraries in Kotlin. The parts read check the signature of the app index, choose download mirrors and apply index changes.",
+   "best": [
+    {
+     "what": "Mirror choice and failover",
+     "file": "libs/download/src/commonMain/kotlin/org/fdroid/download/MirrorChooser.kt",
+     "symbol": "MirrorChooserImpl",
+     "why": "Shuffles mirrors to spread load, puts those with fewer errors first, leaves out onion mirrors without a proxy, and does not try others when a login was refused.",
+     "where": "upstream",
+     "line": 19,
+     "sha": "811ce654316b604af83277c6ee3e6cae06c70eb5"
+    },
+    {
+     "what": "Signed index check",
+     "file": "libs/index/src/androidMain/kotlin/org/fdroid/index/JarIndexVerifier.kt",
+     "symbol": "JarIndexVerifier",
+     "why": "Reads the entry to its end so Java checks the signature, demands exactly one signer with one certificate, and compares it with the pinned certificate or fingerprint. Without a pin it returns the certificate, to be stored on first use.",
+     "where": "upstream",
+     "line": 13,
+     "sha": "811ce654316b604af83277c6ee3e6cae06c70eb5"
+    },
+    {
+     "what": "Partial updates to data classes",
+     "file": "libs/index/src/androidMain/kotlin/org/fdroid/index/v2/ReflectionDiffer.kt",
+     "symbol": "ReflectionDiffer",
+     "why": "Applies a JSON patch to immutable objects: missing means unchanged, null means reset to null or the default, and nested objects are merged.",
+     "where": "upstream",
+     "line": 31,
+     "sha": "811ce654316b604af83277c6ee3e6cae06c70eb5"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Ktor",
+    "kotlinx.serialization",
+    "kotlin-reflect"
+   ],
+   "change": "The app is GPL-3.0, but the libs folder, where all three files are, has its own Apache-2.0 LICENSE file. Confirm that it covers the module you need, then use that module as a dependency instead of copying app code.",
+   "risks": "Without a pinned certificate the first index is trusted as it is. ReflectionDiffer supports only a few field types and has a special case for a field named features. Reflection needs keep rules when code is shrunk.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "libs/index/src/androidMain/kotlin/org/fdroid/index/JarIndexVerifier.kt",
+    "libs/download/src/commonMain/kotlin/org/fdroid/download/MirrorChooser.kt",
+    "libs/index/src/androidMain/kotlin/org/fdroid/index/v2/ReflectionDiffer.kt",
+    "libs/LICENSE"
+   ]
+  },
+  {
+   "slug": "FossifyOrg/Calendar",
+   "verdict": "reference",
+   "build": [
+    "parse iCalendar ICS files on Android",
+    "import calendar events without duplicates",
+    "sync with Android calendar provider",
+    "parse RRULE strings"
+   ],
+   "does": "Android calendar app. Has a hand-written ICS reader and writer, an RRULE-to-bitmask converter, and a two-way bridge to Android's CalendarContract provider (the CalDAV account itself is synced by another app).",
+   "best": [
+    {
+     "what": "ICS importer",
+     "file": "app/src/main/kotlin/org/fossify/calendar/helpers/IcsImporter.kt",
+     "symbol": "importEvents",
+     "why": "Unfolds continuation lines, handles DTSTART and RRULE in either order, DURATION instead of DTEND, only DISPLAY/EMAIL alarms, EXDATE lists, Samsung colour tags and the exclusive end date of all-day events with a daylight-saving fix. Skips an event if the stored copy with the same UID is as new as LAST-MODIFIED.",
+     "where": "upstream",
+     "line": 77,
+     "sha": "2483f8f6addffc4e609ea6aae69b75677a13f24b"
+    },
+    {
+     "what": "RRULE and ICS date parser",
+     "file": "app/src/main/kotlin/org/fossify/calendar/helpers/Parser.kt",
+     "symbol": "parseRepeatInterval",
+     "why": "Maps FREQ/INTERVAL/COUNT/UNTIL/BYDAY to interval seconds plus a weekday bitmask, and turns daily rules that carry BYDAY into weekly ones.",
+     "where": "upstream",
+     "line": 17,
+     "sha": "2483f8f6addffc4e609ea6aae69b75677a13f24b"
+    },
+    {
+     "what": "Android calendar provider sync",
+     "file": "app/src/main/kotlin/org/fossify/calendar/helpers/CalDAVHelper.kt",
+     "symbol": "CalDAVHelper",
+     "why": "Covers insert, update, delete, reminders, attendees and per-occurrence exceptions against CalendarContract in one class. Only its outline was read.",
+     "where": "upstream",
+     "line": 46,
+     "sha": "2483f8f6addffc4e609ea6aae69b75677a13f24b"
+    }
+   ],
+   "deps": [
+    "org.joda.time",
+    "Room",
+    "org.fossify.commons"
+   ],
+   "change": "GPL-3.0: study it, do not copy into closed code. For your own version use a real iCalendar library and keep the edge cases listed here.",
+   "risks": "The importer keeps only the first three alarms. BYDAY for monthly rules is reduced to 'nth weekday of the start date' or 'last', so other ordinals are lost, and BYMONTHDAY only recognises -1. Unknown FREQ values become interval 0, meaning no repeat. Parsing is by line prefix, not by a property/parameter grammar.",
+   "read": [
+    "app/src/main/kotlin/org/fossify/calendar/helpers/IcsImporter.kt",
+    "app/src/main/kotlin/org/fossify/calendar/helpers/Parser.kt",
+    "app/src/main/kotlin/org/fossify/calendar/helpers/CalDAVHelper.kt",
+    "app/src/main/kotlin/org/fossify/calendar/helpers/IcsExporter.kt"
+   ],
+   "copy_with": [],
+   "readme_gap": "",
+   "missing": []
+  },
+  {
+   "slug": "FossifyOrg/Gallery",
+   "verdict": "reference",
+   "build": [
+    "list photos and videos by folder on Android",
+    "detect new photos in the background",
+    "support scoped storage in a gallery app"
+   ],
+   "does": "Android gallery. Collects media per folder from MediaStore, the file system or a USB drive, and uses a content-triggered job to add new photos to its own database.",
+   "best": [
+    {
+     "what": "Media collection across storage models",
+     "file": "app/src/main/kotlin/org/fossify/gallery/helpers/MediaFetcher.kt",
+     "symbol": "getFilesFrom",
+     "why": "Picks the source per case: USB drive, MediaStore grouped by folder on Android 11+ without all-files access, or direct folder listing, and falls back to the listing when MediaStore has nothing for that folder.",
+     "where": "upstream",
+     "line": 29,
+     "sha": "4f50981bd522ffb11094f559aa03e6cdc1c5e678"
+    },
+    {
+     "what": "New photo watcher",
+     "file": "app/src/main/kotlin/org/fossify/gallery/jobs/NewPhotoFetcher.kt",
+     "symbol": "NewPhotoFetcher",
+     "why": "JobScheduler job triggered by MediaStore content URIs, so no running service is needed. It extracts the changed row ids, looks up their paths, refreshes only those folders and reschedules itself, which such jobs require.",
+     "where": "upstream",
+     "line": 23,
+     "sha": "4f50981bd522ffb11094f559aa03e6cdc1c5e678"
+    }
+   ],
+   "deps": [
+    "org.fossify.commons",
+    "Room"
+   ],
+   "change": "GPL-3.0: use as a reference. The job pattern is small enough to write fresh from the Android JobInfo.TriggerContentUri API.",
+   "risks": "The MediaStore path relies on the DATA path column and filters in Kotlin after querying every file. Matching favourites is a nested loop over all media. The watcher swallows query exceptions, builds SQL by joining ids, and onStopJob returns false so an interrupted job is not retried.",
+   "read": [
+    "app/src/main/kotlin/org/fossify/gallery/helpers/MediaFetcher.kt",
+    "app/src/main/kotlin/org/fossify/gallery/jobs/NewPhotoFetcher.kt",
+    "app/src/main/kotlin/org/fossify/gallery/extensions/ExifUtils.kt",
+    "app/src/main/kotlin/org/fossify/gallery/extensions/Activity.kt"
+   ],
+   "copy_with": [],
+   "readme_gap": "",
+   "missing": []
+  },
+  {
+   "slug": "Freeyourgadget/Gadgetbridge",
+   "verdict": "reference",
+   "build": [
+    "queue Bluetooth LE operations on Android",
+    "reconnect to a BLE device",
+    "use a smartwatch without the vendor app"
+   ],
+   "does": "Android app that talks to watches and bands without vendor apps. The part read serialises all Bluetooth LE operations to a device.",
+   "best": [
+    {
+     "what": "Serial Bluetooth LE queue",
+     "file": "app/src/main/java/nodomain/freeyourgadget/gadgetbridge/service/btle/BtLEQueue.java",
+     "symbol": "BtLEQueue",
+     "why": "Android permits one pending GATT operation at a time, so a worker thread runs grouped actions one by one and waits for each callback. On disconnect it releases the waits, drops queued work, and reconnects either automatically or after the device is seen in a scan.",
+     "where": "upstream",
+     "line": 61,
+     "sha": "a0948ee1cbc2a870f91d313f8e37df5f524465f7"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Android Bluetooth API"
+   ],
+   "change": "AGPL-3.0: rewrite the pattern, for example with a coroutine and a mutex. Add a timeout to each wait.",
+   "risks": "Waits for a callback have no timeout, so one lost callback blocks the queue until the device disconnects. Queued commands are thrown away on disconnect, without telling the code that added them. Pausing polls every 100 ms.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "app/src/main/java/nodomain/freeyourgadget/gadgetbridge/service/btle/BtLEQueue.java"
+   ]
+  },
+  {
+   "slug": "HeliBorg/HeliBoard",
+   "verdict": "reference",
+   "build": [
+    "build an Android keyboard",
+    "decide when to autocorrect a word",
+    "build keyboard layouts from data files"
+   ],
+   "does": "Android keyboard derived from the AOSP one. Layout files are parsed into key rows with sizes and popups, and typed text is matched against native dictionaries with a separate rule set deciding when to autocorrect.",
+   "best": [
+    {
+     "what": "Autocorrect decision rules",
+     "file": "app/src/main/java/helium314/keyboard/latin/suggestions/Suggest.kt",
+     "symbol": "shouldBeAutoCorrected",
+     "why": "Refuses to correct words with digits, mostly-caps words, resumed words and text with @ or . unless the suggestion has them too; compares scores of the typed word and the suggestion, and handles two languages being active at once.",
+     "where": "upstream",
+     "line": 118,
+     "sha": "106386356f0ff5b13ab6617bca4d1cea4d9513e6"
+    },
+    {
+     "what": "Data-driven layout builder",
+     "file": "app/src/main/java/helium314/keyboard/keyboard/internal/keyboard_parser/KeyboardParser.kt",
+     "symbol": "KeyboardParser",
+     "why": "Merges base rows, number row, locale popups and functional keys aligned from top and bottom around a placeholder, adds tablet-only keys, and then distributes key widths.",
+     "where": "upstream",
+     "line": 37,
+     "sha": "106386356f0ff5b13ab6617bca4d1cea4d9513e6"
+    }
+   ],
+   "deps": [
+    "native AOSP dictionary library",
+    "dictionary files"
+   ],
+   "change": "GPL-3.0: fork the app if you want a keyboard; otherwise reuse the rule list as a checklist.",
+   "risks": "Both classes read global Settings and depend on many AOSP classes, so they do not lift out. The code's own todo notes that one autocorrect branch may be too aggressive. Thresholds such as a score gap of 20 are fixed numbers.",
+   "read": [
+    "app/src/main/java/helium314/keyboard/latin/suggestions/Suggest.kt",
+    "app/src/main/java/helium314/keyboard/keyboard/internal/keyboard_parser/KeyboardParser.kt"
+   ],
+   "copy_with": [],
+   "readme_gap": "",
+   "missing": []
+  },
+  {
+   "slug": "ImranR98/Obtainium",
+   "verdict": "reference",
+   "build": [
+    "read APK version without downloading it",
+    "read one file from a remote zip",
+    "update Android apps from GitHub releases"
+   ],
+   "does": "Flutter app that installs and updates Android apps from their release pages. The part read fetches only a few byte ranges of a remote APK to learn its version.",
+   "best": [
+    {
+     "what": "Remote APK version reader",
+     "file": "lib/services/apk_version_service.dart",
+     "symbol": "ApkVersionService",
+     "why": "Uses HTTP range requests to read the zip directory at the end of the file, then only the manifest; also looks inside XAPK bundles for the base APK, retries once if the file changed between requests, and caps sizes against zip bombs.",
+     "where": "upstream",
+     "line": 33,
+     "sha": "6d104b8a485e03a9c6d9ef8b6986f55b5291cc2e"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Flutter",
+    "archive (zip and zstd)",
+    "a server that supports range requests"
+   ],
+   "change": "GPL-3.0: reimplement the approach. The steps are end-of-directory record, directory, local header, manifest.",
+   "risks": "Fails for servers without range support and for bundles whose inner APK is compressed. It depends on project classes for range reading, zip parsing and binary XML.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "lib/services/apk_version_service.dart"
+   ]
+  },
+  {
+   "slug": "iNPUTmice/Conversations",
+   "verdict": "reference",
+   "build": [
+    "SCRAM login client",
+    "resend unacknowledged messages after reconnect",
+    "XMPP chat app for Android"
+   ],
+   "does": "XMPP chat client for Android in Java. The parts read log in with SCRAM and recover messages after a dropped connection.",
+   "best": [
+    {
+     "what": "SCRAM login client",
+     "file": "src/main/java/eu/siacs/conversations/crypto/sasl/ScramMechanism.java",
+     "symbol": "ScramMechanism",
+     "why": "Refuses weak iteration counts, duplicate attributes, the reserved m attribute and nonces that do not start with its own, supports channel binding, checks a hash of the offered login methods to spot downgrades, and caches derived keys.",
+     "where": "upstream",
+     "line": 24,
+     "sha": "edb9f06b67c8e70cfbf61b84ac56966202e885ef"
+    },
+    {
+     "what": "Resume and resend after reconnect",
+     "file": "src/main/java/eu/siacs/conversations/xmpp/XmppConnection.java",
+     "symbol": "processResumed",
+     "why": "Numbers every sent stanza, drops those the server confirms, and on resume checks the session id, then marks the rest unsent and sends them again. A failed resume still uses the count the server returns.",
+     "where": "upstream",
+     "line": 759,
+     "sha": "edb9f06b67c8e70cfbf61b84ac56966202e885ef"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Android SDK",
+    "Guava"
+   ],
+   "change": "GPL-3.0: study it, or fork the app under the same licence. For your own XMPP client use a permissively licensed library and compare its resume behaviour with this.",
+   "risks": "XmppConnection is a 3,200-line class mixed with notifications and account UI. The code logs, but does not reject, a server that acknowledges more stanzas than were sent. Passwords are turned into bytes with the platform default charset.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "src/main/java/eu/siacs/conversations/crypto/sasl/ScramMechanism.java",
+    "src/main/java/eu/siacs/conversations/xmpp/XmppConnection.java"
+   ]
+  },
+  {
+   "slug": "iSoron/uhabits",
+   "verdict": "reference",
+   "build": [
+    "habit streak and score algorithm",
+    "schedule habit reminders with snooze",
+    "flexible habits like 3 times per week"
+   ],
+   "does": "Habit tracker with a shared Kotlin core separate from the Android UI. Turns raw check marks into computed days for 'N times in D days' goals, an exponentially smoothed strength score, streaks and reminders.",
+   "best": [
+    {
+     "what": "Habit strength score",
+     "file": "uhabits-core/src/commonMain/kotlin/org/isoron/uhabits/core/models/ScoreList.kt",
+     "symbol": "recompute",
+     "why": "Moving average over a sliding window of the habit's own frequency, so weekly habits do not decay daily. Skipped days neither help nor hurt, and it covers yes/no, 'at least' and 'at most' number goals.",
+     "where": "upstream",
+     "line": 66,
+     "sha": "82c1ff287a8ac05321bfa95b61399fa8a2d1da5b"
+    },
+    {
+     "what": "Flexible frequency fill-in",
+     "file": "uhabits-core/src/commonMain/kotlin/org/isoron/uhabits/core/models/EntryList.kt",
+     "symbol": "buildIntervals",
+     "why": "Finds groups of N check marks inside D days and marks the covered days as automatically done; monthly goals use the real month length, and snapIntervalsTogether shifts overlapping groups back so they do not waste days.",
+     "where": "upstream",
+     "line": 105,
+     "sha": "82c1ff287a8ac05321bfa95b61399fa8a2d1da5b"
+    },
+    {
+     "what": "Reminder scheduler with snooze",
+     "file": "uhabits-core/src/jvmMain/java/org/isoron/uhabits/core/reminders/ReminderScheduler.kt",
+     "symbol": "ReminderScheduler",
+     "why": "Platform-free logic behind a small SystemScheduler interface; reschedules after commands that matter, drops expired snoozes and skips archived habits.",
+     "where": "upstream",
+     "line": 35,
+     "sha": "82c1ff287a8ac05321bfa95b61399fa8a2d1da5b"
+    }
+   ],
+   "change": "GPL-3.0: rewrite from the idea. The score is one line of maths: new = old*m + done*(1-m), with m = 0.5^(sqrt(frequency)/13).",
+   "risks": "Scores are recomputed over the whole interval each time rather than incrementally. Constants (13, doubling the window for less-than-daily habits) have no explanation next to the formula. The reminder scheduler sits in the JVM source set, not the shared one.",
+   "read": [
+    "uhabits-core/src/commonMain/kotlin/org/isoron/uhabits/core/models/ScoreList.kt",
+    "uhabits-core/src/commonMain/kotlin/org/isoron/uhabits/core/models/Score.kt",
+    "uhabits-core/src/commonMain/kotlin/org/isoron/uhabits/core/models/EntryList.kt",
+    "uhabits-core/src/jvmMain/java/org/isoron/uhabits/core/reminders/ReminderScheduler.kt"
+   ],
+   "copy_with": [],
+   "deps": [],
+   "readme_gap": "",
+   "missing": []
+  },
+  {
+   "slug": "KotatsuApp/Kotatsu",
+   "verdict": "reference",
+   "build": [
+    "pausable background downloads on Android",
+    "download many images in parallel with progress",
+    "download comic chapters to CBZ"
+   ],
+   "does": "Manga reader. Its WorkManager download job fetches chapters page by page into a folder or archive, with pause, skip, ETA and merging into an existing download.",
+   "best": [
+    {
+     "what": "Pausable chapter download worker",
+     "file": "app/src/main/kotlin/org/koitharu/kotatsu/download/ui/worker/DownloadWorker.kt",
+     "symbol": "downloadMangaImpl",
+     "why": "Locks per title so two jobs cannot write the same output, limits page downloads with a semaphore, checks for pause between items, reports ETA and stuck state on a ticker, publishes each finished chapter at once and merges with files already on disk.",
+     "where": "upstream",
+     "line": 142,
+     "sha": "34f6e5232bf7f0bcdf8f3fbddb986697518e82a4"
+    },
+    {
+     "what": "Retry, then pause and ask",
+     "file": "app/src/main/kotlin/org/koitharu/kotatsu/download/ui/worker/DownloadWorker.kt",
+     "symbol": "runFailsafe",
+     "why": "Retries network errors a fixed number of times, uses the server's delay for 'too many requests', and when it gives up it pauses the job so the user can retry, skip this item or skip all errors instead of losing the whole download.",
+     "where": "upstream",
+     "line": 225,
+     "sha": "34f6e5232bf7f0bcdf8f3fbddb986697518e82a4"
+    }
+   ],
+   "deps": [
+    "androidx.work",
+    "okhttp"
+   ],
+   "change": "GPL-3.0: reference only. Follow the structure (lock, output object with flush per chapter, pausing handle) in your own worker.",
+   "risks": "Skipped pages and chapters are left out of the output with no gap marker in the code read. Only IOException is retried. The worker is tied to the app's repositories and manga parser library.",
+   "read": [
+    "app/src/main/kotlin/org/koitharu/kotatsu/download/ui/worker/DownloadWorker.kt"
+   ],
+   "copy_with": [],
+   "readme_gap": "",
+   "missing": []
+  },
+  {
+   "slug": "Kunzisoft/KeePassDX",
+   "verdict": "reference",
+   "build": [
+    "detect login fields for Android autofill",
+    "merge two KeePass databases",
+    "unlock with biometrics and Android Keystore",
+    "sync conflict resolution for an encrypted vault"
+   ],
+   "does": "KeePass-compatible password manager. Reads and writes KDB/KDBX files, merges two copies by timestamps, fills forms through Android autofill and unlocks with a Keystore key guarded by biometrics.",
+   "best": [
+    {
+     "what": "Vault merge",
+     "file": "database/src/main/java/com/kunzisoft/keepass/database/merge/DatabaseKDBXMerger.kt",
+     "symbol": "DatabaseKDBXMerger",
+     "why": "Merges by last-modified time at the level of each setting group, entry and group; the losing version of an entry is kept in history instead of dropped, a deletion wins only if it is newer than the edit, and attachments are re-stored in the target file.",
+     "where": "upstream",
+     "line": 42,
+     "sha": "e0500775e1d32b6deced41e5e3bb2ea4738b77c9"
+    },
+    {
+     "what": "Autofill field detection",
+     "file": "app/src/main/java/com/kunzisoft/keepass/credentialprovider/autofill/StructureParser.kt",
+     "symbol": "StructureParser",
+     "why": "Checks autofill hints, then HTML attributes, then Android input types; recognises about 20 one-time-code field names, keeps a plain text field as a username candidate until a password field shows up, and can block webviews.",
+     "where": "upstream",
+     "line": 38,
+     "sha": "e0500775e1d32b6deced41e5e3bb2ea4738b77c9"
+    },
+    {
+     "what": "Keystore key for biometric unlock",
+     "file": "app/src/main/java/com/kunzisoft/keepass/biometric/DeviceUnlockManager.kt",
+     "symbol": "DeviceUnlockManager",
+     "why": "Creates an authentication-bound key that is invalidated when new biometrics are enrolled, uses StrongBox when the device has it, and handles the older device-credential API separately.",
+     "where": "upstream",
+     "line": 48,
+     "sha": "e0500775e1d32b6deced41e5e3bb2ea4738b77c9"
+    }
+   ],
+   "change": "GPL-3.0: do not copy. Useful as a checklist for your own autofill service or merge rules.",
+   "risks": "The merge trusts device clocks, so a wrong clock can pick the wrong version; the older version stays in history. StrongBox is requested whenever present with no fallback in the key creation code read.",
+   "read": [
+    "database/src/main/java/com/kunzisoft/keepass/database/merge/DatabaseKDBXMerger.kt",
+    "app/src/main/java/com/kunzisoft/keepass/credentialprovider/autofill/StructureParser.kt",
+    "app/src/main/java/com/kunzisoft/keepass/biometric/DeviceUnlockManager.kt"
+   ],
+   "copy_with": [],
+   "deps": [],
+   "readme_gap": "",
+   "missing": []
+  },
+  {
+   "slug": "LawnchairLauncher/lawnchair",
+   "verdict": "reference",
+   "build": [
+    "import home screen from another launcher",
+    "migrate SQLite layout between apps",
+    "custom Android launcher"
+   ],
+   "does": "Android home screen based on the Android launcher, in Kotlin and Java. The part read imports a Nova Launcher backup.",
+   "best": [
+    {
+     "what": "Importer for another launcher backup",
+     "file": "lawnchair/src/app/lawnchair/backup/NovaBackupConverter.kt",
+     "symbol": "NovaBackupConverter",
+     "why": "Extracts only two named files with a path check, shows counts before importing, builds a staged database in a transaction, maps folders and drawer folders, orders folder items by position, pins app shortcuts again, and always removes the temporary folder.",
+     "where": "upstream",
+     "line": 33,
+     "sha": "1ca9f981d8a37955118801e244d944262ae44274"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Android launcher source",
+    "SQLite"
+   ],
+   "change": "Mixed Apache and GPL files, so treat it as a reference and check the header of any file. The flow of preview, staged database and restore is what to reuse.",
+   "risks": "Grid settings are saved before the database is restored, so a failed restore leaves the new grid with the old layout. Widgets are imported without a widget id. Fractional positions are cut to whole cells. The converter depends on launcher classes.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "lawnchair/src/app/lawnchair/backup/NovaBackupConverter.kt"
+   ]
+  },
+  {
+   "slug": "LemmyNet/jerboa",
+   "verdict": "reference",
+   "build": [
+    "check that a saved login still works",
+    "swipe actions on a list row in Compose",
+    "render Markdown in Jetpack Compose"
+   ],
+   "does": "Lemmy client in Jetpack Compose. Notable for a step-by-step account health check, distance-based swipe actions and a Markwon-based Markdown view.",
+   "best": [
+    {
+     "what": "Account health check",
+     "file": "app/src/main/java/com/jerboa/feat/AccountVerificationState.kt",
+     "symbol": "checkAccountVerification",
+     "why": "Runs ordered checks (network, server alive, account deleted, banned, token valid, site loaded), stops at the first failure so the user gets the real cause, and only stores the result once every check passed.",
+     "where": "upstream",
+     "line": 217,
+     "sha": "db3392d9fda233c87c1516aeb1dfd05c4565b012"
+    },
+    {
+     "what": "Multi-action swipe row",
+     "file": "app/src/main/java/com/jerboa/ui/components/common/SwipeToAction.kt",
+     "symbol": "SwipeToAction",
+     "why": "Several actions per side chosen by swipe distance, with haptics; the row always springs back. Works around Compose not passing progress to its confirm callback.",
+     "where": "upstream",
+     "line": 38,
+     "sha": "db3392d9fda233c87c1516aeb1dfd05c4565b012"
+    },
+    {
+     "what": "Markdown renderer setup",
+     "file": "app/src/main/java/com/jerboa/ui/components/common/MarkdownHelper.kt",
+     "symbol": "MarkdownHelper",
+     "why": "Low-bandwidth mode turns images into links, links inside tables stay clickable, and taps on links do not also trigger the parent row.",
+     "where": "upstream",
+     "line": 78,
+     "sha": "db3392d9fda233c87c1516aeb1dfd05c4565b012"
+    }
+   ],
+   "deps": [
+    "Markwon",
+    "androidx.compose.material3"
+   ],
+   "change": "AGPL-3.0: reference only.",
+   "risks": "The health check always restarts from an anonymous or stored state and assumes earlier steps set shared variables, so resuming midway would crash; the code avoids this by storing only 'none' or 'complete'. The swipe code calls its own workaround hacky and depends on Material 3 internals. MarkdownHelper is a global object.",
+   "read": [
+    "app/src/main/java/com/jerboa/feat/AccountVerificationState.kt",
+    "app/src/main/java/com/jerboa/ui/components/common/SwipeToAction.kt",
+    "app/src/main/java/com/jerboa/ui/components/common/MarkdownHelper.kt"
+   ],
+   "copy_with": [],
+   "readme_gap": "",
+   "missing": []
+  },
+  {
+   "slug": "libre-tube/LibreTube",
+   "verdict": "reference",
+   "build": [
+    "resumable downloads in an Android service",
+    "build a subscription feed without an account"
+   ],
+   "does": "YouTube client. Downloads streams in ranged chunks from a foreground service and can build the subscription feed on the device by reading channel feeds.",
+   "best": [
+    {
+     "what": "Resumable download service",
+     "file": "app/src/main/java/com/github/libretube/services/DownloadService.kt",
+     "symbol": "downloadFile",
+     "why": "Appends from the current file size, retries failed chunks with a counter that resets on progress, limits concurrent downloads, starts the next queued item when one ends, and resumes when the network returns.",
+     "where": "upstream",
+     "line": 270,
+     "sha": "fdaac35017df039df00f74571d5375d9e0d9c6e8"
+    },
+    {
+     "what": "On-device subscription feed",
+     "file": "app/src/main/java/com/github/libretube/repo/LocalFeedRepository.kt",
+     "symbol": "LocalFeedRepository",
+     "why": "Reads the cheap channel feed first and only loads the heavy channel pages if the newest upload is unknown; works in small parallel groups with random pauses after 50 channels to avoid being blocked.",
+     "where": "upstream",
+     "line": 31,
+     "sha": "fdaac35017df039df00f74571d5375d9e0d9c6e8"
+    }
+   ],
+   "deps": [
+    "NewPipeExtractor",
+    "Room",
+    "okhttp",
+    "okio"
+   ],
+   "change": "GPL-3.0: reference only. Check YouTube's terms before building something similar.",
+   "risks": "Progress is cast to Int, so files over 2 GB would show wrong numbers. On HTTP 403 the range code closes the response and then reads its body for the log. Retry waits a fixed 200 ms. An empty channel feed may throw in maxBy, though the caller catches it.",
+   "read": [
+    "app/src/main/java/com/github/libretube/services/DownloadService.kt",
+    "app/src/main/java/com/github/libretube/repo/RawByteStreamDownloadProvider.kt",
+    "app/src/main/java/com/github/libretube/repo/LocalFeedRepository.kt",
+    "app/src/main/java/com/github/libretube/player/parser/UmpParser.kt",
+    "app/src/main/java/com/github/libretube/player/parser/SabrClient.kt"
+   ],
+   "copy_with": [],
+   "readme_gap": "",
+   "missing": []
+  },
+  {
+   "slug": "M66B/NetGuard",
+   "verdict": "reference",
+   "build": [
+    "per-app firewall without root",
+    "read server name from TLS hello",
+    "block traffic with Android VPN"
+   ],
+   "does": "Firewall for Android that passes traffic through a local VPN, with packet handling in C. The part read finds the server name in a TLS handshake.",
+   "best": [
+    {
+     "what": "Server name from TLS ClientHello",
+     "file": "app/src/main/jni/netguard/tls.c",
+     "symbol": "get_sni",
+     "why": "Walks the ClientHello with a length check before each field, stops at the server name extension, and limits the name to the output size. This allows domain rules without decrypting traffic.",
+     "where": "upstream",
+     "line": 22,
+     "sha": "166df969c3cedd7023c13613d9816c185702c6c9"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Android NDK"
+   ],
+   "change": "GPL-3.0: write your own parser from the TLS specification and use this as a list of the checks needed.",
+   "risks": "The read position is an 8-bit number, so a hello with a long cipher list overflows it and the name is not found or is read from the wrong place. The whole hello must be in one packet; split ones are ignored.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "app/src/main/jni/netguard/tls.c"
+   ]
+  },
+  {
+   "slug": "minio/minio",
+   "verdict": "reference",
+   "build": [
+    "quorum lock across servers",
+    "read erasure coded data with failed disks",
+    "self-host S3 compatible storage"
+   ],
+   "does": "S3-compatible object store in Go. The parts read hold a lock across several servers and read data that is spread over disks with parity.",
+   "best": [
+    {
+     "what": "Distributed read-write lock",
+     "file": "internal/dsync/drwmutex.go",
+     "symbol": "DRWMutex",
+     "why": "Needs a majority of servers, releases partial locks when it fails, also releases grants that arrive too late, refreshes the lock in the background and calls you back when the majority is lost.",
+     "where": "upstream",
+     "line": 113,
+     "sha": "7aac2a2c5b7c882e68c1ce017d8256be2feea27f"
+    },
+    {
+     "what": "Parallel erasure read",
+     "file": "cmd/erasure-decode.go",
+     "symbol": "parallelReader",
+     "why": "Starts only as many reads as there are data shards, prefers local disks, starts one more read for each failure, and returns the data together with an error that says healing is needed.",
+     "where": "upstream",
+     "line": 32,
+     "sha": "7aac2a2c5b7c882e68c1ce017d8256be2feea27f"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Go",
+    "klauspost/reedsolomon"
+   ],
+   "change": "AGPL-3.0: run it as a separate service or study it. For a permissive licence see seaweedfs in this category.",
+   "risks": "The lock waits between attempts with a plain sleep, so a cancelled context is noticed late. The lock gives no fencing token, so a paused holder could still write after losing it; use the loss callback. Release failures are left to expire on the servers.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "internal/dsync/drwmutex.go",
+    "cmd/erasure-decode.go"
+   ]
+  },
+  {
+   "slug": "Neamar/KISS",
+   "verdict": "reference",
+   "build": [
+    "fuzzy match app names while typing",
+    "rank search results by match quality",
+    "search-based Android launcher"
+   ],
+   "does": "Search-first Android launcher in Java. The part read scores how well typed letters match a name.",
+   "best": [
+    {
+     "what": "Fuzzy match scoring",
+     "file": "app/src/main/java/fr/neamar/kiss/utils/fuzzy/FuzzyScore.java",
+     "symbol": "FuzzyScore",
+     "why": "Letters must appear in order. Adjacent letters, word starts and capital letters score more; skipped letters score less. It tries later positions of a letter to find a better match, stops early when a match is impossible, and can return matched positions for highlighting.",
+     "where": "upstream",
+     "line": 14,
+     "sha": "a8668f197e3edd1baf5308ea9649baf7b3194344"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Java only"
+   ],
+   "change": "GPL-3.0: do not copy the file; reimplement the scoring, or use organicmaps in this category when you need typo tolerance.",
+   "risks": "Finds letters in order only, so a typo or swapped letters gives no match. The retry depth is fixed at 7. Only white space counts as a word separator, not a dash or dot. The match result object is reused between calls.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "app/src/main/java/fr/neamar/kiss/utils/fuzzy/FuzzyScore.java"
+   ]
+  },
+  {
+   "slug": "nextcloud/android",
+   "verdict": "reference",
+   "build": [
+    "queue file changes while offline",
+    "auto upload camera photos",
+    "sync conflict handling on Android"
+   ],
+   "does": "Nextcloud client. WorkManager jobs replay file operations made offline and upload new files from watched folders.",
+   "best": [
+    {
+     "what": "Offline operation replay",
+     "file": "app/src/main/java/com/nextcloud/client/jobs/offlineOperations/OfflineOperationsWorker.kt",
+     "symbol": "OfflineOperationsWorker",
+     "why": "Re-reads each queued operation before running it because an earlier one may have removed or renamed it, updates the paths of later operations after a success, drops operations inside a deleted folder, and asks the user only if the server file really differs.",
+     "where": "upstream",
+     "line": 46,
+     "sha": "34ba16451851a9bee287f6d6379eb777e83ceda0"
+    },
+    {
+     "what": "Auto upload worker",
+     "file": "app/src/main/java/com/nextcloud/client/jobs/autoUpload/AutoUploadWorker.kt",
+     "symbol": "AutoUploadWorker",
+     "why": "Works in database batches, skips empty files that are still being written, slows down when files are locked, and stops the run on bad login or full quota instead of failing every file.",
+     "where": "upstream",
+     "line": 60,
+     "sha": "34ba16451851a9bee287f6d6379eb777e83ceda0"
+    }
+   ],
+   "deps": [
+    "androidx.work",
+    "Room",
+    "nextcloud android-library"
+   ],
+   "change": "GPL-2.0: reference only.",
+   "risks": "Both workers depend on the older ownCloud storage classes. When there is no network the offline worker returns success and relies on another trigger. Conflicting auto uploads are marked as handled, so they are not tried again.",
+   "read": [
+    "app/src/main/java/com/nextcloud/client/jobs/offlineOperations/OfflineOperationsWorker.kt",
+    "app/src/main/java/com/nextcloud/client/jobs/autoUpload/AutoUploadWorker.kt"
+   ],
+   "copy_with": [],
+   "readme_gap": "",
+   "missing": []
+  },
+  {
+   "slug": "open-keychain/open-keychain",
+   "verdict": "reference",
+   "build": [
+    "find a PGP key by email address",
+    "OpenPGP encryption on Android",
+    "fall back between two lookup URLs"
+   ],
+   "does": "OpenPGP app for Android in Java. The part read looks up a public key on the mail domain of an address.",
+   "best": [
+    {
+     "what": "Key lookup by email domain",
+     "file": "OpenKeychain/src/main/java/org/sufficientlysecure/keychain/keyimport/WebKeyDirectoryClient.java",
+     "symbol": "WebKeyDirectoryClient",
+     "why": "Tries the advanced Web Key Directory address, then the direct one when the host is unknown or the key is not found, supports a proxy, and separates \"no key\" from a real network failure.",
+     "where": "upstream",
+     "line": 46,
+     "sha": "8d0bd1f8537fb3a795fda8161f730a313ef7b01c"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "OkHttp",
+    "the project PGP classes"
+   ],
+   "change": "GPL-3.0: other apps can ask OpenKeychain to encrypt or sign through its API instead of including its code.",
+   "risks": "HTTP responses that are not successful are never closed, which leaks connections. This class does not check that the key returned belongs to the address asked for.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "OpenKeychain/src/main/java/org/sufficientlysecure/keychain/keyimport/WebKeyDirectoryClient.java"
+   ]
+  },
+  {
+   "slug": "OxygenCobalt/Auxio",
+   "verdict": "reference",
+   "build": [
+    "shuffle order that keeps play next working",
+    "ReplayGain volume in ExoPlayer",
+    "index a music library on Android"
+   ],
+   "does": "Local music player on Media3/ExoPlayer with its own library indexer (musikr) that reads tags through TagLib in a streaming pipeline.",
+   "best": [
+    {
+     "what": "Predictable shuffle order",
+     "file": "app/src/main/java/org/oxycblt/auxio/playback/service/BetterShuffleOrder.kt",
+     "symbol": "BetterShuffleOrder",
+     "why": "Replaces ExoPlayer's shuffle: songs added with 'play next' come right after the current song rather than at random spots, moves keep the visible order, and the chosen song is first.",
+     "where": "upstream",
+     "line": 34,
+     "sha": "5f23379437f4c0cc2af3585b78307d2f8aff287b"
+    },
+    {
+     "what": "ReplayGain audio processor",
+     "file": "app/src/main/java/org/oxycblt/auxio/playback/replaygain/ReplayGainAudioProcessor.kt",
+     "symbol": "ReplayGainAudioProcessor",
+     "why": "Changes volume at the exact track boundary by reading the stream's own timeline entry on flush, falls back between track and album gain, uses album gain only when playing that album, and has separate pre-amp values for untagged files.",
+     "where": "upstream",
+     "line": 47,
+     "sha": "5f23379437f4c0cc2af3585b78307d2f8aff287b"
+    },
+    {
+     "what": "Library indexing pipeline",
+     "file": "musikr/src/main/java/org/oxycblt/musikr/Musikr.kt",
+     "symbol": "Musikr",
+     "why": "Explore, extract and evaluate steps run at the same time through channels with live progress; cleanup is a separate call after the new library is in use.",
+     "where": "upstream",
+     "line": 46,
+     "sha": "5f23379437f4c0cc2af3585b78307d2f8aff287b"
+    }
+   ],
+   "deps": [
+    "androidx.media3",
+    "TagLib"
+   ],
+   "change": "GPL-3.0: reference only. The shuffle rules are easy to write again against Media3's ShuffleOrder interface.",
+   "risks": "ReplayGain supports only 16-bit PCM and throws on other formats. The pipeline channels are unlimited, so a very large library is held in memory. Uses unstable Media3 APIs.",
+   "read": [
+    "app/src/main/java/org/oxycblt/auxio/playback/service/BetterShuffleOrder.kt",
+    "app/src/main/java/org/oxycblt/auxio/playback/replaygain/ReplayGainAudioProcessor.kt",
+    "musikr/src/main/java/org/oxycblt/musikr/Musikr.kt"
+   ],
+   "copy_with": [],
+   "readme_gap": "",
+   "missing": []
+  },
+  {
+   "slug": "signalapp/Signal-Android",
+   "verdict": "reference",
+   "build": [
+    "durable background job queue on Android",
+    "encrypt secrets with Android Keystore",
+    "job chains with dependencies and retries"
+   ],
+   "does": "Signal messenger. Among much else it has its own persistent job system with chains, constraints and retries, and a small helper that seals secrets with a hardware-backed key.",
+   "best": [
+    {
+     "what": "Persistent job controller",
+     "file": "app/src/main/java/org/thoughtcrime/securesms/jobmanager/JobController.java",
+     "symbol": "JobController",
+     "why": "Stores jobs before running them, so they survive a restart; enforces limits per job type and queue, passes output to dependent jobs, rejects chains that can never run, keeps state across retries and adds runners when many jobs are ready.",
+     "where": "upstream",
+     "line": 41,
+     "sha": "c05596c69b6af86bd7383ff32c30090f6d80d0d2"
+    },
+    {
+     "what": "Keystore sealing helper",
+     "file": "core/util/src/main/java/org/signal/core/util/crypto/KeyStoreHelper.java",
+     "symbol": "KeyStoreHelper",
+     "why": "AES-GCM with a fresh IV per call, all Keystore work on one thread to avoid concurrent access problems, and a second attempt when reading the key fails.",
+     "where": "upstream",
+     "line": 42,
+     "sha": "c05596c69b6af86bd7383ff32c30090f6d80d0d2"
+    }
+   ],
+   "copy_with": [],
+   "change": "AGPL-3.0: reference only. For most apps WorkManager gives you the stored jobs; copy the ideas of per-queue limits and output passing.",
+   "risks": "JobController is one of many linked classes and holds a single lock around storage. KeyStoreHelper turns every crypto error into an AssertionError, which crashes the app if the key is lost, and blocks the caller while waiting. The key is not bound to user authentication.",
+   "read": [
+    "app/src/main/java/org/thoughtcrime/securesms/jobmanager/JobController.java",
+    "app/src/main/java/org/thoughtcrime/securesms/jobmanager/impl/BackoffUtil.java",
+    "core/util/src/main/java/org/signal/core/util/crypto/KeyStoreHelper.java",
+    "core/util/src/main/java/org/signal/core/util/crypto/AttachmentSecretProvider.java"
+   ],
+   "deps": [],
+   "readme_gap": "",
+   "missing": []
+  },
+  {
+   "slug": "simplex-chat/simplex-chat",
+   "verdict": "reference",
+   "build": [
+    "pack small messages into fixed-size blocks",
+    "private messenger without user ids",
+    "batch events under a size limit"
+   ],
+   "does": "Private messenger with a Haskell core shared by its apps. The part read packs many small messages into size-limited batches.",
+   "best": [
+    {
+     "what": "Size-limited message batching",
+     "file": "src/Simplex/Chat/Messages/Batch.hs",
+     "symbol": "batchMessages",
+     "why": "Counts the exact framing cost of JSON or binary batches before adding each item, keeps order, passes earlier errors through in place, and reports an item that is too large instead of dropping the batch.",
+     "where": "upstream",
+     "line": 14,
+     "sha": "d7fcafd7aa09856f018d840536016ce8015cb6da"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "GHC",
+    "simplexmq"
+   ],
+   "change": "AGPL-3.0: take the idea only.",
+   "risks": "Encryption and transport live in the separate simplexmq library, not in this repository. One batching function relies on the existing body having an exact format, stated only in a comment. The main library modules are very large (up to about 500 KB each).",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "src/Simplex/Chat/Messages/Batch.hs"
+   ]
+  },
+  {
+   "slug": "TeamNewPipe/NewPipe",
+   "verdict": "reference",
+   "build": [
+    "download one file with several threads",
+    "gapless playlist loading",
+    "watch and download online video on Android"
+   ],
+   "does": "Android video and audio client in Java. The parts read download a file in blocks with several threads, and keep a small window of the play queue loaded.",
+   "best": [
+    {
+     "what": "Multi-thread block download",
+     "file": "app/src/main/java/us/shandian/giga/get/DownloadRunnable.java",
+     "symbol": "DownloadRunnable",
+     "why": "Every thread takes a block, asks for exactly that byte range and writes it at its place. A block remembers its progress, so a retry continues; a 416 restarts the block, and a 403 lets one thread fetch a new link.",
+     "where": "upstream",
+     "line": 24,
+     "sha": "da0f329abcd316aa57122bc96034376ab0a8926f"
+    },
+    {
+     "what": "Loading a window of the play queue",
+     "file": "app/src/main/java/org/schabi/newpipe/player/playback/MediaSourceManager.java",
+     "symbol": "MediaSourceManager",
+     "why": "Loads only the items around the current one, reacts at once to rare events and after a pause to frequent ones, and holds the player until the current item really matches the queue.",
+     "where": "upstream",
+     "line": 46,
+     "sha": "da0f329abcd316aa57122bc96034376ab0a8926f"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "HttpURLConnection",
+    "RxJava",
+    "ExoPlayer or Media3 for the player part"
+   ],
+   "change": "GPL-3.0: reimplement the block plan. The server must support byte ranges for the multi-thread mode.",
+   "risks": "Retries happen at once with no delay. The retry counter belongs to the thread, not the block, so several bad blocks share one limit. The range code stops at any answer other than 206.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "app/src/main/java/us/shandian/giga/get/DownloadRunnable.java",
+    "app/src/main/java/org/schabi/newpipe/player/playback/MediaSourceManager.java"
+   ]
+  },
+  {
+   "slug": "termux/termux-app",
+   "verdict": "reference",
+   "build": [
+    "run a shell inside an Android app",
+    "open a pseudo terminal from Java",
+    "install bundled files safely on first start"
+   ],
+   "does": "Terminal app for Android. The parts read start a process on a pseudo terminal from native code and unpack the Linux files on first start.",
+   "best": [
+    {
+     "what": "Process on a pseudo terminal",
+     "file": "terminal-emulator/src/main/jni/termux.c",
+     "symbol": "create_subprocess",
+     "why": "Opens the terminal, sets UTF-8 mode and size, starts a new session in the child, unblocks signals, closes inherited files, sets the environment and runs the command; matching calls resize the window and return the exit status.",
+     "where": "upstream",
+     "line": 25,
+     "sha": "e61a5bec9cb0a4b69476c35d08381a3ab94c6c4d"
+    },
+    {
+     "what": "First start file installer",
+     "file": "app/src/main/java/com/termux/app/TermuxInstaller.java",
+     "symbol": "setupBootstrapIfNeeded",
+     "why": "Unpacks into a staging folder, sets execute permission, creates symbolic links from a list, and only then renames the folder into place, so an interrupted install is not mistaken for a finished one.",
+     "where": "upstream",
+     "line": 65,
+     "sha": "e61a5bec9cb0a4b69476c35d08381a3ab94c6c4d"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Android NDK"
+   ],
+   "change": "GPL-3.0. LICENSE.md lists exceptions, including terminal code taken from an Apache-2.0 project, so read it before any reuse. Otherwise write the native call from this sequence.",
+   "risks": "If the terminal setup or fork fails, the opened terminal file is not closed. The wait call does not handle interruption by a signal. The bundled archive is read fully into memory, and its entry names are not checked for path escapes, which is only fine for a trusted bundled file.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "terminal-emulator/src/main/jni/termux.c",
+    "app/src/main/java/com/termux/app/TermuxInstaller.java",
+    "LICENSE.md"
+   ]
+  },
+  {
+   "slug": "tuskyapp/Tusky",
+   "verdict": "reference",
+   "build": [
+    "offline cached timeline with Paging 3",
+    "load more gap in a social feed",
+    "send posts in the background with retry"
+   ],
+   "does": "Mastodon client. Caches the home timeline in Room through a Paging 3 mediator and sends posts from a service that waits for media.",
+   "best": [
+    {
+     "what": "Cached timeline with gaps",
+     "file": "app/src/main/java/com/keylesspalace/tusky/components/timeline/viewmodel/CachedTimelineRemoteMediator.kt",
+     "symbol": "CachedTimelineRemoteMediator",
+     "why": "Keeps the reader's place: new posts go on top, a 'load more' row is added when they do not reach the cached ones, deleted posts inside a refreshed range disappear, and expanded or revealed state is kept.",
+     "where": "upstream",
+     "line": 37,
+     "sha": "43ae0bb4556392393a3d759ce42a93f3a003e83a"
+    },
+    {
+     "what": "Background post sender",
+     "file": "app/src/main/java/com/keylesspalace/tusky/service/SendStatusService.kt",
+     "symbol": "sendStatus",
+     "why": "Waits for uploads and for server-side media processing with growing pauses, uses one idempotency key across retries so a post is not doubled, and deletes the draft only after success.",
+     "where": "upstream",
+     "line": 138,
+     "sha": "43ae0bb4556392393a3d759ce42a93f3a003e83a"
+    }
+   ],
+   "deps": [
+    "androidx.paging",
+    "Room"
+   ],
+   "change": "GPL-3.0: reference only.",
+   "risks": "Media processing is polled with no upper limit in the code read. The send queue lives in the service's memory. The mediator assumes ids sort by time.",
+   "read": [
+    "app/src/main/java/com/keylesspalace/tusky/components/timeline/viewmodel/CachedTimelineRemoteMediator.kt",
+    "app/src/main/java/com/keylesspalace/tusky/service/SendStatusService.kt",
+    "app/src/main/java/com/keylesspalace/tusky/components/compose/MediaUploader.kt"
+   ],
+   "copy_with": [],
+   "readme_gap": "",
+   "missing": []
+  }
+ ],
+ "picks": [
+  {
+   "category": "frontend-and-mobile/mobile-apps",
+   "task": "Make a web app work offline and send failed requests later",
+   "start": "GoogleChrome/workbox",
+   "file": "packages/workbox-background-sync/src/Queue.ts",
+   "why": "MIT and installable per package; the queue covers browsers with and without Background Sync.",
+   "otherwise": "Precaching only: PrecacheStrategy in the same project."
+  },
+  {
+   "category": "frontend-and-mobile/mobile-apps",
+   "task": "Upload large files or whole folders from a browser",
+   "start": "dropzone/dropzone",
+   "file": "packages/dropzone/src/dropzone.ts",
+   "why": "MIT, no runtime dependencies, and already has chunks, parallel sending, retries and folder reading.",
+   "otherwise": "If uploads must continue after the app restarts, study the saved part states in ente/ente (AGPL, reference only)."
+  },
+  {
+   "category": "frontend-and-mobile/mobile-apps",
+   "task": "Send files between devices on the same network",
+   "start": "localsend/localsend",
+   "file": "packages/core/src/discovery/mod.rs",
+   "why": "Apache-2.0 Rust core with discovery, pinned certificates and streamed saving as separate modules.",
+   "otherwise": "For chat over Bluetooth or Tor read briar/briar (GPL, reference only)."
+  },
+  {
+   "category": "frontend-and-mobile/mobile-apps",
+   "task": "Search a list and tolerate typing mistakes",
+   "start": "organicmaps/organicmaps",
+   "file": "libs/base/levenshtein_dfa.cpp",
+   "why": "Handles wrong, missing and swapped letters at low cost per word, under Apache-2.0.",
+   "otherwise": "For short lists where the user types only some letters in order, follow the scoring idea in Neamar/KISS (GPL, reference only)."
+  },
+  {
+   "category": "frontend-and-mobile/mobile-apps",
+   "task": "Keep Android location updates working when Google location fails",
+   "start": "organicmaps/organicmaps",
+   "file": "android/sdk/src/main/java/app/organicmaps/sdk/location/LocationHelper.java",
+   "why": "Only project here with time limits and automatic change of location source.",
+   "otherwise": "With no need for a fallback, call the platform location API directly."
+  },
+  {
+   "category": "frontend-and-mobile/mobile-apps",
+   "task": "Add swipe typing to a keyboard",
+   "start": "florisboard/florisboard",
+   "file": "app/src/main/kotlin/dev/patrickgold/florisboard/ime/text/gestures/StatisticalGlideTypingClassifier.kt",
+   "why": "Complete recogniser in one Kotlin file under Apache-2.0, with the gesture detector beside it.",
+   "otherwise": "For general touch gestures in Flutter use the gesture arena in flutter/flutter."
+  },
+  {
+   "category": "frontend-and-mobile/mobile-apps",
+   "task": "Accept signed S3 requests in your own server",
+   "start": "seaweedfs/seaweedfs",
+   "file": "weed/s3api/auth_signature_v4.go",
+   "why": "Apache-2.0 and strict about unsigned headers, link age and bucket mismatch; the streaming reader is next to it.",
+   "otherwise": "If you only need storage, run seaweedfs, or minio/minio (AGPL) as a separate service."
+  },
+  {
+   "category": "frontend-and-mobile/mobile-apps",
+   "task": "Show a very long list in a mobile app",
+   "start": "facebook/react-native",
+   "file": "packages/virtualized-lists/Lists/VirtualizeUtils.js",
+   "why": "MIT list code that limits work per batch and handles rows of unknown height.",
+   "otherwise": "In a Flutter app use the list widgets of the SDK (flutter/flutter)."
+  }
+ ]
+}

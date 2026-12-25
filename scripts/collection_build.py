@@ -38,9 +38,13 @@ def main():
         if r.pop("collection", None): r["vendored"] = False; r["vendored_path"] = None
     base = {}
     for r in repos: base[r["slug"].lower()] = r; base.setdefault(r["url"].split("github.com/")[-1].lower(), r)
+    for r in repos:
+        if r["slug"].lower() in CORRECTED: r["description"] = CORRECTED[r["slug"].lower()]
     entries, by_full = [], {}
     for r in res:
         m = low.get((r["slug"] or "").lower()); full = m["nameWithOwner"] if m else None
+        fix = CORRECTED.get((full or r["slug"] or "").lower())
+        if fix: r = dict(r, summary=fix)
         key = (full or r["slug"] or r["url"]).lower(); c = category(r)
         if key in by_full: by_full[key]["also"].append(r); by_full[key]["cats"].add(c); continue
         e = dict(r=r, m=m, full=full, cat=c, cats={c}, also=[], path=None, pkg=None)
@@ -222,6 +226,7 @@ The code was selected and checked by script. It was **not** built, run or securi
 - [`manifest.json`](./manifest.json): commit, licence, file hashes and dropped files for each package
 - [`LINK-ONLY.md`](./LINK-ONLY.md): what was not copied, and why
 - [`SELECTION-GUIDE.md`](./SELECTION-GUIDE.md): recommendations from the document
+- [`best-parts/`](./best-parts/CONTRACT.md): what to reuse from each project, found by reading its code. Published as [`BEST-PARTS.md`](../BEST-PARTS.md)
 - [`PROGRESS.md`](./PROGRESS.md): task checklist and log
 
 ## Rebuild or resume
@@ -230,8 +235,13 @@ The code was selected and checked by script. It was **not** built, run or securi
 python scripts/collection_audit.py              # refresh metadata, needs gh
 python scripts/collection_audit_successors.py
 python scripts/collection_fetch.py              # resumes, skips finished packages
+python scripts/collection_extras.py             # core code named in the best parts records
 python scripts/collection_build.py
-python scripts/collection_verify.py
+python scripts/collection_best.py               # best parts index: checks every file, symbol and line
+git add -A
+python scripts/validate_repo.py
+python scripts/collection_verify.py             # licences, hashes, credentials
+python scripts/collection_secrets.py            # key formats that GitHub would reject
 ```""")
     def tbl(es, f, h): return h + "\n" + "\n".join(f(e) for e in es) if es else "None."
     write("collection/LINK-ONLY.md", f"""# Not Copied, and Why
@@ -320,5 +330,7 @@ git clone -c core.longpaths=true https://github.com/Reinhart-py/key.git
 3. For the full project, clone upstream at the pinned commit.
 
 Local copies are selections of upstream code. They have not been built or security-reviewed here. See [collection status](./collection/README.md).""", "\n## Browse by domain\n")
+    n = len(P) + len(json.loads(read("scripts/vendored_manifest.json")))
+    write("README.md", re.sub(r"\*\*[\d,]+ local packages\*\*", f"**{n} local packages**", read("README.md")))
     print(summary); print(f"packages {len(P)} files {files} MB {mb:.0f}; categories {len(cat['categories'])}; repos {len(repos)}")
 if __name__ == "__main__": main()

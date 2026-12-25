@@ -11,7 +11,7 @@ This is the record of what the source document listed and what happened to each 
 | Listed URL no longer exists | 7 |
 | Hosted services and external sites (linked) | 61 |
 
-The new local code is 592 packages, 75,750 files, 419 MB. Each file was checked against its Git blob hash at the pinned upstream commit.
+The new local code is 607 packages, 83,751 files, 485 MB. Each file was checked against its Git blob hash at the pinned upstream commit.
 
 ## By document section
 
@@ -53,6 +53,7 @@ The code was selected and checked by script. It was **not** built, run or securi
 - [`manifest.json`](./manifest.json): commit, licence, file hashes and dropped files for each package
 - [`LINK-ONLY.md`](./LINK-ONLY.md): what was not copied, and why
 - [`SELECTION-GUIDE.md`](./SELECTION-GUIDE.md): recommendations from the document
+- [`best-parts/`](./best-parts/CONTRACT.md): what to reuse from each project, found by reading its code. Published as [`BEST-PARTS.md`](../BEST-PARTS.md)
 - [`PROGRESS.md`](./PROGRESS.md): task checklist and log
 
 ## Rebuild or resume
@@ -61,6 +62,11 @@ The code was selected and checked by script. It was **not** built, run or securi
 python scripts/collection_audit.py              # refresh metadata, needs gh
 python scripts/collection_audit_successors.py
 python scripts/collection_fetch.py              # resumes, skips finished packages
+python scripts/collection_extras.py             # core code named in the best parts records
 python scripts/collection_build.py
-python scripts/collection_verify.py
+python scripts/collection_best.py               # best parts index: checks every file, symbol and line
+git add -A
+python scripts/validate_repo.py
+python scripts/collection_verify.py             # licences, hashes, credentials
+python scripts/collection_secrets.py            # key formats that GitHub would reject
 ```

@@ -50,7 +50,7 @@ Local copies are selections. To run a full project, clone it at the commit in `A
 
 | Project | What it provides | Checked licence | Stars | Local copy | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- |
-| [OpenHands/OpenHands](https://github.com/OpenHands/OpenHands) | Autonomous software engineering agent with sandboxed execution, browser use, terminal, file editing, and issue-to-PR workflows. | `MIT` | 96.3k | [`vendored/OpenHands`](vendored/OpenHands/) | **In this repo**; listed as `All-Hands-AI/OpenHands` |
+| [OpenHands/OpenHands](https://github.com/OpenHands/OpenHands) | Web and desktop control screen for coding agents. The agent itself is in the separate openhands.sdk package. | `MIT` | 96.3k | [`vendored/OpenHands`](vendored/OpenHands/) | **In this repo**; listed as `All-Hands-AI/OpenHands` |
 | [cline/cline](https://github.com/cline/cline) | IDE, CLI, and SDK coding agent with file editing, terminal execution, browser control, MCP tools, and human approval. | `Apache-2.0` | 72.3k | [`vendored/cline`](vendored/cline/) | **In this repo** |
 | [anomalyco/opencode](https://github.com/anomalyco/opencode) | Terminal coding agent with provider flexibility, sessions, tools, and a client/server architecture. | `MIT` | 236.0k | [`vendored/opencode`](vendored/opencode/) | **In this repo**; listed as `sst/opencode` |
 | [aaif-goose/goose](https://github.com/aaif-goose/goose) | Local autonomous coding agent with extensions, MCP support, and desktop or CLI operation. | `Apache-2.0` | 58.2k | [`vendored/goose`](vendored/goose/) | **In this repo**; listed as `block/goose` |

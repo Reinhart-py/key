@@ -1,0 +1,2644 @@
+{
+ "projects": [
+  {
+   "slug": "adobe/react-spectrum",
+   "verdict": "reuse",
+   "build": [
+    "accessible dialog focus handling in React",
+    "hide the page from screen readers behind a popup",
+    "one press event for mouse, touch, keyboard and screen readers",
+    "position a popover inside the screen"
+   ],
+   "does": "React Aria behaviour hooks, React Stately state hooks and the Spectrum design system. The hooks return props for your own elements.",
+   "best": [
+    {
+     "what": "Nested focus scopes",
+     "file": "packages/react-aria/src/focus/FocusScope.tsx",
+     "symbol": "FocusScope",
+     "why": "Keeps a tree of scopes so a menu inside a dialog works, contains Tab, restores focus only if nothing else took it, continues Tab after the trigger for portals, and avoids an endless loop with Android TalkBack.",
+     "where": "local",
+     "line": 104
+    },
+    {
+     "what": "Hide outside content",
+     "file": "packages/react-aria/src/overlays/ariaHideOutside.ts",
+     "symbol": "ariaHideOutside",
+     "why": "Counts references for stacked popups, watches for nodes added later, crosses shadow roots, keeps live regions and toasts readable, and works around iOS VoiceOver rows.",
+     "where": "local",
+     "line": 50
+    },
+    {
+     "what": "Press handling",
+     "file": "packages/react-aria/src/interactions/usePress.ts",
+     "symbol": "usePress",
+     "why": "Detects virtual clicks from screen readers, copes with wrong VoiceOver coordinates, long presses and Safari drags that never send a cancel.",
+     "where": "local",
+     "line": 194
+    }
+   ],
+   "copy_with": [
+    "packages/react-aria/src/utils"
+   ],
+   "deps": [
+    "react",
+    "react-dom"
+   ],
+   "change": "Install react-aria-components or react-aria and style it yourself. The hooks lean on shared utilities, so copying single files is costly.",
+   "risks": "The local copy is example apps and build scripts only: no hook or component source. The code admits focus can leave a modal in Chrome with TalkBack. usePress is over 1,200 lines; only its structure and browser workarounds were read.",
+   "readme_gap": "",
+   "missing": [
+    "packages/react-aria/src/focus",
+    "packages/react-aria/src/overlays",
+    "packages/react-aria/src/interactions",
+    "packages/react-aria/src/selection",
+    "packages/react-aria/src/combobox",
+    "packages/react-aria/src/utils",
+    "packages/react-stately/src/combobox",
+    "packages/react-stately/src/layout"
+   ],
+   "read": [
+    "packages/react-aria/src/focus/FocusScope.tsx",
+    "packages/react-aria/src/overlays/ariaHideOutside.ts",
+    "packages/react-aria/src/interactions/usePress.ts (partly)"
+   ]
+  },
+  {
+   "slug": "airbnb/visx",
+   "verdict": "reuse",
+   "build": [
+    "drag SVG shapes in React",
+    "keep dragging inside a box or along a path",
+    "keyboard navigation for chart points",
+    "brush to select or resize a chart range"
+   ],
+   "does": "React building blocks for SVG charts, split into small packages. You draw the chart yourself and add drag, brush, keyboard and layout pieces as hooks or components.",
+   "best": [
+    {
+     "what": "Chart keyboard navigation",
+     "file": "packages/visx-a11y/src/useChartKeyboardNav.ts",
+     "symbol": "useChartKeyboardNav",
+     "why": "Enter opens data mode, arrows move by point and series, Home and End jump, Escape returns focus to the chart. It switches off above a point-count limit.",
+     "where": "local",
+     "line": 98
+    },
+    {
+     "what": "Drag hook with limits",
+     "file": "packages/visx-drag/src/useDrag.ts",
+     "symbol": "useDrag",
+     "why": "Can snap to the pointer or keep the grab offset, and can hold the drag inside a box or along sampled points of an SVG path.",
+     "where": "local",
+     "line": 71
+    },
+    {
+     "what": "Brush select, move and resize",
+     "file": "packages/visx-brush/src/BaseBrush.tsx",
+     "symbol": "BaseBrush",
+     "why": "Clamps every edge to the chart, stops a moved box at the border without shrinking it, and rescales the selection when the chart changes size.",
+     "where": "local",
+     "line": 62
+    }
+   ],
+   "copy_with": [
+    "packages/visx-drag/src",
+    "packages/visx-a11y/src",
+    "packages/visx-brush/src"
+   ],
+   "deps": [
+    "react",
+    "@visx/event",
+    "@visx/point"
+   ],
+   "change": "Install only the @visx packages you need. visx-drag also needs @visx/event and @visx/point; all three pieces need React 18 or 19.",
+   "risks": "BaseBrush is a 729-line class component, changes its saved start and end points in place, and its window handlers use mouse events, not touch. The local copy lacks the tooltip, zoom, xychart, responsive and text packages.",
+   "readme_gap": "",
+   "missing": [
+    "packages/visx-tooltip/src/floating/useFloatingTooltip.ts",
+    "packages/visx-tooltip/src/hooks/useTooltipInPortal.tsx",
+    "packages/visx-zoom/src/Zoom.tsx",
+    "packages/visx-responsive/src/hooks/useParentSize.ts",
+    "packages/visx-text/src/hooks/useText.ts"
+   ],
+   "read": [
+    "packages/visx-drag/src/useDrag.ts",
+    "packages/visx-a11y/src/useChartKeyboardNav.ts",
+    "packages/visx-brush/src/BaseBrush.tsx (lines 150-330 and function list)",
+    "packages/visx-a11y/package.json",
+    "packages/visx-drag/package.json"
+   ]
+  },
+  {
+   "slug": "apache/echarts",
+   "verdict": "reuse",
+   "build": [
+    "downsample large chart data",
+    "filter chart columns without copying them",
+    "match old and new items by key for animation",
+    "render big data in small steps"
+   ],
+   "does": "Large charting library with its own data store, diffing and step-by-step render pipeline. Charts are described with one options object.",
+   "best": [
+    {
+     "what": "Column data store with downsampling",
+     "file": "src/data/DataStore.ts",
+     "symbol": "lttbDownSample",
+     "why": "Keeps typed-array columns plus an index list, so filtering changes the index and not the data. The LTTB reducer keeps one empty point per bucket so gaps in a line survive.",
+     "where": "local",
+     "line": 873
+    },
+    {
+     "what": "Keyed old/new diff",
+     "file": "src/data/DataDiffer.ts",
+     "symbol": "DataDiffer",
+     "why": "Reports added, updated and removed items by key, copes with duplicate keys, and prefixes keys so names such as constructor cannot clash.",
+     "where": "local",
+     "line": 55
+    },
+    {
+     "what": "Pipeline of resumable steps",
+     "file": "src/core/task.ts",
+     "symbol": "createTask",
+     "why": "Each stage remembers how far it got, handles only the next slice, and never runs past what the stage before it has finished. Marking one dirty resets those after it.",
+     "where": "local",
+     "line": 86
+    }
+   ],
+   "copy_with": [
+    "src/data",
+    "src/core/task.ts"
+   ],
+   "deps": [],
+   "change": "For charts, install echarts from npm. DataDiffer is the easiest file to lift alone; DataStore and task.ts import other parts of src.",
+   "risks": "lttbDownSample uses the row index as x, so unevenly spaced times are treated as even. It also divides the bucket average by the full bucket size when empty values were skipped. The local copy has the data and core code but not the chart, tooltip or zoom views.",
+   "readme_gap": "",
+   "missing": [
+    "src/chart/bar/BarView.ts",
+    "src/component/tooltip/TooltipView.ts",
+    "src/component/dataZoom/AxisProxy.ts",
+    "src/component/dataZoom/SliderZoomView.ts",
+    "src/processor/dataSample.ts",
+    "src/processor/dataStack.ts",
+    "test/ut/spec/data/SeriesData.test.ts"
+   ],
+   "read": [
+    "src/data/DataStore.ts (selectRange, lttbDownSample, minmaxDownSample)",
+    "src/data/DataDiffer.ts",
+    "src/core/task.ts (lines 139-345)"
+   ]
+  },
+  {
+   "slug": "chakra-ui/chakra-ui",
+   "verdict": "reuse",
+   "build": [
+    "open a dialog from code and await its answer",
+    "load and page a searchable list",
+    "themed React components"
+   ],
+   "does": "React component library with a token-based style system, plus hooks for overlays, async lists and common state.",
+   "best": [
+    {
+     "what": "Dialogs you can await",
+     "file": "packages/react/src/hooks/use-overlay.tsx",
+     "symbol": "createOverlay",
+     "why": "Opening returns a promise with the value passed to close, and a second promise resolves after the exit animation. Removing a dialog settles both, so callers do not hang.",
+     "where": "local",
+     "line": 73
+    },
+    {
+     "what": "Async list loading",
+     "file": "packages/react/src/hooks/use-async-list.ts",
+     "symbol": "useAsyncList",
+     "why": "Cancels the previous request on each new search, ignores late replies, supports cursor paging, and hides old items when a dependency changes.",
+     "where": "local",
+     "line": 113
+    }
+   ],
+   "copy_with": [],
+   "deps": [],
+   "change": "Install @chakra-ui/react. For createOverlay, render its Viewport once near the app root, then call open with an id and props.",
+   "risks": "Not stored locally. useAsyncList has no typing delay in the part I read, so add one for a paid or slow search API. Updating an unknown overlay id throws.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "packages/react/src/hooks/use-overlay.tsx (lines 60-250)",
+    "packages/react/src/hooks/use-async-list.ts (lines 50-200)",
+    "packages/react/src/styled-system/sva.ts (lines 1-100)"
+   ]
+  },
+  {
+   "slug": "chartjs/Chart.js",
+   "verdict": "reuse",
+   "build": [
+    "draw common charts on canvas",
+    "reduce 100k points to screen width",
+    "find the chart element under the pointer",
+    "drop axis labels that do not fit"
+   ],
+   "does": "Canvas chart library. Controllers turn datasets into elements, scales make ticks, and plugins hook into the update cycle. Hover lookup uses binary search on sorted data.",
+   "best": [
+    {
+     "what": "Line decimation",
+     "file": "src/plugins/plugin.decimation.js",
+     "symbol": "lttbDecimation",
+     "why": "Computes bucket edges by multiplying before dividing so rounding never skips a point, and starts the best area at -1 so flat data does not crash. The same file has a min/max reducer that keeps peaks per pixel column, and restores the original data when turned off.",
+     "where": "local",
+     "line": 3
+    },
+    {
+     "what": "Hover hit test",
+     "file": "src/core/core.interaction.ts",
+     "symbol": "binarySearch",
+     "why": "Avoids scanning every point, widens the range across null gaps when spanGaps is on, and handles reversed axes.",
+     "where": "local",
+     "line": 45
+    },
+    {
+     "what": "Tick thinning",
+     "file": "src/core/core.scale.autoskip.js",
+     "symbol": "autoSkip",
+     "why": "Keeps major ticks, picks a step that divides the space between them evenly, and handles descending axes.",
+     "where": "local",
+     "line": 16
+    }
+   ],
+   "copy_with": [
+    "src/plugins/plugin.decimation.js",
+    "src/helpers"
+   ],
+   "deps": [
+    "none for the decimation functions except its helper imports"
+   ],
+   "change": "Install chart.js and register only the parts you use. lttbDecimation and minMaxDecimation can be copied alone if your data is an array of {x, y}.",
+   "risks": "The local copy has only src/core: elements, controllers, plugins, scales and helpers are missing, so it does not build. Decimation is off by default and only works for line charts with an x index axis, a linear or time scale and parsing:false. Canvas output has no built-in text for screen readers in the code read here.",
+   "readme_gap": "",
+   "missing": [
+    "src/plugins",
+    "src/helpers",
+    "src/scales",
+    "src/controllers",
+    "src/elements",
+    "src/platform",
+    "test/specs/plugin.decimation.spec.js",
+    "test/specs/core.scale.autoskip.unit.spec.js"
+   ],
+   "read": [
+    "src/core/core.interaction.ts",
+    "src/core/core.scale.autoskip.js",
+    "src/plugins/plugin.decimation.js"
+   ]
+  },
+  {
+   "slug": "clauderic/dnd-kit",
+   "verdict": "reuse",
+   "build": [
+    "drag and drop lists",
+    "kanban board with columns",
+    "reorder items with the keyboard",
+    "start a drag on touch without breaking scroll"
+   ],
+   "does": "Drag and drop toolkit. A framework-free core handles sensors, collisions and sorting, with thin adapters for React and other frameworks.",
+   "best": [
+    {
+     "what": "Apply a drop to your data",
+     "file": "packages/helpers/src/move.ts",
+     "symbol": "move",
+     "why": "Takes a flat list or a record of columns and returns a new one. Handles moves between columns, empty columns, cancelled drags and items already moved on screen.",
+     "where": "local",
+     "line": 320
+    },
+    {
+     "what": "Pointer sensor",
+     "file": "packages/dom/src/core/sensors/pointer/PointerSensor.ts",
+     "symbol": "PointerSensor",
+     "why": "Follows only the finger that started, waits for a hold or a small move, ignores buttons and inputs inside the item, and blocks the stray click after a drop.",
+     "where": "local",
+     "line": 98
+    },
+    {
+     "what": "Keyboard sorting",
+     "file": "packages/dom/src/sortable/plugins/SortableKeyboardPlugin.ts",
+     "symbol": "SortableKeyboardPlugin",
+     "why": "Finds the nearest visible target in the arrow direction, prefers the same group, and scrolls it into view.",
+     "where": "local",
+     "line": 19
+    },
+    {
+     "what": "Default collision rule",
+     "file": "packages/collision/src/algorithms/default.ts",
+     "symbol": "defaultCollisionDetection",
+     "why": "Uses the target under the pointer first and falls back to shape overlap. For rectangles, smaller targets rank higher, which suits nested drop zones.",
+     "where": "local",
+     "line": 17
+    }
+   ],
+   "copy_with": [],
+   "deps": [],
+   "change": "Install @dnd-kit/react and @dnd-kit/helpers, then call move in the drag-over or drag-end handler. Save the result to your server yourself.",
+   "risks": "The local copy holds only examples and app templates; the packages named here are upstream. move compares vertical centres when dropping into another column, so check it for horizontal layouts.",
+   "readme_gap": "",
+   "missing": [
+    "packages/helpers/src/move.ts",
+    "packages/dom/src/core/sensors/pointer/PointerSensor.ts",
+    "packages/dom/src/core/sensors/keyboard/KeyboardSensor.ts",
+    "packages/dom/src/sortable/sortable.ts",
+    "packages/dom/src/sortable/plugins/SortableKeyboardPlugin.ts",
+    "packages/dom/src/sortable/plugins/OptimisticSortingPlugin.ts",
+    "packages/dom/src/core/plugins/accessibility/Accessibility.ts",
+    "packages/dom/src/core/plugins/scrolling/AutoScroller.ts",
+    "packages/collision/src/algorithms/default.ts",
+    "packages/abstract/src/core/manager/manager.ts",
+    "packages/dom/src/sortable/plugins/__tests__/sorting-lifecycle.test.ts"
+   ],
+   "read": [
+    "packages/helpers/src/move.ts",
+    "packages/dom/src/core/sensors/pointer/PointerSensor.ts (lines 60-420)",
+    "packages/dom/src/sortable/plugins/SortableKeyboardPlugin.ts (lines 40-200)",
+    "packages/collision/src/algorithms/default.ts",
+    "packages/collision/src/algorithms/pointerIntersection.ts"
+   ]
+  },
+  {
+   "slug": "Comcast/react-data-grid",
+   "verdict": "reuse",
+   "build": [
+    "editable spreadsheet-like table in React",
+    "scroll through many rows smoothly",
+    "grid keyboard navigation",
+    "rows with different heights"
+   ],
+   "does": "React data grid that draws only the rows near the viewport. Supports in-cell editing, grouped headers, merged cells, summary rows and tree rows.",
+   "best": [
+    {
+     "what": "Visible row window",
+     "file": "src/hooks/useViewportRows.ts",
+     "symbol": "useViewportRows",
+     "why": "Plain arithmetic for fixed heights, prefix positions with binary search for variable heights, and four extra rows on each side.",
+     "where": "local",
+     "line": 13
+    },
+    {
+     "what": "Next cell for a key press",
+     "file": "src/utils/activePositionUtils.ts",
+     "symbol": "getNextActivePosition",
+     "why": "One function covers merged cells, grouped headers, summary rows and optional wrap to the next row.",
+     "where": "local",
+     "line": 86
+    },
+    {
+     "what": "Cell editor wrapper",
+     "file": "src/EditCell.tsx",
+     "symbol": "EditCell",
+     "why": "Saves on an outside click even if the page stops the event, treats clicks in portalled editors as inside, and leaves keys to open modal dialogs.",
+     "where": "local",
+     "line": 48
+    },
+    {
+     "what": "Active cell state",
+     "file": "src/hooks/useActivePosition.ts",
+     "symbol": "useActivePosition",
+     "why": "Resets the active cell when its row or column goes away, and drops an edit if the row was changed from outside.",
+     "where": "local",
+     "line": 23
+    }
+   ],
+   "copy_with": [
+    "src"
+   ],
+   "deps": [
+    "react",
+    "react-dom"
+   ],
+   "change": "Install react-data-grid and pass columns, rows and onRowsChange. Sorting and filtering of the rows is your code. useViewportRows can be copied alone.",
+   "risks": "The package version is a 7.0.0 beta and needs React 19.2. With a row height function, all heights are computed up front, which the code itself warns can be slow.",
+   "readme_gap": "",
+   "missing": [
+    "test/browser/keyboardNavigation.test.tsx",
+    "test/browser/virtualization.test.ts",
+    "test/browser/rowHeight.test.ts",
+    "test/browser/column/renderEditCell.test.tsx"
+   ],
+   "read": [
+    "src/hooks/useViewportRows.ts",
+    "src/hooks/useActivePosition.ts",
+    "src/utils/activePositionUtils.ts",
+    "src/EditCell.tsx (lines 55-215)",
+    "package.json"
+   ]
+  },
+  {
+   "slug": "dip/cmdk",
+   "verdict": "reuse",
+   "build": [
+    "command palette in React",
+    "fuzzy search ranking for short lists",
+    "searchable menu with keyboard control"
+   ],
+   "does": "Unstyled React command menu. It filters and sorts the items you render as children and moves the selection by keyboard while focus stays in the input.",
+   "best": [
+    {
+     "what": "Fuzzy match score",
+     "file": "cmdk/src/command-score.ts",
+     "symbol": "commandScore",
+     "why": "One file with no imports. Rewards unbroken matches and word starts, forgives swapped letters, and remembers partial results so repeats are cheap.",
+     "where": "local",
+     "line": 155
+    },
+    {
+     "what": "Command menu",
+     "file": "cmdk/src/index.tsx",
+     "symbol": "Command",
+     "why": "Batches item mounts into one filter pass, sorts groups by their best item, skips disabled items, and ignores keys while an IME is composing text.",
+     "where": "local",
+     "line": 169
+    }
+   ],
+   "copy_with": [
+    "cmdk/src"
+   ],
+   "deps": [
+    "@radix-ui/react-dialog",
+    "@radix-ui/react-primitive",
+    "@radix-ui/react-id",
+    "@radix-ui/react-compose-refs"
+   ],
+   "change": "Install cmdk and add your own styles. For server search set shouldFilter to false and render the results yourself. commandScore can be copied alone.",
+   "risks": "Selection is by value, so two items with the same value are both marked selected. Sorting moves real DOM nodes and only knows mounted items, so it does not fit a virtualised list.",
+   "readme_gap": "",
+   "missing": [
+    "test/keybind.test.ts",
+    "test/item.test.ts",
+    "test/group.test.ts",
+    "test/numeric.test.ts"
+   ],
+   "read": [
+    "cmdk/src/command-score.ts",
+    "cmdk/src/index.tsx (lines 165-460, 478-690 and an outline of the rest)",
+    "cmdk/package.json"
+   ]
+  },
+  {
+   "slug": "glideapps/glide-data-grid",
+   "verdict": "reuse",
+   "build": [
+    "copy and paste cells to Excel or Google Sheets",
+    "canvas data grid for very large tables",
+    "undo and redo in an editable grid",
+    "collapsible row groups in a grid",
+    "auto-size table columns to content"
+   ],
+   "does": "React data grid drawn on a canvas. Clipboard, column sizing, row grouping and undo are separate modules; the renderer reuses pixels of the last frame while scrolling.",
+   "best": [
+    {
+     "what": "Spreadsheet clipboard, both ways",
+     "file": "packages/core/src/data-editor/copy-paste.ts",
+     "symbol": "decodeHTML",
+     "why": "Reads HTML tables from the clipboard, with special handling for Apple Numbers paragraphs and line breaks. getCopyBufferContents in the same file writes tab-separated text and an HTML table that keeps raw value and type in attributes, so grid-to-grid paste loses nothing.",
+     "where": "local",
+     "line": 239
+    },
+    {
+     "what": "Scroll by copying the last frame",
+     "file": "packages/core/src/internal/data-grid/render/data-grid-render.blit.ts",
+     "symbol": "blitLastFrame",
+     "why": "Moves the previous canvas image and returns only the strips to redraw, respecting sticky columns, frozen bottom rows and pixel ratio. Falls back to a full redraw on diagonal scroll or small areas.",
+     "where": "local",
+     "line": 21
+    },
+    {
+     "what": "Undo and redo hook",
+     "file": "packages/source/src/use-undo-redo.ts",
+     "symbol": "useUndoRedo",
+     "why": "Groups all edits of one tick, such as a paste, into a single undo step and restores the selection with it.",
+     "where": "local",
+     "line": 107
+    },
+    {
+     "what": "Nested collapsible row groups",
+     "file": "packages/core/src/data-editor/row-grouping.ts",
+     "symbol": "mapRowIndexToPath",
+     "why": "Maps a visible row to group path, original row and content row, taking collapsed parents into account.",
+     "where": "local",
+     "line": 190
+    }
+   ],
+   "copy_with": [
+    "packages/core/src/data-editor/copy-paste.ts",
+    "packages/core/src/data-editor/row-grouping.ts",
+    "packages/source/src/use-undo-redo.ts"
+   ],
+   "deps": [
+    "react",
+    "lodash",
+    "canvas-hypertxt",
+    "@linaria/react",
+    "react-number-format",
+    "marked"
+   ],
+   "change": "Install @glideapps/glide-data-grid for the grid. copy-paste.ts can be lifted alone if you replace its GridCell types and assertNever.",
+   "risks": "Copied cell text and link addresses are put into the clipboard HTML without escaping < or &, so a cell containing markup is exported as markup; escape it. Pasting ignores colspan and rowspan. Undo history has no limit and its Ctrl+Z handler listens on the whole window, so it also fires in other inputs. mapRowIndexToPath checks the length of a function instead of the array (harmless, the loop falls through). package.json is an alpha version, 6.0.4-alpha25.",
+   "readme_gap": "",
+   "missing": [
+    "packages/core/src/internal/data-grid/render",
+    "packages/core/src/internal/data-grid/data-grid-types.ts",
+    "packages/core/src/internal/scrolling-data-grid",
+    "packages/core/src/data-editor/data-editor.tsx"
+   ],
+   "read": [
+    "packages/core/src/data-editor/copy-paste.ts",
+    "packages/core/src/internal/data-grid/render/data-grid-render.blit.ts",
+    "packages/source/src/use-undo-redo.ts",
+    "packages/core/src/data-editor/use-column-sizer.ts",
+    "packages/core/src/data-editor/row-grouping.ts",
+    "packages/core/package.json"
+   ]
+  },
+  {
+   "slug": "leeoniya/uPlot",
+   "verdict": "reuse",
+   "build": [
+    "plot very large time series fast",
+    "live updating line chart",
+    "downsample a line per pixel without losing spikes",
+    "sync cursors across several charts",
+    "choose nice y axis ranges"
+   ],
+   "does": "Small canvas chart for aligned columnar arrays. One closure holds all chart state, redraws are driven by invalidated scales, and path builders turn columns into Path2D objects.",
+   "best": [
+    {
+     "what": "Per-pixel line reducer",
+     "file": "src/paths/linear.js",
+     "symbol": "linear",
+     "why": "When there are over 4 points per pixel it draws only entry, min, max and exit for each pixel column, jumps ahead in steps of 8 to find column edges, and treats null as a gap but undefined as missing.",
+     "where": "local",
+     "line": 47
+    },
+    {
+     "what": "Y range and tick step together",
+     "file": "src/rangeY.js",
+     "symbol": "rangeY",
+     "why": "Picks range and step in one search, honours soft and hard limits, avoids decimal drift by rounding to the step's digits, and returns null when no clean grid fits instead of looping.",
+     "where": "local",
+     "line": 20
+    },
+    {
+     "what": "Cursor sync between charts",
+     "file": "src/sync.js",
+     "symbol": "_sync",
+     "why": "A tiny keyed publish/subscribe hub that never sends an event back to its sender.",
+     "where": "local",
+     "line": 3
+    }
+   ],
+   "copy_with": [
+    "src"
+   ],
+   "deps": [],
+   "change": "Install uplot and pass data as [xs, ys1, ys2]. x must be ascending. sync.js can be copied alone; linear.js needs the path helpers in src/paths/utils.js.",
+   "risks": "uPlot.js is one 4,000-line file, so internals are hard to lift out. It draws on canvas and I saw no keyboard or screen reader support in the function list. The local copy leaves out the large test suite.",
+   "readme_gap": "",
+   "missing": [
+    "test/decimation.mjs",
+    "test/cursor-drag.mjs",
+    "test/axis-autosize.mjs",
+    "test/README.md"
+   ],
+   "read": [
+    "src/uPlot.js (function list only)",
+    "src/paths/linear.js",
+    "src/rangeY.js",
+    "src/sync.js",
+    "package.json"
+   ]
+  },
+  {
+   "slug": "mantinedev/mantine",
+   "verdict": "reuse",
+   "build": [
+    "trap keyboard focus in a dialog",
+    "input mask for phone or card number in React",
+    "draggable floating window",
+    "build a custom select or autocomplete"
+   ],
+   "does": "React component library. The hooks package has no runtime dependencies besides React, so single hooks can be taken out; the Combobox store drives all its select-like inputs.",
+   "best": [
+    {
+     "what": "Tab key focus loop",
+     "file": "packages/@mantine/hooks/src/use-focus-trap/scope-tab.ts",
+     "symbol": "scopeTab",
+     "why": "Treats a radio group as one stop, lets date inputs, iframes and media players use their own inner tab stops first, skips elements that refuse focus and works in a shadow root.",
+     "where": "local",
+     "line": 100
+    },
+    {
+     "what": "Draggable window",
+     "file": "packages/@mantine/hooks/src/use-floating-window/use-floating-window.ts",
+     "symbol": "useFloatingWindow",
+     "why": "Mouse and touch dragging with optional handle and axis lock, keeps the window inside the viewport also when it resizes, and removes all drag listeners with one AbortController.",
+     "where": "local",
+     "line": 90
+    }
+   ],
+   "copy_with": [
+    "packages/@mantine/hooks/src/use-focus-trap/tabbable.ts"
+   ],
+   "deps": [
+    "react"
+   ],
+   "change": "Install @mantine/hooks, or copy scope-tab.ts with tabbable.ts. For custom selects use useCombobox from @mantine/core.",
+   "risks": "Combobox tracks the highlighted option through DOM attributes rather than React state, and choosing a disabled option selects nothing and returns null. The floating window re-clamps when the element resizes, but no window resize listener was seen in the code read. No other parts of this large library were read.",
+   "readme_gap": "",
+   "missing": [
+    "packages/@mantine/hooks/src/use-focus-trap",
+    "packages/@mantine/hooks/src/use-floating-window",
+    "packages/@mantine/hooks/src/use-mask"
+   ],
+   "read": [
+    "packages/@mantine/hooks/src/use-focus-trap/scope-tab.ts",
+    "packages/@mantine/hooks/src/use-floating-window/use-floating-window.ts",
+    "packages/@mantine/core/src/components/Combobox/use-combobox/use-combobox.ts",
+    "packages/@mantine/hooks/package.json"
+   ]
+  },
+  {
+   "slug": "mozilla/pdf.js",
+   "verdict": "reuse",
+   "build": [
+    "show a PDF in the browser",
+    "search text inside a PDF and highlight it",
+    "render PDF pages in the right order while scrolling",
+    "accent-insensitive text search with correct positions"
+   ],
+   "does": "PDF parser and renderer in JavaScript with a complete viewer. A worker parses the file, pages draw to canvas, and separate layers hold selectable text, annotations and search results.",
+   "best": [
+    {
+     "what": "Search with position mapping",
+     "file": "web/pdf_find_controller.js",
+     "symbol": "normalize",
+     "why": "Normalises accents, ligatures, Hangul, line-end hyphens and line breaks, and records shifts so getOriginalIndex can map a match back to the original text for highlighting.",
+     "where": "local",
+     "line": 95
+    },
+    {
+     "what": "Render priority queue",
+     "file": "web/pdf_rendering_queue.js",
+     "symbol": "PDFRenderingQueue",
+     "why": "Draws visible pages first, then high-zoom detail, holes in spread layouts, then the next page in the scroll direction and thumbnails; pauses lower work and cleans up after 30 seconds idle.",
+     "where": "local",
+     "line": 29
+    },
+    {
+     "what": "Small complete viewer",
+     "file": "examples/mobile-viewer/viewer.mjs",
+     "symbol": "PDFViewerApplication",
+     "why": "Shows the wiring of viewer, link service, history and progress, destroys the old document before opening a new one, and separates missing, invalid and server errors.",
+     "where": "local",
+     "line": 34
+    }
+   ],
+   "copy_with": [
+    "web/pdf_find_utils.js",
+    "web/ui_utils.js",
+    "web/event_utils.js"
+   ],
+   "deps": [
+    "pdfjs-dist with its worker file and cmaps"
+   ],
+   "change": "Install pdfjs-dist, set workerSrc to the matching version, and use its viewer components. Start from the mobile-viewer example. The queue can be copied alone for any page-like list.",
+   "risks": "The local copy has examples, the scripting API, a PostScript compiler and debug views, but not the parser, display code or viewer. The mobile example turns the text layer off and points at node_modules paths. Search uses RegExp.escape, which needs a recent browser or a polyfill.",
+   "readme_gap": "",
+   "missing": [
+    "web/pdf_find_controller.js",
+    "web/pdf_find_utils.js",
+    "web/pdf_rendering_queue.js",
+    "web/pdf_viewer.js",
+    "web/pdf_page_view.js",
+    "web/text_layer_builder.js",
+    "web/pdf_link_service.js",
+    "web/event_utils.js",
+    "web/ui_utils.js",
+    "src/display"
+   ],
+   "read": [
+    "web/pdf_find_controller.js",
+    "web/pdf_rendering_queue.js",
+    "examples/mobile-viewer/viewer.mjs"
+   ]
+  },
+  {
+   "slug": "mui/material-ui",
+   "verdict": "reuse",
+   "build": [
+    "accessible modal in React",
+    "trap keyboard focus in a dialog",
+    "stack several open dialogs",
+    "build an autocomplete combobox"
+   ],
+   "does": "React component library in Material Design style. The hard behaviour sits in unstyled pieces: a focus trap, a modal stack manager and an autocomplete hook, wrapped by styled components.",
+   "best": [
+    {
+     "what": "Stacked modal manager",
+     "file": "packages/mui-material/src/Modal/ModalManager.ts",
+     "symbol": "ModalManager",
+     "why": "Hides everything outside the top dialog from screen readers, even siblings of its ancestors, gives access back to the parent when a nested dialog closes, and pads for the missing scrollbar so the page does not jump.",
+     "where": "local",
+     "line": 236
+    },
+    {
+     "what": "Focus trap",
+     "file": "packages/mui-material/src/Unstable_TrapFocus/FocusTrap.tsx",
+     "symbol": "FocusTrap",
+     "why": "Handles positive tab order, radio groups and Strict Mode re-runs, returns focus on close, and polls for focus lost to body because some browsers send no event.",
+     "where": "local",
+     "line": 129
+    },
+    {
+     "what": "Autocomplete logic without styling",
+     "file": "packages/mui-material/src/useAutocomplete/useAutocomplete.js",
+     "symbol": "useAutocomplete",
+     "why": "Covers highlight sync with aria-activedescendant, multiple values, free text, inline completion and accent-insensitive filtering.",
+     "where": "local",
+     "line": 97
+    }
+   ],
+   "copy_with": [
+    "packages/mui-material/src/utils"
+   ],
+   "deps": [
+    "react",
+    "@mui/utils",
+    "@mui/system for styled parts"
+   ],
+   "change": "Install @mui/material and import the piece you need. If copying, bring the small utils it imports. Rename the .mui-fixed class used for fixed headers.",
+   "risks": "FocusTrap is still exported under an Unstable name and runs a 50 ms timer while open. useAutocomplete is a 1,600-line JavaScript file; only its outline was read. The modal manager trusts callers to remove what they add.",
+   "readme_gap": "",
+   "missing": [
+    "packages/mui-material/src/Modal",
+    "packages/mui-material/src/Unstable_TrapFocus",
+    "packages/mui-material/src/useAutocomplete"
+   ],
+   "read": [
+    "packages/mui-material/src/Modal/ModalManager.ts",
+    "packages/mui-material/src/Unstable_TrapFocus/FocusTrap.tsx",
+    "packages/mui-material/src/useAutocomplete/useAutocomplete.js (outline)"
+   ]
+  },
+  {
+   "slug": "observablehq/plot",
+   "verdict": "reuse",
+   "build": [
+    "draw a chart from tidy data in a few lines",
+    "tooltip that snaps to the nearest point",
+    "stack bars or areas with negative values",
+    "beeswarm layout without overlaps",
+    "small multiples / faceted charts"
+   ],
+   "does": "Chart library on top of D3. plot() collects channels from all marks, infers scales, axes, facets and margins, then renders SVG. Transforms such as stack, bin and dodge compute new channels before scaling.",
+   "best": [
+    {
+     "what": "Nearest-point pointer",
+     "file": "src/interactions/pointer.js",
+     "symbol": "pointerK",
+     "why": "Picks the closest datum within a radius, can favour one axis, works across facets and several marks by choosing one winner per animation frame, supports click-to-stick, and emits an input event with the datum.",
+     "where": "local",
+     "line": 9
+    },
+    {
+     "what": "Stacking",
+     "file": "src/transforms/stack.js",
+     "symbol": "stack",
+     "why": "Keeps separate running totals for negative and positive values, and offers normalize, center and wiggle offsets plus inside-out order for streamgraphs.",
+     "where": "local",
+     "line": 78
+    },
+    {
+     "what": "Beeswarm placement",
+     "file": "src/transforms/dodge.js",
+     "symbol": "dodge",
+     "why": "Finds overlapping circles with an interval tree and tries only tangent positions, so it handles varying radii without a physics simulation.",
+     "where": "local",
+     "line": 62
+    },
+    {
+     "what": "Whole-plot assembly",
+     "file": "src/plot.js",
+     "symbol": "plot",
+     "why": "Shows how to infer shared scales from many layers, re-run them after layout-dependent transforms, and skip empty facets.",
+     "where": "local",
+     "line": 22
+    }
+   ],
+   "copy_with": [
+    "src"
+   ],
+   "deps": [
+    "d3 ^7.9",
+    "interval-tree-1d",
+    "isoformat"
+   ],
+   "change": "Install @observablehq/plot; the modules share internals and are hard to lift alone. dodge.js and stack.js are the easiest to port as algorithms.",
+   "risks": "The local copy has no src/marks folder, so index.js and plot.js cannot load from it. Output is SVG, one node per datum for many marks, so large data will be slow. Click-to-stick only reacts to a mouse, not touch. Version is 0.6.x.",
+   "readme_gap": "",
+   "missing": [
+    "src/marks",
+    "test/pointer-test.js",
+    "test/transforms/stack-test.ts",
+    "test/scales/scales-test.js"
+   ],
+   "read": [
+    "src/plot.js",
+    "src/interactions/pointer.js",
+    "src/transforms/stack.js",
+    "src/transforms/dodge.js",
+    "src/time.js",
+    "package.json"
+   ]
+  },
+  {
+   "slug": "radix-ui/primitives",
+   "verdict": "reuse",
+   "build": [
+    "accessible modal dialog focus trap",
+    "close popover on outside click or Escape",
+    "keep React element mounted for exit animation"
+   ],
+   "does": "Unstyled React parts for dialogs, menus and popovers, split into small packages. The low-level packages handle focus, outside presses and exit animation, and can be used alone.",
+   "best": [
+    {
+     "what": "Modal focus trap",
+     "file": "packages/react/focus-scope/src/focus-scope.tsx",
+     "symbol": "FocusScope",
+     "why": "Pauses the outer trap when a nested one opens, moves focus back when the focused element is removed, handles shadow roots and IME typing, and restores the old focus on close.",
+     "where": "local",
+     "line": 92
+    },
+    {
+     "what": "Outside press and layer stack",
+     "file": "packages/react/dismissable-layer/src/dismissable-layer.tsx",
+     "symbol": "DismissableLayer",
+     "why": "Starts listening a tick late so the opening click does not close it, and counts presses inside React portals as inside.",
+     "where": "local",
+     "line": 87
+    },
+    {
+     "what": "Exit animation holder",
+     "file": "packages/react/presence/src/presence.tsx",
+     "symbol": "usePresence",
+     "why": "Keeps the element mounted until its CSS exit animation ends or is cancelled, and avoids a flash on the last frame.",
+     "where": "local",
+     "line": 13
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "react",
+    "react-dom",
+    "@radix-ui/react-compose-refs",
+    "@radix-ui/react-primitive",
+    "@radix-ui/react-use-callback-ref"
+   ],
+   "change": "Install the single @radix-ui package you need instead of copying, because the files import many small sibling packages. Add your own styles.",
+   "risks": "Presence waits only for CSS animations, not transitions. The focus stack is shared by the whole module, so two installed versions would not know about each other. The local copy has only build and test settings, no components.",
+   "readme_gap": "",
+   "missing": [
+    "packages/react/focus-scope/src",
+    "packages/react/dismissable-layer/src",
+    "packages/react/presence/src",
+    "packages/react/roving-focus/src",
+    "packages/react/slot/src",
+    "packages/react/popper/src",
+    "packages/react/menu/src",
+    "packages/react/dialog/src"
+   ],
+   "read": [
+    "packages/react/focus-scope/src/focus-scope.tsx",
+    "packages/react/dismissable-layer/src/dismissable-layer.tsx",
+    "packages/react/presence/src/presence.tsx",
+    "packages/react/roving-focus/src/roving-focus-group.tsx"
+   ]
+  },
+  {
+   "slug": "react-hook-form/react-hook-form",
+   "verdict": "reuse",
+   "build": [
+    "React form with validation",
+    "form with add and remove rows",
+    "async form validation without stale errors"
+   ],
+   "does": "React form state library with no runtime dependencies. Values live outside React state, and only components that read a changed piece of state re-render.",
+   "best": [
+    {
+     "what": "Form state engine",
+     "file": "src/logic/createFormControl.ts",
+     "symbol": "createFormControl",
+     "why": "Tracks which state each component reads, and uses version counters to drop slow validation results that belong to old values or to a form that was since reset.",
+     "where": "local",
+     "line": 152
+    },
+    {
+     "what": "Repeating rows",
+     "file": "src/useFieldArray.ts",
+     "symbol": "useFieldArray",
+     "why": "Keeps stable row ids beside the values, moves errors and touched flags with their row, and can focus the new row.",
+     "where": "local",
+     "line": 52
+    },
+    {
+     "what": "Built-in rule checks",
+     "file": "src/logic/validateField.ts",
+     "symbol": "getMinMaxMessage",
+     "why": "Compares numbers, dates, times and weeks, including time ranges that cross midnight, and can report through the browser's own validity messages.",
+     "where": "local",
+     "line": 99
+    },
+    {
+     "what": "Safe nested set",
+     "file": "src/utils/set.ts",
+     "symbol": "PROTOTYPE_KEYWORDS",
+     "why": "Writes a value by path and refuses prototype keys, so a field name cannot pollute objects.",
+     "where": "local",
+     "line": 1
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "react"
+   ],
+   "change": "Install the package. Use register for plain inputs and useController for component-library inputs.",
+   "risks": "The engine is one closure of about 2,900 lines, so it is hard to take apart. The local copy has the hooks but not src/logic or the set helper, so it is not usable alone.",
+   "readme_gap": "",
+   "missing": [
+    "src/logic",
+    "src/utils",
+    "package.json"
+   ],
+   "read": [
+    "src/logic/createFormControl.ts",
+    "src/logic/validateField.ts",
+    "src/useFieldArray.ts",
+    "src/utils/set.ts"
+   ]
+  },
+  {
+   "slug": "saadeghi/daisyui",
+   "verdict": "reuse",
+   "build": [
+    "style plain HTML with Tailwind component classes",
+    "switch themes with CSS only",
+    "add a prefix to CSS class names safely",
+    "dropdown without JavaScript"
+   ],
+   "does": "Tailwind plugin that adds component classes and themes. A build turns CSS files into JavaScript objects; at run time the plugin filters, prefixes and registers them.",
+   "best": [
+    {
+     "what": "Class prefixer",
+     "file": "packages/daisyui/functions/addPrefix.js",
+     "symbol": "addPrefix",
+     "why": "Walks each selector character by character, so dots inside quotes, attributes, comments and escapes are left alone; it renames CSS variables too but keeps Tailwind and theme ones.",
+     "where": "local",
+     "line": 198
+    },
+    {
+     "what": "Theme selection",
+     "file": "packages/daisyui/functions/pluginOptionsHandler.js",
+     "symbol": "pluginOptionsHandler",
+     "why": "Writes default, dark-preference and data-theme rules in an order that lets an explicit choice win, and supports a checked input as a theme switch with no script.",
+     "where": "local",
+     "line": 3
+    },
+    {
+     "what": "CSS-only dropdown",
+     "file": "packages/daisyui/src/components/dropdown.css",
+     "why": "Works with focus, details or the popover API, uses anchor positioning with a fallback, and honours reduced motion.",
+     "where": "local"
+    }
+   ],
+   "copy_with": [
+    "packages/daisyui/functions/themeOrder.js"
+   ],
+   "deps": [
+    "tailwindcss"
+   ],
+   "change": "Install daisyui and enable it in your Tailwind CSS file. Use include or exclude to ship only needed parts, and prefix to avoid class clashes.",
+   "risks": "Styling only: no focus trap, arrow keys or ARIA state, so menus and dialogs still need markup and script for access. The focus-based dropdown closes when focus leaves and does not expose an expanded state. An unknown theme name marked prefersdark is passed on as undefined.",
+   "readme_gap": "",
+   "missing": [
+    "packages/daisyui/index.js",
+    "packages/daisyui/functions",
+    "packages/daisyui/src/components",
+    "packages/daisyui/src/themes"
+   ],
+   "read": [
+    "packages/daisyui/index.js",
+    "packages/daisyui/functions/pluginOptionsHandler.js",
+    "packages/daisyui/functions/addPrefix.js",
+    "packages/daisyui/src/components/dropdown.css"
+   ]
+  },
+  {
+   "slug": "shadcn-ui/ui",
+   "verdict": "reuse",
+   "build": [
+    "chat window that follows streaming messages",
+    "collapsible app sidebar for React",
+    "themed chart wrapper for Recharts",
+    "copy-in Tailwind components"
+   ],
+   "does": "React and Tailwind components that you copy into your project with a command-line tool. It also has a separate package for chat scrolling without styles.",
+   "best": [
+    {
+     "what": "Chat scroll control",
+     "file": "packages/react/src/message-scroller/use-message-scroller-controller.ts",
+     "symbol": "useMessageScrollerController",
+     "why": "Follows new text only while the reader is at the bottom, stops when they scroll up, keeps the position when older messages load above, and can pin a new turn near the top.",
+     "where": "local",
+     "line": 57
+    },
+    {
+     "what": "App sidebar",
+     "file": "apps/v4/registry/new-york-v4/ui/sidebar.tsx",
+     "symbol": "SidebarProvider",
+     "why": "Open state can be controlled or internal, mobile state is separate, and there is a keyboard shortcut and a cookie that a server can read.",
+     "where": "local",
+     "line": 56
+    },
+    {
+     "what": "Themed chart wrapper",
+     "file": "apps/v4/registry/new-york-v4/ui/chart.tsx",
+     "symbol": "ChartContainer",
+     "why": "Turns one settings object into CSS colour variables limited to that chart, with light and dark values.",
+     "where": "local",
+     "line": 41
+    }
+   ],
+   "copy_with": [
+    "packages/react/src/message-scroller"
+   ],
+   "deps": [
+    "react",
+    "tailwindcss",
+    "radix-ui",
+    "recharts"
+   ],
+   "change": "Add UI components with the shadcn command and then edit them as your own. For chat scrolling, copy the whole message-scroller folder; its package lists only React as a peer.",
+   "risks": "The sidebar takes Ctrl+B or Cmd+B on the whole window, also inside text editors, and writes its cookie even when you control the state. Chart colours go into a style tag without escaping, so do not pass user input. The local copy has templates and settings, no components.",
+   "readme_gap": "",
+   "missing": [
+    "apps/v4/registry/new-york-v4/ui",
+    "apps/v4/registry/new-york-v4/blocks",
+    "packages/react/src/message-scroller"
+   ],
+   "read": [
+    "packages/react/src/message-scroller/use-message-scroller-controller.ts (parts)",
+    "packages/react/package.json",
+    "apps/v4/registry/new-york-v4/ui/sidebar.tsx (provider)",
+    "apps/v4/registry/new-york-v4/ui/chart.tsx (container)"
+   ]
+  },
+  {
+   "slug": "TanStack/table",
+   "verdict": "reuse",
+   "build": [
+    "sortable and filterable table with my own markup",
+    "shift-click row range selection",
+    "filter and sort large table in a web worker",
+    "group rows with totals"
+   ],
+   "does": "Table logic without any UI: sorting, filtering, grouping, selection and paging. Framework packages connect the same core to React and others.",
+   "best": [
+    {
+     "what": "Shift-click range selection",
+     "file": "packages/table-core/src/features/row-selection/rowSelectionFeature.utils.ts",
+     "symbol": "selectRowRange",
+     "why": "Works on the order shown on screen, checks that the anchor row has not moved, and respects rows that cannot be selected.",
+     "where": "local",
+     "line": 740
+    },
+    {
+     "what": "Natural text sorting",
+     "file": "packages/table-core/src/features/row-sorting/sortFns.ts",
+     "symbol": "compareChunks",
+     "why": "Sorts item2 before item10 without splitting strings by regex.",
+     "where": "local",
+     "line": 216
+    },
+    {
+     "what": "Table work in a Web Worker",
+     "file": "packages/table-core/src/worker/createTableWorker.ts",
+     "symbol": "createTableWorker",
+     "why": "Sends one request at a time, merges waiting changes into the latest one and drops answers for old data.",
+     "where": "local",
+     "line": 119
+    },
+    {
+     "what": "Grouped rows",
+     "file": "packages/table-core/src/features/column-grouping/createGroupedRowModel.ts",
+     "symbol": "createGroupedRowModel",
+     "why": "Builds nested groups and works out totals only when they are read.",
+     "where": "local",
+     "line": 31
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "@tanstack/react-table",
+    "@tanstack/table-core",
+    "@tanstack/store"
+   ],
+   "change": "Install @tanstack/react-table and write the markup yourself. The two local React examples show filters and paging.",
+   "risks": "If the worker fails, the table keeps its last results and stops updating. Group keys become text, so 1 and \"1\" share a group. Natural sorting does not treat decimals or minus signs as numbers. The local copy has two examples only.",
+   "readme_gap": "",
+   "missing": [
+    "packages/table-core/src",
+    "packages/react-table/src"
+   ],
+   "read": [
+    "packages/table-core/src/features/row-selection/rowSelectionFeature.utils.ts",
+    "packages/table-core/src/features/row-sorting/sortFns.ts",
+    "packages/table-core/src/worker/createTableWorker.ts",
+    "packages/table-core/src/features/column-grouping/createGroupedRowModel.ts"
+   ]
+  },
+  {
+   "slug": "ueberdosis/tiptap",
+   "verdict": "reuse",
+   "build": [
+    "rich text editor with mentions",
+    "slash command menu in an editor",
+    "stable ids for editor blocks"
+   ],
+   "does": "Rich text editor toolkit on ProseMirror, made of a core and many extensions. You supply the toolbar and styles.",
+   "best": [
+    {
+     "what": "Mention and slash menu trigger",
+     "file": "packages/suggestion/src/suggestion.ts",
+     "symbol": "Suggestion",
+     "why": "Opens on a trigger character, and remembers a dismissed spot so Escape keeps it closed.",
+     "where": "local",
+     "line": 43
+    },
+    {
+     "what": "Trigger text matching",
+     "file": "packages/suggestion/src/findSuggestionMatch.ts",
+     "symbol": "findSuggestionMatch",
+     "why": "Finds the last trigger before the cursor, with rules for spaces, allowed characters before it and start of line.",
+     "where": "local",
+     "line": 20
+    },
+    {
+     "what": "Async suggestion requests",
+     "file": "packages/suggestion/src/plugin/async.ts",
+     "symbol": "createSuggestionAsyncRequestManager",
+     "why": "Waits between key presses, aborts old requests and ignores late answers.",
+     "where": "local",
+     "line": 15
+    },
+    {
+     "what": "Block ids",
+     "file": "packages/extension-unique-id/src/unique-id.ts",
+     "symbol": "UniqueID",
+     "why": "Gives copied and split blocks a new id, waits for shared editing to sync first, and stays out of undo history.",
+     "where": "local",
+     "line": 70
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "@tiptap/core",
+    "@tiptap/pm",
+    "@tiptap/suggestion",
+    "@tiptap/extension-unique-id",
+    "@floating-ui/dom"
+   ],
+   "change": "Install the packages. The async request manager is the part that is easiest to reuse outside an editor.",
+   "risks": "Dropping text from another editor deletes the source text after a fixed 10 ms wait. The local copy has demos and settings only, no package source.",
+   "readme_gap": "",
+   "missing": [
+    "packages/core/src",
+    "packages/suggestion/src",
+    "packages/extension-unique-id/src",
+    "packages/markdown/src",
+    "packages/extension-drag-handle/src",
+    "packages/extension-collaboration/src",
+    "packages/react/src"
+   ],
+   "read": [
+    "packages/suggestion/src/suggestion.ts",
+    "packages/suggestion/src/findSuggestionMatch.ts",
+    "packages/suggestion/src/plugin/async.ts",
+    "packages/extension-unique-id/src/unique-id.ts",
+    "packages/core/src/PasteRule.ts"
+   ]
+  },
+  {
+   "slug": "xtermjs/xterm.js",
+   "verdict": "reuse",
+   "build": [
+    "terminal in the browser",
+    "parse terminal escape codes",
+    "show large streaming output without freezing the page"
+   ],
+   "does": "Terminal for the web with no dependencies. It parses terminal output, keeps the screen buffer and draws it; extras such as search and links are add-ons.",
+   "best": [
+    {
+     "what": "Escape code parser",
+     "file": "src/common/parser/EscapeSequenceParser.ts",
+     "symbol": "EscapeSequenceParser",
+     "why": "Table-driven parser that lets you add your own handlers, including async ones that pause and resume in the middle of a chunk.",
+     "where": "local",
+     "line": 263
+    },
+    {
+     "what": "Time-sliced write queue",
+     "file": "src/common/input/WriteBuffer.ts",
+     "symbol": "WriteBuffer",
+     "why": "Works in slices of about 12 ms so the page stays responsive, and handles output straight after a key press sooner.",
+     "where": "local",
+     "line": 36
+    },
+    {
+     "what": "IME typing",
+     "file": "src/browser/input/CompositionHelper.ts",
+     "symbol": "CompositionHelper",
+     "why": "Reads composed text from a hidden text area, also when there is text after the caret.",
+     "where": "local",
+     "line": 20
+    },
+    {
+     "what": "Links across wrapped lines",
+     "file": "addons/addon-web-links/src/WebLinkProvider.ts",
+     "symbol": "LinkComputer",
+     "why": "Joins wrapped lines, allows for wide characters and checks each match with URL.",
+     "where": "local",
+     "line": 26
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "@xterm/xterm"
+   ],
+   "change": "Install @xterm/xterm and the add-ons you need, then connect it to your own shell process on a server.",
+   "risks": "The write queue throws when more than 50 MB is waiting, so the sender must slow down. IME code uses the deprecated keyCode. The local copy lacks the parser, buffer, input and add-on folders.",
+   "readme_gap": "",
+   "missing": [
+    "src/common/parser",
+    "src/common/buffer",
+    "src/common/input",
+    "src/common/services",
+    "addons/addon-search/src",
+    "addons/addon-web-links/src",
+    "addons/addon-fit/src",
+    "addons/addon-serialize/src"
+   ],
+   "read": [
+    "src/common/parser/EscapeSequenceParser.ts",
+    "src/common/input/WriteBuffer.ts",
+    "src/browser/input/CompositionHelper.ts",
+    "addons/addon-web-links/src/WebLinkProvider.ts"
+   ]
+  },
+  {
+   "slug": "filebrowser/filebrowser",
+   "verdict": "adapt",
+   "build": [
+    "resumable file upload server in Go",
+    "stop symlink escape from a user folder",
+    "tus upload endpoint",
+    "JWT auth with silent renew in Go",
+    "detect upload name conflicts before sending"
+   ],
+   "does": "Go server plus Vue front end over a folder on disk. Each user gets a filesystem confined to their scope; uploads use the tus protocol with an expiring in-memory or Redis record; requests carry an HS256 JWT.",
+   "best": [
+    {
+     "what": "Per-user filesystem jail",
+     "file": "files/scoped.go",
+     "symbol": "ScopedFs",
+     "why": "Resolves the real on-disk target before every open, stat, rename or delete. Follows dangling symlinks hop by hop (limit 255) so a write cannot create a file outside, checks new paths against their nearest existing parent, and compares with a trailing separator so /srvother is not inside /srv.",
+     "where": "local",
+     "line": 19
+    },
+    {
+     "what": "Resumable chunk writer",
+     "file": "http/tus_handlers.go",
+     "symbol": "tusPatchUpload",
+     "why": "Rejects a chunk whose offset differs from the file size, reads at most one byte past the declared length and truncates back on overflow, fsyncs, keeps the upload record alive during slow transfers, and drains a rejected body so the client sees the status.",
+     "where": "local",
+     "line": 192
+    },
+    {
+     "what": "Abandoned upload cleanup",
+     "file": "http/upload_cache_memory.go",
+     "symbol": "memoryUploadCache",
+     "why": "On expiry it deletes the partial file through the scoped callback, not a raw path, so a folder swapped for a symlink cannot redirect the delete.",
+     "where": "local",
+     "line": 43
+    },
+    {
+     "what": "Upload conflict check in the browser",
+     "file": "frontend/src/utils/upload.ts",
+     "symbol": "checkConflict",
+     "why": "Compares raw, un-encoded paths, normalises Windows separators, and only walks the destination tree when a folder is being uploaded.",
+     "where": "local",
+     "line": 108
+    }
+   ],
+   "copy_with": [
+    "files/scoped.go",
+    "http/tus_handlers.go",
+    "http/upload_cache_memory.go",
+    "http/upload_cache_redis.go"
+   ],
+   "deps": [
+    "github.com/spf13/afero",
+    "github.com/golang-jwt/jwt/v5",
+    "a TTL cache package",
+    "Redis (optional)"
+   ],
+   "change": "Take files/scoped.go first: it only needs afero. The tus handlers depend on the app's data, user and files types; replace those with your own auth and path source. Use the Redis cache when running more than one instance.",
+   "risks": "The local copy holds only commands, rules and some front-end utilities: all server code named here except upload.ts is upstream. The jail checks the path and then opens it, so a swap between the two steps is still possible. In the tus create handler a failed MkdirAll returns the earlier not-found error instead of the mkdir error. The token embeds user permissions and is also accepted from a cookie on GET. The upload client utility imports the app's stores and API.",
+   "readme_gap": "",
+   "missing": [
+    "files/scoped.go",
+    "files/file.go",
+    "http/tus_handlers.go",
+    "http/tus_multichunk_test.go",
+    "http/upload_cache_memory.go",
+    "http/upload_cache_redis.go",
+    "http/auth.go",
+    "http/public.go",
+    "http/share.go",
+    "users",
+    "auth"
+   ],
+   "read": [
+    "http/auth.go",
+    "files/scoped.go",
+    "http/tus_handlers.go",
+    "http/upload_cache_memory.go",
+    "frontend/src/utils/upload.ts"
+   ]
+  },
+  {
+   "slug": "frappe/gantt",
+   "verdict": "adapt",
+   "build": [
+    "show project tasks on a timeline",
+    "drag and resize gantt bars",
+    "draw dependency arrows between tasks",
+    "parse task dates with time zones safely"
+   ],
+   "does": "Plain JavaScript SVG gantt chart. It parses tasks and dependencies, draws a grid, bars and arrows, and turns mouse movement into snapped start, end and progress changes.",
+   "best": [
+    {
+     "what": "Drag, resize and timeline extension",
+     "file": "src/index.js",
+     "symbol": "bind_bar_events",
+     "why": "Snaps to a unit or duration, jumps over ignored days, moves dependent bars along, separates a click from a drag by 10 pixels, and adds more dates when you scroll near an edge while keeping the scroll position.",
+     "where": "local",
+     "line": 417
+    },
+    {
+     "what": "Dependency arrows",
+     "file": "src/arrow.js",
+     "symbol": "Arrow",
+     "why": "Works out a rounded path for tasks above or below and loops back when the target starts before the source ends.",
+     "where": "local",
+     "line": 3
+    },
+    {
+     "what": "Task date reading",
+     "file": "src/date_utils.js",
+     "symbol": "read_dates",
+     "why": "Treats midnight with a zone as a whole day, so a task does not shift by a day in another time zone, but keeps real times exact.",
+     "where": "local",
+     "line": 29
+    }
+   ],
+   "copy_with": [
+    "src"
+   ],
+   "deps": [],
+   "change": "Install frappe-gantt or copy src. Save changes from its date and progress events. Fix get_all_dependent_tasks if you need whole chains to move.",
+   "risks": "get_all_dependent_tasks adds the found tasks to its result before filtering against that same result, so the loop ends after direct dependents: longer chains do not move. Mouse events only, no touch or keyboard. Releasing the button outside the SVG ends the drag without saving. The document mouseup listener is never removed, so destroyed charts leak. Tests cover dates only, not dragging.",
+   "readme_gap": "",
+   "missing": [
+    "tests"
+   ],
+   "read": [
+    "src/index.js",
+    "src/arrow.js",
+    "src/date_utils.js",
+    "package.json"
+   ]
+  },
+  {
+   "slug": "fullcalendar/fullcalendar",
+   "verdict": "adapt",
+   "build": [
+    "lay out overlapping multi-day events in a month view",
+    "show +N more link in calendar cells",
+    "expand RRULE recurring events with exceptions",
+    "recurring events in the right time zone"
+   ],
+   "does": "Calendar UI. Its layout kernel is plain TypeScript that stacks event segments into levels, limits them by count or pixel height and works out what goes behind a more link. A separate plugin expands RRULE events.",
+   "best": [
+    {
+     "what": "Event stacking and more-link layout",
+     "file": "packages/preact/src/seg-placement/kernel.ts",
+     "symbol": "buildPixelLimitedLayout",
+     "why": "Places events by measured height, reserves room for the more link, can slice an event so its visible part still shows, and returns isSettled=false while heights are not measured yet so the caller knows to lay out again.",
+     "where": "local",
+     "line": 138
+    },
+    {
+     "what": "Fixed row-count layout",
+     "file": "packages/preact/src/seg-placement/kernel.ts",
+     "symbol": "buildLevelLimitedLayout",
+     "why": "Same packing with a maximum number of rows; can keep strict event order or fill gaps, and can count the more link as one of the rows.",
+     "where": "local",
+     "line": 94
+    },
+    {
+     "what": "RRULE event expansion",
+     "file": "packages/rrule/src/recurring-type.ts",
+     "symbol": "recurringType",
+     "why": "Widens the query range by a day each side so time zone offsets do not drop events, tells all-day from timed and zoned from floating input, and handles exdate and exrule.",
+     "where": "local",
+     "line": 20
+    }
+   ],
+   "copy_with": [
+    "packages/preact/src/seg-placement/kernel.ts",
+    "packages/preact/src/seg-placement/span-math.ts",
+    "packages/preact/src/seg-placement/print.ts"
+   ],
+   "deps": [
+    "preact",
+    "temporal-polyfill",
+    "rrule (recurring plugin only)"
+   ],
+   "change": "For a whole calendar install the @fullcalendar packages. To lift only the layout, take kernel.ts and span-math.ts: give each segment key, start, end, isStart, isEnd and orderIndex, and pass a map of measured heights.",
+   "risks": "Input must already be sorted; buildSegLevels places segments in the order given. In the rrule plugin only the first EXDATE line of a string is inspected for time and zone, exdate parsing has no guard for bad input, and a code comment admits numeric timestamps are not handled. The local copy has only framework wrappers and one theme.",
+   "readme_gap": "",
+   "missing": [
+    "packages/preact/src/seg-placement",
+    "packages/preact/src/interaction-plugin",
+    "packages/rrule/src",
+    "packages/headless-calendar/src/marker.ts"
+   ],
+   "read": [
+    "packages/preact/src/seg-placement/kernel.ts",
+    "packages/rrule/src/recurring-type.ts",
+    "packages/preact/package.json"
+   ]
+  },
+  {
+   "slug": "GrapesJS/grapesjs",
+   "verdict": "adapt",
+   "build": [
+    "embed a drag and drop page builder",
+    "resize elements with drag handles",
+    "convert HTML into editable JSON components",
+    "find where a dragged block should drop"
+   ],
+   "does": "Page builder framework built on Backbone. It parses HTML into a component tree, works out drop positions inside the canvas iframe and edits elements with resize handles.",
+   "best": [
+    {
+     "what": "Drag handles for resizing",
+     "file": "packages/core/src/utils/Resizer.ts",
+     "symbol": "Resizer",
+     "why": "Framework-free apart from small helpers: eight handles, min and max size, step, percent or pixel units measured against the parent, Shift to toggle locked ratio, and moves the box when resizing from the top or left.",
+     "where": "local",
+     "line": 269
+    },
+    {
+     "what": "HTML to component tree",
+     "file": "packages/core/src/parser/model/ParserHtml.ts",
+     "symbol": "ParserHtml",
+     "why": "Removes scripts unless allowed, strips unsafe attributes, pulls style tags into parsed CSS, handles fragments and full documents, recognises custom component types and merges text-only children into one text block.",
+     "where": "local",
+     "line": 43
+    },
+    {
+     "what": "Drop position finder",
+     "file": "packages/core/src/utils/sorter/DropLocationDeterminer.ts",
+     "symbol": "DropLocationDeterminer",
+     "why": "Finds the nearest valid parent and the index before or after a sibling, rate-limits mouse moves, corrects cached sizes when the canvas scrolls and works inside a shadow root.",
+     "where": "local",
+     "line": 51
+    }
+   ],
+   "copy_with": [
+    "packages/core/src/utils/Resizer.ts",
+    "packages/core/src/utils/mixins.ts",
+    "packages/core/src/utils/dom.ts"
+   ],
+   "deps": [
+    "backbone",
+    "underscore",
+    "codemirror"
+   ],
+   "change": "Use the grapesjs package for a builder and add your own blocks. Only Resizer is realistic to lift alone; pass it a container and an update callback. The parser and sorter need the editor model.",
+   "risks": "Final sizes are cut to whole numbers with parseInt even in percent mode, so percent widths lose decimals. Stored HTML still needs server-side cleaning; parser options can turn scripts and unsafe attributes back on. The core is still Backbone based.",
+   "readme_gap": "",
+   "missing": [
+    "packages/core/src/parser",
+    "packages/core/src/utils/sorter",
+    "packages/core/src/dom_components",
+    "packages/core/src/editor"
+   ],
+   "read": [
+    "packages/core/src/utils/Resizer.ts",
+    "packages/core/src/parser/model/ParserHtml.ts",
+    "packages/core/src/utils/sorter/DropLocationDeterminer.ts",
+    "packages/core/package.json"
+   ]
+  },
+  {
+   "slug": "jaredpalmer/formik",
+   "verdict": "adapt",
+   "build": [
+    "React form state with Yup validation",
+    "add, remove and reorder repeated form fields",
+    "update nested object by path without mutation"
+   ],
+   "does": "React form library. State sits in a ref-backed reducer; field, form and schema validators run together and their errors are merged. FieldArray applies the same change to values, errors and touched flags.",
+   "best": [
+    {
+     "what": "Immutable nested set by path",
+     "file": "packages/formik/src/utils.ts",
+     "symbol": "setIn",
+     "why": "Clones only the objects along the path, creates arrays or objects depending on whether the next key is a number, returns the same object when nothing changed, and deletes the key for undefined.",
+     "where": "local",
+     "line": 112
+    },
+    {
+     "what": "Repeated field operations",
+     "file": "packages/formik/src/FieldArray.tsx",
+     "symbol": "FieldArray",
+     "why": "Move, swap, insert and remove keep errors and touched flags aligned with their rows, and it copes with sparse array-like objects.",
+     "where": "local",
+     "line": 392
+    },
+    {
+     "what": "Form controller hook",
+     "file": "packages/formik/src/Formik.tsx",
+     "symbol": "useFormik",
+     "why": "Merges field, schema and form-level errors, tells Yup validation errors from real exceptions and does not set state after unmount.",
+     "where": "local",
+     "line": 134
+    }
+   ],
+   "copy_with": [
+    "packages/formik/src"
+   ],
+   "deps": [
+    "react",
+    "lodash",
+    "deepmerge",
+    "react-fast-compare",
+    "hoist-non-react-statics",
+    "tiny-warning"
+   ],
+   "change": "For new React forms prefer react-hook-form. Take setIn and getIn from utils.ts if you only need path updates; they use lodash clone and toPath.",
+   "risks": "Validation results have no order guard: a slow older async validation can overwrite newer errors. Every change re-renders all users of the form context. setIn does not block __proto__ in paths, so do not feed it untrusted keys. The local copy has examples and config, not the library.",
+   "readme_gap": "",
+   "missing": [
+    "packages/formik/src",
+    "packages/formik/package.json"
+   ],
+   "read": [
+    "packages/formik/src/Formik.tsx",
+    "packages/formik/src/FieldArray.tsx",
+    "packages/formik/src/utils.ts",
+    "packages/formik/package.json"
+   ]
+  },
+  {
+   "slug": "meta/lexical",
+   "verdict": "adapt",
+   "build": [
+    "rich text editor in React",
+    "group typing into sensible undo steps",
+    "accessible toolbar with arrow keys",
+    "screen reader announcements",
+    "trap focus in a popover without a library"
+   ],
+   "does": "Rich text editor framework with an immutable editor state. History decides per update whether to merge, push or ignore; a separate package holds plain DOM accessibility helpers and announcement extensions.",
+   "best": [
+    {
+     "what": "Undo step grouping",
+     "file": "packages/lexical-history/src/index.ts",
+     "symbol": "createMergeActionGetter",
+     "why": "Merges fast typing of the same kind into one step, treats a whole input-method composition as one step and drops it if nothing changed, and always starts a new step for paste and cut.",
+     "where": "local",
+     "line": 285
+    },
+    {
+     "what": "Focus trap in plain DOM",
+     "file": "packages/lexical-a11y/src/index.ts",
+     "symbol": "registerFocusTrap",
+     "why": "Tries each candidate until one really takes focus, looks through shadow roots, allows chosen outside elements, pulls escaped focus back and returns it on cleanup.",
+     "where": "local",
+     "line": 172
+    },
+    {
+     "what": "Arrow-key toolbar navigation",
+     "file": "packages/lexical-a11y/src/index.ts",
+     "symbol": "registerRovingTabIndex",
+     "why": "One tab stop per toolbar, arrows by orientation, Home and End, wraps round, re-reads items on every key press so changed toolbars keep working.",
+     "where": "local",
+     "line": 293
+    },
+    {
+     "what": "Live region announcer",
+     "file": "packages/lexical-a11y/src/index.ts",
+     "symbol": "AriaLiveRegionExtension",
+     "why": "Adds an invisible character when the same message repeats, because screen readers otherwise stay silent.",
+     "where": "local",
+     "line": 554
+    }
+   ],
+   "copy_with": [
+    "packages/lexical-a11y/src/index.ts"
+   ],
+   "deps": [
+    "lexical",
+    "@lexical/extension",
+    "@lexical/utils"
+   ],
+   "change": "Install the lexical packages for an editor. The two register functions are not editor-specific, but are exposed through extensions and import helpers from lexical; replace those to use them alone.",
+   "risks": "The trap and roving index do not skip invisible or disabled items themselves. Roving cleanup sets every item to tabIndex 0 instead of the original value, and arrows are not flipped for right-to-left. APIs still move: version is 0.54. The local copy lacks the editor core.",
+   "readme_gap": "",
+   "missing": [
+    "packages/lexical/src",
+    "packages/lexical-history/src",
+    "packages/lexical-list/src",
+    "packages/lexical-clipboard/src",
+    "packages/lexical-markdown/src",
+    "packages/lexical-react/src"
+   ],
+   "read": [
+    "packages/lexical-a11y/src/index.ts",
+    "packages/lexical-history/src/index.ts",
+    "packages/lexical-history/package.json"
+   ]
+  },
+  {
+   "slug": "microsoft/monaco-editor",
+   "verdict": "adapt",
+   "build": [
+    "connect Monaco to a language server",
+    "embed the VS Code editor in a web app",
+    "stop a language server from running editor commands",
+    "start language workers only when needed"
+   ],
+   "does": "Packaging repository around the editor core, which is built from the VS Code repository. It adds language definitions, JSON/CSS/HTML/TypeScript workers and a separate client that connects Monaco to any language server.",
+   "best": [
+    {
+     "what": "Language server client",
+     "file": "monaco-lsp-client/src/adapters/LspClient.ts",
+     "symbol": "MonacoLspClient",
+     "why": "Performs the initialize handshake and registers about 22 features, from completion and rename to semantic tokens and diagnostics, against server capabilities.",
+     "where": "local",
+     "line": 43
+    },
+    {
+     "what": "Command safety policy",
+     "file": "monaco-lsp-client/src/adapters/LspCommandPolicy.ts",
+     "symbol": "LspCommandPolicy",
+     "why": "A server may trigger only commands it registered itself plus two harmless local ones, so a hostile server cannot run arbitrary editor commands.",
+     "where": "local",
+     "line": 31
+    },
+    {
+     "what": "Lazy worker manager",
+     "file": "src/languages/features/json/workerManager.ts",
+     "symbol": "WorkerManager",
+     "why": "Starts the worker on first use, restarts it when settings change, and stops it after two idle minutes.",
+     "where": "local",
+     "line": 13
+    }
+   ],
+   "copy_with": [
+    "monaco-lsp-client/src"
+   ],
+   "deps": [
+    "monaco-editor",
+    "a JSON-RPC message transport to the language server"
+   ],
+   "change": "Install monaco-editor. Copy monaco-lsp-client only if you need its adapters and supply a message transport. Start bundler set-up from samples/browser-esm-vite.",
+   "risks": "The local copy is samples, small register files and one language; the client and workers are upstream only. The document sync opens files under a lower-cased URI but sends requests with the original case, which can break case-sensitive servers and Linux paths. It always sends incremental changes, sends rootUri null, opens every model whatever its language, and nothing handles a failed initialize. One small policy test was seen for the client.",
+   "readme_gap": "",
+   "missing": [
+    "monaco-lsp-client",
+    "src/languages/features",
+    "webpack-plugin/src"
+   ],
+   "read": [
+    "monaco-lsp-client/src/adapters/LspClient.ts",
+    "monaco-lsp-client/src/adapters/TextDocumentSynchronizer.ts",
+    "monaco-lsp-client/src/adapters/LspCommandPolicy.ts",
+    "src/languages/features/json/workerManager.ts",
+    "samples/browser-esm-vite/main.ts"
+   ]
+  },
+  {
+   "slug": "plouc/nivo",
+   "verdict": "adapt",
+   "build": [
+    "stacked bar chart in React",
+    "tooltip for the nearest point in a chart",
+    "position chart legends",
+    "serve charts as SVG from a server"
+   ],
+   "does": "React charts on top of d3, split into one package per chart plus shared scales, legends and hover code. The layout functions are plain TypeScript without React.",
+   "best": [
+    {
+     "what": "Nearest-point hover for any chart",
+     "file": "packages/voronoi/src/hooks.ts",
+     "symbol": "useMeshEvents",
+     "why": "Finds the closest point with a Delaunay search instead of one hover target per point, has a maximum distance, separate enter, move and leave events, touch support and cursor or point-anchored tooltips.",
+     "where": "local",
+     "line": 120
+    },
+    {
+     "what": "Stacked bar layout",
+     "file": "packages/bar/src/compute/stacked.ts",
+     "symbol": "generateStackedBars",
+     "why": "Stacks negative values below zero, drops zeros for log scales, supports both directions and reversed scales, and hides series without losing the rest.",
+     "where": "local",
+     "line": 149
+    },
+    {
+     "what": "Legend item placement",
+     "file": "packages/legends/src/compute.ts",
+     "symbol": "computeItemLayout",
+     "why": "Gives symbol and label positions, anchors and baselines for all four directions with or without justify; same numbers serve SVG and canvas.",
+     "where": "local",
+     "line": 118
+    },
+    {
+     "what": "Chart-to-SVG HTTP API",
+     "file": "packages/express/src/index.ts",
+     "symbol": "nivo",
+     "why": "Validates posted chart settings with a schema per chart type and returns an id whose URL renders SVG.",
+     "where": "local",
+     "line": 8
+    }
+   ],
+   "copy_with": [
+    "packages/voronoi/src",
+    "packages/bar/src/compute",
+    "packages/legends/src"
+   ],
+   "deps": [
+    "react",
+    "d3-scale",
+    "d3-shape",
+    "d3-delaunay",
+    "@react-spring/web"
+   ],
+   "change": "Install the @nivo package for the chart you need. For hover on your own chart use @nivo/voronoi and give it point positions.",
+   "risks": "Min and max are taken by spreading all values into Math.min, which fails on very large arrays. The Express routes have no login or limits, and unknown properties are dropped during validation. Still version 0.99. The local copy has only the server packages and examples, no chart code.",
+   "readme_gap": "",
+   "missing": [
+    "packages/voronoi/src",
+    "packages/bar/src",
+    "packages/legends/src",
+    "packages/scales/src",
+    "packages/core/src",
+    "packages/line/src"
+   ],
+   "read": [
+    "packages/voronoi/src/hooks.ts",
+    "packages/bar/src/compute/stacked.ts",
+    "packages/legends/src/compute.ts",
+    "packages/express/src/index.ts",
+    "packages/express/src/validation.ts",
+    "packages/scales/src/compute.ts"
+   ]
+  },
+  {
+   "slug": "recharts/recharts",
+   "verdict": "adapt",
+   "build": [
+    "React charts from components",
+    "Sankey diagram in React",
+    "choose round axis tick values",
+    "treemap layout"
+   ],
+   "does": "React charts built from components, with a Redux store inside each chart. The tick, Sankey and treemap maths are separate functions that can be read or lifted.",
+   "best": [
+    {
+     "what": "Round axis ticks",
+     "file": "src/util/scale/getNiceTickValues.ts",
+     "symbol": "getNiceTickValues",
+     "why": "Uses decimal arithmetic to avoid float noise, keeps zero as a tick when the range crosses it, and handles reversed, single-value and infinite ranges.",
+     "where": "local",
+     "line": 234
+    },
+    {
+     "what": "Sankey layout",
+     "file": "src/chart/Sankey.tsx",
+     "symbol": "computeData",
+     "why": "Places nodes in columns by longest path with a guard against cycles, then relaxes positions, removes overlaps and moves nodes hidden by passing links.",
+     "where": "local",
+     "line": 623
+    },
+    {
+     "what": "Overlap-free tick labels",
+     "file": "src/cartesian/getTicks.ts",
+     "symbol": "getTicks",
+     "why": "Measures labels, including angled ones, and drops those that overlap, with options to keep the first or last.",
+     "where": "local",
+     "line": 149
+    }
+   ],
+   "copy_with": [
+    "src/util/scale/util"
+   ],
+   "deps": [
+    "react",
+    "@reduxjs/toolkit",
+    "react-redux",
+    "reselect",
+    "decimal.js-light",
+    "victory-vendor",
+    "es-toolkit"
+   ],
+   "change": "Install the package for whole charts. The tick function needs only decimal.js-light and its helper file. For the Sankey, take the layout functions and leave the React component.",
+   "risks": "Brings Redux Toolkit and react-redux into the bundle. Tick overlap checks need a browser to measure text. The local copy has src/chart but not the axis, state or utility folders it imports.",
+   "readme_gap": "",
+   "missing": [
+    "src/util",
+    "src/cartesian",
+    "src/state",
+    "src/animation",
+    "package.json"
+   ],
+   "read": [
+    "src/util/scale/getNiceTickValues.ts",
+    "src/cartesian/getTicks.ts",
+    "src/chart/Sankey.tsx"
+   ]
+  },
+  {
+   "slug": "rjsf-team/react-jsonschema-form",
+   "verdict": "adapt",
+   "build": [
+    "generate a React form from JSON Schema",
+    "form validation without eval under a strict CSP",
+    "keep form data when the schema changes"
+   ],
+   "does": "Builds React forms from a JSON Schema, with themes for several component libraries. Schema logic and validation sit in packages without UI.",
+   "best": [
+    {
+     "what": "Turn Ajv errors into form errors",
+     "file": "packages/validator-ajv8/src/processRawValidationErrors.ts",
+     "symbol": "transformRJSFValidationErrors",
+     "why": "Uses field titles in messages, points a missing-property error at the missing field, and removes repeats caused by anyOf and oneOf.",
+     "where": "local",
+     "line": 99
+    },
+    {
+     "what": "Validator built ahead of time",
+     "file": "packages/validator-ajv8/src/precompiledValidator.ts",
+     "symbol": "AJV8PrecompiledValidator",
+     "why": "Runs validation functions compiled in advance instead of compiling in the browser, and throws an error naming the schema part that was not compiled.",
+     "where": "local",
+     "line": 46
+    },
+    {
+     "what": "Clean data after a schema change",
+     "file": "packages/utils/src/schema/sanitizeDataForNewSchema.ts",
+     "symbol": "typeChangeClears",
+     "why": "When a user switches option, keeps values that still fit and clears those whose type or date format no longer does.",
+     "where": "local",
+     "line": 286
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "react",
+    "@rjsf/core",
+    "@rjsf/utils",
+    "@rjsf/validator-ajv8",
+    "ajv",
+    "ajv-formats"
+   ],
+   "change": "Install @rjsf/core, @rjsf/utils, @rjsf/validator-ajv8 and one theme. Copy a theme template only to change how fields look.",
+   "risks": "The code read is 7.0.0-beta.5, so APIs may still change. A precompiled validator works only for the exact root schema it was built from. The schema helpers are long and depend on each other. The local copy has theme templates only.",
+   "readme_gap": "",
+   "missing": [
+    "packages/core/src",
+    "packages/utils/src",
+    "packages/validator-ajv8/src",
+    "packages/validator-ajv8/package.json"
+   ],
+   "read": [
+    "packages/validator-ajv8/src/processRawValidationErrors.ts",
+    "packages/validator-ajv8/src/precompiledValidator.ts",
+    "packages/utils/src/schema/sanitizeDataForNewSchema.ts (parts)",
+    "packages/utils/src/schema/getClosestMatchingOption.ts (parts)"
+   ]
+  },
+  {
+   "slug": "surveyjs/survey-library",
+   "verdict": "adapt",
+   "build": [
+    "survey with show and hide rules",
+    "run user-written expressions in a form",
+    "input mask for phone or card number"
+   ],
+   "does": "Survey and form engine driven by JSON, with a core package that has no dependencies and separate UI packages. The core includes its own expression language and input masks.",
+   "best": [
+    {
+     "what": "Expression runner",
+     "file": "packages/survey-core/src/expressions/expressionExecutor.ts",
+     "symbol": "ExpressionExecutor",
+     "why": "Parses once, lists the variables used, checks for unknown functions and variables, and runs nested async functions before the ones that need them.",
+     "where": "local",
+     "line": 152
+    },
+    {
+     "what": "Pattern input mask",
+     "file": "packages/survey-core/src/mask/mask_pattern.ts",
+     "symbol": "InputMaskPattern",
+     "why": "Handles fixed and escaped characters, edits in the middle of the text and the caret position, and returns the unmasked value.",
+     "where": "local",
+     "line": 144
+    },
+    {
+     "what": "Custom function list",
+     "file": "packages/survey-core/src/functionsfactory.ts",
+     "symbol": "FunctionFactory",
+     "why": "Registers functions that expressions may call, including async ones.",
+     "where": "local",
+     "line": 13
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "survey-core"
+   ],
+   "change": "Install survey-core with the UI package for your framework. The mask pattern functions are the easiest part to lift alone.",
+   "risks": "An async expression returns false at once and gives its result through a callback; no timeout or failure path was seen. With whole-mask matching on, an incomplete value unmasks to an empty string. The local copy has only screenshot demos and settings.",
+   "readme_gap": "",
+   "missing": [
+    "packages/survey-core/src/expressions",
+    "packages/survey-core/src/mask",
+    "packages/survey-core/src/functionsfactory.ts",
+    "packages/survey-core/src/survey.ts",
+    "packages/survey-core/src/jsonobject.ts"
+   ],
+   "read": [
+    "packages/survey-core/src/expressions/expressionExecutor.ts",
+    "packages/survey-core/src/mask/mask_pattern.ts",
+    "packages/survey-core/src/functionsfactory.ts"
+   ]
+  },
+  {
+   "slug": "themesberg/flowbite",
+   "verdict": "adapt",
+   "build": [
+    "add modal and dropdown behaviour to Tailwind HTML",
+    "data-attribute UI components without a framework",
+    "track UI component instances by id"
+   ],
+   "does": "TypeScript classes (modal, drawer, dropdown, tabs, carousel and so on) that toggle Tailwind classes on existing HTML. init functions scan data attributes; a global registry stores each instance so other scripts can find or destroy it.",
+   "best": [
+    {
+     "what": "Modal behaviour",
+     "file": "src/components/modal/index.ts",
+     "symbol": "Modal",
+     "why": "Builds and removes the backdrop, locks body scroll, closes on Escape and outside click, supports a static backdrop, and removes its own listeners when hidden.",
+     "where": "local",
+     "line": 22
+    },
+    {
+     "what": "Instance registry",
+     "file": "src/dom/instances.ts",
+     "symbol": "Instances",
+     "why": "Lets data attributes and code share one instance per element id, with override that destroys the old one first, so re-initialising a page does not double up.",
+     "where": "local",
+     "line": 16
+    }
+   ],
+   "copy_with": [
+    "src/dom",
+    "src/components/modal"
+   ],
+   "deps": [
+    "@popperjs/core",
+    "tailwindcss 4"
+   ],
+   "change": "Import the package and call its init functions after each client-side page change, or copy one component with src/dom. Add focus handling yourself.",
+   "risks": "The modal never moves focus into the dialog, traps Tab, or returns focus to the trigger, and hiding one modal removes the body scroll lock even when another is open. No test files exist in the repository tree. In the dropdown, a search for keyboard handling found none. Its dropdown needs Popper 2.",
+   "readme_gap": "",
+   "missing": [
+    "src/dom",
+    "src/components/modal",
+    "src/components/dropdown",
+    "src/components/drawer"
+   ],
+   "read": [
+    "src/components/modal/index.ts",
+    "src/dom/instances.ts",
+    "src/components/dropdown/index.ts",
+    "package.json"
+   ]
+  },
+  {
+   "slug": "tremorlabs/tremor",
+   "verdict": "adapt",
+   "build": [
+    "dashboard charts with Tailwind",
+    "date range picker with presets",
+    "bar chart with clickable legend",
+    "toast messages in React"
+   ],
+   "does": "Dashboard components for React and Tailwind that are meant to be copied. Includes charts on Recharts, date pickers, tables and toasts.",
+   "best": [
+    {
+     "what": "Date and range picker",
+     "file": "src/components/DatePicker/DatePicker.tsx",
+     "symbol": "DateRangePicker",
+     "why": "Has presets, optional time fields, and Apply and Cancel, where Cancel or closing puts the old range back.",
+     "where": "local",
+     "line": 1193
+    },
+    {
+     "what": "Bar chart",
+     "file": "src/components/BarChart/BarChart.tsx",
+     "symbol": "BarChart",
+     "why": "Stacked and percent modes, click to select a bar or series, and a scrolling legend that works with arrow keys.",
+     "where": "local",
+     "line": 559
+    },
+    {
+     "what": "Toast store",
+     "file": "src/hooks/useToast.ts",
+     "symbol": "useToast",
+     "why": "Keeps toasts outside React, so code outside components can show one.",
+     "where": "local",
+     "line": 178
+    }
+   ],
+   "copy_with": [
+    "src/utils",
+    "src/components/Calendar/Calendar.tsx",
+    "src/components/Button/Button.tsx",
+    "src/hooks/useOnWindowResize.ts"
+   ],
+   "deps": [
+    "react",
+    "recharts",
+    "@radix-ui/react-popover",
+    "@react-aria/datepicker",
+    "@react-stately/datepicker",
+    "@internationalized/date",
+    "react-day-picker",
+    "date-fns",
+    "tailwind-variants",
+    "@remixicon/react"
+   ],
+   "change": "Copy the component folder with the utils it imports. Fix the preset check and the toast limits before use.",
+   "risks": "The preset check compares month and day numbers without the year, so a valid preset such as the 1st of next month can throw when fromDay is the 15th. Only one toast shows at a time, and a dismissed toast stays in memory for about 17 minutes. The time field compares window directly, which throws during server rendering.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "src/components/DatePicker/DatePicker.tsx",
+    "src/components/BarChart/BarChart.tsx",
+    "src/hooks/useToast.ts"
+   ]
+  },
+  {
+   "slug": "wekan/wekan",
+   "verdict": "adapt",
+   "build": [
+    "send webhooks without SSRF",
+    "durable webhook queue on MongoDB",
+    "stop webhook echo loops",
+    "make drag and drop work on touch screens"
+   ],
+   "does": "Meteor and MongoDB Kanban app. Board changes create activities that become tray, email and webhook messages, sent directly or through stored queues.",
+   "best": [
+    {
+     "what": "SSRF-safe fetch",
+     "file": "server/lib/ssrfGuard.js",
+     "symbol": "fetchSafe",
+     "why": "Resolves the name once, rejects if any address is private, connects to that exact IP while keeping the real host for TLS, catches decimal IPs, and rechecks each redirect. This stops DNS rebinding.",
+     "where": "local",
+     "line": 513
+    },
+    {
+     "what": "Durable webhook queue",
+     "file": "server/lib/webhookOutbox.js",
+     "symbol": "createWebhookOutbox",
+     "why": "Stores jobs before sending with an id per event, takes a lease per webhook, batches a group, backs off from 30 seconds to an hour for 10 tries, and uses the current URL and token at delivery.",
+     "where": "local",
+     "line": 38
+    },
+    {
+     "what": "Webhook build and echo guard",
+     "file": "server/notifications/outgoing.js",
+     "symbol": "prepareOutgoingWebhook",
+     "why": "Builds the message separately from sending it, leaves out people who opted out, and the same file uses short locks so a two-way webhook does not answer itself.",
+     "where": "local",
+     "line": 156
+    }
+   ],
+   "copy_with": [
+    "server/lib/webhookSignature.js",
+    "server/lib/syncLease.js",
+    "models/lib/webhookPayload.js",
+    "models/lib/attachmentUrlValidation.js"
+   ],
+   "deps": [
+    "MongoDB",
+    "Node.js",
+    "Meteor for outgoing.js only"
+   ],
+   "change": "webhookOutbox.js takes its collections and post function as arguments, so it lifts out well with its lease, signature and payload helpers. ssrfGuard.js needs the shared IP block list and its security log call removed. The outgoing file is tied to Meteor.",
+   "risks": "The local copy has the notification code but not the guard, queue, models or board UI. The queue is at-least-once, so receivers must drop duplicates. Its catch block discards the send error, so a failed job keeps no reason. The app is very large: single model files exceed 150 KB.",
+   "readme_gap": "",
+   "missing": [
+    "server/lib/ssrfGuard.js",
+    "server/lib/webhookOutbox.js",
+    "server/lib/webhookSignature.js",
+    "server/lib/syncLease.js",
+    "models/lib/webhookPayload.js",
+    "models/lib/attachmentUrlValidation.js",
+    "client/lib/dragDropTouch.js"
+   ],
+   "read": [
+    "server/notifications/outgoing.js",
+    "server/notifications/webhookQueue.js",
+    "server/notifications/storedDelivery.js",
+    "server/lib/ssrfGuard.js",
+    "server/lib/webhookOutbox.js"
+   ]
+  },
+  {
+   "slug": "ag-grid/ag-grid",
+   "verdict": "reference",
+   "build": [
+    "large data grid with many features",
+    "share spare width between flexible columns",
+    "re-sort a big table after a few rows change"
+   ],
+   "does": "Feature-heavy data grid for plain JavaScript, React, Angular and Vue. The community packages are MIT; the enterprise package needs a paid licence.",
+   "best": [
+    {
+     "what": "Sort only the changed rows",
+     "file": "packages/ag-grid-community/src/clientSideRowModel/deltaSort.ts",
+     "symbol": "doDeltaSort",
+     "why": "Sorts just the touched rows and merges them into the old order, with row position as the tie-breaker. Falls back to a full sort for tiny lists.",
+     "where": "upstream",
+     "line": 31,
+     "sha": "96b0f12ca835a4d56abd43f883f78ead7e7d8612"
+    },
+    {
+     "what": "Flexible column widths",
+     "file": "packages/ag-grid-community/src/columns/columnFlexService.ts",
+     "symbol": "ColumnFlexService",
+     "why": "Follows the CSS flexbox method: share the space, clamp to minimum and maximum, freeze those that hit a limit, and repeat. Rounding leftovers go to the last column.",
+     "where": "upstream",
+     "line": 19,
+     "sha": "96b0f12ca835a4d56abd43f883f78ead7e7d8612"
+    }
+   ],
+   "copy_with": [],
+   "deps": [],
+   "change": "Use the ag-grid-community package for the free features and check that nothing imports ag-grid-enterprise. Study these two files for the methods.",
+   "risks": "Mixed licence in one repository, so look at the licence file of each package before taking code. Not stored locally. Both files depend on grid-internal types.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "LICENSE.txt",
+    "packages/ag-grid-community/src/clientSideRowModel/deltaSort.ts",
+    "packages/ag-grid-community/src/columns/columnFlexService.ts (lines 60-240)"
+   ]
+  },
+  {
+   "slug": "apexcharts/apexcharts.js",
+   "verdict": "reference",
+   "build": [
+    "keyboard navigation for a chart",
+    "downsample a chart and add detail on zoom",
+    "screen reader announcements for chart points"
+   ],
+   "does": "SVG chart library with optional canvas drawing. Data is parsed, reduced and scaled in modules around one shared state object; a large keyboard module moves a cursor through points and drives the tooltip.",
+   "best": [
+    {
+     "what": "Keyboard access to points",
+     "file": "src/modules/accessibility/KeyboardNavigation.js",
+     "symbol": "KeyboardNavigation",
+     "why": "Arrows move between points and series and skip points outside the zoomed range, Shift+Arrow pans, +/-/0 zoom, two-step Escape, and a live region is cleared before each message so repeats are read out.",
+     "where": "upstream",
+     "line": 21,
+     "sha": "ebddd98e49b3097056f3cee7a8558085493ac286"
+    },
+    {
+     "what": "Downsampling that knows the data shape",
+     "file": "src/modules/Data.js",
+     "symbol": "lttbDownsample",
+     "why": "Re-samples the raw rows for the visible window on every zoom, and uses separate OHLC and range aggregation because LTTB would drop highs and lows.",
+     "where": "upstream",
+     "line": 1166,
+     "sha": "ebddd98e49b3097056f3cee7a8558085493ac286"
+    }
+   ],
+   "copy_with": [],
+   "deps": [],
+   "change": "Do not copy. If you qualify for its free licence or buy one, install it as a dependency. For the LTTB idea use Chart.js, whose code is MIT.",
+   "risks": "The licence is not plain MIT: free use is limited to organisations under USD 2 million a year, and it bans competing chart products and shipping it inside products for customers without an OEM licence. In lttbDownsample missing y values go through a number conversion, so gaps deserve a check.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "LICENSE.md",
+    "src/modules/accessibility/KeyboardNavigation.js",
+    "src/modules/Data.js"
+   ]
+  },
+  {
+   "slug": "codemirror/dev",
+   "verdict": "reference",
+   "build": [
+    "set up a CodeMirror 6 development checkout",
+    "manage releases across many small git repositories"
+   ],
+   "does": "Only the workspace for CodeMirror developers. Its script clones about 35 separate package repositories, builds them and writes changelogs. The editor itself is not in this repository, here or upstream.",
+   "best": [
+    {
+     "what": "Multi-repository workspace script",
+     "file": "bin/cm.js",
+     "symbol": "install",
+     "why": "Clones each package next to the others, builds them together, and derives version bumps and release notes from commit messages.",
+     "where": "local",
+     "line": 81
+    },
+    {
+     "what": "Editor set-up example",
+     "file": "demo/demo.ts",
+     "symbol": "EditorView",
+     "why": "Shows the minimum wiring: basicSetup, a language, a highlight style and a theme passed as extensions.",
+     "where": "local",
+     "line": 1
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "git",
+    "npm",
+    "@codemirror/* packages"
+   ],
+   "change": "To build an editor, install codemirror plus @codemirror/state, @codemirror/view and a language package from npm. Do not copy this repository.",
+   "risks": "No editor code here, so the state, view and collaboration code could not be judged. The demo is a large repeated bug-test page rather than a clean starter. The tool clones from code.haverbeke.berlin and its clean command calls rm, which is awkward on Windows.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "bin/cm.js",
+    "bin/packages.js",
+    "demo/demo.ts"
+   ]
+  },
+  {
+   "slug": "d3/d3",
+   "verdict": "reference",
+   "build": [
+    "pick the right D3 module",
+    "build a custom chart from low-level parts",
+    "draw charts only when they scroll into view"
+   ],
+   "does": "The d3 package here is one file that re-exports 30 separate modules. Scales, shapes, zoom, force and the rest live in their own repositories; this one mainly holds documentation.",
+   "best": [
+    {
+     "what": "Module list",
+     "file": "src/index.js",
+     "symbol": "d3-scale",
+     "why": "Shows every module the bundle pulls in, so you can install only the ones you need.",
+     "where": "local",
+     "line": 22
+    },
+    {
+     "what": "Render on view helper",
+     "file": "docs/components/deferRender.js",
+     "symbol": "deferRender",
+     "why": "Draws at once if on screen, otherwise when near the viewport or when the browser is idle, and returns a cancel function. Useful for pages with many charts.",
+     "where": "local",
+     "line": 2
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "the d3-* packages"
+   ],
+   "change": "Install single modules such as d3-scale, d3-shape and d3-array instead of the whole package. In React, let D3 compute and let React draw. deferRender can be copied as is.",
+   "risks": "None of the real algorithms are in this repository, locally or upstream, so they were not judged here. The docs examples are Vue components, not a component library.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "src/index.js",
+    "package.json",
+    "docs/components/deferRender.js",
+    "docs/components/quadtreeFindVisited.js"
+   ]
+  },
+  {
+   "slug": "formbricks/formbricks",
+   "verdict": "reference",
+   "build": [
+    "queue form answers offline and sync later",
+    "evaluate survey branching logic",
+    "retry failed form submissions in the browser",
+    "skip or jump survey questions by condition"
+   ],
+   "does": "Survey platform. The browser survey package keeps answers in a queue mirrored to IndexedDB and replays them in order, and evaluates branching rules against answers, variables and hidden fields.",
+   "best": [
+    {
+     "what": "Offline response queue",
+     "file": "packages/surveys/src/lib/response-queue.ts",
+     "symbol": "ResponseQueue",
+     "why": "Persists each answer to IndexedDB before sending, sends one at a time, backs off 1s, 2s, 4s, drops permanently rejected answers instead of blocking the queue, and separately remembers rows that were sent but failed to delete so they are not sent twice.",
+     "where": "upstream",
+     "line": 42,
+     "sha": "e92872ebb847c593989710a51a38a2c4230981a3"
+    },
+    {
+     "what": "Survey logic evaluator",
+     "file": "packages/surveys/src/lib/logic.ts",
+     "symbol": "performActions",
+     "why": "Runs all actions of a matched rule: calculations feed later ones, only the first jump wins, and required questions and preselected answers are returned as data. Operand lookup turns localized answer labels back into choice ids, so rules work in every language.",
+     "where": "upstream",
+     "line": 95,
+     "sha": "e92872ebb847c593989710a51a38a2c4230981a3"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Formbricks server API",
+    "IndexedDB"
+   ],
+   "change": "AGPL plus enterprise files, so do not copy. Self-host Formbricks and call it, or rebuild the queue design from the description.",
+   "risks": "The queue is tied to Formbricks survey state, reCAPTCHA and quota handling. The retry delay has no jitter and does not read Retry-After in the code read.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "packages/surveys/src/lib/response-queue.ts",
+    "packages/surveys/src/lib/logic.ts"
+   ]
+  },
+  {
+   "slug": "handsontable/handsontable",
+   "verdict": "reference",
+   "build": [
+    "parse text pasted from Excel",
+    "map visible rows to source rows when sorted, filtered or hidden",
+    "spreadsheet grid in the browser"
+   ],
+   "does": "Spreadsheet grid. An index mapper keeps source, visible and rendered row numbers in step while rows are moved, filtered or hidden, and a small parser turns clipboard text into cells.",
+   "best": [
+    {
+     "what": "Row and column index mapper",
+     "file": "handsontable/src/translations/indexMapper.ts",
+     "symbol": "IndexMapper",
+     "why": "Separates trimmed (removed from the data view) from hidden (kept but not drawn) indexes, stores lookups in typed arrays, and batches several changes into one cache rebuild.",
+     "where": "upstream",
+     "line": 56,
+     "sha": "4e5f652922846add6c0f2a305e0d2e9209e10b6b"
+    },
+    {
+     "what": "Spreadsheet clipboard text parser",
+     "file": "handsontable/src/3rdparty/SheetClip/SheetClip.ts",
+     "symbol": "parse",
+     "why": "Handles quoted cells with line breaks and doubled quotes, all newline styles, and falls back safely when a cell merely starts with a quote.",
+     "where": "upstream",
+     "line": 54,
+     "sha": "4e5f652922846add6c0f2a305e0d2e9209e10b6b"
+    }
+   ],
+   "copy_with": [],
+   "deps": [],
+   "change": "The licence is commercial or non-commercial evaluation. Buy a licence and use the package, or use glide-data-grid's MIT clipboard code instead.",
+   "risks": "The matching stringify only quotes cells that contain a line feed, so a tab inside a cell shifts columns when pasted. parse cuts the string repeatedly, which is slow for very large pastes.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "handsontable/src/translations/indexMapper.ts",
+    "handsontable/src/3rdparty/SheetClip/SheetClip.ts",
+    "handsontable/src/utils/parseTable.ts"
+   ]
+  },
+  {
+   "slug": "mickael-kerjean/filestash",
+   "verdict": "reference",
+   "build": [
+    "one file API over S3, FTP, SFTP and WebDAV",
+    "resumable upload to any storage backend",
+    "save a file only if it has not changed",
+    "send only the changed parts of a file"
+   ],
+   "does": "Go file server where each storage type is a plugin behind one backend interface. The save handler supports plain upload, tus-style chunks streamed to the backend, and an rdiff delta that rebuilds the file on the server.",
+   "best": [
+    {
+     "what": "Upload handler with three protocols",
+     "file": "server/pkg/files/handler_save.go",
+     "symbol": "FileSave",
+     "why": "Users who may upload but not edit cannot overwrite. If-Unmodified-Since gives a 412 when somebody else saved first.",
+     "where": "upstream",
+     "line": 26,
+     "sha": "086af95ca498141a3bfebfdbef694a2bd53b541b"
+    },
+    {
+     "what": "Delta save",
+     "file": "server/pkg/files/handler_save.go",
+     "symbol": "handlerRDIFF",
+     "why": "Applies the patch to a hidden part file, verifies a SHA-256 sent after the patch, then renames over the original and removes the part file on every failure path.",
+     "where": "upstream",
+     "line": 254,
+     "sha": "086af95ca498141a3bfebfdbef694a2bd53b541b"
+    }
+   ],
+   "copy_with": [],
+   "deps": [],
+   "change": "AGPL-3.0: do not copy. Run it as a separate service, or write your own from the design: chunk upload feeding a stream into the backend Save call, and temp file plus hash plus rename for deltas.",
+   "risks": "Chunk state lives in process memory, so uploads break across several instances or a restart. The tus checksum is compared as hex text, while the tus standard sends base64, and a bad checksum is found only after the bytes reached the backend. Upload HEAD, POST and PATCH share a cache key of path plus session, so two uploads of the same path in one session collide. When the final rename fails, the original is deleted before the second try.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "server/pkg/files/handler_save.go",
+    "server/pkg/files/handler_cat.go"
+   ]
+  },
+  {
+   "slug": "mui/mui-x",
+   "verdict": "reference",
+   "build": [
+    "virtualize rows and columns in a data grid",
+    "virtual scrolling with variable row heights",
+    "virtual table with merged cells"
+   ],
+   "does": "Data grid, date pickers and charts for Material UI. Its virtualizer package works out which rows and columns to draw from scroll position and re-renders synchronously when needed.",
+   "best": [
+    {
+     "what": "Two-axis virtualizer",
+     "file": "packages/x-virtualizer/src/features/virtualization/virtualization.ts",
+     "symbol": "computeRenderContext",
+     "why": "Buffers more in the scroll direction, uses binary search when row heights are measured and exponential search when they are not, moves the first row up to include a row-spanning cell's origin, and supports right-to-left and pinned columns.",
+     "where": "upstream",
+     "line": 455,
+     "sha": "ff42364b120b95827d64604af717e2d95ef798a3"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "react",
+    "@mui/material",
+    "@emotion/react",
+    "@emotion/styled"
+   ],
+   "change": "Install @mui/x-data-grid. The catalog licence is unclear, though package.json of x-data-grid and x-virtualizer both say MIT; Pro and Premium packages need a separate check before use.",
+   "risks": "Columns are not virtualized when any visible row has automatic height, unless an option is set, so wide grids get slow. Uses flushSync during scrolling. The virtualizer is version 0.8, so its API may change.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "packages/x-virtualizer/src/features/virtualization/virtualization.ts",
+    "packages/x-virtualizer/src/features/virtualization/anchor.ts",
+    "packages/x-virtualizer/src/features/colspan.ts",
+    "packages/x-virtualizer/src/features/rowspan.ts",
+    "packages/x-virtualizer/package.json",
+    "packages/x-data-grid/package.json"
+   ]
+  }
+ ],
+ "picks": [
+  {
+   "category": "frontend-and-mobile/ui-components",
+   "task": "Very large or live time series",
+   "start": "leeoniya/uPlot",
+   "file": "src/paths/linear.js",
+   "why": "It reduces each pixel column to entry, low, high and exit, so spikes stay visible.",
+   "otherwise": "Use apache/echarts when you need many chart types, tooltips and zoom controls."
+  },
+  {
+   "category": "frontend-and-mobile/ui-components",
+   "task": "Everyday charts from data tables",
+   "start": "observablehq/plot",
+   "file": "src/plot.js",
+   "why": "Marks and transforms combine into a chart with little code.",
+   "otherwise": "Use chartjs/Chart.js for canvas charts, or airbnb/visx to draw your own in React."
+  },
+  {
+   "category": "frontend-and-mobile/ui-components",
+   "task": "Accessible dialogs, menus and focus",
+   "start": "adobe/react-spectrum",
+   "file": "packages/react-aria/src/focus/FocusScope.tsx",
+   "why": "Behaviour comes as hooks without styles, including nested focus traps and focus return.",
+   "otherwise": "Use mui/material-ui when you also want ready styles.",
+   "also": [
+    {
+     "start": "radix-ui/primitives",
+     "file": "packages/react/focus-scope/src/focus-scope.tsx",
+     "why": "Handles nested traps, removed elements and focus return, more cases than the other traps read here.",
+     "otherwise": "For ready-made styles start from shadcn-ui/ui; without React see meta/lexical's focus trap."
+    }
+   ]
+  },
+  {
+   "category": "frontend-and-mobile/ui-components",
+   "task": "Drag and drop lists or boards",
+   "start": "clauderic/dnd-kit",
+   "file": "packages/helpers/src/move.ts",
+   "why": "One helper updates a list or a set of columns, and keyboard sorting is included.",
+   "otherwise": "For dragging shapes inside an SVG chart, use airbnb/visx."
+  },
+  {
+   "category": "frontend-and-mobile/ui-components",
+   "task": "Editable data grid in React",
+   "start": "Comcast/react-data-grid",
+   "file": "src/hooks/useViewportRows.ts",
+   "why": "MIT source is small enough to read, with row windowing and in-cell editing.",
+   "otherwise": "Use ag-grid/ag-grid community for Angular, Vue or more built-in features."
+  },
+  {
+   "category": "frontend-and-mobile/ui-components",
+   "task": "Command palette",
+   "start": "dip/cmdk",
+   "file": "cmdk/src/index.tsx",
+   "why": "Filtering, ranking and keyboard control are done; you supply items and styles.",
+   "otherwise": "For a form field with suggestions, use useAutocomplete from mui/material-ui."
+  },
+  {
+   "category": "frontend-and-mobile/ui-components",
+   "task": "PDF viewer with text search",
+   "start": "mozilla/pdf.js",
+   "file": "web/pdf_find_controller.js",
+   "why": "Search handles accents and line breaks, and the render queue draws visible pages first.",
+   "otherwise": "To let users browse stored files of many kinds, see filebrowser/filebrowser."
+  },
+  {
+   "category": "frontend-and-mobile/ui-components",
+   "task": "Styled components without a JavaScript framework",
+   "start": "saadeghi/daisyui",
+   "file": "packages/daisyui/functions/pluginOptionsHandler.js",
+   "why": "Tailwind class names with themes and an optional prefix, mostly plain CSS.",
+   "otherwise": "Use themesberg/flowbite when you need scripted modals and dropdowns."
+  },
+  {
+   "category": "frontend-and-mobile/ui-components",
+   "task": "Table with sorting, filters and row selection in your own design",
+   "start": "TanStack/table",
+   "file": "packages/table-core/src/features/row-selection/rowSelectionFeature.utils.ts",
+   "why": "Logic only, so any markup works, and it includes range selection and a worker for large data.",
+   "otherwise": "For spreadsheet-like editing on a canvas use glideapps/glide-data-grid."
+  },
+  {
+   "category": "frontend-and-mobile/ui-components",
+   "task": "Copy and paste between a web grid and Excel or Sheets",
+   "start": "glideapps/glide-data-grid",
+   "file": "packages/core/src/data-editor/copy-paste.ts",
+   "why": "The clipboard code is one file that handles both HTML and plain text.",
+   "otherwise": "For a table that is only read, use TanStack/table."
+  },
+  {
+   "category": "frontend-and-mobile/ui-components",
+   "task": "Form with validation and repeating rows",
+   "start": "react-hook-form/react-hook-form",
+   "file": "src/useFieldArray.ts",
+   "why": "Row ids, errors and touched flags move together, and late async results are dropped.",
+   "otherwise": "If the form comes from a JSON Schema, use rjsf-team/react-jsonschema-form."
+  },
+  {
+   "category": "frontend-and-mobile/ui-components",
+   "task": "Rich text editor with mentions or slash commands",
+   "start": "ueberdosis/tiptap",
+   "file": "packages/suggestion/src/suggestion.ts",
+   "why": "Trigger matching, async lookup and dismissal are already separate pieces.",
+   "otherwise": "Use meta/lexical when you want to build the editor behaviour yourself."
+  },
+  {
+   "category": "frontend-and-mobile/ui-components",
+   "task": "Dashboard with charts and a date range",
+   "start": "tremorlabs/tremor",
+   "file": "src/components/BarChart/BarChart.tsx",
+   "why": "Its whole source is in the local copy and is made for copying.",
+   "otherwise": "Use recharts/recharts or plouc/nivo directly for other chart types."
+  },
+  {
+   "category": "frontend-and-mobile/ui-components",
+   "task": "Chat window with streaming replies",
+   "start": "shadcn-ui/ui",
+   "file": "packages/react/src/message-scroller/use-message-scroller-controller.ts",
+   "why": "Covers following, scrolling away and loading older messages, and needs only React.",
+   "otherwise": "No other project read here has this part."
+  },
+  {
+   "category": "frontend-and-mobile/ui-components",
+   "task": "Survey with branching and calculated answers",
+   "start": "surveyjs/survey-library",
+   "file": "packages/survey-core/src/expressions/expressionExecutor.ts",
+   "why": "Core has no dependencies and checks expressions before running them.",
+   "otherwise": "Study formbricks/formbricks for sending answers with retry, but check its licence first."
+  }
+ ]
+}

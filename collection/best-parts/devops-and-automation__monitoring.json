@@ -1,0 +1,853 @@
+{
+ "projects": [
+  {
+   "slug": "glitchtip/glitchtip-backend",
+   "verdict": "adapt",
+   "build": [
+    "block SSRF in outbound webhooks in Python",
+    "redact passwords and card numbers from logs",
+    "confirm an outage before alerting",
+    "group errors into issues without duplicates",
+    "self-hosted Sentry-compatible errors"
+   ],
+   "does": "Django error tracker that accepts Sentry SDK events. The local copy holds event intake, scrubbing, alerts, organizations and Stripe billing; uptime checks and the SSRF guard are upstream.",
+   "best": [
+    {
+     "what": "SSRF-safe HTTP client",
+     "file": "glitchtip/ssrf_protection.py",
+     "symbol": "request_with_validated_redirects",
+     "why": "Checks the address at the moment of connecting, so DNS rebinding cannot swap it, and checks every redirect including raw IP addresses. Drops credentials when a redirect leaves the origin, allows a configured proxy, and applies one timeout to the whole chain.",
+     "where": "local",
+     "line": 224
+    },
+    {
+     "what": "Sensitive data scrubber",
+     "file": "apps/event_ingest/pii_scrubber.py",
+     "symbol": "Scrubber",
+     "why": "Splits keys into words so auth_token is caught but author is not, checks card numbers with Luhn, redacts private keys even when cut off, handles [key, value] pairs, limits nesting depth, and inserts the placeholder literally so it cannot act as a regex reference. Uses only the standard library.",
+     "where": "local",
+     "line": 266
+    },
+    {
+     "what": "Outage confirmation",
+     "file": "apps/uptime/tasks.py",
+     "symbol": "_next_state",
+     "why": "Goes down only after N failed checks in a row and recovers on the first success; keeps the counter capped and separates a real change from re-setting a lost baseline.",
+     "where": "local",
+     "line": 95
+    },
+    {
+     "what": "Create an issue once under load",
+     "file": "apps/event_ingest/process_event.py",
+     "symbol": "_create_issue_and_hash",
+     "why": "Relies on a unique hash per project: the loser of a race catches the integrity error and reads the winner's id. Keeps the transaction inside one synchronous call so async tasks sharing a connection cannot break it.",
+     "where": "local",
+     "line": 650
+    }
+   ],
+   "copy_with": [
+    "glitchtip/url_validation.py",
+    "apps/alerts/webhooks.py"
+   ],
+   "deps": [
+    "Django",
+    "aiohttp",
+    "PostgreSQL",
+    "gt_rust extension for the intake path",
+    "Valkey or Redis (optional)"
+   ],
+   "change": "The scrubber file can be copied alone. For the SSRF guard take both glitchtip files and replace the two Django settings. The issue code depends on this project's partitioned tables, so copy the pattern, not the SQL.",
+   "risks": "Below 48 levels of nesting the scrubber leaves data unredacted. Behind an HTTP proxy the connect-time address check covers only the proxy. Email redaction is off unless enabled. The short id counter leaves gaps when a race is lost.",
+   "missing": [
+    "glitchtip/ssrf_protection.py",
+    "glitchtip/url_validation.py",
+    "apps/uptime",
+    "glitchtip/partition_manager.py"
+   ],
+   "read": [
+    "glitchtip/ssrf_protection.py",
+    "apps/event_ingest/pii_scrubber.py",
+    "apps/uptime/tasks.py",
+    "apps/uptime/utils.py",
+    "apps/event_ingest/process_event.py",
+    "apps/event_ingest/authentication.py",
+    "apps/event_ingest/rust_envelope.py",
+    "apps/alerts/tasks.py",
+    "apps/alerts/webhooks.py"
+   ],
+   "readme_gap": ""
+  },
+  {
+   "slug": "jaegertracing/jaeger",
+   "verdict": "adapt",
+   "build": [
+    "correct clock skew between services in traces",
+    "adaptive trace sampling per endpoint",
+    "fix duplicate span IDs",
+    "limit trace size when reading spans"
+   ],
+   "does": "Distributed tracing backend in Go built on the OpenTelemetry collector. The local copy holds small trace helpers; the trace clean-up steps, adaptive sampling and storage are upstream.",
+   "best": [
+    {
+     "what": "Clock skew correction",
+     "file": "cmd/jaeger/internal/extension/jaegerquery/internal/adjuster/clockskew.go",
+     "symbol": "CorrectClockSkew",
+     "why": "Shifts child spans from other hosts to fit inside the parent, splitting spare time evenly as network delay. Leaves async children alone, refuses shifts above a set maximum, walks without recursion so very deep traces cannot crash the process, and notes each change on the span.",
+     "where": "local",
+     "line": 39
+    },
+    {
+     "what": "Adaptive sampling",
+     "file": "internal/sampling/samplingstrategy/adaptive/post_aggregator.go",
+     "symbol": "PostAggregator",
+     "why": "Works out a sampling rate per service and operation to hit a target per second, weighting recent traffic, ignoring small drift, doubling the rate when nothing is seen, and leaving services that do not follow the advice alone. Only the leader calculates.",
+     "where": "local",
+     "line": 62
+    },
+    {
+     "what": "Trace assembly with size limit",
+     "file": "internal/jptrace/aggregator.go",
+     "symbol": "AggregateTracesWithLimit",
+     "why": "Joins consecutive batches of the same trace from a stream, stops at a span limit and marks the trace as cut, and avoids copying when a batch already fits.",
+     "where": "local",
+     "line": 26
+    }
+   ],
+   "copy_with": [
+    "internal/jptrace/traces.go",
+    "internal/jptrace/warning.go",
+    "internal/jptrace/attributes.go"
+   ],
+   "deps": [
+    "Go",
+    "go.opentelemetry.io/collector/pdata"
+   ],
+   "change": "Run Jaeger as a service. To lift the adjusters, copy the adjuster folder with internal/jptrace; both work on OpenTelemetry ptrace data. Adaptive sampling also needs its storage and leader-election interfaces.",
+   "risks": "Local code is mainly helpers, not the tracing backend. Clock skew treats spans with no host attribute as different hosts, so they may be shifted. AggregateTraces needs batches of one trace to arrive together.",
+   "missing": [
+    "cmd/jaeger/internal/extension/jaegerquery/internal/adjuster",
+    "internal/sampling/samplingstrategy/adaptive",
+    "internal/storage/v1/api/samplingstore"
+   ],
+   "read": [
+    "cmd/jaeger/internal/extension/jaegerquery/internal/adjuster/clockskew.go",
+    "cmd/jaeger/internal/extension/jaegerquery/internal/adjuster/spaniduniquifier.go",
+    "internal/sampling/samplingstrategy/adaptive/post_aggregator.go",
+    "internal/jptrace/aggregator.go"
+   ],
+   "readme_gap": ""
+  },
+  {
+   "slug": "louislam/uptime-kuma",
+   "verdict": "adapt",
+   "build": [
+    "calculate uptime percentage for a status page",
+    "run user JSON queries safely",
+    "decide when a status change needs a notification",
+    "monitor websites with alerts"
+   ],
+   "does": "Self-hosted uptime monitor in Node and Vue. The local server folder has the main server, uptime maths and settings; the monitor loop, check types and notification senders are upstream.",
+   "best": [
+    {
+     "what": "Uptime statistics",
+     "file": "server/uptime-calculator.js",
+     "symbol": "UptimeCalculator",
+     "why": "Keeps minute, hour and day buckets with up, down and maintenance counts and running average, minimum and maximum ping. Reloads the current bucket after a restart so counts are not overwritten, and prunes old rows at most once an hour.",
+     "where": "local",
+     "line": 10
+    },
+    {
+     "what": "Sandboxed JSON query",
+     "file": "server/jsonata-sandbox.js",
+     "symbol": "jsonataSandbox",
+     "why": "Runs user JSONata in a separate context with code generation off, time, stack and sequence limits, and passes data in and out only as JSON text, because the library itself lets expressions reach host functions.",
+     "where": "local",
+     "line": 40
+    },
+    {
+     "what": "Notification rules",
+     "file": "server/model/monitor.js",
+     "symbol": "isImportantForNotification",
+     "why": "Table of every status change that should alert: a failed check goes to pending while retries remain, entering or leaving maintenance is silent unless the site is down, and the first result always counts.",
+     "where": "local",
+     "line": 1044
+    }
+   ],
+   "copy_with": [
+    "server/utils/limit-queue.js",
+    "src/util.ts",
+    "server/notification.js"
+   ],
+   "deps": [
+    "Node.js",
+    "jsonata",
+    "dayjs",
+    "redbean-node (database layer)",
+    "SQLite or MariaDB"
+   ],
+   "change": "Run the app for monitoring. jsonata-sandbox.js copies out alone. For the calculator, replace the redbean-node queries with your own store. Copy the status rules as two small pure functions.",
+   "risks": "The Node vm module separates contexts but is not a full security boundary. UptimeCalculator writes three rows on each check and keeps a static list in memory, so it suits one process. The monitor file is about 2,300 lines and mixes checks, storage and sending. Because the first result always counts, a new healthy monitor also passes the notification test.",
+   "missing": [
+    "server/model/monitor.js",
+    "server/monitor-types",
+    "server/notification-providers",
+    "server/utils/limit-queue.js"
+   ],
+   "read": [
+    "server/uptime-calculator.js",
+    "server/jsonata-sandbox.js",
+    "server/model/monitor.js"
+   ],
+   "readme_gap": ""
+  },
+  {
+   "slug": "open-telemetry/opentelemetry-collector",
+   "verdict": "adapt",
+   "build": [
+    "crash-safe persistent queue in Go",
+    "retry sender with server-requested delay",
+    "expand env and file references in config",
+    "reload client CA file without restart",
+    "collect and forward telemetry"
+   ],
+   "does": "Pipeline that receives, processes and exports logs, metrics and traces. The local copy holds only the service start/stop code and component interfaces; the queue, retry, config and TLS code are upstream.",
+   "best": [
+    {
+     "what": "Persistent queue",
+     "file": "exporter/exporterhelper/internal/queue/persistent_queue.go",
+     "symbol": "persistentQueue",
+     "why": "Stores items plus read and write indexes in any key-value store and updates them in one batch. Remembers items handed to workers and puts them back after a crash, keeps items whose send was cut off by shutdown, skips unreadable entries, and can either block or refuse when full.",
+     "where": "local",
+     "line": 63
+    },
+    {
+     "what": "Retry sender",
+     "file": "exporter/exporterhelper/internal/retry_sender.go",
+     "symbol": "retrySender",
+     "why": "Jittered back-off that caps a server-requested delay at the configured maximum, drops permanent errors at once, gives up early if the next try would pass the deadline, can resend only the failed part, and stops on shutdown.",
+     "where": "local",
+     "line": 48
+    },
+    {
+     "what": "Config reference expansion",
+     "file": "confmap/expand.go",
+     "symbol": "expandValueRecursively",
+     "why": "Expands ${env:X} and ${file:x} anywhere in nested config with a limit against loops and $$ escaping, keeps the original text so \"0123\" stays a string where a string is wanted, and avoids printing secrets in errors.",
+     "where": "local",
+     "line": 29
+    },
+    {
+     "what": "CA file reload",
+     "file": "config/configtls/clientcasfilereloader.go",
+     "symbol": "clientCAsFileReloader",
+     "why": "Checks the file hash at most once a second during handshakes, so it works with Kubernetes secret symlink swaps that file watchers miss, and keeps the old certificates if the new file is broken.",
+     "where": "local",
+     "line": 22
+    }
+   ],
+   "copy_with": [
+    "component/component.go"
+   ],
+   "deps": [
+    "Go",
+    "github.com/cenkalti/backoff/v5",
+    "protobuf",
+    "a storage extension for the persistent queue"
+   ],
+   "change": "Use the collector as a binary, or import exporterhelper when writing an exporter. The queue and retry code is in internal packages: copy it and replace request.Request, the storage client and the protobuf metadata.",
+   "risks": "The local copy has none of the four best parts. The queue delivers at least once, so receivers must tolerate repeats. Start-up recovery deletes the in-flight entries in a separate batch before adding them back, so a crash at that moment could lose them.",
+   "missing": [
+    "exporter/exporterhelper/internal/queue",
+    "exporter/exporterhelper/internal/retry_sender.go",
+    "exporter/exporterhelper/internal/queuebatch",
+    "confmap",
+    "config/configretry",
+    "config/configtls",
+    "service/internal/graph"
+   ],
+   "read": [
+    "exporter/exporterhelper/internal/queue/persistent_queue.go",
+    "exporter/exporterhelper/internal/retry_sender.go",
+    "confmap/expand.go",
+    "config/configtls/clientcasfilereloader.go",
+    "service/service.go"
+   ],
+   "readme_gap": ""
+  },
+  {
+   "slug": "prometheus/alertmanager",
+   "verdict": "adapt",
+   "build": [
+    "deduplicate alert notifications",
+    "group alerts before notifying",
+    "retry webhook with Retry-After",
+    "mute alerts by time window",
+    "suppress alerts when a parent alert fires"
+   ],
+   "does": "Alert router in Go. Alerts are grouped by route labels, then pass through a chain of stages (cluster wait, inhibition, silences, dedup against a notification log, retry) before an integration sends them.",
+   "best": [
+    {
+     "what": "Decide whether to notify again",
+     "file": "notify/dedup_stage.go",
+     "symbol": "needsUpdate",
+     "why": "Compares the current firing and resolved sets with the last logged notification and returns a named reason. Skips groups that fired and resolved between two flushes, and still clears the log on full resolution when resolved messages are off.",
+     "where": "local",
+     "line": 50
+    },
+    {
+     "what": "Delivery retry loop",
+     "file": "notify/retry_stage.go",
+     "symbol": "RetryStage",
+     "why": "Exponential back-off until the context ends, waits the longer of back-off and the delay the receiver asked for, measures the wait from the end of a slow attempt, stops on unrecoverable errors, and reports the last real error instead of just \"timeout\".",
+     "where": "local",
+     "line": 31
+    },
+    {
+     "what": "Retry-After parser",
+     "file": "notify/util.go",
+     "symbol": "ParseRetryAfter",
+     "why": "Accepts seconds or an HTTP date, and for a date compares against the server's own Date header so local clock skew does not distort the wait. Never returns a negative delay.",
+     "where": "local",
+     "line": 249
+    },
+    {
+     "what": "Mute time windows",
+     "file": "timeinterval/timeinterval.go",
+     "symbol": "ContainsTime",
+     "why": "Handles time zones, negative days of month such as last day, months of different length, and ranges that wrap past the end of a week or year.",
+     "where": "local",
+     "line": 58
+    }
+   ],
+   "copy_with": [
+    "nflog/nflog.go",
+    "dispatch/dispatch.go",
+    "inhibit/inhibit.go"
+   ],
+   "deps": [
+    "Go",
+    "github.com/cenkalti/backoff/v5",
+    "github.com/prometheus/common"
+   ],
+   "change": "Easiest is to run it and POST alerts to its v2 API. To lift code, the retry parser and timeinterval package come out most cleanly; the stages need your own alert type and a store for the last notification per group.",
+   "risks": "The local copy has the API, app start-up, config and templates but not the dispatcher, notify stages, inhibition, silences or time intervals. RetryStage has no attempt limit of its own, so the caller must set a deadline. The default Retrier only retries 5xx; 429 must be added through RetryCodes.",
+   "missing": [
+    "notify/dedup_stage.go",
+    "notify/retry_stage.go",
+    "notify/util.go",
+    "notify/notify.go",
+    "notify/mute.go",
+    "timeinterval",
+    "dispatch",
+    "inhibit",
+    "nflog/nflog.go",
+    "silence"
+   ],
+   "read": [
+    "notify/dedup_stage.go",
+    "notify/retry_stage.go",
+    "notify/util.go",
+    "notify/cluster_stages.go",
+    "inhibit/inhibit.go",
+    "dispatch/dispatch.go",
+    "timeinterval/timeinterval.go"
+   ],
+   "readme_gap": ""
+  },
+  {
+   "slug": "prometheus/prometheus",
+   "verdict": "adapt",
+   "build": [
+    "alert pending firing resolved state machine",
+    "bounded in-memory notification queue in Go",
+    "detect config file changes by checksum",
+    "evaluate alerting rules on a schedule"
+   ],
+   "does": "Metrics server in Go. The local rules package turns query results into alerts with pending, firing and inactive states; upstream packages hold the time-series database, query engine, scraper and the queue that ships alerts to Alertmanager.",
+   "best": [
+    {
+     "what": "Alert state machine",
+     "file": "rules/alerting.go",
+     "symbol": "Eval",
+     "why": "Tracks each alert by label hash; waits out a hold time before firing, can keep firing through short gaps, moves a firing alert back to pending if the hold time was raised, rejects duplicate label sets, and keeps resolved alerts 15 minutes so the resolved message survives a network or receiver outage.",
+     "where": "local",
+     "line": 399
+    },
+    {
+     "what": "Bounded notification queue",
+     "file": "notifier/sendloop.go",
+     "symbol": "sendLoop",
+     "why": "One queue per receiver URL: drops the oldest alerts when full and counts them, batches sends, signals work through a one-slot channel so producers never block, and can drain on shutdown.",
+     "where": "local",
+     "line": 30
+    },
+    {
+     "what": "Config checksum for auto-reload",
+     "file": "config/reload.go",
+     "symbol": "GenerateChecksum",
+     "why": "Hashes the main YAML plus every file matched by its rule and scrape-config globs, with path and separator bytes included, so renames and moved content are noticed as well as edits.",
+     "where": "local",
+     "line": 33
+    }
+   ],
+   "copy_with": [
+    "rules/rule.go",
+    "rules/group.go",
+    "rules/manager.go",
+    "template/template.go",
+    "config/config.go"
+   ],
+   "deps": [
+    "Go",
+    "github.com/prometheus/common",
+    "YAML parser"
+   ],
+   "change": "Run Prometheus as a service for metrics. To reuse the alert logic in your own app, copy the state transitions in Eval and replace promql.Vector, labels and the template expander with your own types.",
+   "risks": "The send loop does not retry: a batch that fails is counted as dropped, and it relies on the rule being evaluated and sent again. GenerateChecksum covers only rule_files and scrape_config_files, not TLS or credential files. Active alerts live in a map in memory, so your own version needs its own restart recovery.",
+   "missing": [
+    "notifier",
+    "promql/engine.go",
+    "scrape/scrape.go",
+    "model/relabel/relabel.go",
+    "tsdb/db.go"
+   ],
+   "read": [
+    "rules/alerting.go",
+    "config/reload.go",
+    "notifier/sendloop.go"
+   ],
+   "readme_gap": ""
+  },
+  {
+   "slug": "restic/restic",
+   "verdict": "adapt",
+   "build": [
+    "backup retention policy keep daily weekly monthly",
+    "lock an object storage bucket between clients",
+    "retry S3 operations with circuit breaker",
+    "cancel stalled uploads and downloads",
+    "restore files in parallel from packs"
+   ],
+   "does": "Encrypted, deduplicating backup tool in Go. The local copy has the archiver, snapshot data, retention policy and restorer; the repository, encryption and storage backends are upstream only.",
+   "best": [
+    {
+     "what": "Retention policy",
+     "file": "internal/data/snapshot_policy.go",
+     "symbol": "ApplyPolicy",
+     "why": "Applies last, hourly, daily, weekly (ISO week), monthly and yearly counts plus \"within\" durations and tags in one pass. Also keeps the oldest item while a count is unused, ignores future-dated snapshots when finding the newest, and returns the reason each one was kept.",
+     "where": "local",
+     "line": 189
+    },
+    {
+     "what": "Repository lock with refresh",
+     "file": "internal/repository/lock.go",
+     "symbol": "LockRepo",
+     "why": "Lock held in plain storage: waits with back-off, refreshes every 5 minutes, and cancels the caller's context before the lock can be seen as stale. Uses wall-clock polling so a laptop waking from sleep notices, and freezes the backend while recovering.",
+     "where": "local",
+     "line": 47
+    },
+    {
+     "what": "Storage retry wrapper",
+     "file": "internal/backend/retry/backend_retry.go",
+     "symbol": "Backend",
+     "why": "Wraps any backend: rewinds the body before each upload, deletes partial files unless the backend replaces atomically, gives known-flaky servers five tries on permanent errors, and blocks a file for an hour once its retries run out.",
+     "where": "local",
+     "line": 19
+    },
+    {
+     "what": "Stalled transfer watchdog",
+     "file": "internal/backend/watchdog_roundtriper.go",
+     "symbol": "watchdogRoundtripper",
+     "why": "HTTP round tripper that resets its timer on each chunk of progress, so long uploads can continue but a stuck connection is cancelled; a plain client timeout cannot do that.",
+     "where": "local",
+     "line": 21
+    }
+   ],
+   "copy_with": [
+    "internal/data/duration.go",
+    "internal/data/snapshot.go",
+    "internal/data/tag_list.go"
+   ],
+   "deps": [
+    "Go",
+    "github.com/cenkalti/backoff",
+    "an S3, SFTP, local or other storage backend"
+   ],
+   "change": "Run the restic binary for backups; the packages are under internal/ so Go will not import them. For retention only, copy ApplyPolicy and swap Snapshot for your own type with a time and tags, and drop the debug.Log calls.",
+   "risks": "The local copy lacks the repository, crypto and backend code, so it cannot do a backup alone. The circuit breaker and permanent-error handling are behind a feature flag. The encryption (AES-CTR with Poly1305) panics on additional data and is its own construction, so use a standard AEAD elsewhere.",
+   "missing": [
+    "internal/repository",
+    "internal/backend/retry/backend_retry.go",
+    "internal/backend/watchdog_roundtriper.go",
+    "internal/backend/s3",
+    "internal/backend/backend.go",
+    "internal/backend/sema"
+   ],
+   "read": [
+    "internal/data/snapshot_policy.go",
+    "internal/repository/crypto/crypto.go",
+    "internal/repository/lock.go",
+    "internal/backend/retry/backend_retry.go",
+    "internal/backend/watchdog_roundtriper.go",
+    "internal/restorer/filerestorer.go"
+   ],
+   "readme_gap": ""
+  },
+  {
+   "slug": "SigNoz/signoz",
+   "verdict": "adapt",
+   "build": [
+    "generate ALTER TABLE for SQLite and Postgres",
+    "turn a filter text query into safe SQL",
+    "batch alerts in a bounded queue",
+    "rotate session tokens",
+    "logs traces and metrics on ClickHouse"
+   ],
+   "does": "Observability product in Go and React that stores OpenTelemetry data in ClickHouse. The local copy has the schema-diff package, telemetry metadata lookup and set-up code; the query builder, rules and alert manager are upstream.",
+   "best": [
+    {
+     "what": "Schema diff across databases",
+     "file": "pkg/sqlschema/operator.go",
+     "symbol": "AlterTable",
+     "why": "Compares two table definitions and emits SQL in a safe order (drop constraints, drop, add and change columns, rename, add constraints). Where the database cannot alter columns or constraints, as in SQLite, it rebuilds the table through a temporary copy, and it fills new NOT NULL columns first.",
+     "where": "local",
+     "line": 44
+    },
+    {
+     "what": "Filter text to SQL",
+     "file": "pkg/parser/filterquery/sqlcompiler/compiler.go",
+     "symbol": "Compile",
+     "why": "Parses a search such as key = value AND NOT (...) with a real grammar and returns a WHERE clause with bound arguments. A resolver you supply decides which keys exist, so unknown columns cannot get through.",
+     "where": "local",
+     "line": 39
+    },
+    {
+     "what": "Bounded alert batcher",
+     "file": "pkg/alertmanager/alertmanagerbatcher/batcher.go",
+     "symbol": "Batcher",
+     "why": "Small standalone queue: drops the oldest when full, sends fixed-size batches on a channel and empties the queue on stop.",
+     "where": "local",
+     "line": 13
+    }
+   ],
+   "copy_with": [
+    "pkg/sqlschema/table.go",
+    "pkg/sqlschema/column.go",
+    "pkg/sqlschema/constraint.go",
+    "pkg/sqlschema/index.go",
+    "pkg/sqlschema/formatter.go",
+    "pkg/sqlschema/normalizer.go",
+    "pkg/sqlschema/sqlschema.go",
+    "pkg/sqlschema/operator_test.go"
+   ],
+   "deps": [
+    "Go",
+    "github.com/antlr4-go/antlr/v4",
+    "github.com/huandu/go-sqlbuilder",
+    "ClickHouse for the product itself"
+   ],
+   "change": "Copy pkg/sqlschema as a whole folder and supply a formatter for your database. For the filter compiler, also take the generated grammar and write a FieldResolver for your columns.",
+   "risks": "AlterTable changes the old table object in place. It turns existing unique constraints into unique indexes, and DiffIndices reads the new index list by the old index position, which can go out of range or pick the wrong index when the lists differ. A comment in CreateConstraint calls the primary key drop a hack. The batcher blocks on stop if nothing reads its channel. Check folder licences upstream before copying anything marked enterprise.",
+   "missing": [
+    "pkg/parser/filterquery",
+    "pkg/alertmanager/alertmanagerbatcher",
+    "pkg/querybuilder",
+    "pkg/tokenizer",
+    "pkg/query-service/rules"
+   ],
+   "read": [
+    "pkg/sqlschema/operator.go",
+    "pkg/parser/filterquery/sqlcompiler/compiler.go",
+    "pkg/alertmanager/alertmanagerbatcher/batcher.go",
+    "pkg/tokenizer/opaquetokenizer/provider.go"
+   ],
+   "readme_gap": ""
+  },
+  {
+   "slug": "getsentry/sentry",
+   "verdict": "reference",
+   "build": [
+    "group similar error messages",
+    "circuit breaker shared through Redis",
+    "leaky bucket rate limiter in Python"
+   ],
+   "does": "Error and performance tracker in Django. Before hashing a message it swaps variable parts for placeholders; shared helpers cover Redis rate limits and circuit breaking.",
+   "best": [
+    {
+     "what": "Message normaliser for grouping",
+     "file": "src/sentry/grouping/parameterization.py",
+     "symbol": "Parameterizer",
+     "why": "Runs one combined regex for speed and falls back to checking patterns one by one when a match turns out to be false, so a rejected guess does not hide a later valid match. Skips very long input.",
+     "where": "upstream",
+     "line": 569,
+     "sha": "de17df9872c9d8aeb1d2996a2413b22355032bb9"
+    },
+    {
+     "what": "Shared circuit breaker",
+     "file": "src/sentry/utils/circuit_breaker2.py",
+     "symbol": "CircuitBreaker",
+     "why": "Keeps all state in Redis so every process agrees. After the blocked period it enters a recovery phase with a much stricter error limit (10 times by default), and extends that phase when the settings would re-trip on old errors.",
+     "where": "upstream",
+     "line": 322,
+     "sha": "de17df9872c9d8aeb1d2996a2413b22355032bb9"
+    }
+   ],
+   "deps": [
+    "Python",
+    "Django",
+    "Redis",
+    "PostgreSQL"
+   ],
+   "change": "The FSL licence bars competing use, so do not copy. Run Sentry, or use its client SDKs with GlitchTip. Rebuild the grouping and breaker ideas yourself.",
+   "risks": "The breaker file says it is still a replacement in progress for an older one. The leaky bucket limiter lets requests through when Redis fails unless told otherwise.",
+   "read": [
+    "src/sentry/grouping/parameterization.py",
+    "src/sentry/utils/circuit_breaker2.py",
+    "src/sentry/ratelimits/leaky_bucket.py"
+   ],
+   "copy_with": [],
+   "readme_gap": "",
+   "missing": []
+  },
+  {
+   "slug": "grafana-cold-storage/oncall",
+   "verdict": "reference",
+   "build": [
+    "on-call rota with overrides",
+    "alert escalation steps",
+    "score how fair a rota is"
+   ],
+   "does": "On-call schedules and alert escalation in Django. The repository is archived.",
+   "best": [
+    {
+     "what": "Work out who is on call",
+     "file": "engine/apps/schedules/models/on_call_schedule.py",
+     "symbol": "_resolve_schedule",
+     "why": "Sorts shifts so overrides come first, then higher priority, and fills time slots in that order, cutting or splitting any shift that overlaps a slot already taken. The same class scores a rota for gaps and for how evenly hours are shared.",
+     "where": "upstream",
+     "line": 818,
+     "sha": "af0fbd40558c9a63bcf438589894c440fc434a54"
+    },
+    {
+     "what": "Escalation runner",
+     "file": "engine/apps/alerts/escalation_snapshot/snapshot_classes/escalation_snapshot.py",
+     "symbol": "execute_actual_escalation_step",
+     "why": "Copies the escalation chain onto each alert group, so editing the chain does not change incidents already running. Runs one step, stores when the next is due, and supports pause, repeat and stop.",
+     "where": "upstream",
+     "line": 100,
+     "sha": "af0fbd40558c9a63bcf438589894c440fc434a54"
+    }
+   ],
+   "deps": [
+    "Python",
+    "Django",
+    "Celery"
+   ],
+   "change": "AGPL and archived: use it as a design to learn from, not a service to start new work on. Rebuild the rota logic from this description.",
+   "risks": "No more updates from the original owner. The rota resolver re-inserts split shifts with a linear search, which its own notes say should become a binary search or heap.",
+   "read": [
+    "engine/apps/schedules/models/on_call_schedule.py",
+    "engine/apps/alerts/escalation_snapshot/snapshot_classes/escalation_snapshot.py",
+    "engine/apps/alerts/escalation_snapshot/snapshot_classes/escalation_policy_snapshot.py"
+   ],
+   "copy_with": [],
+   "readme_gap": "",
+   "missing": []
+  },
+  {
+   "slug": "grafana/grafana",
+   "verdict": "reference",
+   "build": [
+    "spread scheduled jobs evenly over an interval",
+    "envelope encryption with rotating data keys",
+    "dashboards for metrics"
+   ],
+   "does": "Dashboard and alerting server in Go and TypeScript. The alert scheduler works from a fixed tick and gives each rule a stable offset; the secrets service encrypts with data keys that are themselves encrypted by a provider.",
+   "best": [
+    {
+     "what": "Tick scheduler with stable jitter",
+     "file": "pkg/services/ngalert/schedule/schedule.go",
+     "symbol": "processTick",
+     "why": "Every tick compares the stored rules with those running, starts, updates, restarts or stops them, and runs each at a hash-based offset so rules with one interval do not all fire together. Also spreads starts within a tick and measures how far behind it is.",
+     "where": "upstream",
+     "line": 307,
+     "sha": "c9cbc00bec70495d54a607bc89855d2960adddcf"
+    },
+    {
+     "what": "Envelope encryption manager",
+     "file": "pkg/registry/apis/secret/encryption/manager/manager.go",
+     "symbol": "EncryptionManager",
+     "why": "One data key per namespace and provider, created under a lock so only one appears, cached only in encrypted form, and not cached inside a transaction that might roll back.",
+     "where": "upstream",
+     "line": 32,
+     "sha": "c9cbc00bec70495d54a607bc89855d2960adddcf"
+    }
+   ],
+   "deps": [
+    "Go",
+    "PostgreSQL, MySQL or SQLite"
+   ],
+   "change": "AGPL: run Grafana as a separate service and connect through its HTTP API, provisioning files or data source plugins. Do not copy code; write your own version of the ideas.",
+   "risks": "Rule intervals must be an exact multiple of the base interval or the rule is skipped with a warning. The lock around data key creation is per process, so several servers could each create one unless the store prevents it (not checked).",
+   "read": [
+    "pkg/services/ngalert/schedule/jitter.go",
+    "pkg/services/ngalert/schedule/schedule.go",
+    "pkg/registry/apis/secret/encryption/manager/manager.go"
+   ],
+   "copy_with": [],
+   "readme_gap": "",
+   "missing": []
+  },
+  {
+   "slug": "grafana/loki",
+   "verdict": "reference",
+   "build": [
+    "group log lines into patterns",
+    "limit memory while replaying a write-ahead log",
+    "store and search logs"
+   ],
+   "does": "Log store in Go that indexes labels and keeps compressed chunks. It also finds log patterns by clustering lines with the Drain algorithm.",
+   "best": [
+    {
+     "what": "Log pattern detection",
+     "file": "pkg/pattern/drain/drain.go",
+     "symbol": "Drain",
+     "why": "Groups lines by word count and leading words in a prefix tree, replaces varying words with a placeholder, and stays bounded: a capped number of patterns with least-recently-used removal, a brake when patterns churn too fast, and separate tokenizers for JSON, logfmt and plain text.",
+     "where": "upstream",
+     "line": 200,
+     "sha": "15cd7ac5ecb0f53bedd140025ed40c940311b497"
+    },
+    {
+     "what": "Replay with back-pressure",
+     "file": "pkg/ingester/replay_controller.go",
+     "symbol": "replayController",
+     "why": "At 90% of the memory limit during recovery it makes all workers share one flush, and fails with a clear error if a flush frees nothing instead of looping forever.",
+     "where": "upstream",
+     "line": 43,
+     "sha": "15cd7ac5ecb0f53bedd140025ed40c940311b497"
+    }
+   ],
+   "deps": [
+    "Go",
+    "object storage for production use"
+   ],
+   "change": "AGPL: run Loki as a service and send logs over its HTTP push API. For pattern detection in your own product, write it from the published Drain paper that the code cites.",
+   "risks": "Lines with fewer than 4 or more than 80 tokens are skipped by pattern detection. The placeholder is assumed to be three characters long in the de-duplication helper.",
+   "read": [
+    "pkg/pattern/drain/drain.go",
+    "pkg/ingester/replay_controller.go"
+   ],
+   "copy_with": [],
+   "readme_gap": "",
+   "missing": []
+  },
+  {
+   "slug": "netdata/netdata",
+   "verdict": "reference",
+   "build": [
+    "spot unusual metric values without setting thresholds",
+    "stop alerts from flapping",
+    "watch a server every second"
+   ],
+   "does": "Host monitoring agent in C and C++. It trains small models per metric to flag unusual values and has its own alert loop.",
+   "best": [
+    {
+     "what": "Anomaly check per metric",
+     "file": "src/ml/ml.cc",
+     "symbol": "ml_dimension_predict",
+     "why": "Smooths the last few values and scores them against several stored k-means models; the value counts as unusual only if every model that can judge it agrees, and it stops at the first model that finds it normal. Goes quiet for a metric that raises too many flags.",
+     "where": "upstream",
+     "line": 1115,
+     "sha": "14a1ba51faee33f0ae9530049db7b47e26c6de6b"
+    },
+    {
+     "what": "Alert loop with growing delays",
+     "file": "src/health/health_event_loop.c",
+     "symbol": "health_delay_apply_multiplier",
+     "why": "If a status changes again before the last delay ends, the next notification delay is multiplied up to a limit, with separate delays for getting worse and getting better. Reminders are collected in limited batches and sent after the lock is released.",
+     "where": "upstream",
+     "line": 681,
+     "sha": "14a1ba51faee33f0ae9530049db7b47e26c6de6b"
+    }
+   ],
+   "deps": [
+    "C and C++ toolchain"
+   ],
+   "change": "GPL: run the agent as a separate program and read it through its HTTP API or exporters. Write your own version of the ideas.",
+   "risks": "The anomaly check returns no result when it cannot get its lock or lacks history. The alert file notes that a reminder can be delayed by one interval if the host goes offline during sending.",
+   "read": [
+    "src/ml/ml.cc",
+    "src/health/health_event_loop.c"
+   ],
+   "copy_with": [],
+   "readme_gap": "",
+   "missing": []
+  }
+ ],
+ "picks": [
+  {
+   "category": "devops-and-automation/monitoring",
+   "task": "Decide when an alert starts, continues and ends",
+   "start": "prometheus/prometheus",
+   "file": "rules/alerting.go",
+   "why": "Full state machine for alerts from metric queries, under a licence that allows copying.",
+   "otherwise": "For simple up or down checks use glitchtip/glitchtip-backend (_next_state). To reduce flapping, study the growing delays in netdata/netdata."
+  },
+  {
+   "category": "devops-and-automation/monitoring",
+   "task": "Send alerts once and retry failed deliveries",
+   "start": "prometheus/alertmanager",
+   "file": "notify/dedup_stage.go",
+   "why": "Separates the decision to notify again from delivery and retries, so each part can be reused.",
+   "otherwise": "For limited batching of alerts inside one service use SigNoz/signoz."
+  },
+  {
+   "category": "devops-and-automation/monitoring",
+   "task": "Monitor websites and show uptime",
+   "start": "louislam/uptime-kuma",
+   "file": "server/uptime-calculator.js",
+   "why": "Ready to run, and its uptime maths handles maintenance periods and restarts.",
+   "otherwise": "In a Python or Django app take the outage check from glitchtip/glitchtip-backend."
+  },
+  {
+   "category": "devops-and-automation/monitoring",
+   "task": "Collect and group application errors",
+   "start": "glitchtip/glitchtip-backend",
+   "file": "apps/event_ingest/process_event.py",
+   "why": "MIT licence and accepts Sentry SDK events, with issue creation that is safe under load.",
+   "otherwise": "Choose getsentry/sentry when you need its full product and accept its licence; study its message grouping."
+  },
+  {
+   "category": "devops-and-automation/monitoring",
+   "task": "Keep passwords and card numbers out of logs and error reports",
+   "start": "glitchtip/glitchtip-backend",
+   "file": "apps/event_ingest/pii_scrubber.py",
+   "why": "One file with no outside packages that you can copy.",
+   "otherwise": "No other project read here offers a copyable scrubber."
+  },
+  {
+   "category": "devops-and-automation/monitoring",
+   "task": "Collect traces, metrics and logs and forward them",
+   "start": "open-telemetry/opentelemetry-collector",
+   "file": "exporter/exporterhelper/internal/queue/persistent_queue.go",
+   "why": "Works with many vendors and keeps unsent data on disk.",
+   "otherwise": "For storing and viewing traces use jaegertracing/jaeger; for one product with logs, metrics and traces use SigNoz/signoz."
+  },
+  {
+   "category": "devops-and-automation/monitoring",
+   "task": "Back up data and delete old backups by rule",
+   "start": "restic/restic",
+   "file": "internal/data/snapshot_policy.go",
+   "why": "The only backup tool in this category, with clear keep-daily, weekly and monthly rules.",
+   "otherwise": "No alternative in this category."
+  },
+  {
+   "category": "devops-and-automation/monitoring",
+   "task": "Run an on-call rota",
+   "start": "grafana-cold-storage/oncall",
+   "file": "engine/apps/schedules/models/on_call_schedule.py",
+   "why": "The only project here that works out who is on call, with overrides and priorities.",
+   "otherwise": "It is archived and AGPL, so use it for ideas only. If you only need routing by time of day use prometheus/alertmanager."
+  }
+ ]
+}

@@ -1,0 +1,1627 @@
+{
+ "projects": [
+  {
+   "slug": "celery/celery",
+   "verdict": "reuse",
+   "build": [
+    "Python distributed task queue",
+    "work out the next cron run in Python",
+    "run a callback after a group of tasks finishes",
+    "handle worker killed mid-task",
+    "exponential backoff with jitter in Python"
+   ],
+   "does": "Python task queue over RabbitMQ, Redis and other brokers. The local files hold the worker request logic, the beat scheduler and cron maths; app, canvas and result backends are only upstream.",
+   "best": [
+    {
+     "what": "What to do when a task fails or its worker dies",
+     "file": "celery/worker/request.py",
+     "symbol": "on_failure",
+     "why": "Separates revoked, rejected, timed-out and killed tasks; if the child stored SUCCESS and then died it acknowledges instead of rerunning, and it can count a lost worker as a retry with a limit.",
+     "where": "local",
+     "line": 723
+    },
+    {
+     "what": "Cron maths",
+     "file": "celery/schedules.py",
+     "symbol": "crontab",
+     "why": "Works in the schedule's own time zone, skips dates that do not exist, stops after 2,000 rollovers on impossible specs, and can skip runs that are too late (beat_cron_starting_deadline).",
+     "where": "local",
+     "line": 354
+    },
+    {
+     "what": "Callback after a group (chord) on Redis",
+     "file": "celery/backends/redis.py",
+     "symbol": "on_chord_part_return",
+     "why": "Counts finished parts in a Lua script and gives one worker a short-lived claim token to publish the callback, extending it just before publishing so duplicate deliveries or crashes do not fire it twice.",
+     "where": "local",
+     "line": 969
+    },
+    {
+     "what": "Retry delay helper",
+     "file": "celery/utils/time.py",
+     "symbol": "get_exponential_backoff_interval",
+     "why": "Capped exponential delay with full jitter in a few lines; add_autoretry_behaviour in celery/app/autoretry.py uses it with allow and deny exception lists.",
+     "where": "local",
+     "line": 543
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "RabbitMQ or Redis",
+    "kombu",
+    "billiard",
+    "vine"
+   ],
+   "change": "pip install celery rather than copying. Set acks_late and reject_on_worker_lost on purpose; the failure path depends on both. Only the backoff helper and, with some work, the crontab class lift out.",
+   "risks": "The local copy cannot run: celery/app, canvas and backends are missing. on_chord_part_return notes that with no join timeout the claim can expire and the callback may be sent twice.",
+   "readme_gap": "",
+   "missing": [
+    "celery/app",
+    "celery/backends",
+    "celery/canvas.py",
+    "celery/utils/time.py",
+    "celery/concurrency"
+   ],
+   "read": [
+    "celery/worker/request.py",
+    "celery/schedules.py",
+    "celery/backends/redis.py",
+    "celery/app/autoretry.py",
+    "celery/utils/time.py"
+   ]
+  },
+  {
+   "slug": "dbos-inc/dbos-transact-py",
+   "verdict": "reuse",
+   "build": [
+    "durable workflows in Python with only Postgres",
+    "resume a workflow after a crash",
+    "rate limit and concurrency limit a queue in Postgres",
+    "debounce a workflow"
+   ],
+   "does": "Python library that saves each workflow step's result in Postgres (or SQLite). On rerun, finished steps return the saved result, so a crashed workflow continues where it stopped.",
+   "best": [
+    {
+     "what": "Step replay",
+     "file": "dbos/_core.py",
+     "symbol": "invoke_step",
+     "why": "Looks up the saved result by workflow id and step number, returns it or re-raises the saved error, otherwise runs with retries and saves. A cancelled step is deliberately not saved so it can rerun.",
+     "where": "local",
+     "line": 2932
+    },
+    {
+     "what": "Atomic dequeue with limits",
+     "file": "dbos/_sys_db.py",
+     "symbol": "start_queued_workflows",
+     "why": "Applies worker, global and per-partition concurrency plus rolling rate limits in one transaction, serialising claims with an advisory lock (SERIALIZABLE on CockroachDB) only when a shared budget exists, and only picks work for its own app version.",
+     "where": "local",
+     "line": 6219
+    },
+    {
+     "what": "Queue polling loop",
+     "file": "dbos/_queue.py",
+     "symbol": "queue_worker_thread",
+     "why": "Jittered polling that backs off on conflicts and speeds up again, visits partitions in random order, and after a lost database reply looks up what its claim token already owns.",
+     "where": "local",
+     "line": 676
+    },
+    {
+     "what": "Crash recovery",
+     "file": "dbos/_recovery.py",
+     "symbol": "_recover_workflows",
+     "why": "Puts pending workflows back on a queue instead of running them directly, so duplicate recovery requests still give one runner.",
+     "where": "local",
+     "line": 17
+    }
+   ],
+   "copy_with": [
+    "dbos/_context.py",
+    "dbos/_migration.py",
+    "dbos/_schemas",
+    "dbos/_serialization.py"
+   ],
+   "deps": [
+    "PostgreSQL or SQLite",
+    "SQLAlchemy"
+   ],
+   "change": "pip install dbos. The pieces share one schema and context object, so copying single files is not practical; use _sys_db.py as the model for a step-result table.",
+   "risks": "Local copy lacks _core.py and _sys_db.py, the two most important files. Steps run at least once: a crash after the side effect but before the save repeats it. Changing step order in a running workflow raises an unexpected-step error.",
+   "readme_gap": "",
+   "missing": [
+    "dbos/_core.py",
+    "dbos/_sys_db.py",
+    "dbos/_dbos.py"
+   ],
+   "read": [
+    "dbos/_core.py",
+    "dbos/_sys_db.py",
+    "dbos/_queue.py",
+    "dbos/_recovery.py",
+    "dbos/_debouncer.py"
+   ]
+  },
+  {
+   "slug": "go-co-op/gocron",
+   "verdict": "reuse",
+   "build": [
+    "schedule jobs inside a Go program",
+    "cron that survives daylight saving changes",
+    "run a scheduled job on only one server",
+    "prevent overlapping runs"
+   ],
+   "does": "In-process Go scheduler for cron, interval, daily, weekly, monthly and one-time jobs, with interfaces for a leader check or a per-job lock across servers.",
+   "best": [
+    {
+     "what": "Daylight-saving safe next run",
+     "file": "job.go",
+     "symbol": "daylightSavingsTimeGapAdjust",
+     "why": "Handles wall-clock times that do not exist in spring (skip or run after the change, including gaps at midnight); cronJob.next in the same file also drops the repeated hour in autumn and respects a TZ prefix.",
+     "where": "local",
+     "line": 1315
+    },
+    {
+     "what": "Run gate for several servers",
+     "file": "executor.go",
+     "symbol": "runJob",
+     "why": "Asks the elector or takes the lock before running, reschedules when refused, and releases the lock with a context that is not cancelled along with the job.",
+     "where": "local",
+     "line": 436
+    },
+    {
+     "what": "Safe catch-up after a delay",
+     "file": "scheduler.go",
+     "symbol": "advanceNextPastDuplicates",
+     "why": "Moves past times already scheduled and stops if the schedule fails to move forward, which would otherwise spin the scheduler loop.",
+     "where": "local",
+     "line": 442
+    },
+    {
+     "what": "Lock and leader interfaces",
+     "file": "distributed.go",
+     "symbol": "Locker",
+     "why": "Two tiny interfaces to implement with your own Redis or Postgres; the comments spell out clock-skew limits.",
+     "where": "local",
+     "line": 36
+    }
+   ],
+   "copy_with": [
+    "util.go",
+    "errors.go",
+    "logger.go",
+    "monitor.go",
+    "scheduler_monitor.go"
+   ],
+   "deps": [
+    "github.com/robfig/cron/v3",
+    "github.com/google/uuid",
+    "github.com/jonboulle/clockwork"
+   ],
+   "change": "Import github.com/go-co-op/gocron/v2. Supply your own Locker or Elector; no implementation is in this repo's files. Name each job, because the lock key defaults to the Go function name.",
+   "risks": "Nothing is saved: schedules and missed runs are lost on restart. The lock is held only while the job runs, so a server with a slow clock can run the same tick again after a short job.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "job.go",
+    "executor.go",
+    "scheduler.go",
+    "distributed.go",
+    "go.mod"
+   ]
+  },
+  {
+   "slug": "hibiken/asynq",
+   "verdict": "reuse",
+   "build": [
+    "Redis task queue in Go",
+    "unique tasks with a lock TTL",
+    "recover tasks after a worker crash",
+    "sync cron jobs from a database",
+    "limit concurrency across servers"
+   ],
+   "does": "Go task queue on Redis. Each queue operation is a Lua script over pending, active and lease keys; background goroutines extend leases, move due tasks and recover expired ones.",
+   "best": [
+    {
+     "what": "Queue operations as Lua scripts",
+     "file": "internal/rdb/rdb.go",
+     "symbol": "dequeueCmd",
+     "why": "One script checks for a paused queue, moves the id to the active list, sets state and records a lease expiry together. Keys share a {queue} hash tag so scripts work on Redis Cluster. enqueueUniqueCmd in the same file tells a duplicate lock apart from a duplicate id.",
+     "where": "local",
+     "line": 337
+    },
+    {
+     "what": "Worker loop with lease and deadline",
+     "file": "processor.go",
+     "symbol": "exec",
+     "why": "Limits concurrency with a semaphore and, while the handler runs, also watches for shutdown, lost lease and deadline; shutdown requeues, the others go through failure handling. Polling is jittered.",
+     "where": "local",
+     "line": 170
+    },
+    {
+     "what": "Expired lease recovery",
+     "file": "recoverer.go",
+     "symbol": "recoverLeaseExpiredTasks",
+     "why": "Waits 30 extra seconds for clock skew, then counts the crash as a failed try: retries with the normal delay function or archives when retries are used up.",
+     "where": "local",
+     "line": 89
+    },
+    {
+     "what": "Database-driven cron sync",
+     "file": "periodic_task_manager.go",
+     "symbol": "PeriodicTaskManager",
+     "why": "Hashes each config (cron, type, payload, sorted options) and only adds or removes what changed, so schedules can be edited without a restart.",
+     "where": "local",
+     "line": 19
+    }
+   ],
+   "copy_with": [
+    "internal/base",
+    "internal/errors",
+    "internal/timeutil",
+    "internal/context"
+   ],
+   "deps": [
+    "Redis",
+    "github.com/redis/go-redis/v9",
+    "robfig/cron"
+   ],
+   "change": "Import github.com/hibiken/asynq. If copying only the Redis scripts, take internal/rdb with internal/base, internal/errors and internal/timeutil. The x/rate semaphore is a small extra for cluster-wide concurrency.",
+   "risks": "It polls instead of using blocking pops; a code comment admits this adds significant Redis load. If a deadline passes, the handler goroutine keeps running unless it watches its context. Running two schedulers enqueues periodic tasks twice unless tasks are unique (inferred from the design, not tested).",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "internal/rdb/rdb.go",
+    "processor.go",
+    "recoverer.go",
+    "periodic_task_manager.go",
+    "x/rate/semaphore.go"
+   ]
+  },
+  {
+   "slug": "node-red/node-red",
+   "verdict": "reuse",
+   "build": [
+    "flow-based automation engine in Node.js",
+    "set a nested property by path safely",
+    "redeploy only the changed parts of a workflow",
+    "route errors to catch handlers in a flow"
+   ],
+   "does": "Browser-edited automation runtime. A flow is JSON; the runtime creates node objects, passes cloned messages between them, and routes errors, status and completion events to listening nodes.",
+   "best": [
+    {
+     "what": "Flow runtime with error routing",
+     "file": "packages/node_modules/@node-red/runtime/lib/flows/Flow.js",
+     "symbol": "handleError",
+     "why": "Picks catch nodes by nesting distance and scope, gives 'uncaught' ones only what nobody else handled, and breaks error loops after 10 rounds from the same node.",
+     "where": "local",
+     "line": 598
+    },
+    {
+     "what": "Property path parser",
+     "file": "packages/node_modules/@node-red/util/lib/util.js",
+     "symbol": "normalisePropertyExpression",
+     "why": "Parses msg.a[\"b\"][msg.key] style paths including nested references, with exact positions in errors. setObjectProperty in the same file refuses __proto__, constructor and prototype keys.",
+     "where": "local",
+     "line": 225
+    },
+    {
+     "what": "Deploy diff",
+     "file": "packages/node_modules/@node-red/runtime/lib/flows/util.js",
+     "symbol": "diffConfigs",
+     "why": "Compares old and new flow JSON to list added, changed, removed and rewired nodes, so a deploy can restart only what it must.",
+     "where": "local",
+     "line": 473
+    },
+    {
+     "what": "User code node",
+     "file": "packages/node_modules/@node-red/nodes/core/function/10-function.js",
+     "symbol": "FunctionNode",
+     "why": "Wraps user JavaScript in an async function, parses the code to see whether it signals completion itself, and tracks timers so they can be cleared.",
+     "where": "local",
+     "line": 93
+    }
+   ],
+   "copy_with": [
+    "packages/node_modules/@node-red/util/lib/hooks.js",
+    "packages/node_modules/@node-red/runtime/lib/flows/Subflow.js"
+   ],
+   "deps": [
+    "Node.js",
+    "jsonata",
+    "acorn"
+   ],
+   "change": "Embed Node-RED as a library in an Express app rather than copying the runtime. util.js can be lifted for path handling (it also pulls in JSONata and other packages).",
+   "risks": "The function node uses Node's vm module, which is not a security sandbox; treat flow authors as trusted. Default message passing is in memory, so messages in flight are lost on restart. Local copy lacks runtime/lib/nodes and storage, so it cannot start.",
+   "readme_gap": "",
+   "missing": [
+    "packages/node_modules/@node-red/runtime/lib/nodes",
+    "packages/node_modules/@node-red/runtime/lib/storage"
+   ],
+   "read": [
+    "packages/node_modules/@node-red/runtime/lib/flows/Flow.js",
+    "packages/node_modules/@node-red/util/lib/util.js",
+    "packages/node_modules/@node-red/runtime/lib/flows/util.js",
+    "packages/node_modules/@node-red/nodes/core/function/10-function.js"
+   ]
+  },
+  {
+   "slug": "puppeteer/puppeteer",
+   "verdict": "reuse",
+   "build": [
+    "control Chrome from Node.js",
+    "click an element only when it is ready",
+    "start and reliably kill a browser process",
+    "wait for a page to finish loading"
+   ],
+   "does": "Node library driving Chrome and Firefox over DevTools or WebDriver BiDi. The browsers package downloads and starts browsers; puppeteer-core holds the page, locator and network code.",
+   "best": [
+    {
+     "what": "Ready-to-act element locator",
+     "file": "packages/puppeteer-core/src/api/locators/locators.ts",
+     "symbol": "Locator",
+     "why": "Before acting it waits until the element is visible, in view, enabled (including inside a disabled fieldset) and not moving between two animation frames, retries the whole chain, and keeps the last failure as the timeout's cause.",
+     "where": "local",
+     "line": 134
+    },
+    {
+     "what": "Browser process manager",
+     "file": "packages/browsers/src/launch.ts",
+     "symbol": "Process",
+     "why": "Kills the whole tree (taskkill /T on Windows, process group elsewhere) with fallbacks, runs the exit hook once, shares signal listeners between many browsers and keeps the last 1,000 log lines for launch errors.",
+     "where": "local",
+     "line": 225
+    },
+    {
+     "what": "Navigation wait logic",
+     "file": "packages/puppeteer-core/src/cdp/LifecycleWatcher.ts",
+     "symbol": "LifecycleWatcher",
+     "why": "Tracks same-page navigation, new documents, frame swaps and back-forward cache restores, and requires child frames that started loading to finish too.",
+     "where": "local",
+     "line": 66
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Node.js",
+    "Chrome or Firefox"
+   ],
+   "change": "npm install puppeteer. packages/browsers can be used alone (@puppeteer/browsers) to download and launch browsers. The locators need RxJS and the handle classes, so do not lift them out alone.",
+   "risks": "The local copy has only configs, examples and tools; no src code from either main package. SIGINT handling calls process.exit(130) by default, which ends your whole Node program; set handleSIGINT to false in servers.",
+   "readme_gap": "",
+   "missing": [
+    "packages/browsers/src",
+    "packages/puppeteer-core/src/api",
+    "packages/puppeteer-core/src/cdp",
+    "packages/puppeteer-core/src/common",
+    "packages/puppeteer-core/src/util"
+   ],
+   "read": [
+    "packages/puppeteer-core/src/api/locators/locators.ts",
+    "packages/browsers/src/launch.ts",
+    "packages/puppeteer-core/src/cdp/LifecycleWatcher.ts"
+   ]
+  },
+  {
+   "slug": "robotframework/robotframework",
+   "verdict": "reuse",
+   "build": [
+    "readable keyword-driven automation in Python",
+    "match plain-text step names to functions",
+    "loop limits for a small automation language",
+    "stop a Python function after a timeout on Windows"
+   ],
+   "does": "Python engine that runs plain-text test or RPA files. Steps are looked up as keywords in the suite, resource files and libraries, then run through body runners for loops, if, try and groups.",
+   "best": [
+    {
+     "what": "Keyword lookup and tie-breaking",
+     "file": "src/robot/running/namespace.py",
+     "symbol": "KeywordStore",
+     "why": "Resolves names in a fixed order (suite file, explicit Library.Keyword, resources, libraries), handles Given/When/Then in several languages, prefers exact over embedded-argument matches and suggests close names when nothing fits.",
+     "where": "local",
+     "line": 260
+    },
+    {
+     "what": "While loop with safe limits",
+     "file": "src/robot/running/bodyrunner.py",
+     "symbol": "WhileLimit",
+     "why": "Default iteration cap, limits as count or time, choice to pass or fail when hit, and it collects failures that are allowed to continue. The same file holds for, if and try runners.",
+     "where": "local",
+     "line": 800
+    },
+    {
+     "what": "Function timeout for Windows and Unix",
+     "file": "src/robot/running/timeouts/runner.py",
+     "symbol": "Runner",
+     "why": "Picks a platform version; the Windows one also waits for a timeout that fires just as the function returns, and can be paused during output writing so files are not cut off.",
+     "where": "local",
+     "line": 22
+    }
+   ],
+   "copy_with": [
+    "src/robot/errors.py",
+    "src/robot/running/context.py"
+   ],
+   "deps": [
+    "Python"
+   ],
+   "change": "pip install robotframework and write a Python library with your keywords. Desktop or browser control comes from separate libraries, not this repo.",
+   "risks": "The Windows timeout raises an exception inside the thread, so it cannot stop a blocking C call. Lookup and runners depend on a global execution context, so they do not lift out alone. The local copy lacks arguments, timeouts, parsing, variables, utils and libraries, so it cannot run.",
+   "readme_gap": "",
+   "missing": [
+    "src/robot/running/arguments",
+    "src/robot/running/timeouts",
+    "src/robot/parsing",
+    "src/robot/variables",
+    "src/robot/utils",
+    "src/robot/libraries"
+   ],
+   "read": [
+    "src/robot/running/bodyrunner.py",
+    "src/robot/running/namespace.py",
+    "src/robot/running/keywordfinder.py",
+    "src/robot/running/timeouts/runner.py",
+    "src/robot/running/timeouts/windows.py",
+    "src/robot/libraries/Remote.py"
+   ]
+  },
+  {
+   "slug": "rq/rq",
+   "verdict": "reuse",
+   "build": [
+    "simple Python job queue on Redis",
+    "Redis lock with owner token",
+    "limit how many jobs of one kind run at once",
+    "kill a Python job after a timeout",
+    "recover jobs lost between dequeue and start"
+   ],
+   "does": "Python job queue on Redis. Workers pull job ids from lists, track running executions in sorted-set registries, and use Lua scripts for unique jobs, locks and per-key concurrency.",
+   "best": [
+    {
+     "what": "Per-key concurrency limit",
+     "file": "rq/rate_limit.py",
+     "symbol": "ACQUIRE_AND_ENQUEUE_SCRIPT",
+     "why": "Holds waiting jobs in a sorted set and promotes the oldest as slots free up, in one Lua script; drops stale entries, and a separate release path refuses to free a slot while the job still has a live execution.",
+     "where": "local",
+     "line": 37
+    },
+    {
+     "what": "Owner-checked Redis lock",
+     "file": "rq/scripts.py",
+     "symbol": "acquire_or_refresh_lock",
+     "why": "Tells acquired, refreshed and taken apart in one atomic step; release_lock deletes only if the token still matches, avoiding deletion of another owner's lock.",
+     "where": "local",
+     "line": 213
+    },
+    {
+     "what": "Lost-in-transit job cleanup",
+     "file": "rq/intermediate_queue.py",
+     "symbol": "IntermediateQueue",
+     "why": "Catches jobs popped by a worker that died before marking them started: notes when each was first seen and fails it only after a minute.",
+     "where": "local",
+     "line": 15
+    },
+    {
+     "what": "Job timeouts",
+     "file": "rq/timeouts.py",
+     "symbol": "BaseDeathPenalty",
+     "why": "Context manager with a SIGALRM version and a thread-timer version for platforms without it; ignores an alarm that fires just as the job ends.",
+     "where": "local",
+     "line": 28
+    }
+   ],
+   "copy_with": [
+    "rq/job.py",
+    "rq/queue.py",
+    "rq/registry.py",
+    "rq/worker"
+   ],
+   "deps": [
+    "Redis",
+    "redis-py"
+   ],
+   "change": "pip install rq for the whole queue. rq/timeouts.py lifts out alone; the lock functions need only a redis client.",
+   "risks": "TimerDeathPenalty rewrites the exception class's __init__ with the timeout text, so parallel timers share the last message. The scheduler reads due jobs and removes them in separate steps (a TODO in the code says so). The rate limit is a concurrency cap, not requests per second. The SIGALRM version only works in the main thread.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "rq/rate_limit.py",
+    "rq/scripts.py",
+    "rq/intermediate_queue.py",
+    "rq/timeouts.py",
+    "rq/scheduler.py",
+    "rq/executions.py",
+    "rq/webhook.py"
+   ]
+  },
+  {
+   "slug": "timgit/pg-boss",
+   "verdict": "reuse",
+   "build": [
+    "Postgres job queue for Node.js",
+    "limit concurrency per tenant or group",
+    "FIFO queue per key in Postgres",
+    "cron jobs in Postgres without duplicates",
+    "claim jobs with SKIP LOCKED"
+   ],
+   "does": "Node.js job queue stored in Postgres. All SQL is built by functions in plans.ts; the timekeeper evaluates cron and rrule schedules against database time and files each run under a unique slot.",
+   "best": [
+    {
+     "what": "Job claim query builder",
+     "file": "src/plans.ts",
+     "symbol": "fetchNextJob",
+     "why": "SKIP LOCKED claim that also handles a paused queue, delayed start, blocked jobs, per-group limits, singleton keys and strict order per key, with a separate form for CockroachDB. Retry count goes up only when the job had started before.",
+     "where": "local",
+     "line": 2747
+    },
+    {
+     "what": "Fail, retry or dead-letter SQL",
+     "file": "src/plans.ts",
+     "symbol": "failJobsBody",
+     "why": "Deletes and re-inserts the job in one statement, choosing retry or failed from the retry count and carrying over backoff, group, dependency and source fields.",
+     "where": "local",
+     "line": 4036
+    },
+    {
+     "what": "Cron pass",
+     "file": "src/timekeeper.ts",
+     "symbol": "cron",
+     "why": "Judges all schedules against one database timestamp, detects a gap since the last pass so missed runs can follow a policy, and skips a broken schedule with one warning instead of stopping the rest.",
+     "where": "local",
+     "line": 475
+    },
+    {
+     "what": "Throttle slot for no duplicates",
+     "file": "src/timekeeper.ts",
+     "symbol": "throttleSlot",
+     "why": "Rounds an occurrence to a fixed UTC slot used as a unique key, so several instances firing the same minute create one job.",
+     "where": "local",
+     "line": 144
+    }
+   ],
+   "copy_with": [
+    "src/manager.ts",
+    "src/attorney.ts",
+    "src/contractor.ts"
+   ],
+   "deps": [
+    "PostgreSQL",
+    "pg",
+    "cron-parser"
+   ],
+   "change": "Install pg-boss from npm. Copying just the SQL is hard: the functions are tied to its schema, job_now() function and named indexes. Use fetchNextJob as a model for your own table.",
+   "risks": "plans.ts is about 7,000 lines and is very interlinked. Queue and state names are placed directly into SQL text, so do not call these builders with unchecked names. Local copy lacks plans.ts and manager.ts, so it cannot be imported as is.",
+   "readme_gap": "",
+   "missing": [
+    "src/plans.ts",
+    "src/manager.ts",
+    "src/migrationStore.ts",
+    "src/schema.json"
+   ],
+   "read": [
+    "src/plans.ts",
+    "src/timekeeper.ts"
+   ]
+  },
+  {
+   "slug": "activepieces/activepieces",
+   "verdict": "adapt",
+   "build": [
+    "Zapier-style automation builder in TypeScript",
+    "run user code steps in an isolate",
+    "fill step inputs from earlier outputs",
+    "hide secrets in run logs"
+   ],
+   "does": "Automation app with a flow engine that walks linked actions, each handled by a small executor, and passes an updated run state forward.",
+   "best": [
+    {
+     "what": "Flow walker",
+     "file": "packages/server/engine/src/lib/handler/flow-executor.ts",
+     "symbol": "flowExecutor",
+     "why": "Short loop over linked actions with one executor per type, success and failure branches, progress updates after each step and a limit on run data size.",
+     "where": "local",
+     "line": 34
+    },
+    {
+     "what": "Input resolver with censored copy",
+     "file": "packages/server/engine/src/lib/variables/props-resolver.ts",
+     "symbol": "createPropsResolver",
+     "why": "Resolves each input twice, once with real values and once with connections censored, so the log copy is made at the same moment. A lone token keeps its original type.",
+     "where": "local",
+     "line": 34
+    },
+    {
+     "what": "User code isolate",
+     "file": "packages/server/engine/src/lib/core/code/v8-isolate-code-sandbox.ts",
+     "symbol": "v8IsolateCodeSandbox",
+     "why": "Runs code in a separate V8 isolate with a 128 MB limit and copied inputs, without require, and always disposes it.",
+     "where": "local",
+     "line": 21
+    }
+   ],
+   "copy_with": [
+    "packages/server/engine/src/lib/handler/base-executor.ts",
+    "packages/server/engine/src/lib/handler/context"
+   ],
+   "deps": [
+    "Node.js",
+    "isolated-vm",
+    "Redis and PostgreSQL (server)"
+   ],
+   "change": "Lift the executor pattern and resolver; both expect the shared packages for types. For the isolate, add isolated-vm and pass your own timeout.",
+   "risks": "No timeout is passed when the isolate runs, so an endless loop must be stopped from outside. In UNSANDBOXED and SANDBOX_PROCESS modes code does not use the isolate. packages/ee and the server's ee folder are under a separate commercial licence. The local copy lacks the engine and most of the server.",
+   "readme_gap": "",
+   "missing": [
+    "packages/server/engine/src",
+    "packages/server/worker/src",
+    "packages/pieces/framework",
+    "packages/core/shared",
+    "packages/core/utils"
+   ],
+   "read": [
+    "packages/server/engine/src/lib/handler/flow-executor.ts",
+    "packages/server/engine/src/lib/handler/loop-executor.ts",
+    "packages/server/engine/src/lib/core/code/v8-isolate-code-sandbox.ts",
+    "packages/server/engine/src/lib/core/code/code-sandbox.ts",
+    "packages/server/engine/src/lib/variables/props-resolver.ts"
+   ]
+  },
+  {
+   "slug": "hatchet-dev/hatchet",
+   "verdict": "adapt",
+   "build": [
+    "durable task queue on Postgres",
+    "fair scheduling between tenants or keys",
+    "leases so several schedulers share the work",
+    "match tasks to workers by labels and free slots"
+   ],
+   "does": "Go server that queues tasks in Postgres and assigns them to connected workers. Each scheduler holds leases on queues and workers, plans in memory, and confirms assignments in the database.",
+   "best": [
+    {
+     "what": "Per-key concurrency in SQL",
+     "file": "pkg/repository/sqlcv1/concurrency.sql",
+     "why": "RunGroupRoundRobin fills up to N slots for every key with a lateral join, locks rows in a fixed order and, in the same statement, times out tasks that waited too long. Other queries cancel running, newest or queued runs.",
+     "where": "local"
+    },
+    {
+     "what": "Lease table",
+     "file": "pkg/repository/sqlcv1/lease.sql",
+     "why": "One upsert takes a lease only if it expired or you already hold it, which is a simple base for sharing work between servers without another service.",
+     "where": "local"
+    },
+    {
+     "what": "Worker choice",
+     "file": "pkg/scheduling/v1/scheduler.go",
+     "symbol": "rankWorkerIds",
+     "why": "Applies hard and soft sticky workers and label weights, then spreads equal matches. selectSlotsFromPools takes all needed slot types from one worker or none.",
+     "where": "local",
+     "line": 1485
+    },
+    {
+     "what": "Buffered rate limiter",
+     "file": "pkg/scheduling/v1/rate_limit.go",
+     "symbol": "rateLimiter",
+     "why": "Works from a database snapshot minus unconfirmed and unsaved use, with confirm or give-back per task, so each task does not need its own query.",
+     "where": "local",
+     "line": 28
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "PostgreSQL",
+    "Go",
+    "pgx and sqlc"
+   ],
+   "change": "Run Hatchet as a service with its SDK, or lift the SQL into your own schema. The Go scheduler depends on its repository types and message queue.",
+   "risks": "The lease upsert defaults to 30 seconds, so a stalled server can delay its queues that long. ListActiveWorkers ignores workers with no heartbeat for 5 seconds. Scheduling state is spread over many large files. Local copy has SDK, docs and examples, not the engine.",
+   "readme_gap": "",
+   "missing": [
+    "pkg/repository",
+    "pkg/scheduling",
+    "internal/services"
+   ],
+   "read": [
+    "pkg/repository/sqlcv1/concurrency.sql",
+    "pkg/repository/sqlcv1/lease.sql",
+    "pkg/scheduling/v1/scheduler.go",
+    "pkg/scheduling/v1/rate_limit.go",
+    "pkg/scheduling/v1/concurrency.go"
+   ]
+  },
+  {
+   "slug": "huginn/huginn",
+   "verdict": "adapt",
+   "build": [
+    "self-hosted IFTTT in Ruby",
+    "agents that watch websites and react",
+    "fill templates in user-defined options",
+    "pass events between automation steps"
+   ],
+   "does": "Rails app where each Agent is a database record with JSON options and memory. A scheduler runs agents, new events are matched to receiving agents by links, and jobs run through Delayed Job.",
+   "best": [
+    {
+     "what": "Event propagation",
+     "file": "app/models/agent.rb",
+     "symbol": "receive!",
+     "why": "Under an advisory lock and transaction it finds events newer than each agent's last seen id and newer than the link itself, skips disabled agents and other users' agents, moves the marker and queues the ids.",
+     "where": "local",
+     "line": 459
+    },
+    {
+     "what": "Template options with event context",
+     "file": "app/concerns/liquid_interpolatable.rb",
+     "symbol": "interpolate_with",
+     "why": "Fills Liquid templates through nested hashes and arrays, with the current event on top of a context stack that is always popped, and lets a template return a real object rather than text.",
+     "where": "local",
+     "line": 53
+    },
+    {
+     "what": "Forced outbound proxy",
+     "file": "lib/outbound_proxy.rb",
+     "symbol": "OutboundProxy",
+     "why": "Routes every HTTP library in the app through one proxy, so user-made agents can be kept away from internal addresses; rejects bad proxy URLs at start.",
+     "where": "local",
+     "line": 9
+    },
+    {
+     "what": "Shared HTTP client options",
+     "file": "app/concerns/web_request_concern.rb",
+     "symbol": "WebRequestConcern",
+     "why": "One place for encoding repair, basic auth, redirects, timeouts and http-only checks used by the web agents.",
+     "where": "local",
+     "line": 3
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Ruby on Rails",
+    "MySQL or PostgreSQL",
+    "delayed_job",
+    "liquid",
+    "faraday"
+   ],
+   "change": "Run the whole app and add your own Agent subclass, or lift the propagation query. The concerns expect an ActiveRecord model with options and memory columns.",
+   "risks": "receive! marks events as seen before the job runs, so after a permanently failed job they are not picked up again. disable_ssl_verification is available to users. Without OUTBOUND_PROXY agents may reach internal services. The local copy has no agent types (app/models/agents) and no concerns.",
+   "readme_gap": "",
+   "missing": [
+    "app/concerns",
+    "app/models/agents",
+    "lib/utils.rb"
+   ],
+   "read": [
+    "app/models/agent.rb",
+    "app/concerns/liquid_interpolatable.rb",
+    "app/concerns/web_request_concern.rb",
+    "lib/outbound_proxy.rb"
+   ]
+  },
+  {
+   "slug": "kestra-io/kestra",
+   "verdict": "adapt",
+   "build": [
+    "YAML workflow orchestrator in Java",
+    "work out which DAG tasks can start next",
+    "cron trigger with time zone and missed runs",
+    "safe limits for user templates"
+   ],
+   "does": "Java orchestrator where flows are YAML. An executor computes the next task runs from stored execution state, workers run them, and a scheduler evaluates triggers.",
+   "best": [
+    {
+     "what": "Next-task calculation",
+     "file": "core/src/main/java/io/kestra/core/runners/FlowableUtils.java",
+     "symbol": "resolveDagNexts",
+     "why": "Mostly static functions that take an execution and return the task runs to create, for sequential, parallel and DAG flows, with concurrency limits, error and finally branches and disabled tasks.",
+     "where": "local",
+     "line": 285
+    },
+    {
+     "what": "Template rendering with limits",
+     "file": "core/src/main/java/io/kestra/core/runners/VariableRenderer.java",
+     "symbol": "renderRecursively",
+     "why": "Renders until the text stops changing but with a maximum count, output size limit, an optional budget on total computed size, read-only variables and protected raw blocks.",
+     "where": "local",
+     "line": 204
+    },
+    {
+     "what": "Cron trigger",
+     "file": "core/src/main/java/io/kestra/plugin/core/trigger/Schedule.java",
+     "symbol": "nextEvaluationDate",
+     "why": "Finds the next or previous date in the trigger's time zone that also passes extra conditions, and has a setting for missed schedules.",
+     "where": "local",
+     "line": 268
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Java",
+    "Micronaut",
+    "Pebble",
+    "cron-utils"
+   ],
+   "change": "Run Kestra as a server, or port the ideas in FlowableUtils: it depends on Kestra's Execution, TaskRun and State classes.",
+   "risks": "A DAG dependency counts as done when it has ended in any state, not only success; the failure path is handled elsewhere. Default time zone is the server's. Local copy has the UI demo, charts and test files, not the engine.",
+   "readme_gap": "",
+   "missing": [
+    "core/src/main/java/io/kestra/core/runners",
+    "core/src/main/java/io/kestra/core/models",
+    "core/src/main/java/io/kestra/plugin/core",
+    "executor/src/main/java",
+    "scheduler/src/main/java"
+   ],
+   "read": [
+    "core/src/main/java/io/kestra/core/runners/FlowableUtils.java",
+    "core/src/main/java/io/kestra/core/runners/VariableRenderer.java",
+    "core/src/main/java/io/kestra/plugin/core/trigger/Schedule.java"
+   ]
+  },
+  {
+   "slug": "Netflix/conductor",
+   "verdict": "adapt",
+   "build": [
+    "JSON-defined workflow orchestrator in Java",
+    "decide the next tasks of a workflow",
+    "retry with fixed, linear or exponential delay",
+    "repair workflows whose queue message was lost"
+   ],
+   "does": "Server that keeps workflow state in a store and re-evaluates it whenever a task changes. Workers poll task queues; joins, loops, switches and sub-workflows are system tasks.",
+   "best": [
+    {
+     "what": "Decision step",
+     "file": "core/src/main/java/com/netflix/conductor/core/execution/DeciderService.java",
+     "symbol": "decide",
+     "why": "Reads the stored workflow, checks timeouts, creates retries as new task records, finds the next tasks and returns an outcome, instead of dispatching work itself.",
+     "where": "local",
+     "line": 89
+    },
+    {
+     "what": "Queue repair",
+     "file": "core/src/main/java/com/netflix/conductor/core/reconciliation/WorkflowRepairService.java",
+     "symbol": "verifyAndRepairWorkflow",
+     "why": "Compares stored state with the queue, re-queues scheduled tasks whose message is missing, and closes parent tasks whose sub-workflow already ended.",
+     "where": "local",
+     "line": 94
+    },
+    {
+     "what": "Loop task",
+     "file": "core/src/main/java/com/netflix/conductor/core/execution/tasks/DoWhile.java",
+     "symbol": "isIterationComplete",
+     "why": "Tracks each iteration's tasks under suffixed names and only looks at the latest retry of each before testing the loop condition.",
+     "where": "local",
+     "line": 123
+    }
+   ],
+   "copy_with": [
+    "core/src/main/java/com/netflix/conductor/core/execution/WorkflowExecutor.java",
+    "core/src/main/java/com/netflix/conductor/core/utils/ParametersUtils.java"
+   ],
+   "deps": [
+    "Java",
+    "Spring Boot",
+    "a supported database and queue"
+   ],
+   "change": "Run the server and write workers, or port the decide step. WorkflowExecutor wraps it with a per-workflow lock and removes duplicate tasks; keep both if you port it.",
+   "risks": "The README says Netflix stopped maintaining it in December 2023; check community forks. verifyAndRepairWorkflow overwrites its result for each task, so its return value reflects only the last task. Exponential delay has no cap below the integer limit and no jitter. Loop conditions are run as scripts from the workflow definition. Local copy has UI, docs and Docker files, not the engine.",
+   "readme_gap": "",
+   "missing": [
+    "core/src/main/java/com/netflix/conductor/core/execution",
+    "core/src/main/java/com/netflix/conductor/core/reconciliation",
+    "core/src/main/java/com/netflix/conductor/core/utils"
+   ],
+   "read": [
+    "core/src/main/java/com/netflix/conductor/core/execution/DeciderService.java",
+    "core/src/main/java/com/netflix/conductor/core/execution/tasks/DoWhile.java",
+    "core/src/main/java/com/netflix/conductor/core/reconciliation/WorkflowRepairService.java"
+   ]
+  },
+  {
+   "slug": "OpenAdaptAI/OpenAdapt",
+   "verdict": "adapt",
+   "build": [
+    "record mouse and keyboard and replay a desktop task",
+    "find a button on screen after the layout changed",
+    "turn raw input events into clicks, typing and drags",
+    "self-heal a UI automation step"
+   ],
+   "does": "Python monorepo that records GUI work, compiles it to a workflow and replays it. Most of the engine is in packages/flow and packages/capture, which the local copy does not hold.",
+   "best": [
+    {
+     "what": "Target finder with ordered fallbacks",
+     "file": "packages/flow/openadapt_flow/runtime/resolver.py",
+     "symbol": "resolve",
+     "why": "Tries the accessibility or DOM locator first, then image match near the old spot, whole screen, text recognition, position from nearby labels, and an optional model. Ambiguous matches raise a refusal instead of dropping to a weaker guess.",
+     "where": "local",
+     "line": 945
+    },
+    {
+     "what": "Raw input to actions",
+     "file": "packages/capture/openadapt_capture/processing.py",
+     "symbol": "process_events",
+     "why": "Ordered passes that merge key presses into typing or shortcuts, combine moves and scrolls, and detect clicks, double clicks and drags, keeping the raw events as children.",
+     "where": "local",
+     "line": 180
+    },
+    {
+     "what": "Step repair record",
+     "file": "packages/flow/openadapt_flow/runtime/heal.py",
+     "symbol": "build_heal_event",
+     "why": "When a step was found by a fallback, builds a new anchor (region, click point, text) and keeps old and new side by side, separate from applying it.",
+     "where": "local",
+     "line": 152
+    }
+   ],
+   "copy_with": [
+    "packages/capture/openadapt_capture/events.py",
+    "packages/capture/openadapt_capture/structural.py"
+   ],
+   "deps": [
+    "Python",
+    "pydantic",
+    "an OCR and image-match backend"
+   ],
+   "change": "processing.py is the easiest lift: take it with events.py and structural.py. The resolver needs the flow package's data types and a vision object you supply; install the flow package rather than copying it.",
+   "risks": "Very large files (replayer.py is about 650 KB), so changes are hard to follow. Recording captures everything typed and shown on screen, so treat recordings as sensitive. The local copy holds docs, examples and small helpers only.",
+   "readme_gap": "",
+   "missing": [
+    "packages/flow/openadapt_flow/runtime",
+    "packages/flow/openadapt_flow/compiler",
+    "packages/flow/openadapt_flow/backends",
+    "packages/capture/openadapt_capture"
+   ],
+   "read": [
+    "packages/flow/openadapt_flow/runtime/resolver.py",
+    "packages/flow/openadapt_flow/runtime/heal.py",
+    "packages/capture/openadapt_capture/processing.py"
+   ]
+  },
+  {
+   "slug": "triggerdotdev/trigger.dev",
+   "verdict": "adapt",
+   "build": [
+    "background jobs for TypeScript",
+    "small Redis job queue with dead letters",
+    "limit concurrency per tenant and per queue",
+    "retry an out-of-memory job on a bigger machine"
+   ],
+   "does": "Platform for long-running TypeScript tasks. A run engine keeps run state in Postgres, uses Redis for queues and locks, and retries, pauses and resumes runs.",
+   "best": [
+    {
+     "what": "Compact Redis job queue",
+     "file": "packages/redis-worker/src/queue.ts",
+     "symbol": "SimpleQueue",
+     "why": "Sorted set plus hash, with short Lua scripts for delayed jobs, visibility timeout, dead letters and re-drive. A key per enqueue stops an old attempt from acknowledging or overwriting a newer copy of the same job.",
+     "where": "local",
+     "line": 43
+    },
+    {
+     "what": "All-or-nothing concurrency slots",
+     "file": "packages/redis-worker/src/fair-queue/concurrency.ts",
+     "symbol": "reserve",
+     "why": "Takes a slot in every group (tenant, queue and so on) in one script or in none, and releasing throws if any Redis command failed so a slot is not silently lost.",
+     "where": "local",
+     "line": 39
+    },
+    {
+     "what": "Retry decision",
+     "file": "internal-packages/run-engine/src/engine/retrying.ts",
+     "symbol": "retryOutcomeFromCompletion",
+     "why": "One function that turns an error into cancel, fail or retry, including moving out-of-memory runs to a larger machine and choosing queued or immediate retry.",
+     "where": "local",
+     "line": 52
+    },
+    {
+     "what": "Lock wrapper",
+     "file": "internal-packages/run-engine/src/engine/locking.ts",
+     "symbol": "RunLocker",
+     "why": "Sorts lock names to avoid deadlock, detects being inside the same lock, and backs off with jitter up to a total wait limit.",
+     "where": "local",
+     "line": 66
+    }
+   ],
+   "copy_with": [
+    "packages/redis-worker/src/worker.ts"
+   ],
+   "deps": [
+    "Node.js",
+    "Redis",
+    "ioredis",
+    "zod",
+    "PostgreSQL (run engine)"
+   ],
+   "change": "Copy packages/redis-worker/src/queue.ts for a small queue and swap its internal Redis and logger imports. The run engine is tied to the platform's Prisma schema.",
+   "risks": "SimpleQueue passes the client's clock when dequeuing, so clock drift between workers shifts visibility. A job that fails schema checks on dequeue is logged and skipped but stays in the queue, so it returns after each timeout. Local copy has docs, Docker files and examples only.",
+   "readme_gap": "",
+   "missing": [
+    "packages/redis-worker/src",
+    "internal-packages/run-engine/src"
+   ],
+   "read": [
+    "packages/redis-worker/src/queue.ts",
+    "packages/redis-worker/src/fair-queue/concurrency.ts",
+    "internal-packages/run-engine/src/engine/retrying.ts",
+    "internal-packages/run-engine/src/engine/locking.ts"
+   ]
+  },
+  {
+   "slug": "automatisch/automatisch",
+   "verdict": "reference",
+   "build": [
+    "simple Zapier-style automation",
+    "fill step settings from earlier step output",
+    "pause a flow with a delay step"
+   ],
+   "does": "Small JavaScript automation server. A flow is a trigger and an ordered list of steps; delays hand the rest of the run to a background job.",
+   "best": [
+    {
+     "what": "Step runner with delay and resume",
+     "file": "packages/backend/src/engine/steps/iterate.js",
+     "symbol": "iterateSteps",
+     "why": "Runs steps in order, stops on filters, answers web requests, and on a delay queues a job that resumes at the next step with the same execution id.",
+     "where": "upstream",
+     "line": 7,
+     "sha": "41f3c56a163103cae761bb44f03638cb84e859ee"
+    },
+    {
+     "what": "Parameter filling",
+     "file": "packages/backend/src/helpers/compute-parameters.js",
+     "symbol": "computeParameters",
+     "why": "Finds step references in text and lists, looks them up in saved outputs, and writes objects as JSON so their shape is kept.",
+     "where": "upstream",
+     "line": 161,
+     "sha": "41f3c56a163103cae761bb44f03638cb84e859ee"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Node.js",
+    "BullMQ and Redis",
+    "PostgreSQL"
+   ],
+   "change": "Study only (AGPL, with enterprise files marked .ee). Good for seeing the smallest working design.",
+   "risks": "In a normal run a failed step does not stop the flow: the loop goes on to the next step. Only strings and lists are filled; other value types are returned unchanged.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "packages/backend/src/engine/steps/iterate.js",
+    "packages/backend/src/engine/index.js",
+    "packages/backend/src/helpers/compute-parameters.js"
+   ]
+  },
+  {
+   "slug": "Bogdanp/dramatiq",
+   "verdict": "reference",
+   "build": [
+    "Redis task queue with acks and dead letters",
+    "recover tasks from crashed workers",
+    "time limit for Python worker threads",
+    "retry Python tasks with backoff"
+   ],
+   "does": "Python actor-style task queue. The Redis broker runs every operation (enqueue, fetch, ack, nack, requeue) through one Lua script; retries and time limits are middleware.",
+   "best": [
+    {
+     "what": "Atomic Redis queue protocol",
+     "file": "dramatiq/brokers/redis/dispatch.lua",
+     "why": "Keeps an ack set per worker and queue plus a heartbeat sorted set, so messages held by a dead worker return to the queue. Nack moves to a dead-letter set with expiry, and large id lists are chunked to stay under Lua's unpack limit.",
+     "where": "upstream",
+     "sha": "f9fa7da726262619e7d9d4569c5275d555ef5912"
+    },
+    {
+     "what": "Time limit for running threads",
+     "file": "dramatiq/middleware/time_limit.py",
+     "symbol": "_CtypesTimeoutManager",
+     "why": "A watcher thread tracks monotonic deadlines per worker thread and raises an exception inside the late thread; a separate gevent version is used when gevent is active.",
+     "where": "upstream",
+     "line": 100,
+     "sha": "f9fa7da726262619e7d9d4569c5275d555ef5912"
+    },
+    {
+     "what": "Retry middleware",
+     "file": "dramatiq/middleware/retries.py",
+     "symbol": "Retries",
+     "why": "Message options override actor options; exceptions listed in throws are never retried, a retry_when predicate replaces the count, and an exhausted message can be sent to another actor.",
+     "where": "upstream",
+     "line": 37,
+     "sha": "f9fa7da726262619e7d9d4569c5275d555ef5912"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Redis or RabbitMQ"
+   ],
+   "change": "LGPL-3.0: install dramatiq and extend it with your own Middleware instead of copying files.",
+   "risks": "Maintenance in the Lua script uses the Redis KEYS command, which scans the whole keyspace. The time limit cannot interrupt blocking system calls (the docstring says so) and only works on CPython. Dead messages expire, so they are not a permanent record.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "dramatiq/brokers/redis/dispatch.lua",
+    "dramatiq/middleware/retries.py",
+    "dramatiq/middleware/time_limit.py"
+   ]
+  },
+  {
+   "slug": "camunda/camunda",
+   "verdict": "reference",
+   "build": [
+    "BPMN process engine",
+    "event-sourced workflow state",
+    "raise an incident when retries run out"
+   ],
+   "does": "Java BPMN engine (Zeebe) that processes commands from a log, writes events, and applies them to state.",
+   "best": [
+    {
+     "what": "BPMN element lifecycle",
+     "file": "zeebe/engine/src/main/java/io/camunda/zeebe/engine/processing/bpmn/BpmnStreamProcessor.java",
+     "symbol": "processRecord",
+     "why": "Checks that the requested state change is allowed, then runs activate, complete or terminate through one processor per element type; failures become incidents a person can resolve.",
+     "where": "upstream",
+     "line": 125,
+     "sha": "9d5e55e5967bcddeb2a6c8e92692bc5ec8b91f07"
+    },
+    {
+     "what": "Job failure handling",
+     "file": "zeebe/engine/src/main/java/io/camunda/zeebe/engine/processing/job/JobFailProcessor.java",
+     "symbol": "failJob",
+     "why": "Retries at once, retries after a delay taken from the record's own timestamp, or raises an incident when no retries are left; timers are side effects, separate from state events.",
+     "where": "upstream",
+     "line": 124,
+     "sha": "9d5e55e5967bcddeb2a6c8e92692bc5ec8b91f07"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Java"
+   ],
+   "change": "Study only: there is no licence file at the root; a licenses folder holds both Apache 2.0 and the Camunda Licence 1.0, so check which covers a file before any use. Run it as a service through its client.",
+   "risks": "The worker sends the remaining retry count, so a worker bug can cause endless retries. The engine depends on its own log, state store and actor scheduler, so parts do not lift out.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "zeebe/engine/src/main/java/io/camunda/zeebe/engine/processing/bpmn/BpmnStreamProcessor.java",
+    "zeebe/engine/src/main/java/io/camunda/zeebe/engine/processing/job/JobFailProcessor.java"
+   ]
+  },
+  {
+   "slug": "inngest/inngest",
+   "verdict": "reference",
+   "build": [
+    "event-driven durable functions",
+    "debounce background jobs",
+    "keep a backlog per concurrency key"
+   ],
+   "does": "Go server that runs event-triggered functions step by step, using Redis with Lua scripts for its queue.",
+   "best": [
+    {
+     "what": "Backlog to ready queue",
+     "file": "pkg/execution/state/redis_state/lua/queue/backlogRefill.lua",
+     "why": "Items waiting on a limit sit in separate backlogs and are moved in one script to the ready queue, so workers do not keep checking blocked items. Missing items are cleaned up on the way.",
+     "where": "upstream",
+     "sha": "367eacf063c31c987b9c8b61e1230a45a14bc53c"
+    },
+    {
+     "what": "Debounce start",
+     "file": "pkg/execution/debounce/debounce.go",
+     "symbol": "StartExecution",
+     "why": "Swaps in a new debounce id when the run starts, so an event that arrives at that moment joins the next run, and refuses a run that lost a race.",
+     "where": "upstream",
+     "line": 434,
+     "sha": "367eacf063c31c987b9c8b61e1230a45a14bc53c"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Go",
+    "Redis"
+   ],
+   "change": "Study only (SSPL). For copyable durable functions see DBOS; for a Redis queue see trigger.dev or asynq.",
+   "risks": "The queue spreads one job over many Redis keys and pointer sets, which is hard to repair by hand. A failed debounce update waits 750 ms and tries again up to five times. Debounce code carries extra paths for moving between Redis shards.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "pkg/execution/state/redis_state/lua/queue/backlogRefill.lua",
+    "pkg/execution/state/redis_state/lua/queue/lease.lua",
+    "pkg/execution/debounce/debounce.go"
+   ]
+  },
+  {
+   "slug": "n8n-io/n8n",
+   "verdict": "reference",
+   "build": [
+    "visual workflow automation",
+    "re-run only the changed part of a workflow",
+    "check user expressions before running them"
+   ],
+   "does": "Node-based automation tool. Each node receives lists of items, and the engine keeps run data so a workflow can be partly re-run.",
+   "best": [
+    {
+     "what": "Partial re-run planning",
+     "file": "packages/core/src/execution-engine/partial-execution-utils/find-start-nodes.ts",
+     "symbol": "isDirty",
+     "why": "Walks from trigger to target and stops at the earliest node on each branch with no saved, pinned or error-free data, with special handling for loops.",
+     "where": "upstream",
+     "line": 13,
+     "sha": "62e63f5cf7206c79f08f8b34a0fbfaa84bf0d660"
+    },
+    {
+     "what": "Expression checks at syntax-tree level",
+     "file": "packages/workflow/src/expression-sandboxing.ts",
+     "symbol": "PrototypeSanitizer",
+     "why": "Rejects unsafe static property names and wraps computed ones in a run-time check, plus rules for destructuring, with and reserved names.",
+     "where": "upstream",
+     "line": 389,
+     "sha": "62e63f5cf7206c79f08f8b34a0fbfaa84bf0d660"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Node.js"
+   ],
+   "change": "Study only: the licence limits commercial hosting and reuse. Use Activepieces or Node-RED for code you can copy.",
+   "risks": "isDirty has marked TODOs: changed node settings and newly disabled parents are not detected there. Syntax-tree filtering is easy to get wrong, so do not treat it as the only sandbox.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "packages/core/src/execution-engine/partial-execution-utils/find-start-nodes.ts",
+    "packages/workflow/src/expression-sandboxing.ts",
+    "packages/cli/src/scaling/leader-election-client.ts"
+   ]
+  },
+  {
+   "slug": "restatedev/restate",
+   "verdict": "reference",
+   "build": [
+    "durable execution server",
+    "fair scheduling across many queues",
+    "retry a remote call from a journal"
+   ],
+   "does": "Rust server that records each step of a service call in a log and replays it after failure, with fair virtual queues.",
+   "best": [
+    {
+     "what": "Fair queue scheduler",
+     "file": "crates/vqueues/src/scheduler/drr.rs",
+     "symbol": "DRRScheduler",
+     "why": "Gives credit to many queues in turn, moves blocked queues to a wait list for the resource they need, caps queues and items per decision, and yields to other work during long scans.",
+     "where": "upstream",
+     "line": 49,
+     "sha": "4db7345de632d900040059e4c9355e903093bd42"
+    },
+    {
+     "what": "Invocation state machine",
+     "file": "crates/invoker-impl/src/invocation_state_machine.rs",
+     "symbol": "InvocationStateMachine",
+     "why": "Tracks which journal entries were acknowledged before allowing a retry, so a step is not repeated while its result is still being saved.",
+     "where": "upstream",
+     "line": 953,
+     "sha": "4db7345de632d900040059e4c9355e903093bd42"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Rust"
+   ],
+   "change": "Study only: Business Source Licence. Use the server with its SDKs, or DBOS if you want durable steps as a library.",
+   "risks": "The scheduler relies on the project's own storage and cache types. Comments mark parts still to be replaced.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "crates/vqueues/src/scheduler/drr.rs",
+    "crates/invoker-impl/src/invocation_state_machine.rs"
+   ]
+  },
+  {
+   "slug": "riverqueue/river",
+   "verdict": "reference",
+   "build": [
+    "enqueue a job in the same Postgres transaction",
+    "Postgres job queue in Go",
+    "leader election with one Postgres row",
+    "rescue stuck jobs"
+   ],
+   "does": "Postgres job queue for Go. Jobs are rows claimed with SELECT ... FOR UPDATE SKIP LOCKED; one elected client runs maintenance such as rescuing stuck jobs.",
+   "best": [
+    {
+     "what": "Claim and unique-insert SQL",
+     "file": "riverdriver/riverpgxv5/internal/dbsqlc/river_job.sql",
+     "why": "Claims by priority, run time then id with SKIP LOCKED and keeps a capped list of which clients tried the job. Unique inserts use a partial ON CONFLICT limited to chosen job states and report whether the row was a duplicate.",
+     "where": "upstream",
+     "sha": "33eb4bc936bf3de9278aa3b3a607d192c7b800d1"
+    },
+    {
+     "what": "Lease-based leader election",
+     "file": "internal/leadership/elector.go",
+     "symbol": "newLeadershipTerm",
+     "why": "Trusts leadership only until the time the attempt started plus the TTL minus a safety margin, so a slow reply cannot make a node think it still leads; resign requests are tied to a term number so stale ones are ignored.",
+     "where": "upstream",
+     "line": 248,
+     "sha": "33eb4bc936bf3de9278aa3b3a607d192c7b800d1"
+    },
+    {
+     "what": "Stuck job rescuer",
+     "file": "internal/maintenance/job_rescuer.go",
+     "symbol": "runOnce",
+     "why": "Pages by id, shrinks its batch after a timeout, and for each job picks cancel (if a cancel was requested), discard, retry or leave alone when the job type has a longer timeout.",
+     "where": "upstream",
+     "line": 203,
+     "sha": "33eb4bc936bf3de9278aa3b3a607d192c7b800d1"
+    },
+    {
+     "what": "Finish a job inside your transaction",
+     "file": "job_complete_tx.go",
+     "symbol": "JobCompleteTx",
+     "why": "Marks the job complete in the same transaction as your own writes and only if it is still running, so the two cannot disagree.",
+     "where": "upstream",
+     "line": 33,
+     "sha": "33eb4bc936bf3de9278aa3b3a607d192c7b800d1"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "PostgreSQL (a SQLite driver also exists)"
+   ],
+   "change": "MPL-2.0: import github.com/riverqueue/river as a dependency. Changes to its own files must stay under MPL.",
+   "risks": "The leader table is UNLOGGED, so it is emptied after a database crash and re-elected. The default retry delay is attempt^4 seconds. A job running longer than the rescue limit can be started a second time, so workers must be idempotent.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "riverdriver/riverpgxv5/internal/dbsqlc/river_job.sql",
+    "riverdriver/riverpgxv5/internal/dbsqlc/river_leader.sql",
+    "internal/leadership/elector.go",
+    "internal/maintenance/job_rescuer.go",
+    "job_complete_tx.go",
+    "retry_policy.go"
+   ]
+  },
+  {
+   "slug": "sidekiq/sidekiq",
+   "verdict": "reference",
+   "build": [
+    "retry failed background jobs with backoff",
+    "dead letter set in Redis",
+    "poll delayed jobs from many processes without a leader",
+    "Ruby background jobs on Redis"
+   ],
+   "does": "Ruby job processor on Redis lists. Workers BRPOP a job; failures go to a 'retry' sorted set scored by run time, and a poller in every process moves due jobs back to their queue.",
+   "best": [
+    {
+     "what": "Retry, discard and dead-job decision",
+     "file": "lib/sidekiq/job_retry.rb",
+     "symbol": "process_retry",
+     "why": "Waits count^4 + 15 seconds plus growing jitter, supports a time budget (retry_for) instead of a count, lets the job return :discard or :kill, tells a shutdown apart from a real failure, and caps the dead set by both age and size.",
+     "where": "upstream",
+     "line": 149,
+     "sha": "3953de26061df2a8299c810f8a8c159632848128"
+    },
+    {
+     "what": "Coordinator-free scheduler polling",
+     "file": "lib/sidekiq/scheduled.rb",
+     "symbol": "random_poll_interval",
+     "why": "Scales each process's sleep by the number of live processes so the cluster polls at a steady rate, with a tighter ±50% range below 10 processes to avoid long gaps, and pops one due job at a time with a Lua script that reloads on NOSCRIPT.",
+     "where": "upstream",
+     "line": 129,
+     "sha": "3953de26061df2a8299c810f8a8c159632848128"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Redis"
+   ],
+   "change": "LGPL-3.0: use the gem as a dependency. In another language, reimplement the polling and retry ideas.",
+   "risks": "BasicFetch pops with BRPOP and its acknowledge does nothing, so a job in progress is lost if the process is killed hard; only a clean shutdown pushes jobs back. The scheduler also removes a due job before pushing it to its queue, leaving a small loss window that the code comments admit.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "lib/sidekiq/job_retry.rb",
+    "lib/sidekiq/scheduled.rb",
+    "lib/sidekiq/fetch.rb"
+   ]
+  },
+  {
+   "slug": "temporalio/samples-python",
+   "verdict": "reference",
+   "build": [
+    "Temporal workflow patterns in Python",
+    "undo steps when a workflow fails",
+    "safe concurrent updates to a long-running workflow",
+    "process a large batch with a sliding window"
+   ],
+   "does": "Example workflows for the Temporal Python SDK. Business logic is placeholder; the value is the correct structure for messages, clean-up and long-running state.",
+   "best": [
+    {
+     "what": "Clean-up when a workflow fails or is cancelled",
+     "file": "message_passing/waiting_for_handlers_and_compensation/workflows.py",
+     "symbol": "my_update",
+     "why": "Races each update handler against a future that completes when the workflow exits, so callers always get an answer and clean-up runs. Catches BaseException because cancellation is not an Exception, and leaves workflow-task failures alone.",
+     "where": "upstream",
+     "line": 83,
+     "sha": "54c984d4dc8456d29ced8c65304a61e0e4e6b41d"
+    },
+    {
+     "what": "Long-lived entity workflow",
+     "file": "message_passing/safe_message_handlers/workflow.py",
+     "symbol": "ClusterManagerWorkflow",
+     "why": "Guards state with a lock across awaits, makes repeated requests return the earlier result, and waits for handlers to finish before continue-as-new so none is cut off.",
+     "where": "upstream",
+     "line": 68,
+     "sha": "54c984d4dc8456d29ced8c65304a61e0e4e6b41d"
+    },
+    {
+     "what": "Sliding-window batch",
+     "file": "batch_sliding_window/sliding_window_workflow.py",
+     "symbol": "SlidingWindowWorkflow",
+     "why": "Keeps a fixed number of child workflows running and survives history limits by passing offset and in-flight ids to a fresh run; children are abandoned, not killed, when the parent restarts.",
+     "where": "upstream",
+     "line": 42,
+     "sha": "54c984d4dc8456d29ced8c65304a61e0e4e6b41d"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Temporal server",
+    "temporalio"
+   ],
+   "change": "Copy the structure and replace the activities. Needs a Temporal server and worker; start from hello/ (local) for the smallest runnable examples.",
+   "risks": "These are teaching samples: timeouts are short fixed values and the cluster activities are fakes. The compensation sample shows clean-up on exit, not a multi-step saga with a list of undo actions; no file path named saga exists in the repo.",
+   "readme_gap": "",
+   "missing": [
+    "message_passing",
+    "batch_sliding_window",
+    "schedules",
+    "sleep_for_days",
+    "polling"
+   ],
+   "read": [
+    "message_passing/waiting_for_handlers_and_compensation/workflows.py",
+    "message_passing/safe_message_handlers/workflow.py",
+    "batch_sliding_window/sliding_window_workflow.py"
+   ]
+  },
+  {
+   "slug": "TracecatHQ/tracecat",
+   "verdict": "reference",
+   "build": [
+    "security automation workflows",
+    "DAG with any or all joins and skips",
+    "run DAG steps as durable activities"
+   ],
+   "does": "Security automation platform. Workflows are written as a DAG and run inside Temporal by its own scheduler, with sandboxes for scripts.",
+   "best": [
+    {
+     "what": "DAG scheduler inside a durable workflow",
+     "file": "tracecat/dsl/scheduler.py",
+     "symbol": "DSLScheduler",
+     "why": "Marks each edge visited or skipped, so joins on any or all parents and skip propagation follow from edge state. Loops and fan-out get their own streams with separate edges and context.",
+     "where": "upstream",
+     "line": 265,
+     "sha": "ad63718843dde3ee5a6a5a07800ffd1ea7549947"
+    },
+    {
+     "what": "Lambda allow-list",
+     "file": "tracecat/sandbox/safe_lambda.py",
+     "symbol": "SafeLambdaValidator",
+     "why": "Checks user lambdas against allowed syntax nodes and blocked names and refuses double-underscore attributes.",
+     "where": "upstream",
+     "line": 10,
+     "sha": "ad63718843dde3ee5a6a5a07800ffd1ea7549947"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Temporal",
+    "Python"
+   ],
+   "change": "Study only (AGPL). The edge-marking idea is small enough to write fresh.",
+   "risks": "Blocked-name lists for Python are a weak barrier on their own; treat the lambda check as one layer. The scheduler needs Temporal's rules for repeatable code.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "tracecat/dsl/scheduler.py",
+    "tracecat/sandbox/safe_lambda.py"
+   ]
+  },
+  {
+   "slug": "windmill-labs/windmill",
+   "verdict": "reference",
+   "build": [
+    "run scripts as jobs from a Postgres queue",
+    "Postgres queue with worker tags",
+    "suspend a job and resume it later"
+   ],
+   "does": "Rust platform that runs scripts and flows as jobs stored in Postgres and pulled by tagged workers.",
+   "best": [
+    {
+     "what": "Job claim query",
+     "file": "backend/windmill-common/src/worker.rs",
+     "symbol": "make_pull_query",
+     "why": "Picks one due job by worker tag and priority with SKIP LOCKED, marks it running and joins all data the worker needs in one statement. Separate variants cover suspended jobs and busy workspaces.",
+     "where": "upstream",
+     "line": 1051,
+     "sha": "be4474ba0ac5627ffdffb0f00ed9a887121ded23"
+    },
+    {
+     "what": "Pull loop with a cap",
+     "file": "backend/windmill-queue/src/jobs.rs",
+     "symbol": "pull",
+     "why": "Limits each pull to ten tries so many jobs blocked on one concurrency key cannot flood the database, and puts a timeout on each query.",
+     "where": "upstream",
+     "line": 5174,
+     "sha": "be4474ba0ac5627ffdffb0f00ed9a887121ded23"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Rust",
+    "PostgreSQL"
+   ],
+   "change": "Study only; the server is AGPL. For a copyable Postgres queue use pg-boss.",
+   "risks": "Worker tags are placed in most pull queries by string formatting, so they must be trusted settings. Concurrency limits for ordinary jobs are compiled in only with enterprise code. The two main files are very large.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "backend/windmill-common/src/worker.rs",
+    "backend/windmill-queue/src/jobs.rs"
+   ]
+  }
+ ],
+ "picks": [
+  {
+   "category": "devops-and-automation/automation",
+   "task": "Job queue in Python on Redis",
+   "start": "rq/rq",
+   "file": "rq/scripts.py",
+   "why": "Smallest code to understand and embed, with atomic scripts and a recovery path for jobs lost between pop and start.",
+   "otherwise": "celery/celery when you need several brokers, chains and chords; Bogdanp/dramatiq only as a dependency because of its licence."
+  },
+  {
+   "category": "devops-and-automation/automation",
+   "task": "Job queue in Go",
+   "start": "hibiken/asynq",
+   "file": "internal/rdb/rdb.go",
+   "why": "Permissive licence and all state changes are in one file of Redis scripts, with leases and recovery of dead workers.",
+   "otherwise": "riverqueue/river when jobs must commit with your Postgres transaction; use it as a dependency only."
+  },
+  {
+   "category": "devops-and-automation/automation",
+   "task": "Job queue in Node.js without Redis",
+   "start": "timgit/pg-boss",
+   "file": "src/plans.ts",
+   "why": "The whole queue is SQL in one file, including SKIP LOCKED fetch, so it needs only Postgres.",
+   "otherwise": "triggerdotdev/trigger.dev's SimpleQueue if you already run Redis and want one small file."
+  },
+  {
+   "category": "devops-and-automation/automation",
+   "task": "Durable workflows that survive a crash",
+   "start": "dbos-inc/dbos-transact-py",
+   "file": "dbos/_core.py",
+   "why": "A library plus Postgres; no separate server to run.",
+   "otherwise": "temporalio/samples-python for patterns if you can run a Temporal server; hatchet-dev/hatchet for a task server on Postgres."
+  },
+  {
+   "category": "devops-and-automation/automation",
+   "task": "Scheduled jobs inside one Go process",
+   "start": "go-co-op/gocron",
+   "file": "job.go",
+   "why": "Covers cron, interval, daily and monthly times with overlap limits and hooks for locks across servers.",
+   "otherwise": "celery/celery's schedules.py for Python; kestra-io/kestra's Schedule trigger for missed runs and backfill ideas."
+  },
+  {
+   "category": "devops-and-automation/automation",
+   "task": "Control a browser from code",
+   "start": "puppeteer/puppeteer",
+   "file": "packages/puppeteer-core/src/api/locators/locators.ts",
+   "why": "Waits for a stable, enabled element before acting and cleans up browser processes.",
+   "otherwise": "OpenAdaptAI/OpenAdapt's resolver for desktop apps or screens where no DOM is available."
+  },
+  {
+   "category": "devops-and-automation/automation",
+   "task": "Visual automation builder",
+   "start": "node-red/node-red",
+   "file": "packages/node_modules/@node-red/runtime/lib/flows/Flow.js",
+   "why": "Permissive, can be embedded in an Express app, with error routing and partial deploys.",
+   "otherwise": "activepieces/activepieces for Zapier-style app connectors with isolated code steps; n8n only to study."
+  },
+  {
+   "category": "devops-and-automation/automation",
+   "task": "Compute the next tasks of a DAG",
+   "start": "kestra-io/kestra",
+   "file": "core/src/main/java/io/kestra/core/runners/FlowableUtils.java",
+   "why": "Next tasks are computed from saved state in mostly static functions, so the logic can be ported and tested alone.",
+   "otherwise": "Netflix/conductor's DeciderService if you also need retries and timeouts in the same decision; it is no longer maintained."
+  }
+ ]
+}

@@ -33,6 +33,8 @@ def jobs():
             if not ok or not (cache_dir(full) / "LICENSE.txt").exists(): no.append(f"{full}: licence"); continue
             T, got, size = tree(r), [], 0; old = man.get(full); have = set(old["blobs"]) if old else set()
             rejected = tuple({d.rsplit(" (", 1)[0] for d in old["dropped"]}) if old else ()  # do not download these again
+            # A package that already got its core code is only fetched again when a named best part is still missing.
+            if old and old.get("added") and not any(b["where"] == "upstream" and b["file"] in T and b["file"] not in rejected and usable(b["file"], T[b["file"]], excl, 400_000) for b in e.get("best", [])): continue
             for w in want:
                 w = w.rstrip("/")
                 for p in ([w] if w in T else sorted((p for p in T if p.startswith(w + "/")), key=lambda p: (p.count("/"), bool(re.search(r"test|spec|fixture|mock", p, re.I)), p))):

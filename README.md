@@ -9,8 +9,8 @@ Working code where the license lets us copy it. Clear guides, SQL schemas, and D
 setups where it doesn't. Every repo is checked for its real license before anything gets added.
 
 If you're **building an app**: pick a folder, grab the working example, and start shipping.
-If you're using an **AI coding agent**: point it at [`CATALOG.json`](./CATALOG.json) and
-[`AGENTS.md`](./AGENTS.md) so it finds real, tested code in one pass instead of guessing.
+If you're using an **AI coding agent**: point it at [`AGENTS.md`](./AGENTS.md) and
+[`BEST-PARTS.md`](./BEST-PARTS.md) so it reuses real code instead of writing it from scratch.
 
 ---
 
@@ -20,7 +20,7 @@ If you're using an **AI coding agent**: point it at [`CATALOG.json`](./CATALOG.j
 
 - **59 organized categories** across 10 everyday domains - messaging, payments, CRM/ERP, auth, databases, SaaS, UI, DevOps, AI, and business ops
 - **955 checked GitHub repos** - every repo audited for its real license, language, stars, and status ([`CATALOG.md`](./CATALOG.md))
-- **589 local packages** copied with their original `LICENSE` and `ATTRIBUTION.md` ([`THIRD_PARTY_LICENSES.md`](./THIRD_PARTY_LICENSES.md))
+- **668 local packages** copied with their original `LICENSE` and `ATTRIBUTION.md` ([`THIRD_PARTY_LICENSES.md`](./THIRD_PARTY_LICENSES.md))
 - **5,739+ searchable self-hosted apps** offline via `python awesome-indexes/scripts/search_apps.py <word>`
 - **Drop-in database schemas** for CRM, ERP, HR & India payroll, WMS, India GST POS, billing, project management, LMS, helpdesk, and booking
 - **Ready Docker Compose & config files** - Mailpit, PostgreSQL + Valkey + ClickHouse, SeaweedFS, Paperless-ngx, Umami, Ollama, Caddyfile, multi-stage Dockerfiles, and GitHub Actions workflows
@@ -36,6 +36,9 @@ If you're using an **AI coding agent**: point it at [`CATALOG.json`](./CATALOG.j
 You don't need to install anything just to browse. For the helper scripts, you only need Python 3.10+.
 
 ```bash
+# Find the exact file and function to reuse for a task
+python scripts/find.py --code verify razorpay webhook
+
 # Search 5,739+ self-hosted apps offline
 python awesome-indexes/scripts/search_apps.py invoice --license MIT
 
@@ -43,7 +46,7 @@ python awesome-indexes/scripts/search_apps.py invoice --license MIT
 python scripts/validate_repo.py
 ```
 
-> **Using an AI coding agent?** Tell it to read [`AGENTS.md`](./AGENTS.md) and [`CATALOG.json`](./CATALOG.json) first.
+> **Using an AI coding agent?** Tell it to read [`AGENTS.md`](./AGENTS.md) and [`BEST-PARTS.md`](./BEST-PARTS.md) first.
 > It will reuse proven code from this warehouse instead of writing boilerplate from scratch.
 
 ---
@@ -58,8 +61,8 @@ python scripts/validate_repo.py
 | **[Identity & Security](./identity-and-security/README.md)** | [authentication](./identity-and-security/authentication/README.md), [security](./identity-and-security/security/README.md) | 41 |
 | **[Data & Backend](./data-and-backend/README.md)** | [apis](./data-and-backend/apis/README.md), [architecture-patterns](./data-and-backend/architecture-patterns/README.md), [backend](./data-and-backend/backend/README.md), [data-pipelines](./data-and-backend/data-pipelines/README.md), [databases](./data-and-backend/databases/README.md), [documentation](./data-and-backend/documentation/README.md), [integrations](./data-and-backend/integrations/README.md), [realtime-and-platform](./data-and-backend/realtime-and-platform/README.md), [search-and-vector](./data-and-backend/search-and-vector/README.md), [webhooks](./data-and-backend/webhooks/README.md) | 140 |
 | **[SaaS & Billing](./saas-and-billing/README.md)** | [billing](./saas-and-billing/billing/README.md), [ledgers-and-accounting](./saas-and-billing/ledgers-and-accounting/README.md), [saas](./saas-and-billing/saas/README.md) | 22 |
-| **[Frontend & Mobile](./frontend-and-mobile/README.md)** | [admin-dashboards](./frontend-and-mobile/admin-dashboards/README.md), [desktop-apps](./frontend-and-mobile/desktop-apps/README.md), [frontend](./frontend-and-mobile/frontend/README.md), [mobile-apps](./frontend-and-mobile/mobile-apps/README.md), [motion-and-visuals](./frontend-and-mobile/motion-and-visuals/README.md), [svg-icons](./frontend-and-mobile/svg-icons/README.md), [ui-components](./frontend-and-mobile/ui-components/README.md) | 115 |
-| **[DevOps & Automation](./devops-and-automation/README.md)** | [automation](./devops-and-automation/automation/README.md), [code-quality](./devops-and-automation/code-quality/README.md), [deployment](./devops-and-automation/deployment/README.md), [monitoring](./devops-and-automation/monitoring/README.md), [testing](./devops-and-automation/testing/README.md) | 91 |
+| **[Frontend & Mobile](./frontend-and-mobile/README.md)** | [admin-dashboards](./frontend-and-mobile/admin-dashboards/README.md), [desktop-apps](./frontend-and-mobile/desktop-apps/README.md), [frontend](./frontend-and-mobile/frontend/README.md), [mobile-apps](./frontend-and-mobile/mobile-apps/README.md), [motion-and-visuals](./frontend-and-mobile/motion-and-visuals/README.md), [svg-icons](./frontend-and-mobile/svg-icons/README.md), [ui-components](./frontend-and-mobile/ui-components/README.md) | 124 |
+| **[DevOps & Automation](./devops-and-automation/README.md)** | [automation](./devops-and-automation/automation/README.md), [code-quality](./devops-and-automation/code-quality/README.md), [deployment](./devops-and-automation/deployment/README.md), [monitoring](./devops-and-automation/monitoring/README.md), [testing](./devops-and-automation/testing/README.md) | 93 |
 | **[AI, Voice & Chatbots](./ai-and-agents/README.md)** | [ai-agents](./ai-and-agents/ai-agents/README.md), [browser-agents](./ai-and-agents/browser-agents/README.md), [chatbots](./ai-and-agents/chatbots/README.md), [coding-agents](./ai-and-agents/coding-agents/README.md), [mcp](./ai-and-agents/mcp/README.md), [memory-and-evals](./ai-and-agents/memory-and-evals/README.md), [speech-models](./ai-and-agents/speech-models/README.md), [voice-agents](./ai-and-agents/voice-agents/README.md) | 114 |
 | **[Awesome Indexes](./awesome-indexes/README.md)** | Offline search over 5,739+ self-hosted apps | 2 |
 

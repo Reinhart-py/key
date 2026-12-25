@@ -3,7 +3,7 @@
   "repository_name": "Universal Developer Resource Library",
   "total_categories": 59,
   "total_repositories": 955,
-  "total_vendored_packages": 653,
+  "total_vendored_packages": 668,
   "categories": {
     "awesome-indexes": {
       "title": "Awesome Indexes & Machine-Readable Discovery",
@@ -2688,7 +2688,7 @@
       "license": "MIT",
       "language": "PHP",
       "stars": 28595,
-      "description": "Open Source eCommerce & Multi-Vendor Marketplace Platform Built with Laravel for Enterprise-Scale Commerce, Supporting 10M+ SKUs",
+      "description": "Laravel shop with multi-store, inventory, taxes, REST and GraphQL APIs. The multi-vendor marketplace is a separate product.",
       "topics": [
         "b2b-ecommerce",
         "blockchain-ecommerce",
@@ -5382,9 +5382,10 @@
         "react",
         "react-components"
       ],
-      "vendored": false,
-      "vendored_path": null,
-      "error": null
+      "vendored": true,
+      "vendored_path": "frontend-and-mobile/ui-components/vendored/material-ui",
+      "error": null,
+      "collection": "vendored"
     },
     {
       "slug": "mantinedev/mantine",
@@ -5403,9 +5404,10 @@
         "typescript",
         "uikit"
       ],
-      "vendored": false,
-      "vendored_path": null,
-      "error": null
+      "vendored": true,
+      "vendored_path": "frontend-and-mobile/ui-components/vendored/mantine",
+      "error": null,
+      "collection": "vendored"
     },
     {
       "slug": "chakra-ui/chakra-ui",
@@ -5434,9 +5436,10 @@
         "uikit",
         "wai-aria"
       ],
-      "vendored": false,
-      "vendored_path": null,
-      "error": null
+      "vendored": true,
+      "vendored_path": "frontend-and-mobile/ui-components/vendored/chakra-ui",
+      "error": null,
+      "collection": "vendored"
     },
     {
       "slug": "saadeghi/daisyui",
@@ -5469,9 +5472,10 @@
         "ui-library",
         "ui-pattern"
       ],
-      "vendored": false,
-      "vendored_path": null,
-      "error": null
+      "vendored": true,
+      "vendored_path": "frontend-and-mobile/ui-components/vendored/daisyui",
+      "error": null,
+      "collection": "vendored"
     },
     {
       "slug": "themesberg/flowbite",
@@ -5501,9 +5505,10 @@
         "ui-library",
         "webpack"
       ],
-      "vendored": false,
-      "vendored_path": null,
-      "error": null
+      "vendored": true,
+      "vendored_path": "frontend-and-mobile/ui-components/vendored/flowbite",
+      "error": null,
+      "collection": "vendored"
     },
     {
       "slug": "recharts/recharts",
@@ -5703,7 +5708,8 @@
       ],
       "vendored": true,
       "vendored_path": "frontend-and-mobile/ui-components/examples/tanstack-table-examples",
-      "error": null
+      "error": null,
+      "core_path": "frontend-and-mobile/ui-components/vendored/table"
     },
     {
       "slug": "ag-grid/ag-grid",
@@ -6300,9 +6306,10 @@
         "react",
         "react-native"
       ],
-      "vendored": false,
-      "vendored_path": null,
-      "error": null
+      "vendored": true,
+      "vendored_path": "frontend-and-mobile/mobile-apps/vendored/react-native",
+      "error": null,
+      "collection": "vendored"
     },
     {
       "slug": "expo/expo",
@@ -6365,9 +6372,10 @@
         "web-framework",
         "windows"
       ],
-      "vendored": false,
-      "vendored_path": null,
-      "error": null
+      "vendored": true,
+      "vendored_path": "frontend-and-mobile/mobile-apps/vendored/flutter",
+      "error": null,
+      "collection": "vendored"
     },
     {
       "slug": "ionic-team/ionic-framework",
@@ -6446,9 +6454,10 @@
         "sw-precache",
         "sw-toolbox"
       ],
-      "vendored": false,
-      "vendored_path": null,
-      "error": null
+      "vendored": true,
+      "vendored_path": "frontend-and-mobile/mobile-apps/vendored/workbox",
+      "error": null,
+      "collection": "vendored"
     },
     {
       "slug": "pwa-builder/PWABuilder",
@@ -6555,9 +6564,10 @@
         "javascript",
         "javascript-library"
       ],
-      "vendored": false,
-      "vendored_path": null,
-      "error": null
+      "vendored": true,
+      "vendored_path": "frontend-and-mobile/mobile-apps/vendored/dropzone",
+      "error": null,
+      "collection": "vendored"
     },
     {
       "slug": "minio/minio",
@@ -6809,9 +6819,10 @@
         "linux",
         "oci"
       ],
-      "vendored": false,
-      "vendored_path": null,
-      "error": null
+      "vendored": true,
+      "vendored_path": "devops-and-automation/deployment/vendored/podman",
+      "error": null,
+      "collection": "vendored"
     },
     {
       "slug": "kubernetes/kubernetes",
@@ -7088,7 +7099,8 @@
       "vendored": true,
       "vendored_path": "devops-and-automation/deployment/vendored/harness",
       "error": null,
-      "collection": "vendored"
+      "collection": "vendored",
+      "core_path": "devops-and-automation/deployment/vendored/drone"
     },
     {
       "slug": "nginx/nginx",
@@ -7468,7 +7480,8 @@
       ],
       "vendored": true,
       "vendored_path": "devops-and-automation/testing/examples/vitest-examples",
-      "error": null
+      "error": null,
+      "core_path": "devops-and-automation/testing/vendored/vitest"
     },
     {
       "slug": "jestjs/jest",
@@ -7564,7 +7577,8 @@
       ],
       "vendored": true,
       "vendored_path": "devops-and-automation/testing/examples/locust-examples",
-      "error": null
+      "error": null,
+      "core_path": "devops-and-automation/testing/vendored/locust"
     },
     {
       "slug": "artilleryio/artillery",
@@ -7621,9 +7635,10 @@
         "test-automation",
         "testing"
       ],
-      "vendored": false,
-      "vendored_path": null,
-      "error": null
+      "vendored": true,
+      "vendored_path": "devops-and-automation/testing/vendored/testcontainers-java",
+      "error": null,
+      "collection": "vendored"
     },
     {
       "slug": "n8n-io/n8n",
@@ -11596,7 +11611,7 @@
       "license": "MIT",
       "language": "TypeScript",
       "stars": 96283,
-      "description": "Autonomous software engineering agent with sandboxed execution, browser use, terminal, file editing, and issue-to-PR workflows.",
+      "description": "Web and desktop control screen for coding agents. The agent itself is in the separate openhands.sdk package.",
       "topics": [],
       "vendored": true,
       "vendored_path": "ai-and-agents/coding-agents/vendored/OpenHands",
@@ -11968,7 +11983,7 @@
       "license": "Apache-2.0",
       "language": "Shell",
       "stars": 27072,
-      "description": "Agent2Agent protocol and SDKs for discovery, task exchange, streaming, and interoperability between agent systems.",
+      "description": "Agent2Agent protocol: the specification and docs. The SDKs are in separate repos.",
       "topics": [],
       "vendored": true,
       "vendored_path": "ai-and-agents/ai-agents/vendored/A2A",
@@ -12016,7 +12031,7 @@
       "license": "Apache-2.0",
       "language": "TypeScript",
       "stars": 13080,
-      "description": "Human-in-the-loop approvals for AI agents across email, Slack, and APIs, with audit trails and access controls.",
+      "description": "Platform for running coding agents with a daemon, API and web UI, where a person can approve tool calls.",
       "topics": [],
       "vendored": true,
       "vendored_path": "ai-and-agents/ai-agents/vendored/humanlayer",
@@ -16677,7 +16692,7 @@
       "license": "MIT",
       "language": "PHP",
       "stars": 874,
-      "description": "Service marketplace with providers, bookings, commissions, and Stripe payments.",
+      "description": "Symfony marketplace for time-based services: bookings, fees and refund rules. No Stripe code; payment is left to you.",
       "topics": [],
       "vendored": true,
       "vendored_path": "commerce/ecommerce/vendored/cocorico",
@@ -16774,7 +16789,7 @@
       "license": "MIT",
       "language": "CSS",
       "stars": 1,
-      "description": "Angular storefront for Vendure with catalog, cart, and checkout.",
+      "description": "Empty Next.js monorepo scaffold. No catalog, cart or checkout code.",
       "topics": [],
       "vendored": true,
       "vendored_path": "commerce/ecommerce/vendored/storefront",

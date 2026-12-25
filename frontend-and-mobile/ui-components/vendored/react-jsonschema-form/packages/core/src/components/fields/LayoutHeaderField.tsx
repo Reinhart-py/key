@@ -1,0 +1,38 @@
+import { getTemplates, getUiOptions, titleId } from '@rjsf/utils';
+import type { FieldProps, FormContextType, RJSFSchema, StrictRJSFSchema } from '@rjsf/utils';
+
+/** The `LayoutHeaderField` component renders a `TitleFieldTemplate` with an `id` derived from the field `id`
+ * and whether it is `required` from the props. The `title` is derived from the props as follows:
+ * - If there is a title in the `uiSchema`, it is displayed
+ * - Else, if there is an explicit `title` passed in the props, it is displayed
+ * - Otherwise, if there is a title in the `schema`, it is displayed
+ * - Finally, the `name` prop is displayed as the title
+ *
+ * @param props - The `LayoutHeaderField` for the component
+ */
+export default function LayoutHeaderField<
+  T = unknown,
+  S extends StrictRJSFSchema = RJSFSchema,
+  F extends FormContextType = FormContextType,
+>(props: FieldProps<T, S, F>) {
+  const { id, title, schema, uiSchema, required, registry, name } = props;
+  const options = getUiOptions<T, S, F>(uiSchema, registry.globalUiOptions);
+  const { title: uiTitle } = options;
+  const { title: schemaTitle } = schema;
+  const fieldTitle = uiTitle || title || schemaTitle || name;
+  if (!fieldTitle) {
+    return null;
+  }
+  const { TitleFieldTemplate } = getTemplates<T, S, F>(registry, options);
+  return (
+    <TitleFieldTemplate
+      id={titleId(id)}
+      title={fieldTitle}
+      required={required}
+      schema={schema}
+      uiSchema={uiSchema}
+      registry={registry}
+      outsideFieldset
+    />
+  );
+}
