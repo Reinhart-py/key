@@ -4,6 +4,10 @@
 
 REST API standards blueprint (OpenAPI 3.1, cursor pagination, RFC 9457 errors, idempotency) and GraphQL server ecosystems.
 
+<!-- best:start -->
+**Building something? Read [BEST-PARTS.md](./BEST-PARTS.md) first.** It names the exact file and function to reuse from each project, based on reading the code.
+<!-- best:end -->
+
 ## What This Category Contains
 
 - [`schemas/rest-api-standards.openapi.yaml`](./schemas/rest-api-standards.openapi.yaml) - OpenAPI 3.1 starter with cursor pagination, Idempotency-Key, and RFC 9457 errors

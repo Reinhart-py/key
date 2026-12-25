@@ -1,0 +1,1115 @@
+{
+ "projects": [
+  {
+   "slug": "alphacep/vosk-api",
+   "verdict": "reuse",
+   "build": [
+    "live offline speech-to-text",
+    "recognise only a list of phrases",
+    "subtitles on a low-power device",
+    "speaker fingerprint while transcribing"
+   ],
+   "does": "Offline streaming speech recognition built on Kaldi, with small models and a simple feed-audio, get-text interface for many languages.",
+   "best": [
+    {
+     "what": "Streaming recogniser",
+     "file": "src/recognizer.cc",
+     "symbol": "Recognizer::AcceptWaveform",
+     "why": "Feeds audio in small steps and says when the speaker has finished, so partial and final text come from one loop.",
+     "where": "local",
+     "line": 368
+    },
+    {
+     "what": "Phrase list at run time",
+     "file": "src/recognizer.cc",
+     "symbol": "Recognizer::UpdateGrammarFst",
+     "why": "Turns a JSON list of phrases into a small language graph, so only those phrases are recognised.",
+     "where": "local",
+     "line": 322
+    },
+    {
+     "what": "Python wrapper",
+     "file": "python/vosk/__init__.py",
+     "symbol": "KaldiRecognizer",
+     "why": "Thin class over the C library, with partial results, word times and SRT output.",
+     "where": "local",
+     "line": 150
+    },
+    {
+     "what": "Batch file transcriber",
+     "file": "python/vosk/transcriber/transcriber.py",
+     "symbol": "Transcriber",
+     "why": "Decodes any media file through ffmpeg and writes text, SRT or JSON using worker threads.",
+     "where": "local",
+     "line": 18
+    }
+   ],
+   "copy_with": [
+    "src/recognizer.h",
+    "src/model.cc",
+    "src/vosk_api.h",
+    "src/vosk_api.cc"
+   ],
+   "deps": [
+    "Prebuilt vosk package, or Kaldi, OpenFST and OpenBLAS to build",
+    "A Vosk model for each language",
+    "ffmpeg for the transcriber",
+    "srt, requests, tqdm and cffi in Python"
+   ],
+   "change": "Use the published package and copy only the wrapper pattern. Ship the model yourself instead of letting Model download it.",
+   "risks": "Phrase lists work only with models that have lookahead graphs, and unknown words are dropped with just a warning. Python model download has no checksum or timeout. Go constructors return no error even when the C pointer is null. File names with a quote break the ffmpeg command.",
+   "readme_gap": "",
+   "missing": [
+    "nodejs/index.js"
+   ],
+   "read": [
+    "src/recognizer.cc",
+    "python/vosk/__init__.py",
+    "python/vosk/transcriber/transcriber.py",
+    "go/vosk.go"
+   ]
+  },
+  {
+   "slug": "hexgrad/kokoro",
+   "verdict": "reuse",
+   "build": [
+    "text to speech that runs on CPU",
+    "read long English text aloud",
+    "text to speech in the browser",
+    "split streaming LLM text into sentences",
+    "word timings from text to speech"
+   ],
+   "does": "82M-parameter TTS. The Python pipeline turns text into phonemes with misaki or espeak, chunks to the 510-phoneme limit and returns 24 kHz audio. kokoro.js does the same in browsers and Node with ONNX.",
+   "best": [
+    {
+     "what": "Streaming sentence splitter",
+     "file": "kokoro.js/src/splitter.js",
+     "why": "Push LLM tokens in, await whole sentences out. No dependencies. Handles abbreviations, initials, decimals, URLs, numbered lists, nested quotes and brackets, and waits for more text when a full stop is last in the buffer.",
+     "symbol": "TextSplitterStream",
+     "where": "local",
+     "line": 109
+    },
+    {
+     "what": "English chunking",
+     "file": "kokoro/pipeline.py",
+     "why": "Breaks at the last sentence end that fits, then at semicolons, then at commas, and keeps the closing quote with its sentence.",
+     "symbol": "en_tokenize",
+     "where": "local",
+     "line": 205
+    },
+    {
+     "what": "Word timings from durations",
+     "file": "kokoro/pipeline.py",
+     "why": "Turns the model's predicted durations into start and end seconds per word, splitting each space between its neighbours. Useful for captions.",
+     "symbol": "join_timestamps",
+     "where": "local",
+     "line": 295
+    },
+    {
+     "what": "Text normaliser for speech",
+     "file": "kokoro.js/src/phonemize.js",
+     "why": "Reads out years, clock times, money, decimals and titles before calling espeak, and keeps punctuation for intonation.",
+     "symbol": "phonemize",
+     "where": "local",
+     "line": 174
+    }
+   ],
+   "copy_with": [
+    "kokoro/model.py",
+    "kokoro/modules.py",
+    "kokoro/istftnet.py",
+    "kokoro/custom_stft.py",
+    "kokoro/pipeline.py",
+    "kokoro.js/src/kokoro.js",
+    "kokoro.js/src/voices.js"
+   ],
+   "deps": [
+    "torch",
+    "transformers",
+    "misaki",
+    "huggingface_hub",
+    "espeak-ng",
+    "@huggingface/transformers and phonemizer for JavaScript"
+   ],
+   "change": "splitter.js can be copied alone. Otherwise install kokoro or kokoro-js. For languages other than English, split text into short sentences yourself before calling the pipeline.",
+   "risks": "Outside English, chunking splits only on . ! ?, so Hindi danda or Chinese and Japanese full stops are not seen, and one long sentence is cut at 510 phonemes with only a warning. The JavaScript version is English only and also truncates long sentences. The splitter has no length limit: an unclosed quote or bracket holds text back until flush. Without espeak, unknown English words are skipped.",
+   "readme_gap": "",
+   "missing": [
+    "kokoro.js/tests/splitting.test.js",
+    "kokoro.js/tests/phonemize.test.js"
+   ],
+   "read": [
+    "kokoro/pipeline.py",
+    "kokoro/model.py",
+    "kokoro.js/src/splitter.js",
+    "kokoro.js/src/phonemize.js",
+    "kokoro.js/src/kokoro.js",
+    "kokoro.js/package.json",
+    "pyproject.toml"
+   ]
+  },
+  {
+   "slug": "m-bain/whisperX",
+   "verdict": "reuse",
+   "build": [
+    "accurate word timestamps for a transcript",
+    "label who said each word",
+    "align existing text to audio",
+    "split long speech at the quietest point",
+    "transcript with speakers from a meeting recording"
+   ],
+   "does": "Pipeline of VAD, batched faster-whisper, CTC forced alignment with a wav2vec2 model per language, then pyannote speaker labels merged onto words.",
+   "best": [
+    {
+     "what": "Forced aligner",
+     "file": "whisperx/alignment.py",
+     "why": "Aligns known text to audio. Characters missing from the model alphabet (digits, symbols) get a wildcard column instead of being dropped, segments too short for wav2vec2 are padded, unaligned words get interpolated times, and a failed segment keeps its original times.",
+     "symbol": "align",
+     "where": "local",
+     "line": 152
+    },
+    {
+     "what": "Merge speakers onto words",
+     "file": "whisperx/diarize.py",
+     "why": "Gives each segment and word the speaker with the most total overlap, not the first match; fill_nearest covers words that fall in a gap.",
+     "symbol": "assign_word_speakers",
+     "where": "local",
+     "line": 196
+    },
+    {
+     "what": "VAD with smart maximum length",
+     "file": "whisperx/vads/pyannote.py",
+     "why": "When speech runs past max_duration it cuts at the lowest speech score in the second half of the region, so chunks rarely split a word.",
+     "symbol": "Binarize",
+     "where": "local",
+     "line": 51
+    }
+   ],
+   "copy_with": [
+    "whisperx/audio.py",
+    "whisperx/utils.py",
+    "whisperx/schema.py",
+    "whisperx/log_utils.py",
+    "whisperx/alignment.py",
+    "whisperx/diarize.py"
+   ],
+   "deps": [
+    "torch 2.8",
+    "torchaudio 2.8",
+    "transformers",
+    "faster-whisper",
+    "pyannote-audio 4",
+    "pandas",
+    "nltk punkt_tab data",
+    "numba (optional, speeds up alignment)",
+    "Hugging Face token for the diarization model"
+   ],
+   "change": "Install from pip. alignment.py works alone: pass segments with start, end and text plus audio from any recogniser. diarize.assign_word_speakers only needs a dataframe with start, end and speaker.",
+   "risks": "Pins torch 2.8 tightly, which clashes with newer pyannote releases. Alignment runs one segment at a time (a TODO in the code). Japanese and Chinese are the only languages treated as having no spaces, so Thai or Lao words will not split. nltk data is downloaded at run time on first use.",
+   "readme_gap": "The docstring of assign_word_speakers claims an O(log n) interval tree; the code binary searches the end only and then scans every earlier interval. The 70x realtime claim was not checked.",
+   "missing": [
+    "whisperx/assets/mel_filters.npz",
+    "whisperx/assets/pytorch_model.bin",
+    "tests/test_word_timestamp_interpolation.py",
+    "tests/test_align_model_fallback.py",
+    "tests/test_optional_pyannote.py"
+   ],
+   "read": [
+    "whisperx/alignment.py",
+    "whisperx/diarize.py",
+    "whisperx/vads/pyannote.py",
+    "whisperx/vads/vad.py",
+    "pyproject.toml",
+    "README.md"
+   ]
+  },
+  {
+   "slug": "openai/whisper",
+   "verdict": "reuse",
+   "build": [
+    "transcribe audio to text in Python",
+    "word timestamps from Whisper",
+    "write SRT or VTT subtitles from a transcript",
+    "skip hallucinated text in silence",
+    "normalise English text before scoring WER"
+   ],
+   "does": "Reference PyTorch Whisper. transcribe() slides a 30 second window over the mel spectrogram, decodes it with a list of temperatures, moves the window to the last predicted timestamp and optionally aligns words with dynamic time warping over cross-attention weights.",
+   "best": [
+    {
+     "what": "Long-audio transcription loop",
+     "file": "whisper/transcribe.py",
+     "why": "Re-decodes at a higher temperature when output is too repetitive (compression ratio) or unlikely (average log probability), except when the window is judged silent. Seeks to the last complete timestamp so words cut at 30s are re-read, and can drop anomalous segments surrounded by silence (hallucination_silence_threshold).",
+     "symbol": "transcribe",
+     "where": "local",
+     "line": 38
+    },
+    {
+     "what": "Word timestamps without a second model",
+     "file": "whisper/timing.py",
+     "why": "Hooks cross-attention, keeps only the known alignment heads, normalises, median filters and runs DTW. Returns empty for end-token-only text, which otherwise crashes on float indexes.",
+     "symbol": "find_alignment",
+     "where": "local",
+     "line": 163
+    },
+    {
+     "what": "Timestamp grammar for decoding",
+     "file": "whisper/decoding.py",
+     "why": "Masks logits so timestamps come in pairs, never go backwards and never give a zero-length segment, which prevents an endless seek loop.",
+     "symbol": "ApplyTimestampRules",
+     "where": "local",
+     "line": 441
+    },
+    {
+     "what": "Subtitle line splitter",
+     "file": "whisper/utils.py",
+     "why": "Turns word timings into cues with line width, line count or words-per-line limits; WriteSRT, WriteVTT and WriteTSV sit on top of it.",
+     "symbol": "SubtitlesWriter",
+     "where": "local",
+     "line": 119
+    }
+   ],
+   "copy_with": [
+    "whisper/audio.py",
+    "whisper/decoding.py",
+    "whisper/model.py",
+    "whisper/tokenizer.py",
+    "whisper/timing.py",
+    "whisper/utils.py",
+    "whisper/normalizers"
+   ],
+   "deps": [
+    "torch",
+    "numpy",
+    "numba",
+    "tiktoken",
+    "tqdm",
+    "ffmpeg command on PATH"
+   ],
+   "change": "Install openai-whisper from pip instead of copying; the local folder lacks the mel filter and tokenizer files. Set hallucination_silence_threshold together with word_timestamps=True. For English only you can lift the normalizers folder alone to clean text before WER scoring.",
+   "risks": "load_audio reads the whole decoded file into memory through ffmpeg. Window by window only: no batching and no live streaming. If every temperature fails, the last attempt is kept, not the best one. Long words at pauses are shortened by rules the authors call a hack. Model downloads have a checksum but no timeout or resume.",
+   "readme_gap": "",
+   "missing": [
+    "whisper/assets/mel_filters.npz",
+    "whisper/assets/gpt2.tiktoken",
+    "whisper/assets/multilingual.tiktoken",
+    "tests/test_transcribe.py",
+    "tests/test_timing.py",
+    "tests/test_normalizer.py"
+   ],
+   "read": [
+    "whisper/timing.py",
+    "whisper/transcribe.py",
+    "whisper/audio.py",
+    "whisper/__init__.py",
+    "whisper/decoding.py",
+    "README.md"
+   ]
+  },
+  {
+   "slug": "pyannote/pyannote-audio",
+   "verdict": "reuse",
+   "build": [
+    "find who spoke when in a recording",
+    "speaker diarization in Python",
+    "count speakers in a meeting",
+    "speaker embeddings per person",
+    "merge overlapping window predictions"
+   ],
+   "does": "PyTorch diarization toolkit. A segmentation model runs over overlapping windows, speaker embeddings are taken per window and speaker, clustered with VBx, and stitched back into one timeline.",
+   "best": [
+    {
+     "what": "Diarization pipeline",
+     "file": "src/pyannote/audio/pipelines/speaker_diarization.py",
+     "why": "Returns normal output with overlaps, an exclusive version with one speaker at a time (easier to join with a transcript) and one embedding per speaker. Uses clean speech for embeddings when long enough, handles silence-only files and speaker count limits.",
+     "symbol": "SpeakerDiarization",
+     "where": "local",
+     "line": 128
+    },
+    {
+     "what": "Clustering with speaker limits",
+     "file": "src/pyannote/audio/pipelines/clustering.py",
+     "why": "Starts from hierarchical clustering, refines with VBx, falls back to K-means only when the count breaks your min or max, and stops two speakers in one window from getting the same label.",
+     "symbol": "VBxClustering",
+     "where": "local",
+     "line": 551
+    },
+    {
+     "what": "Overlap-add of window scores",
+     "file": "src/pyannote/audio/core/inference.py",
+     "why": "Merges any sliding-window model output with optional Hamming weights, warm-up trimming and missing values.",
+     "symbol": "aggregate",
+     "where": "local",
+     "line": 493
+    },
+    {
+     "what": "Hysteresis thresholding",
+     "file": "src/pyannote/audio/utils/signal.py",
+     "why": "Converts scores to regions with separate on and off thresholds, padding, gap filling and minimum length.",
+     "symbol": "Binarize",
+     "where": "local",
+     "line": 204
+    }
+   ],
+   "copy_with": [
+    "src/pyannote/audio/core",
+    "src/pyannote/audio/pipelines",
+    "src/pyannote/audio/utils",
+    "src/pyannote/audio/models"
+   ],
+   "deps": [
+    "torch 2.11+",
+    "torchaudio",
+    "torchcodec",
+    "lightning",
+    "pyannote-core",
+    "pyannote-metrics",
+    "pyannote-pipeline",
+    "opentelemetry",
+    "Hugging Face token and accepted model terms",
+    "Python 3.11+"
+   ],
+   "change": "Use as a package. Set PYANNOTE_METRICS_ENABLED=0 before importing. Use exclusive_speaker_diarization when attaching speakers to words. Pass num_speakers when you know it, and raise the segmentation and embedding batch sizes on GPU (both default to 1).",
+   "risks": "Telemetry is on by default (config.yaml has metrics_enabled: true) and sends model origin, file duration and speaker counts to otel.pyannote.ai. Heavy dependency list. aggregate overwrites NaN values in the array you pass. Works on whole files, not live audio. Pretrained weights are gated on Hugging Face under their own terms.",
+   "readme_gap": "The README calls telemetry optional but does not say it is already on; the shipped config enables it.",
+   "missing": [
+    "tests/test_clustering.py",
+    "tests/inference_test.py",
+    "tests/utils/test_diarization.py"
+   ],
+   "read": [
+    "src/pyannote/audio/pipelines/speaker_diarization.py",
+    "src/pyannote/audio/pipelines/clustering.py",
+    "src/pyannote/audio/core/inference.py",
+    "src/pyannote/audio/utils/signal.py",
+    "src/pyannote/audio/telemetry/metrics.py",
+    "src/pyannote/audio/telemetry/config.yaml",
+    "pyproject.toml",
+    "README.md"
+   ]
+  },
+  {
+   "slug": "snakers4/silero-vad",
+   "verdict": "reuse",
+   "build": [
+    "detect when someone is speaking",
+    "split audio on silence",
+    "detect end of turn in a live voice app",
+    "voice activity detection in Rust, C++, C# or Java",
+    "run VAD on many files in threads"
+   ],
+   "does": "Small ONNX or TorchScript speech detector plus the state machine that turns per-frame probabilities (512 samples at 16 kHz) into start and end times, for files and live streams.",
+   "best": [
+    {
+     "what": "Probabilities to speech segments",
+     "file": "src/silero_vad/utils_vad.py",
+     "why": "Works with any VAD's frame scores. Two thresholds stop flicker, short pauses are tolerated, over-long speech is cut at its longest pause, and padding is shared when two segments nearly touch.",
+     "symbol": "get_speech_timestamps_from_probs",
+     "where": "local",
+     "line": 421
+    },
+    {
+     "what": "Live start and end events",
+     "file": "src/silero_vad/utils_vad.py",
+     "why": "Feed one frame at a time and get start or end events; the start padding never reaches back into the previous segment.",
+     "symbol": "VADIterator",
+     "where": "local",
+     "line": 594
+    },
+    {
+     "what": "ONNX call with rolling context",
+     "file": "src/silero_vad/utils_vad.py",
+     "why": "The model needs the last 64 samples (32 at 8 kHz) prepended to each frame as well as its recurrent state. Home-made ports often forget this and get poor scores.",
+     "symbol": "OnnxWrapper",
+     "where": "local",
+     "line": 62
+    },
+    {
+     "what": "Batched inference for servers",
+     "file": "src/silero_vad/sequence_vad.py",
+     "why": "Runs up to 512 frames in one ONNX call so Python threads are not blocked per frame.",
+     "symbol": "SileroVADSequence",
+     "where": "local",
+     "line": 81
+    }
+   ],
+   "copy_with": [
+    "src/silero_vad/utils_vad.py",
+    "src/silero_vad/model.py",
+    "src/silero_vad/sequence_vad.py"
+   ],
+   "deps": [
+    "torch",
+    "onnxruntime (optional)",
+    "torchaudio or torchcodec (only to read files)"
+   ],
+   "change": "pip install silero-vad. To avoid torch, copy sequence_vad.py and get_speech_timestamps_from_probs and drop the torch import. For other languages start from examples/rust-example, examples/cpp or examples/csharp, which keep the context samples. For live turns raise min_silence_duration_ms well above the 100 ms default.",
+   "risks": "Rates that are multiples of 16 kHz are reduced by taking every nth sample with no low-pass filter; resample properly first. Each live stream needs its own model object or state gets mixed. Importing model.py sets torch to one thread for the whole process. Only 8 and 16 kHz are supported and the sequence model is 16 kHz only.",
+   "readme_gap": "sequence_vad.py says it is free of torch, but it imports utils_vad.py, which imports torch on its first line.",
+   "missing": [
+    "src/silero_vad/data",
+    "tests/test_max_speech_split.py",
+    "tests/test_sequence_parity.py",
+    "tests/test_vad_iterator.py"
+   ],
+   "read": [
+    "src/silero_vad/utils_vad.py",
+    "src/silero_vad/model.py",
+    "src/silero_vad/sequence_vad.py",
+    "examples/rust-example/src/silero.rs",
+    "examples/rust-example/src/vad_iter.rs",
+    "pyproject.toml",
+    "README.md"
+   ]
+  },
+  {
+   "slug": "SYSTRAN/faster-whisper",
+   "verdict": "reuse",
+   "build": [
+    "fast Whisper transcription on CPU or GPU",
+    "batch transcribe long audio",
+    "remove silence before speech to text",
+    "map trimmed audio times back to the original",
+    "decode any audio file to 16 kHz without ffmpeg installed"
+   ],
+   "does": "Runs Whisper through CTranslate2 instead of PyTorch. Offers a sequential decoder close to OpenAI's and a batched pipeline that cuts audio at silences found by a bundled Silero VAD, decodes the chunks together and restores the original times.",
+   "best": [
+    {
+     "what": "Batched transcription",
+     "file": "faster_whisper/transcribe.py",
+     "why": "Splits on speech, packs speech into chunks up to the model window, optionally picks a language per chunk (multilingual) and yields segments lazily with original timestamps.",
+     "symbol": "BatchedInferencePipeline",
+     "where": "local",
+     "line": 110
+    },
+    {
+     "what": "Decode with quality fallback",
+     "file": "faster_whisper/transcribe.py",
+     "why": "Improves on OpenAI: when all temperatures fail it returns the most likely result among the non-repetitive ones instead of the last one. Also bounds prompt plus new tokens to the model length.",
+     "symbol": "generate_with_fallback",
+     "where": "local",
+     "line": 1437
+    },
+    {
+     "what": "Time map after silence removal",
+     "file": "faster_whisper/vad.py",
+     "why": "Keeps cumulative silence per chunk and bisects to convert a time in trimmed audio to the original; the is_end flag handles a word ending exactly on a chunk edge.",
+     "symbol": "SpeechTimestampsMap",
+     "where": "local",
+     "line": 290
+    },
+    {
+     "what": "Audio decoder",
+     "file": "faster_whisper/audio.py",
+     "why": "Uses PyAV, so no ffmpeg command is needed. Skips invalid frames, regroups frames, flushes the resampler, can return left and right channels separately (useful for two-party calls), and works around a resampler memory leak.",
+     "symbol": "decode_audio",
+     "where": "local",
+     "line": 25
+    }
+   ],
+   "copy_with": [
+    "faster_whisper/vad.py",
+    "faster_whisper/audio.py",
+    "faster_whisper/utils.py",
+    "faster_whisper/tokenizer.py",
+    "faster_whisper/feature_extractor.py"
+   ],
+   "deps": [
+    "ctranslate2 4.x",
+    "av",
+    "onnxruntime",
+    "tokenizers",
+    "huggingface_hub",
+    "tqdm"
+   ],
+   "change": "Install from pip. Segments come from a generator, so nothing runs until you iterate it. For VAD alone, copy vad.py plus the ONNX file and change get_assets_path.",
+   "risks": "The batched pipeline uses only the first temperature, turns off previous-text conditioning and hallucination skipping, so it has no quality retry. VAD defaults are tuned for transcription (2000 ms silence, 400 ms padding), too slow for live turn taking. collect_chunks raises if one speech chunk is longer than the window. The whole decoded file is held in memory.",
+   "readme_gap": "The README calls the batched transcribe a drop-in replacement; the code ignores temperature fallback, condition_on_previous_text and hallucination_silence_threshold there. Speed claims were not checked.",
+   "missing": [
+    "faster_whisper/assets/silero_vad_v6.onnx",
+    "tests/test_transcribe.py",
+    "tests/test_utils.py"
+   ],
+   "read": [
+    "faster_whisper/vad.py",
+    "faster_whisper/audio.py",
+    "faster_whisper/transcribe.py",
+    "requirements.txt",
+    "README.md"
+   ]
+  },
+  {
+   "slug": "ggml-org/whisper.cpp",
+   "verdict": "adapt",
+   "build": [
+    "offline transcription without Python",
+    "speech-to-text inside a desktop or mobile app",
+    "small transcription HTTP server",
+    "voice commands from a fixed list"
+   ],
+   "does": "C/C++ version of Whisper that runs on CPU and many GPU types with no Python. Includes silence removal, a small HTTP server and bindings.",
+   "best": [
+    {
+     "what": "Transcription loop with retries",
+     "file": "src/whisper.cpp",
+     "symbol": "whisper_full_with_state",
+     "why": "Raises the temperature and decodes again when the text repeats itself or has low confidence.",
+     "where": "local",
+     "line": 6974
+    },
+    {
+     "what": "Silence removal that keeps correct timestamps",
+     "file": "src/whisper.cpp",
+     "symbol": "map_processed_to_original_time",
+     "why": "Audio is cut to speech only, then each time is mapped back to the original recording by binary search and interpolation.",
+     "where": "local",
+     "line": 8139
+    },
+    {
+     "what": "Transcription HTTP server",
+     "file": "examples/server/server.cpp",
+     "symbol": "is_connection_closed",
+     "why": "Returns JSON, SRT, VTT or text, and stops work when the client disconnects.",
+     "where": "local",
+     "line": 1000
+    },
+    {
+     "what": "Voice commands limited by a grammar",
+     "file": "examples/wchess/libwchess/WChess.cpp",
+     "symbol": "WChess::run",
+     "why": "Only allowed phrases can be recognised, which is a good base for a fixed command list.",
+     "where": "local",
+     "line": 41
+    }
+   ],
+   "copy_with": [
+    "include/whisper.h",
+    "ggml",
+    "src/whisper-arch.h"
+   ],
+   "deps": [
+    "CMake and a C++ compiler",
+    "ggml model file for Whisper",
+    "ggml Silero VAD model for silence removal"
+   ],
+   "change": "Fetch the core listed under missing, or link the published library. Keep one loaded context and one state per parallel job.",
+   "risks": "The server handles one request at a time, has no login and allows any web origin. whisper_full_parallel splits at fixed points, so words near a split can suffer. The Node addon example reloads the model on each call and exits the whole process on an unknown language.",
+   "readme_gap": "",
+   "missing": [
+    "src/whisper.cpp",
+    "ggml",
+    "examples/server/server.cpp",
+    "examples/stream/stream.cpp",
+    "examples/common-whisper.cpp",
+    "examples/common-whisper.h",
+    "examples/common.cpp",
+    "examples/common.h",
+    "src/parakeet.cpp"
+   ],
+   "read": [
+    "src/whisper.cpp",
+    "examples/server/server.cpp",
+    "examples/stream/stream.cpp",
+    "examples/addon.node/addon.cpp",
+    "examples/wchess/libwchess/WChess.cpp"
+   ]
+  },
+  {
+   "slug": "huggingface/speech-to-speech",
+   "verdict": "adapt",
+   "build": [
+    "voice assistant from separate parts",
+    "let the user interrupt a talking bot",
+    "live captions that stop changing",
+    "daily free minutes for an AI demo"
+   ],
+   "does": "Voice assistant pipeline that joins speech detection, speech-to-text, a language model and text-to-speech, with an OpenAI Realtime style server and a browser demo.",
+   "best": [
+    {
+     "what": "Pipeline stage base class",
+     "file": "src/speech_to_speech/baseHandler.py",
+     "symbol": "BaseHandler",
+     "why": "Each stage is a thread with an input and output queue, clean shutdown, session reset and dropping of cancelled work.",
+     "where": "local",
+     "line": 31
+    },
+    {
+     "what": "Interrupt signal",
+     "file": "src/speech_to_speech/pipeline/cancel_scope.py",
+     "symbol": "CancelScope",
+     "why": "A counter marks old replies as stale, so every stage can drop them without timing tricks.",
+     "where": "local",
+     "line": 1
+    },
+    {
+     "what": "Captions with fixed and changing text",
+     "file": "src/speech_to_speech/STT/smart_progressive_streaming.py",
+     "symbol": "SmartProgressiveStreamingHandler",
+     "why": "Freezes finished sentences after 15 seconds and re-reads only the open part.",
+     "where": "local",
+     "line": 25
+    },
+    {
+     "what": "Daily time budget for live sessions",
+     "file": "demo/limiter.py",
+     "symbol": "heartbeat",
+     "why": "Reserves time in chunks, refunds unused time and closes sessions that went silent, using SQLite.",
+     "where": "local",
+     "line": 216
+    }
+   ],
+   "copy_with": [
+    "demo/worklets/audio-playback.js",
+    "src/speech_to_speech/pipeline/messages.py",
+    "src/speech_to_speech/pipeline/control.py"
+   ],
+   "deps": [
+    "numpy",
+    "Model packages for the stages you choose",
+    "SQLite for the limiter"
+   ],
+   "change": "Copy CancelScope and a smaller BaseHandler; remove the message types you do not use. The caption class needs a model that returns sentence end times.",
+   "risks": "BaseHandler logs errors in process() and goes on, so a failed turn can be silent. CancelScope assumes one writer thread. The limiter uses a lock inside one process, so several server processes can miscount, and it falls back to a temporary folder when no data folder exists.",
+   "readme_gap": "",
+   "missing": [
+    "src/speech_to_speech/pipeline",
+    "src/speech_to_speech/LLM",
+    "src/speech_to_speech/TTS",
+    "src/speech_to_speech/VAD",
+    "src/speech_to_speech/api/openai_realtime",
+    "src/speech_to_speech/utils"
+   ],
+   "read": [
+    "src/speech_to_speech/baseHandler.py",
+    "src/speech_to_speech/pipeline/cancel_scope.py",
+    "src/speech_to_speech/STT/smart_progressive_streaming.py",
+    "src/speech_to_speech/LLM/lm_output_processor.py",
+    "demo/limiter.py",
+    "demo/worklets/audio-playback.js"
+   ]
+  },
+  {
+   "slug": "k2-fsa/sherpa-onnx",
+   "verdict": "adapt",
+   "build": [
+    "offline dictation desktop app",
+    "speech features on phone or small board",
+    "wake word or keyword spotting",
+    "recognise a speaker by voice",
+    "one library for many speech models"
+   ],
+   "does": "One ONNX-based library for speech-to-text, text-to-speech, voice detection, speaker recognition and keywords, with bindings for many languages.",
+   "best": [
+    {
+     "what": "Microphone dictation app",
+     "file": "tauri-examples/non-streaming-speech-recognition-from-microphone/src-tauri/src/lib.rs",
+     "symbol": "run_recording",
+     "why": "Complete loop from microphone to resampling, speech detection, text, WAV and SRT export.",
+     "where": "local",
+     "line": 371
+    },
+    {
+     "what": "Boosting of names and keywords",
+     "file": "sherpa-onnx/csrc/context-graph.cc",
+     "symbol": "ContextGraph::ForwardOneStep",
+     "why": "Aho-Corasick graph that raises scores for given phrases and takes the bonus back when a match fails.",
+     "where": "local",
+     "line": 70
+    },
+    {
+     "what": "Speech segment cutter",
+     "file": "sherpa-onnx/csrc/vad-stream-state.cc",
+     "symbol": "VadStreamState::ProcessLocked",
+     "why": "Keeps some audio before speech starts and gets stricter when a segment is too long, so it is split.",
+     "where": "local",
+     "line": 117
+    },
+    {
+     "what": "Speaker lookup",
+     "file": "sherpa-onnx/csrc/speaker-embedding-manager.cc",
+     "symbol": "GetBestMatches",
+     "why": "Small in-memory list of voice fingerprints with add, remove, search and verify by cosine score.",
+     "where": "local",
+     "line": 137
+    }
+   ],
+   "copy_with": [
+    "tauri-examples/non-streaming-speech-recognition-from-microphone/src-tauri/src/model_registry.rs"
+   ],
+   "deps": [
+    "sherpa-onnx library for your platform",
+    "onnxruntime",
+    "ONNX model files, each with its own licence"
+   ],
+   "change": "Use the prebuilt library and copy the Tauri recording loop. Change the fixed model name and type at the top of the file.",
+   "risks": "In the Tauri example the recogniser and voice detector are not put back after a microphone error, so recording needs an app restart. It keeps all audio in memory. The speaker list is not saved to disk. Some bad settings end the whole process.",
+   "readme_gap": "",
+   "missing": [
+    "sherpa-onnx/csrc",
+    "cmake",
+    "CMakeLists.txt",
+    "sherpa-onnx/python/csrc"
+   ],
+   "read": [
+    "tauri-examples/non-streaming-speech-recognition-from-microphone/src-tauri/src/lib.rs",
+    "sherpa-onnx/csrc/context-graph.cc",
+    "sherpa-onnx/csrc/vad-stream-state.cc",
+    "sherpa-onnx/csrc/voice-activity-detector.cc",
+    "sherpa-onnx/csrc/speaker-embedding-manager.cc",
+    "sherpa-onnx/csrc/endpoint.cc"
+   ]
+  },
+  {
+   "slug": "kyutai-labs/moshi",
+   "verdict": "adapt",
+   "build": [
+    "play streamed speech in the browser without gaps",
+    "turn a PyTorch audio model into a live one",
+    "speech-to-speech model server"
+   ],
+   "does": "Speech model that listens and talks at the same time, with its audio codec, a PyTorch server, an Apple MLX version and a web client.",
+   "best": [
+    {
+     "what": "Browser playback buffer",
+     "file": "client/src/audio-processor.ts",
+     "symbol": "MoshiProcessor",
+     "why": "Drops old audio when delay grows, waits a little longer after each gap, and fades at the edges to avoid clicks.",
+     "where": "local",
+     "line": 10
+    },
+    {
+     "what": "Streaming state for PyTorch modules",
+     "file": "moshi/moshi/modules/streaming.py",
+     "symbol": "StreamingModule",
+     "why": "One base class gives every layer a live state, with reset and pause for each item in a batch.",
+     "where": "local",
+     "line": 54
+    },
+    {
+     "what": "Streaming convolution",
+     "file": "moshi/moshi/modules/conv.py",
+     "symbol": "StreamingConv1d",
+     "why": "Clear example of a layer that keeps the last samples, so chunked input continues smoothly.",
+     "where": "local",
+     "line": 172
+    },
+    {
+     "what": "WebSocket voice server",
+     "file": "moshi/moshi/server.py",
+     "symbol": "ServerState",
+     "why": "Short example of Opus audio in, model step per frame, audio and text out.",
+     "where": "local",
+     "line": 40
+    }
+   ],
+   "copy_with": [
+    "moshi/moshi/utils/compile.py"
+   ],
+   "deps": [
+    "PyTorch and a CUDA GPU for the server",
+    "sphn for Opus",
+    "aiohttp",
+    "sentencepiece",
+    "Model weights, which have a separate CC-BY 4.0 licence"
+   ],
+   "change": "The playback processor can be taken alone: send Float32 frames at the AudioContext rate and remove the console logs. Buffer sizes assume 80 ms frames.",
+   "risks": "The Python server talks to one user at a time; others wait on a lock with no message. It runs the model inside the async loop, which blocks other requests, and has no login. StreamingConv1d needs input lengths that are a multiple of its stride.",
+   "readme_gap": "",
+   "missing": [
+    "rust/moshi-server/src",
+    "rust/moshi-core/src",
+    "rust/moshi-backend/src"
+   ],
+   "read": [
+    "client/src/audio-processor.ts",
+    "moshi/moshi/modules/streaming.py",
+    "moshi/moshi/modules/conv.py",
+    "moshi/moshi/server.py"
+   ]
+  },
+  {
+   "slug": "QwenLM/Qwen3-TTS",
+   "verdict": "adapt",
+   "build": [
+    "clone a voice from a short recording",
+    "text to speech in several languages",
+    "reuse one cloned voice for many lines",
+    "design a voice from a text description",
+    "fine-tune a TTS voice"
+   ],
+   "does": "Transformers-based TTS with three model types: base (voice cloning), custom voice (preset speakers) and voice design (described in words). Text goes in, speech codec codes are generated, and a decoder returns the full waveform.",
+   "best": [
+    {
+     "what": "Reusable voice prompt",
+     "file": "qwen_tts/inference/qwen3_tts_model.py",
+     "why": "Extracts reference codes and speaker embedding once so later calls skip that work. Supports embedding-only mode or reference-text mode, batches, and mixed sample rates.",
+     "symbol": "create_voice_clone_prompt",
+     "where": "local",
+     "line": 356
+    },
+    {
+     "what": "Voice cloning call",
+     "file": "qwen_tts/inference/qwen3_tts_model.py",
+     "why": "Prepends the reference codes before decoding and then cuts that part of the waveform off, so the new speech starts with the right acoustic context.",
+     "symbol": "generate_voice_clone",
+     "where": "local",
+     "line": 470
+    },
+    {
+     "what": "Decode long codes in chunks",
+     "file": "qwen_tts/core/tokenizer_12hz/modeling_qwen3_tts_tokenizer_v2.py",
+     "why": "Decodes 300 frames at a time with 25 frames of left context that are trimmed afterwards. Limits memory and avoids clicks at joins.",
+     "symbol": "chunked_decode",
+     "where": "local",
+     "line": 886
+    },
+    {
+     "what": "Fine-tuning batch layout",
+     "file": "finetuning/dataset.py",
+     "why": "Shows exactly how text and codec channels, masks and labels line up, which is hard to guess from the model.",
+     "symbol": "TTSDataset",
+     "where": "local",
+     "line": 33
+    }
+   ],
+   "copy_with": [
+    "qwen_tts/core",
+    "qwen_tts/inference",
+    "qwen_tts/__init__.py"
+   ],
+   "deps": [
+    "transformers 4.57.3 (exact)",
+    "accelerate 1.12.0 (exact)",
+    "torch and torchaudio",
+    "librosa",
+    "soundfile",
+    "sox",
+    "onnxruntime",
+    "GPU recommended"
+   ],
+   "change": "Install as a package in its own environment because of the exact version pins. If users supply ref_audio strings, accept only uploaded files: the loader fetches any URL. Pass base64 with a data:audio prefix.",
+   "risks": "A stereo (array, rate) tuple crashes because the code assigns into a tuple. Raw base64 containing a slash is mistaken for a file path. URL loading has no timeout, size limit or host check. Fine-tuning needs reference clips of equal length in a batch. No tests, only example scripts. Add consent checks before cloning anyone's voice.",
+   "readme_gap": "README advertises low-latency streaming generation. In this package the calls return complete waveforms, and the docstring says non_streaming_mode=False only simulates streaming text input.",
+   "missing": [],
+   "read": [
+    "qwen_tts/inference/qwen3_tts_model.py",
+    "qwen_tts/core/tokenizer_12hz/modeling_qwen3_tts_tokenizer_v2.py",
+    "finetuning/dataset.py",
+    "pyproject.toml",
+    "README.md"
+   ]
+  },
+  {
+   "slug": "coqui-ai/TTS",
+   "verdict": "reference",
+   "build": [
+    "stream cloned speech in chunks",
+    "split long text for text-to-speech"
+   ],
+   "does": "Large text-to-speech toolkit with many models, including XTTS voice cloning, plus training code and a small demo server.",
+   "best": [
+    {
+     "what": "Streaming speech with smooth joins",
+     "file": "TTS/tts/models/xtts.py",
+     "symbol": "inference_stream",
+     "why": "Makes audio while tokens arrive and cross-fades each chunk with the end of the last one.",
+     "where": "upstream",
+     "line": 611,
+     "sha": "dbf1a08a0d4e47fdad6172e433eeb34bc6b13b4e"
+    },
+    {
+     "what": "Text splitting by language",
+     "file": "TTS/tts/layers/xtts/tokenizer.py",
+     "symbol": "split_sentence",
+     "why": "Packs whole sentences up to a limit and wraps only sentences that are too long.",
+     "where": "upstream",
+     "line": 35,
+     "sha": "dbf1a08a0d4e47fdad6172e433eeb34bc6b13b4e"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "PyTorch",
+    "transformers",
+    "spaCy",
+    "XTTS model files, which have their own licence"
+   ],
+   "change": "MPL-2.0: use it as an installed package and keep changes to its files public. Do not paste its code into your own files.",
+   "risks": "Streaming decodes all earlier audio again for every chunk, so long sentences get slower. The demo server handles one request at a time. Check the model licence before commercial use.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "TTS/tts/models/xtts.py",
+    "TTS/tts/layers/xtts/tokenizer.py",
+    "TTS/server/server.py"
+   ]
+  },
+  {
+   "slug": "fishaudio/fish-speech",
+   "verdict": "reference",
+   "build": [
+    "split long multi-speaker scripts for speech",
+    "store and reuse cloned voices"
+   ],
+   "does": "Text-to-speech with voice cloning and several speakers, with an inference engine and an API server.",
+   "best": [
+    {
+     "what": "Long script splitting",
+     "file": "fish_speech/models/text2semantic/fish_omni/chunking.py",
+     "symbol": "split_drama3_text",
+     "why": "Cuts by sentence, then clause, then space, keeps tags whole and limits speakers in each chunk.",
+     "where": "upstream",
+     "line": 146,
+     "sha": "0f8a12e8a651062fdee9c33a894bdccd3a8513f1"
+    },
+    {
+     "what": "Saved voice store",
+     "file": "fish_speech/inference_engine/reference_loader.py",
+     "symbol": "load_by_hash",
+     "why": "Caches encoded voice samples by audio hash but always takes the transcript from the current request.",
+     "where": "upstream",
+     "line": 99,
+     "sha": "0f8a12e8a651062fdee9c33a894bdccd3a8513f1"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "PyTorch and a GPU",
+    "torchaudio",
+    "Fish Audio model files"
+   ],
+   "change": "The Fish Audio licence limits use, so do not copy code. Read the licence first, then run it as a separate service or write the idea yourself.",
+   "risks": "Voice caches have no size limit. Loading an unknown voice ID creates an empty folder. Get consent before cloning a voice.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "fish_speech/models/text2semantic/fish_omni/chunking.py",
+    "fish_speech/inference_engine/reference_loader.py",
+    "fish_speech/inference_engine/__init__.py"
+   ]
+  },
+  {
+   "slug": "OHF-Voice/piper1-gpl",
+   "verdict": "reference",
+   "build": [
+    "offline text-to-speech on a small device",
+    "start audio before a sentence is finished"
+   ],
+   "does": "Small offline text-to-speech engine with many voices, a Python package, a C++ library and an HTTP server.",
+   "best": [
+    {
+     "what": "Splitting a voice model for streaming",
+     "file": "src/piper_tts/split_voice_for_streaming.py",
+     "symbol": "split_model",
+     "why": "Cuts one ONNX voice into two parts so the decoder can run in chunks and audio starts sooner.",
+     "where": "upstream",
+     "line": 55,
+     "sha": "ec21f8e6c97e10f9af46dbe707544554bae7e618"
+    },
+    {
+     "what": "Text-to-speech HTTP server",
+     "file": "src/piper_tts/http_server.py",
+     "symbol": "app_synthesize",
+     "why": "Clear settings order: request first, then command line, then the voice file, with voice list and download routes.",
+     "where": "upstream",
+     "line": 304,
+     "sha": "ec21f8e6c97e10f9af46dbe707544554bae7e618"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "piper-tts package",
+    "onnxruntime",
+    "Voice model and its JSON file",
+    "onnx for the split tool"
+   ],
+   "change": "GPL-3.0: do not copy code into a closed product. Run it as a separate program or server and send it text over HTTP.",
+   "risks": "Each voice has its own licence, so check it. The server's download route lets callers fetch voices, and I saw no login in the routes read, so keep it on a private network.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "src/piper_tts/split_voice_for_streaming.py",
+    "src/piper_tts/http_server.py"
+   ]
+  },
+  {
+   "slug": "AI4Bharat/IndicConformerASR",
+   "verdict": "skip",
+   "build": [
+    "speech to text for Indian languages",
+    "Hindi speech recognition model"
+   ],
+   "does": "A README with download links: one 600M multilingual NeMo checkpoint and 22 single-language checkpoints. There is no code, here or upstream.",
+   "best": [],
+   "copy_with": [],
+   "deps": [
+    "AI4Bharat's NeMo fork, branch nemo-v2"
+   ],
+   "change": "Use it only as a list of model links. Running the .nemo files needs the AI4Bharat NeMo fork it names.",
+   "risks": "Nothing to copy: upstream holds only LICENSE and README.md. Checkpoints are hosted on an object store that was not checked, and the models depend on a fork rather than standard NeMo.",
+   "readme_gap": "The README describes models for 22 languages; the repository has no inference code to confirm how they are loaded.",
+   "missing": [],
+   "read": [
+    "README.md",
+    "LICENSE"
+   ]
+  }
+ ],
+ "picks": [
+  {
+   "category": "ai-and-agents/speech-models",
+   "task": "Transcribe audio files in Python",
+   "start": "SYSTRAN/faster-whisper",
+   "file": "faster_whisper/transcribe.py",
+   "why": "Same Whisper loop with built-in silence skipping and batching.",
+   "otherwise": "Use ggml-org/whisper.cpp when you cannot ship Python."
+  },
+  {
+   "category": "ai-and-agents/speech-models",
+   "task": "Transcript with speaker names and word times",
+   "start": "m-bain/whisperX",
+   "file": "whisperx/diarize.py",
+   "why": "Joins transcription, word alignment and speaker labels.",
+   "otherwise": "Use pyannote/pyannote-audio when you need only who spoke when."
+  },
+  {
+   "category": "ai-and-agents/speech-models",
+   "task": "Detect when a person starts and stops talking",
+   "start": "snakers4/silero-vad",
+   "file": "src/silero_vad/utils_vad.py",
+   "why": "Small model with both file and live modes.",
+   "otherwise": "Use k2-fsa/sherpa-onnx when you need it outside Python."
+  },
+  {
+   "category": "ai-and-agents/speech-models",
+   "task": "Live offline speech-to-text on a small device",
+   "start": "alphacep/vosk-api",
+   "file": "src/recognizer.cc",
+   "why": "True streaming, end-of-speech signal and phrase lists.",
+   "otherwise": "Use k2-fsa/sherpa-onnx for newer models or a desktop app with a microphone."
+  },
+  {
+   "category": "ai-and-agents/speech-models",
+   "task": "Read LLM answers aloud as they arrive",
+   "start": "hexgrad/kokoro",
+   "file": "kokoro.js/src/splitter.js",
+   "why": "The splitter turns streamed text into full sentences and has no dependencies.",
+   "otherwise": "Use QwenLM/Qwen3-TTS when you need a cloned voice."
+  },
+  {
+   "category": "ai-and-agents/speech-models",
+   "task": "Clone a voice from a short recording",
+   "start": "QwenLM/Qwen3-TTS",
+   "file": "qwen_tts/inference/qwen3_tts_model.py",
+   "why": "Lets you prepare a voice once and reuse it for many lines.",
+   "otherwise": "Use hexgrad/kokoro when a preset voice is enough and there is no GPU."
+  },
+  {
+   "category": "ai-and-agents/speech-models",
+   "task": "Voice assistant the user can interrupt",
+   "start": "huggingface/speech-to-speech",
+   "file": "src/speech_to_speech/baseHandler.py",
+   "why": "Separate stages, so you can change the speech or language model.",
+   "otherwise": "Use kyutai-labs/moshi when one model should listen and talk at once."
+  }
+ ]
+}

@@ -1,0 +1,1380 @@
+{
+ "projects": [
+  {
+   "slug": "aws/aws-sdk-js-v3",
+   "verdict": "reuse",
+   "build": [
+    "upload large files to S3",
+    "create a presigned S3 URL",
+    "sign CloudFront URLs or cookies"
+   ],
+   "does": "Modular AWS SDK for JavaScript. Most packages are generated clients; the hand-written helpers below hold the difficult logic.",
+   "best": [
+    {
+     "what": "Managed S3 upload",
+     "file": "lib/lib-storage/src/Upload.ts",
+     "symbol": "Upload",
+     "why": "Sends parts in parallel (4 by default), uses one PUT for small bodies, aborts the multipart upload on failure, checks the part count and explains the CORS setting when ETag is hidden.",
+     "where": "local",
+     "line": 46
+    },
+    {
+     "what": "Presigned S3 links",
+     "file": "packages/s3-request-presigner/src/getSignedUrl.ts",
+     "symbol": "getSignedUrl",
+     "why": "Clones the client's middleware so the live client is not changed, removes per-request headers and supports multi-region and S3 Express signing.",
+     "where": "local",
+     "line": 19
+    },
+    {
+     "what": "CloudFront signing",
+     "file": "packages/cloudfront-signer/src/sign.ts",
+     "symbol": "getSignedCookies",
+     "why": "Builds simple or custom policies with time and IP limits, for links and cookies.",
+     "where": "local",
+     "line": 185
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "@aws-sdk/client-s3"
+   ],
+   "change": "Install @aws-sdk/lib-storage, @aws-sdk/s3-request-presigner or @aws-sdk/cloudfront-signer from npm; there is no reason to copy them.",
+   "risks": "Object tags are set in a separate call after the upload. The maximum-parts check allows one part too many before it fails. The Upload object remembers only one progress event name. Presigned links last 900 s by default.",
+   "readme_gap": "",
+   "missing": [
+    "lib/lib-storage/src",
+    "packages/s3-request-presigner/src",
+    "packages/cloudfront-signer/src"
+   ],
+   "read": [
+    "lib/lib-storage/src/Upload.ts",
+    "packages/s3-request-presigner/src/getSignedUrl.ts",
+    "packages/cloudfront-signer/src/sign.ts",
+    "packages/s3-request-presigner/src/presigner.ts"
+   ]
+  },
+  {
+   "slug": "cloudinary/cloudinary_npm",
+   "verdict": "reuse",
+   "build": [
+    "upload images and video to Cloudinary",
+    "sign direct browser uploads",
+    "upload large files in chunks",
+    "make expiring media links"
+   ],
+   "does": "Node.js SDK for Cloudinary: signed upload and admin calls, media address building, chunked uploads and access tokens.",
+   "best": [
+    {
+     "what": "Request signing",
+     "file": "lib/utils/index.js",
+     "symbol": "api_sign_request",
+     "why": "Sorts parameters and escapes & in values so a value cannot smuggle in another signed parameter; supports SHA-1 and SHA-256.",
+     "where": "local",
+     "line": 1111
+    },
+    {
+     "what": "Chunked upload",
+     "file": "lib/uploader.js",
+     "symbol": "upload_chunked_stream",
+     "why": "Splits a stream into 20 MB parts under one upload id and sends an unknown total until the last part.",
+     "where": "local",
+     "line": 122
+    },
+    {
+     "what": "CDN access token",
+     "file": "lib/auth_token.js",
+     "symbol": "digest",
+     "why": "Signs a token limited by path, IP address and time for private media.",
+     "where": "local",
+     "line": 11
+    }
+   ],
+   "copy_with": [
+    "lib/config.js",
+    "lib/utils"
+   ],
+   "deps": [
+    "lodash"
+   ],
+   "change": "Install cloudinary from npm. Add chunk retry around large uploads and set resource_type yourself.",
+   "risks": "A failed chunk is not retried and the write callback is never called, so the source stream can hang. Webhook signatures are compared with === and future timestamps pass. auth_token changes the options you pass in. Requests time out at 60 s by default. upload_large defaults to raw files. I saw no tests locally.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "lib/utils/index.js",
+    "lib/uploader.js",
+    "lib/auth_token.js"
+   ]
+  },
+  {
+   "slug": "docusign/docusign-esign-node-client",
+   "verdict": "reuse",
+   "build": [
+    "send documents for e-signature",
+    "get a DocuSign token with JWT",
+    "let users sign in with DocuSign"
+   ],
+   "does": "Generated Node.js client for DocuSign eSignature with hand-written JWT and authorization-code sign-in.",
+   "best": [
+    {
+     "what": "Sign-in and request client",
+     "file": "src/ApiClient.js",
+     "symbol": "requestJWTUserToken",
+     "why": "Builds the RS256 assertion with the right issuer, user, audience and scope and exchanges it for a token. The same file exchanges login codes and reads the user's accounts.",
+     "where": "local",
+     "line": 1067
+    },
+    {
+     "what": "Passport login",
+     "file": "src/auth/strategy.js",
+     "symbol": "Strategy",
+     "why": "OAuth2 login strategy with DocuSign's user info mapped to a profile.",
+     "where": "local",
+     "line": 48
+    }
+   ],
+   "copy_with": [
+    "src/OAuth.js",
+    "src/oauth"
+   ],
+   "deps": [
+    "axios",
+    "jsonwebtoken",
+    "passport-oauth2"
+   ],
+   "change": "Install docusign-esign from npm. Cache the JWT token and refresh it before it expires. Use EnvelopesApi for sending; it is not in the local copy.",
+   "risks": "PDF downloads listen only for data and end, so a stream error leaves the call hanging. generateAccessToken ignores the proxy and sets no timeout. No retry or token caching in the client code I read. The Passport error handling looks copied from a Facebook strategy.",
+   "readme_gap": "The library listing mentions webhooks, but I found no webhook signature check in the upstream file names.",
+   "missing": [
+    "src/api/EnvelopesApi.js",
+    "src/api/TemplatesApi.js",
+    "src/api/AccountsApi.js",
+    "src/index.js",
+    "src/model",
+    "test/SdkUnitTests.js",
+    "test/EnvelopesApiIntegrationTests.js"
+   ],
+   "read": [
+    "src/ApiClient.js",
+    "src/auth/strategy.js"
+   ]
+  },
+  {
+   "slug": "googleapis/google-api-python-client",
+   "verdict": "reuse",
+   "build": [
+    "upload a large file to Google Drive with resume",
+    "call Gmail, Calendar or Drive from Python",
+    "batch many Google API calls",
+    "retry Google API rate limits"
+   ],
+   "does": "Python client that builds Google API methods from discovery documents at run time and sends them over httplib2.",
+   "best": [
+    {
+     "what": "Resumable upload and request",
+     "file": "googleapiclient/http.py",
+     "symbol": "HttpRequest",
+     "why": "next_chunk asks the server how much arrived after an error and continues from there; to_json and from_json let another process resume. Very long GET addresses are sent as POST with a method override.",
+     "where": "local",
+     "line": 912
+    },
+    {
+     "what": "Batch calls",
+     "file": "googleapiclient/http.py",
+     "symbol": "BatchHttpRequest",
+     "why": "Builds and splits multipart bodies, calls back per request and refreshes the token to re-send only the parts that got 401.",
+     "where": "local",
+     "line": 1281
+    },
+    {
+     "what": "Which errors to retry",
+     "file": "googleapiclient/http.py",
+     "symbol": "_should_retry_response",
+     "why": "Retries 5xx and 429, but a 403 only when the reason is a rate limit, so real permission errors fail at once.",
+     "where": "local",
+     "line": 81
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "httplib2",
+    "google-auth",
+    "google-auth-httplib2",
+    "google-api-core",
+    "uritemplate"
+   ],
+   "change": "Install google-api-python-client with pip instead of copying. Always pass num_retries to execute and next_chunk.",
+   "risks": "num_retries defaults to 0. Delays ignore Retry-After and have no upper limit. A network error during a chunk upload is raised to the caller, who must call next_chunk again. Batches cannot hold media.",
+   "readme_gap": "",
+   "missing": [
+    "googleapiclient/http.py",
+    "googleapiclient/discovery.py",
+    "googleapiclient/_auth.py",
+    "googleapiclient/_helpers.py",
+    "googleapiclient/errors.py",
+    "googleapiclient/model.py",
+    "googleapiclient/mimeparse.py",
+    "googleapiclient/schema.py",
+    "googleapiclient/channel.py",
+    "tests/test_http.py"
+   ],
+   "read": [
+    "googleapiclient/http.py"
+   ]
+  },
+  {
+   "slug": "googleapis/google-cloud-python",
+   "verdict": "reuse",
+   "build": [
+    "run BigQuery queries from Python",
+    "retry a BigQuery job without running it twice",
+    "use Google Cloud services from Python"
+   ],
+   "does": "Monorepo of Google Cloud Python clients. Most are generated; BigQuery has hand-written job and retry logic.",
+   "best": [
+    {
+     "what": "Start a query safely",
+     "file": "packages/google-cloud-bigquery/google/cloud/bigquery/_job_helpers.py",
+     "symbol": "query_jobs_insert",
+     "why": "Creates the job id on the client, so when a retry returns 409 it fetches the job already running instead of starting a second one. Uses a new id only for a true job retry.",
+     "where": "local",
+     "line": 115
+    },
+    {
+     "what": "Two levels of retry",
+     "file": "packages/google-cloud-bigquery/google/cloud/bigquery/retry.py",
+     "symbol": "DEFAULT_JOB_RETRY",
+     "why": "Keeps retrying the HTTP call separate from re-running a failed job, each with its own reasons and time limit.",
+     "where": "local",
+     "line": 197
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "google-api-core",
+    "google-cloud-core",
+    "google-auth",
+    "requests"
+   ],
+   "change": "Install google-cloud-bigquery, or the package for your service, with pip. Copy only the job id pattern if you build your own client.",
+   "risks": "The local copy holds configs and samples, not library code. I read only two BigQuery files, not the other clients.",
+   "readme_gap": "The library listing mentions Cloud Storage and Pub/Sub, but I found no google-cloud-storage or google-cloud-pubsub package folder in the upstream file list.",
+   "missing": [
+    "packages/google-cloud-bigquery/google/cloud/bigquery/_job_helpers.py",
+    "packages/google-cloud-bigquery/google/cloud/bigquery/retry.py"
+   ],
+   "read": [
+    "packages/google-cloud-bigquery/google/cloud/bigquery/_job_helpers.py",
+    "packages/google-cloud-bigquery/google/cloud/bigquery/retry.py"
+   ]
+  },
+  {
+   "slug": "goshippo/shippo-python-sdk",
+   "verdict": "reuse",
+   "build": [
+    "buy shipping labels from Python",
+    "compare carrier rates",
+    "retry HTTP calls with Retry-After"
+   ],
+   "does": "Generated Python client for Shippo's shipping API with typed models, request hooks and a self-contained retry helper.",
+   "best": [
+    {
+     "what": "HTTP retry helper",
+     "file": "src/shippo/utils/retries.py",
+     "symbol": "retry_with_backoff",
+     "why": "Growing delay with jitter, reads Retry-After as seconds or a date and retry-after-ms, accepts patterns such as 5XX and returns the last response when time runs out.",
+     "where": "local",
+     "line": 293
+    },
+    {
+     "what": "Request pipeline",
+     "file": "src/shippo/basesdk.py",
+     "symbol": "do_request",
+     "why": "Runs hooks before and after each call and on errors, so logging or signing can be added in one place.",
+     "where": "local",
+     "line": 240
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "httpx",
+    "pydantic"
+   ],
+   "change": "Install shippo with pip for shipping. To copy only the retry helper, take retries.py and cap the server's Retry-After value.",
+   "risks": "Retry-After is not limited by the maximum delay or time budget, so a large value can block for long. Debug logs include request headers. I found no webhook signature check. The files that create shipments and labels are missing locally.",
+   "readme_gap": "",
+   "missing": [
+    "src/shippo/basesdk.py",
+    "src/shippo/sdk.py",
+    "src/shippo/sdkconfiguration.py",
+    "src/shippo/httpclient.py",
+    "src/shippo/shipments.py",
+    "src/shippo/transactions.py",
+    "src/shippo/rates.py",
+    "src/shippo/addresses.py",
+    "src/shippo/tracking_status.py",
+    "src/shippo/webhooks.py",
+    "src/shippo/models/components",
+    "tests"
+   ],
+   "read": [
+    "src/shippo/utils/retries.py",
+    "src/shippo/basesdk.py"
+   ]
+  },
+  {
+   "slug": "microsoftgraph/msgraph-sdk-python",
+   "verdict": "reuse",
+   "build": [
+    "read Outlook mail or calendar from Python",
+    "call Microsoft Graph with an Azure credential",
+    "access OneDrive or Teams data"
+   ],
+   "does": "Generated async Python client for Microsoft Graph, with a small hand-written layer for sign-in and the /me path.",
+   "best": [
+    {
+     "what": "Client set-up",
+     "file": "msgraph/graph_service_client.py",
+     "symbol": "GraphServiceClient",
+     "why": "Turns an Azure credential and scopes into an authenticated client, and exposes me and batch.",
+     "where": "local",
+     "line": 21
+    },
+    {
+     "what": "Request adapter",
+     "file": "msgraph/graph_request_adapter.py",
+     "symbol": "GraphRequestAdapter",
+     "why": "Uses the Graph middleware client and rewrites the placeholder user path to /me before sending.",
+     "where": "local",
+     "line": 21
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "azure-identity",
+    "msgraph_core",
+    "microsoft-kiota-serialization-json",
+    "Python 3.10+"
+   ],
+   "change": "Install msgraph-sdk with pip. Do not copy: the local copy is a fragment of about 17,000 upstream files and cannot be imported.",
+   "risks": "Retry, paging and batching are in the separate msgraph_core and kiota packages, not here. I found no tests folder upstream. The full package is very large.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "msgraph/graph_service_client.py",
+    "msgraph/graph_request_adapter.py"
+   ]
+  },
+  {
+   "slug": "octokit/octokit.js",
+   "verdict": "reuse",
+   "build": [
+    "call the GitHub API from JavaScript",
+    "build a GitHub App with webhooks",
+    "page through all GitHub results",
+    "handle GitHub rate limits"
+   ],
+   "does": "Bundle that joins the Octokit packages: REST and GraphQL calls, paging, retry, throttling, GitHub App auth, OAuth and webhooks.",
+   "best": [
+    {
+     "what": "Ready API client",
+     "file": "src/octokit.ts",
+     "symbol": "Octokit",
+     "why": "Combines paging, retry and throttling, and retries once after a primary or secondary rate limit.",
+     "where": "local",
+     "line": 17
+    },
+    {
+     "what": "Webhook and OAuth middleware",
+     "file": "src/app.ts",
+     "symbol": "createNodeMiddleware",
+     "why": "Picks the app or OAuth-only handler from what is configured, so one server covers both.",
+     "where": "local",
+     "line": 21
+    }
+   ],
+   "copy_with": [
+    "src/version.ts"
+   ],
+   "deps": [
+    "@octokit/core",
+    "@octokit/app",
+    "@octokit/oauth-app",
+    "@octokit/plugin-retry",
+    "@octokit/plugin-throttling",
+    "@octokit/webhooks"
+   ],
+   "change": "Install octokit from npm. Override the throttle handlers if one retry is not enough. For less weight, install only the @octokit packages you need.",
+   "risks": "This repo is a thin layer: signature checks, throttling and token handling are in the separate @octokit packages. After the single retry a rate-limited call fails.",
+   "readme_gap": "",
+   "missing": [
+    "test/app.test.ts",
+    "test/smoke.test.ts"
+   ],
+   "read": [
+    "src/octokit.ts",
+    "src/app.ts",
+    "src/index.ts"
+   ]
+  },
+  {
+   "slug": "sendgrid/sendgrid-python",
+   "verdict": "reuse",
+   "build": [
+    "send email with SendGrid",
+    "verify SendGrid event webhooks",
+    "receive inbound email with attachments"
+   ],
+   "does": "Python client for SendGrid's v3 API with helpers for building mail, checking event webhooks and parsing inbound mail.",
+   "best": [
+    {
+     "what": "Event webhook check",
+     "file": "sendgrid/helpers/eventwebhook/__init__.py",
+     "symbol": "EventWebhook",
+     "why": "Verifies the ECDSA signature over timestamp plus raw body and converts SendGrid's public key format.",
+     "where": "local",
+     "line": 8
+    },
+    {
+     "what": "Inbound mail parser",
+     "file": "sendgrid/helpers/inbound/parse.py",
+     "symbol": "Parse",
+     "why": "Reads attachments in both the parsed and raw posting modes.",
+     "where": "local",
+     "line": 9
+    },
+    {
+     "what": "Mail builder",
+     "file": "sendgrid/helpers/mail/mail.py",
+     "symbol": "Mail",
+     "why": "Builds SendGrid's nested message format, including separate recipients and data per personalization.",
+     "where": "local",
+     "line": 20
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "python-http-client",
+    "cryptography",
+    "werkzeug"
+   ],
+   "change": "Install sendgrid with pip. Add a timestamp age check around the webhook verifier, and clean attachment file names before saving.",
+   "risks": "The webhook check has no age limit, and bad base64 or a missing key raises instead of returning false. A single cc given as a tuple becomes a To recipient. The API key guard only spots a key at the start of the text. Raw-mode attachments are returned undecoded. I saw no retry.",
+   "readme_gap": "",
+   "missing": [
+    "sendgrid/helpers/mail"
+   ],
+   "read": [
+    "sendgrid/helpers/eventwebhook/__init__.py",
+    "sendgrid/helpers/inbound/parse.py",
+    "sendgrid/helpers/mail/mail.py",
+    "sendgrid/helpers/mail/validators.py"
+   ]
+  },
+  {
+   "slug": "slackapi/python-slack-sdk",
+   "verdict": "reuse",
+   "build": [
+    "verify Slack request signatures",
+    "rotate Slack OAuth tokens",
+    "receive Slack events over Socket Mode",
+    "send Slack messages from Python"
+   ],
+   "does": "Official Slack toolkit: web API clients, request signature check, OAuth install stores, token rotation, retries and Socket Mode.",
+   "best": [
+    {
+     "what": "Request signature check",
+     "file": "slack_sdk/signature/__init__.py",
+     "symbol": "SignatureVerifier",
+     "why": "Rejects requests outside a 5 minute window, reads headers in any case, compares in constant time and refuses an empty secret.",
+     "where": "local",
+     "line": 20
+    },
+    {
+     "what": "Token rotation",
+     "file": "slack_sdk/oauth/token_rotation/rotator.py",
+     "symbol": "TokenRotator",
+     "why": "Refreshes bot and user tokens separately before they expire (120 minutes by default) and returns nothing when no refresh is needed.",
+     "where": "local",
+     "line": 9
+    },
+    {
+     "what": "Socket Mode client",
+     "file": "slack_sdk/socket_mode/builtin/client.py",
+     "symbol": "SocketModeClient",
+     "why": "Opens the new connection before closing the old one, watches for dead sessions and retries a failed send once after reconnecting.",
+     "where": "local",
+     "line": 29
+    },
+    {
+     "what": "Rate limit retry",
+     "file": "slack_sdk/http_retry/builtin_handlers.py",
+     "symbol": "RateLimitErrorRetryHandler",
+     "why": "Waits for Retry-After plus jitter on 429.",
+     "where": "local",
+     "line": 52
+    }
+   ],
+   "copy_with": [
+    "slack_sdk/signature/__init__.py"
+   ],
+   "deps": [],
+   "change": "Install slack-sdk with pip. SignatureVerifier can also be copied alone. Add the rate limit handler yourself and lock around token refresh.",
+   "risks": "Token refresh has no lock, so two workers can refresh the same token. The SQLite state store reads then deletes in two steps, and the stateless one can be replayed until it expires. The handlers retry once by default.",
+   "readme_gap": "",
+   "missing": [
+    "slack_sdk/signature",
+    "slack_sdk/http_retry",
+    "slack_sdk/oauth",
+    "slack_sdk/socket_mode",
+    "slack_sdk/webhook",
+    "slack_sdk/web/client.py"
+   ],
+   "read": [
+    "slack_sdk/signature/__init__.py",
+    "slack_sdk/oauth/token_rotation/rotator.py",
+    "slack_sdk/socket_mode/builtin/client.py",
+    "slack_sdk/http_retry/builtin_handlers.py",
+    "slack_sdk/oauth/state_store/sqlite3/__init__.py",
+    "slack_sdk/oauth/state_store/stateless/__init__.py"
+   ]
+  },
+  {
+   "slug": "tweepy/tweepy",
+   "verdict": "reuse",
+   "build": [
+    "stream posts from X",
+    "page through X API results",
+    "sign in with X using OAuth2 PKCE"
+   ],
+   "does": "Python client for the X (Twitter) v1.1 and v2 APIs with streaming, paging and sign-in helpers.",
+   "best": [
+    {
+     "what": "Stream with reconnect",
+     "file": "tweepy/streaming.py",
+     "symbol": "BaseStream",
+     "why": "Uses different delays per failure: linear for network errors, doubling to 320 s for HTTP errors and at least 60 s for rate limits; resets after a good connection.",
+     "where": "local",
+     "line": 33
+    },
+    {
+     "what": "Result paging",
+     "file": "tweepy/pagination.py",
+     "symbol": "Paginator",
+     "why": "Sends the right token name for each endpoint and flattens pages with an overall limit.",
+     "where": "local",
+     "line": 12
+    },
+    {
+     "what": "Sign-in with PKCE",
+     "file": "tweepy/auth.py",
+     "symbol": "OAuth2UserHandler",
+     "why": "Builds the S256 challenge and exchanges the returned address for a token.",
+     "where": "local",
+     "line": 189
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "requests",
+    "requests-oauthlib",
+    "oauthlib"
+   ],
+   "change": "Install tweepy with pip. Set max_retries on streams, add a request timeout and write your own token refresh.",
+   "risks": "Streams retry forever by default, even on 401 or 403. Debug logs include headers with the bearer token. With wait_on_rate_limit and no reset header the call repeats at once. The v2 client sets no request timeout. I saw no refresh helper in the PKCE handler.",
+   "readme_gap": "",
+   "missing": [
+    "tweepy/client.py",
+    "tweepy/api.py",
+    "tweepy/asynchronous",
+    "tests/test_client.py",
+    "tests/test_rate_limit_reset_time.py"
+   ],
+   "read": [
+    "tweepy/streaming.py",
+    "tweepy/pagination.py",
+    "tweepy/auth.py",
+    "tweepy/client.py"
+   ]
+  },
+  {
+   "slug": "ArcadeAI/arcade-mcp",
+   "verdict": "adapt",
+   "build": [
+    "protect an MCP server with OAuth",
+    "validate JWT access tokens against JWKS",
+    "run LLM tool calls with validated input",
+    "return MCP 401 and 403 auth challenges"
+   ],
+   "does": "Python framework for MCP servers. It validates bearer tokens as an OAuth resource server and runs tool functions with checked input and structured errors.",
+   "best": [
+    {
+     "what": "JWT access token validator",
+     "file": "libs/arcade-mcp-server/arcade_mcp_server/resource_server/validators/jwks.py",
+     "symbol": "JWKSTokenValidator",
+     "why": "Allows only asymmetric algorithms, pins the algorithm against token and key, matches the key id and always checks audience as well as issuer and time claims. Reads scopes from scope or scp.",
+     "where": "local",
+     "line": 59
+    },
+    {
+     "what": "ASGI auth middleware",
+     "file": "libs/arcade-mcp-server/arcade_mcp_server/resource_server/middleware.py",
+     "symbol": "ResourceServerMiddleware",
+     "why": "Checks every request and answers 401 or 403 with a WWW-Authenticate header that points to the resource metadata and names the missing scope. Header values are cleaned.",
+     "where": "local",
+     "line": 33
+    },
+    {
+     "what": "Tool runner",
+     "file": "libs/arcade-core/arcade_core/executor.py",
+     "symbol": "ToolExecutor",
+     "why": "Validates input with pydantic, tells the model the valid parameter names after a bad call, runs sync functions in a thread and returns structured errors without echoing rejected values.",
+     "where": "local",
+     "line": 54
+    },
+    {
+     "what": "Several token issuers",
+     "file": "libs/arcade-mcp-server/arcade_mcp_server/resource_server/validators/auth.py",
+     "symbol": "ResourceServerAuth",
+     "why": "Tries each configured authorization server, stops at once on an expired token and builds the protected-resource metadata.",
+     "where": "local",
+     "line": 27
+    }
+   ],
+   "copy_with": [
+    "libs/arcade-mcp-server/arcade_mcp_server/resource_server/base.py",
+    "libs/arcade-mcp-server/arcade_mcp_server/resource_server/headers.py",
+    "libs/arcade-mcp-server/arcade_mcp_server/resource_server/scope_enforcement.py"
+   ],
+   "deps": [
+    "joserfc",
+    "httpx",
+    "starlette",
+    "pydantic"
+   ],
+   "change": "Take the resource_server folder on its own and wrap any ASGI app. Refetch the key set when a key id is unknown. Require exp.",
+   "risks": "The key set is not refetched for an unknown key id, so key rotation fails until the cache expires (3600 s). A token without exp is accepted. CORS is set to *. One algorithm per authorization server.",
+   "readme_gap": "",
+   "missing": [
+    "libs/arcade-mcp-server/arcade_mcp_server/resource_server",
+    "libs/arcade-core/arcade_core/executor.py"
+   ],
+   "read": [
+    "libs/arcade-mcp-server/arcade_mcp_server/resource_server/validators/jwks.py",
+    "libs/arcade-mcp-server/arcade_mcp_server/resource_server/middleware.py",
+    "libs/arcade-core/arcade_core/executor.py",
+    "libs/arcade-mcp-server/arcade_mcp_server/resource_server/validators/auth.py",
+    "libs/arcade-mcp-server/arcade_mcp_server/resource_server/base.py"
+   ]
+  },
+  {
+   "slug": "ComposioHQ/composio",
+   "verdict": "adapt",
+   "build": [
+    "fetch a user-supplied URL without SSRF",
+    "verify signed webhooks with key rotation",
+    "wait for a user to finish connecting an account",
+    "connect an AI agent to third-party apps"
+   ],
+   "does": "TypeScript and Python client for Composio's hosted tool service. The tools and account connections run on Composio's servers; the reusable code is the client's safe fetch, webhook check and connection polling.",
+   "best": [
+    {
+     "what": "Fetch that blocks internal addresses",
+     "file": "ts/packages/core/src/utils/ssrfGuard.node.ts",
+     "symbol": "ssrfSafeFetch",
+     "why": "Resolves every address and blocks private, link-local, CGNAT and cloud metadata ranges, including IPv6 forms that wrap an IPv4 address. Pins the checked IP so DNS cannot change after the check, re-checks up to 5 redirects and drops auth headers when the origin changes.",
+     "where": "local",
+     "line": 360
+    },
+    {
+     "what": "Webhook signature check",
+     "file": "ts/packages/core/src/utils/webhookVerification.ts",
+     "symbol": "verifyWebhookSignature",
+     "why": "HMAC-SHA256 over id.timestamp.body, accepts several signatures at once so secrets can rotate, compares in constant time. The same file limits body size and checks the timestamp.",
+     "where": "local",
+     "line": 128
+    },
+    {
+     "what": "Poll until an account is connected",
+     "file": "ts/packages/core/src/models/ConnectionRequest.ts",
+     "symbol": "waitForConnection",
+     "why": "Polls to a deadline with a growing delay, honours Retry-After on 429 and stops at once on failed, expired or revoked states.",
+     "where": "local",
+     "line": 91
+    }
+   ],
+   "copy_with": [
+    "ts/packages/core/src/utils/pinnedDispatcher.node.ts",
+    "ts/packages/core/src/utils/crypto.ts",
+    "ts/packages/core/src/utils/readResponseBody.ts",
+    "ts/packages/core/src/utils/userCallback.ts",
+    "ts/packages/core/src/errors/SsrfErrors.ts",
+    "ts/packages/core/src/errors/TriggerErrors.ts"
+   ],
+   "deps": [
+    "undici",
+    "Node.js",
+    "Composio account and API key for the hosted tools only"
+   ],
+   "change": "Copy the utils files with their error classes and rename the errors. Set requirePinnedConnection if a proxy may be configured. Pass the raw request body to the webhook check.",
+   "risks": "IP pinning is skipped when an env proxy or custom dispatcher is in use, unless requirePinnedConnection is set. If a parsed object is passed as the webhook body it is turned back into JSON, so the signature may not match. Triggers.parse returns unverified data when no secret is given.",
+   "readme_gap": "",
+   "missing": [
+    "ts/packages/core/src/utils/ssrfGuard.node.ts",
+    "ts/packages/core/src/utils/pinnedDispatcher.node.ts",
+    "ts/packages/core/src/utils/webhookVerification.ts",
+    "ts/packages/core/src/utils/crypto.ts",
+    "ts/packages/core/src/utils/readResponseBody.ts",
+    "ts/packages/core/src/utils/userCallback.ts",
+    "ts/packages/core/src/errors/SsrfErrors.ts",
+    "ts/packages/core/src/errors/TriggerErrors.ts",
+    "ts/packages/core/src/models/ConnectionRequest.ts",
+    "ts/packages/core/src/models/Triggers.ts",
+    "ts/packages/core/test/fixtures/webhook/golden-signatures.json"
+   ],
+   "read": [
+    "ts/packages/core/src/utils/ssrfGuard.node.ts",
+    "ts/packages/core/src/utils/webhookVerification.ts",
+    "ts/packages/core/src/models/ConnectionRequest.ts",
+    "ts/packages/core/src/utils/pinnedDispatcher.node.ts",
+    "ts/packages/core/src/models/Triggers.ts"
+   ]
+  },
+  {
+   "slug": "lineofflight/frankfurter",
+   "verdict": "adapt",
+   "build": [
+    "get free currency exchange rates",
+    "combine rates from several central banks",
+    "drop wrong exchange rates automatically",
+    "fill missing weekend rates"
+   ],
+   "does": "Self-hostable exchange rate API in Ruby. It collects daily rates from many official providers, removes outliers and blends the rest.",
+   "best": [
+    {
+     "what": "Outlier removal",
+     "file": "lib/consensus.rb",
+     "symbol": "Consensus",
+     "why": "Flags a rate only when at least four providers exist and it is far from the median by both spread and percentage, so normal small differences stay.",
+     "where": "local",
+     "line": 5
+    },
+    {
+     "what": "Recency weighting",
+     "file": "lib/weighted_average.rb",
+     "symbol": "WeightedAverage",
+     "why": "Gives older quotes less weight after three days of grace, so a provider on holiday does not pull the rate.",
+     "where": "local",
+     "line": 6
+    },
+    {
+     "what": "Fill gaps over a range",
+     "file": "lib/carry_forward.rb",
+     "symbol": "CarryForward",
+     "why": "Looks back up to 14 days and moves through the dates once, instead of searching again for every day.",
+     "where": "local",
+     "line": 5
+    },
+    {
+     "what": "Fixed currency pegs",
+     "file": "lib/peg_anchor.rb",
+     "symbol": "PegAnchor",
+     "why": "Replaces blended values with the official fixed rate for pegged currencies.",
+     "where": "local",
+     "line": 25
+    }
+   ],
+   "copy_with": [
+    "lib/blender.rb",
+    "lib/base_conversion.rb",
+    "lib/peg.rb"
+   ],
+   "deps": [
+    "Ruby",
+    "Sequel",
+    "SQLite"
+   ],
+   "change": "Port the blending classes, or call or host the API. Provider adapters are missing locally, so fetching needs the upstream files.",
+   "risks": "The median takes the upper middle value for an even count instead of the average. SQL uses SQLite date functions. I did not read the individual provider adapters or base_conversion.rb.",
+   "readme_gap": "The library listing describes European Central Bank data; the code blends many providers.",
+   "missing": [
+    "lib/provider/adapters",
+    "db/migrate",
+    "spec"
+   ],
+   "read": [
+    "lib/consensus.rb",
+    "lib/weighted_average.rb",
+    "lib/carry_forward.rb",
+    "lib/peg_anchor.rb",
+    "lib/blender.rb",
+    "lib/rate_spike.rb",
+    "lib/provider/adapters/adapter.rb"
+   ]
+  },
+  {
+   "slug": "Shopify/shopify-api-js",
+   "verdict": "adapt",
+   "build": [
+    "install a Shopify app with OAuth",
+    "verify Shopify webhook HMAC",
+    "check a Shopify session token",
+    "validate a shop domain"
+   ],
+   "does": "TypeScript library for Shopify apps: OAuth, session tokens, webhook checks and API clients over a runtime adapter. This repo is the old home of the code.",
+   "best": [
+    {
+     "what": "OAuth start and callback",
+     "file": "packages/shopify-api/lib/auth/oauth/oauth.ts",
+     "symbol": "callback",
+     "why": "Uses a signed state cookie that lasts 60 s, checks HMAC and state in constant time, turns bots away and cleans the shop host before sending the app secret.",
+     "where": "local",
+     "line": 128
+    },
+    {
+     "what": "HMAC checks",
+     "file": "packages/shopify-api/lib/utils/hmac-validator.ts",
+     "symbol": "validateHmac",
+     "why": "Handles both admin and app-proxy query formats with a 90 s clock window; a second function checks webhooks on the raw body.",
+     "where": "local",
+     "line": 72
+    },
+    {
+     "what": "Shop domain check",
+     "file": "packages/shopify-api/lib/utils/shop-validator.ts",
+     "symbol": "sanitizeShop",
+     "why": "An anchored pattern stops the token exchange going to an attacker's host.",
+     "where": "local",
+     "line": 7
+    },
+    {
+     "what": "Session token check",
+     "file": "packages/shopify-api/lib/session/decode-session-token.ts",
+     "symbol": "decodeSessionToken",
+     "why": "Accepts HS256 only, allows 10 s clock drift and checks the audience is your app.",
+     "where": "local",
+     "line": 15
+    }
+   ],
+   "copy_with": [
+    "packages/shopify-api/runtime/http",
+    "packages/shopify-api/runtime/crypto"
+   ],
+   "deps": [
+    "jose",
+    "isbot",
+    "@shopify/network"
+   ],
+   "change": "For new apps install @shopify/shopify-api, now developed in Shopify/shopify-app-js. If you copy, bring a runtime adapter for http and crypto.",
+   "risks": "Repository has moved, so this copy will age. In webhooks/process.ts the sub-topic string is spread into single letters, which shifts the handler's later arguments. Webhooks are not checked for duplicates. I did not read token-exchange.ts in full.",
+   "readme_gap": "",
+   "missing": [
+    "packages/shopify-api/lib/auth/oauth",
+    "packages/shopify-api/lib/utils/hmac-validator.ts",
+    "packages/shopify-api/lib/utils/shop-validator.ts",
+    "packages/shopify-api/lib/session/decode-session-token.ts",
+    "packages/shopify-api/lib/webhooks/process.ts",
+    "packages/shopify-api/runtime"
+   ],
+   "read": [
+    "packages/shopify-api/lib/auth/oauth/oauth.ts",
+    "packages/shopify-api/lib/utils/hmac-validator.ts",
+    "packages/shopify-api/lib/utils/shop-validator.ts",
+    "packages/shopify-api/lib/session/decode-session-token.ts",
+    "packages/shopify-api/lib/webhooks/process.ts"
+   ]
+  },
+  {
+   "slug": "Stirling-Tools/Stirling-PDF",
+   "verdict": "adapt",
+   "build": [
+    "redact text in a PDF for real",
+    "open large PDFs without running out of memory",
+    "run OCR or office converters safely from Java",
+    "self-host PDF tools"
+   ],
+   "does": "Java web app with many PDF tools, built on PDFBox and outside programs, with shared services for memory, processes and redaction.",
+   "best": [
+    {
+     "what": "Open PDFs by size and free memory",
+     "file": "app/common/src/main/java/stirling/software/common/service/CustomPDFDocumentFactory.java",
+     "symbol": "loadAdaptively",
+     "why": "Chooses memory, mixed or file storage from file size and free heap, limits parallel loads, deletes temp files on close and repairs false page counts.",
+     "where": "local",
+     "line": 206
+    },
+    {
+     "what": "Run outside programs",
+     "file": "app/common/src/main/java/stirling/software/common/util/ProcessExecutor.java",
+     "symbol": "runCommandWithOutputHandling",
+     "why": "Limits parallel runs per tool, applies a timeout, kills child processes, reads both outputs in their own threads and uses no shell.",
+     "where": "local",
+     "line": 142
+    },
+    {
+     "what": "Text redaction",
+     "file": "app/core/src/main/java/stirling/software/SPDF/controller/api/security/TextRedactionService.java",
+     "symbol": "performTextReplacement",
+     "why": "Removes the text from the page content instead of only drawing a box, and refuses when a page cannot be verified.",
+     "where": "local",
+     "line": 132
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Apache PDFBox",
+    "Spring Boot",
+    "JPDFium",
+    "LibreOffice, Tesseract and similar tools per feature"
+   ],
+   "change": "Take one service at a time and replace the Spring settings classes. Check the result of redaction yourself. Avoid files outside the MIT parts.",
+   "risks": "Redaction can fall back to boxes only and still report success; search terms over 4096 characters are dropped silently. Small input files are deleted after loading. The process runner logs full command lines. SsrfProtectionService checks only the first DNS address and does not pin it. app/proprietary, app/saas, engine and some frontend folders have other licences.",
+   "readme_gap": "",
+   "missing": [
+    "app/common/src/main/java/stirling/software/common/service/CustomPDFDocumentFactory.java",
+    "app/common/src/main/java/stirling/software/common/util/ProcessExecutor.java",
+    "app/core/src/main/java/stirling/software/SPDF/controller/api/security/TextRedactionService.java"
+   ],
+   "read": [
+    "app/common/src/main/java/stirling/software/common/service/CustomPDFDocumentFactory.java",
+    "app/common/src/main/java/stirling/software/common/util/ProcessExecutor.java",
+    "app/core/src/main/java/stirling/software/SPDF/controller/api/security/TextRedactionService.java",
+    "app/common/src/main/java/stirling/software/common/service/SsrfProtectionService.java"
+   ]
+  },
+  {
+   "slug": "airbytehq/airbyte",
+   "verdict": "reference",
+   "build": [
+    "sync data and resume after failure",
+    "commit a checkpoint only after rows are saved",
+    "build a data source connector"
+   ],
+   "does": "Data sync platform with many connectors and a Kotlin toolkit for bulk reading and loading.",
+   "best": [
+    {
+     "what": "Release checkpoints in order",
+     "file": "airbyte-cdk/bulk/core/load/src/main/kotlin/io/airbyte/cdk/load/dataflow/state/StateStore.kt",
+     "symbol": "StateStore",
+     "why": "Holds each checkpoint until all rows before it are counted as stored and all earlier checkpoints are out, per stream or for the whole sync. Prevents a restart from skipping unsaved rows.",
+     "where": "upstream",
+     "line": 21,
+     "sha": "ab668d2438f7cbf1a170860bb70e6c143c0c05ff"
+    },
+    {
+     "what": "Collect source progress",
+     "file": "airbyte-cdk/bulk/core/extract/src/main/kotlin/io/airbyte/cdk/read/StateManager.kt",
+     "symbol": "StateManager",
+     "why": "Keeps pending progress per stream or shared across streams, attaches row counts and emits a checkpoint only when something is new.",
+     "where": "upstream",
+     "line": 17,
+     "sha": "ab668d2438f7cbf1a170860bb70e6c143c0c05ff"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "JVM",
+    "Kotlin coroutines"
+   ],
+   "change": "Elastic License 2.0: run Airbyte as its own service and use its API or connectors. Do not copy the code; reuse the ordering rule in your own loader.",
+   "risks": "Checkpoints must be all global or all per stream; mixing them raises an error. A checkpoint without a source row count is rejected. Needs Kotlin, coroutines and Micronaut-style injection.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "airbyte-cdk/bulk/core/load/src/main/kotlin/io/airbyte/cdk/load/dataflow/state/StateStore.kt",
+    "airbyte-cdk/bulk/core/extract/src/main/kotlin/io/airbyte/cdk/read/StateManager.kt",
+    "airbyte-cdk/bulk/core/load/src/main/kotlin/io/airbyte/cdk/load/dataflow/state/StateReconciler.kt"
+   ]
+  },
+  {
+   "slug": "firecrawl/firecrawl",
+   "verdict": "reference",
+   "build": [
+    "crawl a website into markdown",
+    "block private addresses while scraping",
+    "limit parallel scrape jobs per team",
+    "respect robots.txt"
+   ],
+   "does": "Web scraping and crawling service that fetches pages with several engines and returns markdown or structured data.",
+   "best": [
+    {
+     "what": "Safe scraping connection",
+     "file": "apps/api/src/scraper/scrapeURL/engines/utils/safeFetch.ts",
+     "symbol": "getSecureDispatcher",
+     "why": "Rejects private IP addresses written in the URL on every hop, then checks the address the socket really connected to, which also catches DNS tricks. Gives each caller its own cookie jar.",
+     "where": "upstream",
+     "line": 161,
+     "sha": "25528c1c5e872a67638ddabebeffc331f6d77db2"
+    },
+    {
+     "what": "Per-team job limits",
+     "file": "apps/api/src/lib/concurrency-limit.ts",
+     "symbol": "pushConcurrencyLimitedJobs",
+     "why": "Keeps waiting jobs in Redis with an expiry on both the queue entry and the job data, so abandoned jobs clear themselves.",
+     "where": "upstream",
+     "line": 201,
+     "sha": "25528c1c5e872a67638ddabebeffc331f6d77db2"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Redis",
+    "undici",
+    "Node.js",
+    "queue and browser services from the repo"
+   ],
+   "change": "AGPL-3.0: run it as a separate service or use the hosted API; do not copy the code into a closed product.",
+   "risks": "The address check runs after the connection opens. With a proxy set, the socket's address is the proxy's, so the target is checked only when the URL holds a literal IP. Up to 5000 redirects are followed. A failed robots.txt fetch is treated as an empty file, so everything is allowed.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "apps/api/src/scraper/scrapeURL/engines/utils/safeFetch.ts",
+    "apps/api/src/lib/concurrency-limit.ts",
+    "apps/api/src/lib/robots-txt.ts",
+    "apps/api/src/lib/html-to-markdown.ts"
+   ]
+  },
+  {
+   "slug": "merge-api/merge-python-client",
+   "verdict": "reference",
+   "build": [
+    "read HR, ATS or accounting data through one API",
+    "retry API calls using rate-limit headers"
+   ],
+   "does": "Generated Python client for Merge's hosted unified API. All the data mapping happens on Merge's servers.",
+   "best": [
+    {
+     "what": "Retry delay and request loop",
+     "file": "src/merge/core/http_client.py",
+     "symbol": "_retry_timeout",
+     "why": "Uses Retry-After, then the rate-limit reset header, then growing delays with jitter, with a cap. The client retries 408, 409, 429 and 5xx, twice by default, and hides secret headers in logs.",
+     "where": "upstream",
+     "line": 99,
+     "sha": "f240f08498ae520c9699b45d522b5db9008712b6"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "httpx",
+    "pydantic",
+    "Merge account"
+   ],
+   "change": "Use the pip package with a Merge account; the SDK licence does not allow general copying.",
+   "risks": "The retry-after-ms value is compared as a string with a number; the error is swallowed, so that header is ignored. Retries also apply to writes. Streaming requests are not retried. I found webhook receiver settings calls but no webhook signature helper in the file names I listed.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "src/merge/core/http_client.py"
+   ]
+  },
+  {
+   "slug": "meta/facebook-python-business-sdk",
+   "verdict": "reference",
+   "build": [
+    "send Meta Conversions API events",
+    "hash customer data for ad matching",
+    "upload a video to Meta ads"
+   ],
+   "does": "Python SDK for Meta's marketing APIs: mostly generated object classes over a small request layer.",
+   "best": [
+    {
+     "what": "Clean and hash customer data",
+     "file": "facebook_business/adobjects/serverside/normalize.py",
+     "symbol": "Normalize",
+     "why": "Cleans emails, phones, cities, countries and birth dates field by field before SHA-256, and leaves values that already look hashed alone so they are not hashed twice.",
+     "where": "upstream",
+     "line": 35,
+     "sha": "71a8e11d4c46c961f6b41a9391dc885258252eaa"
+    },
+    {
+     "what": "Chunked video upload",
+     "file": "facebook_business/video_uploader.py",
+     "symbol": "VideoUploadTransferRequestManager",
+     "why": "Lets the server choose each next byte range and, on the wrong-offset error, moves to the offset it returns.",
+     "where": "upstream",
+     "line": 180,
+     "sha": "71a8e11d4c46c961f6b41a9391dc885258252eaa"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "requests",
+    "pycountry",
+    "six",
+    "curlify for debug"
+   ],
+   "change": "Meta's platform licence: install facebook-business and use it only with Meta's services; do not copy the code into other work.",
+   "risks": "A transient upload error is retried every second with no limit. The general call method has no retry. Batch execute returns a new batch of unanswered calls that the caller must run. Debug mode prints full curl commands, which can expose tokens.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "facebook_business/adobjects/serverside/normalize.py",
+    "facebook_business/video_uploader.py",
+    "facebook_business/api.py"
+   ]
+  },
+  {
+   "slug": "NangoHQ/nango",
+   "verdict": "reference",
+   "build": [
+    "refresh OAuth tokens for many customers",
+    "stop two workers refreshing the same token",
+    "store API credentials for customer integrations"
+   ],
+   "does": "Self-hostable service that keeps customer OAuth connections and refreshes their tokens for many providers.",
+   "best": [
+    {
+     "what": "Token refresh with locking",
+     "file": "packages/shared/lib/services/connections/credentials/refresh.ts",
+     "symbol": "refreshCredentialsIfNeeded",
+     "why": "Joins identical refreshes inside one process, takes a lock across processes, then reads the connection again so a waiting worker uses the new token instead of spending the refresh token twice. A caller above it applies a cool-down after failures.",
+     "where": "upstream",
+     "line": 208,
+     "sha": "65fa432f17ff4f36b80e17a79b17ed272d50c311"
+    },
+    {
+     "what": "Lock used by the refresh",
+     "file": "packages/kvstore/lib/Locking.ts",
+     "symbol": "Locking",
+     "why": "Small time-limited lock with an acquire timeout; shows the shape needed, see risks.",
+     "where": "upstream",
+     "line": 7,
+     "sha": "65fa432f17ff4f36b80e17a79b17ed272d50c311"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Postgres",
+    "Redis for a shared lock"
+   ],
+   "change": "Elastic License 2.0: run it as a separate service and call its API. Do not offer it as a hosted service or copy the code. Write your own refresh using the same order: lock, re-read, refresh, save, unlock.",
+   "risks": "The refresh lock lasts 10 s and release deletes the key without checking the owner, so a slow refresh can lose the lock and then remove another worker's. Some providers (Facebook, Instagram, Threads) refresh only when asked to.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "packages/shared/lib/services/connections/credentials/refresh.ts",
+    "packages/kvstore/lib/Locking.ts",
+    "packages/utils/lib/encryption.ts"
+   ]
+  },
+  {
+   "slug": "PipedreamHQ/pipedream",
+   "verdict": "reference",
+   "build": [
+    "turn a file path or URL into a stream",
+    "write app connectors for workflows",
+    "sign OAuth1 API requests"
+   ],
+   "does": "Large set of Node.js connector components plus a small platform library. The components are thin API wrappers; sign-in is handled by Pipedream's service.",
+   "best": [
+    {
+     "what": "Path, URL or data URL to stream",
+     "file": "platform/lib/file-stream.ts",
+     "symbol": "getFileStreamAndMetadata",
+     "why": "Checks the address inside the socket's own DNS lookup, so the checked address is the one used. Rejects the host if any address is private and re-checks each redirect.",
+     "where": "upstream",
+     "line": 52,
+     "sha": "0241cc942c3ae807a6383fe31b340bf2d46268e6"
+    },
+    {
+     "what": "Request helper with OAuth1",
+     "file": "platform/lib/axios.ts",
+     "symbol": "callAxios",
+     "why": "Cleans the config, gets the OAuth1 signature from a remote signer and gives a short error summary.",
+     "where": "upstream",
+     "line": 120,
+     "sha": "0241cc942c3ae807a6383fe31b340bf2d46268e6"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Pipedream platform",
+    "axios"
+   ],
+   "change": "Do not copy: the source-available licence limits use. Use Pipedream itself or its published packages under their terms; write your own version of the DNS-time check.",
+   "risks": "The private address check misses 6to4 and IPv4-compatible IPv6 forms. Connectors need Pipedream's runtime and managed auth.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "platform/lib/file-stream.ts",
+    "platform/lib/axios.ts",
+    "components/stripe/stripe.app.mjs"
+   ]
+  },
+  {
+   "slug": "python-gitlab/python-gitlab",
+   "verdict": "reference",
+   "build": [
+    "automate GitLab from Python",
+    "list all GitLab results across pages",
+    "retry GitLab rate limits"
+   ],
+   "does": "Python client for GitLab's REST and GraphQL APIs with a shared request layer and object classes.",
+   "best": [
+    {
+     "what": "Retry policy",
+     "file": "gitlab/utils.py",
+     "symbol": "Retry",
+     "why": "Obeys Retry-After, then the rate-limit reset time, else doubles a short delay. Can also retry server errors and the 409 'Resource lock' case, which plain clients miss.",
+     "where": "upstream",
+     "line": 92,
+     "sha": "c6bb4aa07aacedfefa4a715a655723f98286c9c6"
+    },
+    {
+     "what": "REST client",
+     "file": "gitlab/client.py",
+     "symbol": "http_list",
+     "why": "Returns a lazy page iterator or one page, and warns when results were cut off because only the first page was read.",
+     "where": "upstream",
+     "line": 849,
+     "sha": "c6bb4aa07aacedfefa4a715a655723f98286c9c6"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "requests",
+    "gql and httpx for GraphQL"
+   ],
+   "change": "LGPL-3.0: install python-gitlab and import it as a separate package; do not paste its code into yours. Turn on retry_transient_errors if you want network and 5xx retries.",
+   "risks": "Only 429 is retried by default. Retry-After must be whole seconds; a date value would raise. list() returns only the first page unless get_all or iterator is set.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "gitlab/utils.py",
+    "gitlab/client.py"
+   ]
+  },
+  {
+   "slug": "zapier/zapier-platform",
+   "verdict": "reference",
+   "build": [
+    "build a Zapier integration",
+    "pass files between apps without filling memory",
+    "check that polling triggers return unique ids"
+   ],
+   "does": "Zapier's SDK and CLI for writing integrations. The core wraps HTTP calls, runs checks on results and stores files.",
+   "best": [
+    {
+     "what": "File stasher",
+     "file": "packages/core/src/tools/create-file-stasher.js",
+     "symbol": "createFileStasher",
+     "why": "Accepts a stream, buffer or HTTP response, writes streams of unknown length to a temp file to learn the size, applies limits, then uploads to a presigned address.",
+     "where": "upstream",
+     "line": 209,
+     "sha": "b9693a203dbe6260c2a1f90e7f532d90e64948fb"
+    },
+    {
+     "what": "OAuth1 request signing",
+     "file": "packages/core/src/http-middlewares/before/oauth1-sign-request.js",
+     "symbol": "oauth1SignRequest",
+     "why": "Handles repeated parameters and form bodies in the signature base, which short versions often get wrong.",
+     "where": "upstream",
+     "line": 75,
+     "sha": "b9693a203dbe6260c2a1f90e7f532d90e64948fb"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "zapier-platform-core",
+    "Zapier account"
+   ],
+   "change": "Zapier's platform terms apply: use the published zapier-platform packages only to build Zapier integrations; do not copy the code elsewhere.",
+   "risks": "The redirect guard I read blocks only literal localhost, 127.0.0.1 and ::1, not other private addresses.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "packages/core/src/tools/create-file-stasher.js",
+    "packages/core/src/http-middlewares/before/oauth1-sign-request.js",
+    "packages/core/src/checks/trigger-has-unique-primary.js",
+    "packages/core/src/http-middlewares/after/throw-for-throttling.js",
+    "packages/core/src/http-middlewares/before/prepare-request.js"
+   ]
+  },
+  {
+   "slug": "zoom/zoom-sdk-electron",
+   "verdict": "skip",
+   "build": [
+    "embed Zoom in an Electron app",
+    "find Zoom's current Electron sample"
+   ],
+   "does": "Archived repository with no code: only a changelog, contributors file, licence PDF and a short README.",
+   "best": [],
+   "copy_with": [],
+   "deps": [],
+   "change": "Nothing to lift. Use Zoom's current SDK from Zoom, under its own terms.",
+   "risks": "No source files exist upstream. The README says the repo is archived and points to zoom/videosdk-electron-sample, which I did not read.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "README.md"
+   ]
+  }
+ ],
+ "picks": [
+  {
+   "category": "data-and-backend/integrations",
+   "task": "Fetch a user-supplied URL safely",
+   "start": "ComposioHQ/composio",
+   "file": "ts/packages/core/src/utils/ssrfGuard.node.ts",
+   "why": "Widest address checks of those read, and it pins the checked IP and re-checks redirects. MIT licence.",
+   "otherwise": "Study PipedreamHQ/pipedream for checking inside the DNS lookup, or firecrawl/firecrawl for checking the open socket; neither may be copied."
+  },
+  {
+   "category": "data-and-backend/integrations",
+   "task": "Verify incoming webhooks",
+   "start": "slackapi/python-slack-sdk",
+   "file": "slack_sdk/signature/__init__.py",
+   "why": "Small, strict and with a time window; easy to adapt to other HMAC senders in Python.",
+   "otherwise": "Use ComposioHQ/composio for TypeScript and rotating secrets, Shopify/shopify-api-js for Shopify, sendgrid/sendgrid-python for SendGrid's public-key signatures."
+  },
+  {
+   "category": "data-and-backend/integrations",
+   "task": "Keep OAuth tokens fresh",
+   "start": "slackapi/python-slack-sdk",
+   "file": "slack_sdk/oauth/token_rotation/rotator.py",
+   "why": "Clear refresh-before-expiry code that may be reused; add a lock when several workers run.",
+   "otherwise": "For many providers and customers, run NangoHQ/nango as a separate service and learn from its lock and re-read order."
+  },
+  {
+   "category": "data-and-backend/integrations",
+   "task": "Upload large files to cloud storage",
+   "start": "aws/aws-sdk-js-v3",
+   "file": "lib/lib-storage/src/Upload.ts",
+   "why": "Parallel parts, clean-up after failure and a part count check.",
+   "otherwise": "Use googleapis/google-api-python-client for Drive uploads that must resume in another process, cloudinary/cloudinary_npm for media."
+  },
+  {
+   "category": "data-and-backend/integrations",
+   "task": "Retry HTTP calls in Python",
+   "start": "goshippo/shippo-python-sdk",
+   "file": "src/shippo/utils/retries.py",
+   "why": "One self-contained file that reads seconds, dates and milliseconds and has an overall time limit.",
+   "otherwise": "Use the slackapi/python-slack-sdk handlers for Slack; python-gitlab/python-gitlab is a simpler design to learn from."
+  },
+  {
+   "category": "data-and-backend/integrations",
+   "task": "Add OAuth to an MCP server",
+   "start": "ArcadeAI/arcade-mcp",
+   "file": "libs/arcade-mcp-server/arcade_mcp_server/resource_server/validators/jwks.py",
+   "why": "Strict token checks plus middleware that sends the correct challenge headers.",
+   "otherwise": "Choose ComposioHQ/composio when you want hosted tools and account connections instead of your own server."
+  },
+  {
+   "category": "data-and-backend/integrations",
+   "task": "Install a Shopify app with OAuth",
+   "start": "Shopify/shopify-api-js",
+   "file": "packages/shopify-api/lib/auth/oauth/oauth.ts",
+   "why": "Covers signed state, HMAC, bots and shop host checks together.",
+   "otherwise": "Take the newer version from Shopify/shopify-app-js, which I did not read."
+  },
+  {
+   "category": "data-and-backend/integrations",
+   "task": "Combine exchange rates from several sources",
+   "start": "lineofflight/frankfurter",
+   "file": "lib/consensus.rb",
+   "why": "The only project here that removes bad quotes before blending and handles stale days.",
+   "otherwise": "Call its API instead of porting the Ruby code if you only need rates."
+  }
+ ]
+}

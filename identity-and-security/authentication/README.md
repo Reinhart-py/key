@@ -4,6 +4,10 @@
 
 Identity platforms (Keycloak, Authentik, Casdoor, Ory Kratos), app auth (Better Auth, Auth.js), and authorization engines (OpenFGA, Casbin).
 
+<!-- best:start -->
+**Building something? Read [BEST-PARTS.md](./BEST-PARTS.md) first.** It names the exact file and function to reuse from each project, based on reading the code.
+<!-- best:end -->
+
 ## What This Category Contains
 
 - [`examples/casbin-models/`](./examples/casbin-models/) - Casbin RBAC, ABAC, ACL, and multi-tenant policy models (`Apache-2.0`)
@@ -77,7 +81,7 @@ ls identity-and-security/authentication/examples/ory-kratos-quickstart/contrib/q
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | [goauthentik/authentik](https://github.com/goauthentik/authentik) | Identity provider with SSO, OAuth2, OIDC, SAML, LDAP, proxy outposts, flows, and MFA. | `MIT` | 26.8k | [`vendored/authentik`](vendored/authentik/) | **In this repo** |
 | [zitadel/zitadel](https://github.com/zitadel/zitadel) | Event-sourced identity platform with multi-tenancy, OIDC, SAML, passkeys, MFA, and fine-grained permissions. | `AGPL-3.0` | 15.9k | - | Link only (licence) |
-| [ory/kratos](https://github.com/ory/kratos) | Headless identity server with registration, login, MFA, passkeys, OIDC, and identity schemas. | `Apache-2.0` | 14.1k | [`examples/ory-kratos-quickstart`](examples/ory-kratos-quickstart/) | **In this repo** |
+| [ory/kratos](https://github.com/ory/kratos) | Headless identity server with registration, login, MFA, passkeys, OIDC, and identity schemas. | `Apache-2.0` | 14.1k | [`vendored/kratos`](vendored/kratos/) | **In this repo** |
 | [authelia/authelia](https://github.com/authelia/authelia) | Reverse-proxy SSO portal with OIDC, 2FA, passkeys, access rules, and session management. | `Apache-2.0` | 30.0k | [`vendored/authelia`](vendored/authelia/) | **In this repo** |
 | [logto-io/logto](https://github.com/logto-io/logto) | Customer identity platform with OIDC, SAML, social login, MFA, organizations, and RBAC. | `MPL-2.0` | 15.1k | - | Link only (licence) |
 | [supertokens/supertokens-core](https://github.com/supertokens/supertokens-core) | Authentication with email/password, social login, passwordless, sessions, MFA, and user roles. | `Apache-2.0` | 15.3k | [`vendored/supertokens-core`](vendored/supertokens-core/) | **In this repo** |
@@ -104,7 +108,7 @@ ls identity-and-security/authentication/examples/ory-kratos-quickstart/contrib/q
 | Project | What it provides | Checked licence | Stars | Local copy | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | [apache/casbin](https://github.com/apache/casbin) | Policy-based authorization with ACL, RBAC, ABAC, and domain or tenant models. | `Apache-2.0` | 20.6k | [`examples/casbin-models`](examples/casbin-models/) | **In this repo**; listed as `casbin/casbin` |
-| [openfga/openfga](https://github.com/openfga/openfga) | Google Zanzibar-inspired relationship authorization with low-latency checks and expand APIs. | `Apache-2.0` | 6.3k | [`examples/openfga-models`](examples/openfga-models/) | **In this repo** |
+| [openfga/openfga](https://github.com/openfga/openfga) | Google Zanzibar-inspired relationship authorization with low-latency checks and expand APIs. | `Apache-2.0` | 6.3k | [`vendored/openfga`](vendored/openfga/) | **In this repo** |
 | [ory/keto](https://github.com/ory/keto) | Relationship-based access control with Zanzibar-style tuples and permission checks. | `Apache-2.0` | 5.4k | [`vendored/keto`](vendored/keto/) | **In this repo** |
 | [Permify/permify](https://github.com/Permify/permify) | Authorization service with schema-based relationships, ABAC attributes, and multi-tenancy. | `AGPL-3.0` | 6.0k | - | Link only (licence) |
 | [cerbos/cerbos](https://github.com/cerbos/cerbos) | Policy decision point with YAML policies, RBAC, ABAC, and audit trails. | `Apache-2.0` | 4.7k | [`vendored/cerbos`](vendored/cerbos/) | **In this repo** |

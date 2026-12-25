@@ -4,6 +4,10 @@
 
 Complete MIT Next.js SaaS Starter Kit (Better Auth, Stripe, Prisma, Tailwind) plus Django/React & Cal.com references.
 
+<!-- best:start -->
+**Building something? Read [BEST-PARTS.md](./BEST-PARTS.md) first.** It names the exact file and function to reuse from each project, based on reading the code.
+<!-- best:end -->
+
 ## What This Category Contains
 
 - [`examples/nextjs-saas-starter-kit/`](./examples/nextjs-saas-starter-kit/) - Complete Next.js SaaS Starter Kit (`MIT`)

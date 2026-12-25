@@ -1,0 +1,77 @@
+{
+ "projects": [
+  {
+   "slug": "alextselegidis/easyappointments",
+   "verdict": "reference",
+   "build": [
+    "calculate free appointment slots",
+    "book group class with limited seats",
+    "assign any available staff member",
+    "sync bookings with CalDAV calendar",
+    "block SSRF on user-supplied calendar URL"
+   ],
+   "does": "PHP (CodeIgniter) appointment site. It builds free start times from each provider's weekly plan, breaks, special days, blocked periods and existing bookings, and syncs with Google Calendar and CalDAV.",
+   "best": [
+    {
+     "what": "Free slot calculation",
+     "file": "application/libraries/Availability.php",
+     "symbol": "get_available_hours",
+     "why": "Combines weekly hours, one-off exceptions, breaks, time off, company-wide blocked periods and existing bookings. Supports group services with a seat limit, ignores the booking being edited, and applies minimum notice and maximum days ahead in the provider's time zone.",
+     "where": "upstream",
+     "line": 61,
+     "sha": "b81e68d732db079dea595b3a94cdb3ad2420c340"
+    },
+    {
+     "what": "Safe client for user-supplied CalDAV servers",
+     "file": "application/libraries/Caldav_sync.php",
+     "symbol": "assert_safe_caldav_url",
+     "why": "Resolves the host and refuses private addresses, including IPv4 hidden inside IPv6. Then pins the connection to the checked address so DNS cannot change in between, and blocks redirects to another server. An admin list can allow a local calendar server.",
+     "where": "upstream",
+     "line": 528,
+     "sha": "b81e68d732db079dea595b3a94cdb3ad2420c340"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "PHP 8.2+",
+    "CodeIgniter",
+    "MySQL",
+    "guzzlehttp/guzzle",
+    "sabre/vobject",
+    "google/apiclient"
+   ],
+   "change": "GPL: run it as its own service and use its REST API and webhooks, or write your own version of the slot steps. Add a database lock or constraint around the final booking.",
+   "risks": "Double booking is possible: Booking.php register checks the slot and later saves it, with no lock or transaction in the code read. Shifts that pass midnight give no slots. Group services run two queries per slot. The check for a customer's other bookings only catches one that fully covers the new time. Calendar sync runs inside the booking request, and the CalDAV client sets a connect timeout but no total timeout. A calendar entry that cannot be parsed is only logged, so that time looks free. The availability tests cover the period and slot helpers, not the main function.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "application/libraries/Availability.php",
+    "application/libraries/Caldav_sync.php",
+    "application/libraries/Synchronization.php",
+    "application/controllers/Booking.php",
+    "application/models/Appointments_model.php",
+    "tests/Unit/Library/AvailabilityTest.php",
+    "composer.json",
+    "README.md"
+   ]
+  }
+ ],
+ "picks": [
+  {
+   "category": "business-operations/booking",
+   "task": "Calculate free appointment times",
+   "start": "alextselegidis/easyappointments",
+   "file": "application/libraries/Availability.php",
+   "why": "Covers breaks, exceptions, time off, group seats, minimum notice and booking limits.",
+   "otherwise": "For fixed weekly slots shown in the visitor's time zone, study frappe/lms slots.py."
+  },
+  {
+   "category": "business-operations/booking",
+   "task": "Connect to a calendar server the user types in",
+   "start": "alextselegidis/easyappointments",
+   "file": "application/libraries/Caldav_sync.php",
+   "why": "Blocks private addresses, DNS tricks and cross-server redirects before connecting.",
+   "otherwise": "If only Google Calendar is needed, use its official client and skip CalDAV."
+  }
+ ]
+}

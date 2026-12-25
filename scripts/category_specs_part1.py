@@ -11,26 +11,26 @@ CATEGORIES_PART_1 = {
             "| :--- | :--- | :--- | :--- |\n"
             "| `sindresorhus/awesome` | Broad domain discovery across all software ecosystems | Markdown | CC0-1.0 |\n"
             "| `awesome-selfhosted` | Evaluating deployable self-hosted open-source applications | Markdown | CC-BY-SA-3.0 |\n"
-            "| `awesome-self-hosted-apps` | Programmatic filtering of 4,815 apps across 42 categories | CSV / JSON | CC-BY-4.0 |"
+            "| `awesome-self-hosted-apps` | Programmatic filtering of 5,739 apps across 48 categories | CSV / JSON | CC-BY-4.0 |"
         ),
         "diagram": (
             "flowchart LR\n"
             "  A[\"Developer / AI Agent Need\"] --> B[\"CATALOG.json (Local Warehouse)\"]\n"
             "  B -->|Found locally| C[\"Vendored Code / Config / Schema\"]\n"
-            "  B -->|Need broader ecosystem| D[\"awesome-self-hosted-apps (4,815 JSON/CSV)\"]\n"
+            "  B -->|Need broader ecosystem| D[\"awesome-self-hosted-apps (5,739 JSON/CSV)\"]\n"
             "  D --> E[\"scripts/search_apps.py\"]\n"
             "  B -->|Need niche domain index| F[\"sindresorhus/awesome\"]"
         ),
         "dependencies": ["Python 3.10+ (for `scripts/search_apps.py` CLI search)"],
         "quickstart": (
             "```bash\n"
-            "# Search 4,815 self-hosted apps locally by keyword, category, or license\n"
+            "# Search 5,739 self-hosted apps locally by keyword, category, or license\n"
             "python awesome-indexes/scripts/search_apps.py invoice --license MIT\n"
             "python awesome-indexes/scripts/search_apps.py crm --limit 10\n"
             "```"
         ),
         "local_artifacts": [
-            ("scripts/search_apps.py", "CLI tool to query the 4,815-app JSON dataset locally"),
+            ("scripts/search_apps.py", "CLI tool to query the 5,739-app JSON dataset locally"),
             ("vendored/awesome/", "Vendored `sindresorhus/awesome` master index (`CC0-1.0`)"),
             ("vendored/awesome-self-hosted-apps/", "Vendored `awesome-self-hosted-apps` CSV & JSON dataset (`CC-BY-4.0`)"),
         ],

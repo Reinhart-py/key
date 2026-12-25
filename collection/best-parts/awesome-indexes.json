@@ -1,0 +1,172 @@
+{
+ "projects": [
+  {
+   "slug": "sindresorhus/awesome",
+   "verdict": "reuse",
+   "build": [
+    "find curated list for a technology",
+    "directory of awesome lists",
+    "lint an awesome list in CI",
+    "rules for a good curated list"
+   ],
+   "does": "One Markdown file that links to 675 other curated lists in 26 topic sections, plus the rules and a small CI script used to accept new lists. It holds links to lists, not to tools.",
+   "best": [
+    {
+     "what": "Directory of curated lists",
+     "file": "readme.md",
+     "why": "675 list links, at most one level of nesting, in a regular 'name, link, dash, description' format that a short regex can read. All but two contain a GitHub address, so an agent can go straight to the source.",
+     "where": "local"
+    },
+    {
+     "what": "CI check for a newly added list",
+     "file": ".github/workflows/repo_linter.sh",
+     "why": "Takes the newly added link from the pull request's diff, clones that repository and runs awesome-lint on it, so the check covers the linked list rather than this file.",
+     "where": "upstream",
+     "sha": "bc98e517ddca672f55f9857d714fc3ea3c3540b2"
+    },
+    {
+     "what": "Quality checklist for a list",
+     "file": "pull_request_template.md",
+     "why": "Clear do and don't examples for names, descriptions, headings, licence and structure; useful as a review checklist for your own catalogue.",
+     "where": "local"
+    }
+   ],
+   "copy_with": [
+    "license"
+   ],
+   "deps": [
+    "Node.js and git, only for the CI check"
+   ],
+   "change": "Skip everything before the first '## Platforms' heading when parsing (logo, sponsors, contents). Keep the section heading as the category, and tab-indented lines as children of the line above.",
+   "risks": "212 of the 675 links have no description. There are no stars, dates or status, so dead or stale lists cannot be spotted from this file. Two parent lines have no link of their own. The CI script expects exactly one new link; several at once would break the clone. It also runs an unpinned awesome-lint through npx.",
+   "readme_gap": "",
+   "missing": [
+    ".github/workflows/repo_linter.sh",
+    ".github/workflows/main.yml",
+    "pull_request_template.md",
+    "create-list.md",
+    "contributing.md"
+   ],
+   "read": [
+    "readme.md",
+    "awesome.md",
+    "create-list.md",
+    "pull_request_template.md",
+    ".github/workflows/repo_linter.sh",
+    ".github/workflows/main.yml"
+   ]
+  },
+  {
+   "slug": "stack127labs/awesome-self-hosted-apps",
+   "verdict": "reuse",
+   "build": [
+    "search self-hosted apps by category",
+    "compare self-hosted apps by licence and stars",
+    "JSON dataset of open source apps",
+    "find maintained apps with Docker image",
+    "estimate RAM for self-hosted app"
+   ],
+   "does": "Dataset of 5,739 self-hosted apps in 48 categories, dated 2026-12-21, as JSON, CSV and Markdown tables. Each app has links, licence, source type, activity status, last commit date, Docker support, stars and a RAM range.",
+   "best": [
+    {
+     "what": "App catalogue as JSON",
+     "file": "data/apps.json",
+     "why": "Unique slugs, real lists for categories and null for unknown stars, so it loads without clean-up. Lets you filter on licence, activity and Docker support together, which the Markdown lists cannot do.",
+     "where": "local"
+    },
+    {
+     "what": "Same catalogue as CSV",
+     "file": "data/apps.csv",
+     "why": "Compared cell by cell with the JSON and identical, with categories joined by '|'. Handy for a spreadsheet or a database import.",
+     "where": "local"
+    }
+   ],
+   "copy_with": [
+    "LICENSE"
+   ],
+   "deps": [],
+   "change": "Read the 'apps' array, not the top level. Search 'summary' and 'categories'; there is no 'description' or 'category' field. Group licences yourself. Credit stack127 with a link, as CC BY 4.0 requires.",
+   "risks": "Licence is free text with 283 different values; 346 apps say 'None declared' and 279 are blank, so do not treat it as clean SPDX data. Blank fields: 432 Docker, 457 last commit, 507 stars. 13 source repositories appear under two slugs. RAM figures are broad ranges (1,404 apps share 256 to 2,048 MB) with no method given. The generator script is not included, so refreshing means downloading a new copy.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "data/apps.json",
+    "data/apps.csv",
+    "README.md",
+    "LICENSE",
+    "categories/calendars-contacts.md",
+    "categories/ai-ml.md"
+   ]
+  },
+  {
+   "slug": "awesome-selfhosted/awesome-selfhosted",
+   "verdict": "reference",
+   "build": [
+    "find free self-hosted alternative to a SaaS",
+    "list of open source server software",
+    "find self-hosted app by language or licence"
+   ],
+   "does": "Generated Markdown list of 1,276 free server apps in 95 sections, with a second file for non-free ones. Each line gives the site, a description, demo and source links, licence and platform.",
+   "best": [
+    {
+     "what": "Curated list of free self-hosted apps",
+     "file": "README.md",
+     "why": "Every one of the 1,276 entries matched a single line pattern when parsed: name, link, description, optional demo and source links, licence, platform. 71 carry a warning mark for depending on an outside proprietary service, which most lists leave out. 388 have a live demo link.",
+     "where": "upstream",
+     "sha": "8a34cbd2d7452d5afca83b02bcc9f1d5108f8078"
+    },
+    {
+     "what": "Separate list of non-free apps",
+     "file": "non-free.md",
+     "why": "Keeps source-available and restricted software out of the main list, so a licence check starts from the right file.",
+     "where": "upstream",
+     "sha": "8a34cbd2d7452d5afca83b02bcc9f1d5108f8078"
+    }
+   ],
+   "copy_with": [],
+   "deps": [],
+   "change": "CC-BY-SA: read it or link to it; if you publish a changed copy, credit it and keep the same licence. For structured data and contributions, use the separate awesome-selfhosted-data repository that the README points to.",
+   "risks": "No stars, last update or activity status, so check each project before choosing it. 260 entries have no separate source link; for those the main link is often the repository. The README calls this Markdown version legacy and recommends the website. The generator is not in this repository.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "README.md",
+    "non-free.md"
+   ]
+  }
+ ],
+ "picks": [
+  {
+   "category": "awesome-indexes",
+   "task": "Find self-hosted apps by category, licence and activity",
+   "start": "stack127labs/awesome-self-hosted-apps",
+   "file": "data/apps.json",
+   "why": "The only structured data here, with status, stars and Docker support for 5,739 apps.",
+   "otherwise": "For a smaller hand-picked list of free software, use awesome-selfhosted/awesome-selfhosted."
+  },
+  {
+   "category": "awesome-indexes",
+   "task": "Load an app catalogue into a spreadsheet or database",
+   "start": "stack127labs/awesome-self-hosted-apps",
+   "file": "data/apps.csv",
+   "why": "One row per app, matching the JSON exactly.",
+   "otherwise": "Use data/apps.json when you want categories as real lists."
+  },
+  {
+   "category": "awesome-indexes",
+   "task": "Pick a free replacement for a paid online service",
+   "start": "awesome-selfhosted/awesome-selfhosted",
+   "file": "README.md",
+   "why": "83 descriptions name the product they replace, and apps that depend on outside proprietary services are marked.",
+   "otherwise": "Check activity and stars for your choice in stack127labs/awesome-self-hosted-apps."
+  },
+  {
+   "category": "awesome-indexes",
+   "task": "Find the best list for a language or topic",
+   "start": "sindresorhus/awesome",
+   "file": "readme.md",
+   "why": "Covers topics well beyond self-hosting and points to 675 specialist lists.",
+   "otherwise": "If you want an app to install rather than a reading list, use stack127labs/awesome-self-hosted-apps."
+  }
+ ]
+}

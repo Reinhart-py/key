@@ -4,6 +4,10 @@
 
 Relational, cache, analytical databases, BaaS platforms (Supabase, Appwrite, PocketBase), ORMs, and self-hosted Docker Compose stacks.
 
+<!-- best:start -->
+**Building something? Read [BEST-PARTS.md](./BEST-PARTS.md) first.** It names the exact file and function to reuse from each project, based on reading the code.
+<!-- best:end -->
+
 ## What This Category Contains
 
 - [`configs/docker-compose.data-stack.yml`](./configs/docker-compose.data-stack.yml) - PostgreSQL 17 + Valkey 8 + ClickHouse Compose stack
@@ -89,7 +93,7 @@ ls data-and-backend/databases/configs/supabase-docker/docker
 
 | Project | What it provides | Checked licence | Stars | Local copy | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- |
-| [supabase/supabase](https://github.com/supabase/supabase) | Postgres with auth, storage, realtime and edge functions. | `Apache-2.0` | 116.3k | [`configs/supabase-docker`](configs/supabase-docker/) | **In this repo** |
+| [supabase/supabase](https://github.com/supabase/supabase) | Postgres with auth, storage, realtime and edge functions. | `Apache-2.0` | 116.3k | [`vendored/supabase`](vendored/supabase/) | **In this repo** |
 | [appwrite/appwrite](https://github.com/appwrite/appwrite) | Auth, databases, storage and functions. | `BSD-3-Clause` | 59.3k | [`vendored/appwrite`](vendored/appwrite/) | **In this repo** |
 | [pocketbase/pocketbase](https://github.com/pocketbase/pocketbase) | Single Go binary with SQLite, auth, files and realtime. | `MIT` | 61.6k | [`vendored/pocketbase`](vendored/pocketbase/) | **In this repo**; archived upstream |
 | [convex/convex-backend](https://github.com/convex/convex-backend) | Reactive TypeScript database and functions. | `FSL-1.1` | 12.9k | - | Link only (licence); listed as `get-convex/convex-backend` |

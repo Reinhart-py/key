@@ -1,0 +1,120 @@
+{
+ "projects": [
+  {
+   "slug": "makeplane/plane",
+   "verdict": "reference",
+   "build": [
+    "send signed webhooks with retries",
+    "nested AND OR filters in Django",
+    "Jira Linear alternative",
+    "issue tracker with cycles"
+   ],
+   "does": "Issue tracker with cycles, modules, boards and pages. Django API and React front end.",
+   "best": [
+    {
+     "what": "Webhook sender",
+     "file": "apps/api/plane/bgtasks/webhook_task.py",
+     "symbol": "webhook_send_task",
+     "why": "Signs the body, checks and fixes the target IP, limits total time and saved response size, retries with growing waits and turns off dead hooks.",
+     "where": "upstream",
+     "line": 255,
+     "sha": "6f1405541db8882ba343e8cf428ad1f56568735c"
+    },
+    {
+     "what": "Nested filters from JSON",
+     "file": "apps/api/plane/utils/filters/filter_backend.py",
+     "symbol": "ComplexFilterBackend",
+     "why": "Accepts and/or/not trees but only for allowed fields and to a set depth, then builds one query.",
+     "where": "upstream",
+     "line": 20,
+     "sha": "6f1405541db8882ba343e8cf428ad1f56568735c"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Python",
+    "Django REST framework",
+    "Celery",
+    "PostgreSQL"
+   ],
+   "change": "AGPL code cannot be pasted into a closed product. Run it as a separate service and use its API.",
+   "risks": "An HTTP 500 answer from the receiver is logged as sent and not retried; only network errors retry. The signature is made from a separate JSON dump and carries no timestamp. The delivery id changes on each retry, so receivers cannot spot repeats.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "apps/api/plane/bgtasks/webhook_task.py",
+    "apps/api/plane/utils/filters/filter_backend.py"
+   ]
+  },
+  {
+   "slug": "opf/openproject",
+   "verdict": "reference",
+   "build": [
+    "reschedule dependent tasks",
+    "Gantt chart predecessor scheduling",
+    "project management with work packages",
+    "parent task dates from children"
+   ],
+   "does": "Project management suite: tasks, Gantt, boards, time and cost tracking, wiki.",
+   "best": [
+    {
+     "what": "Order tasks for rescheduling",
+     "file": "app/services/work_packages/schedule_dependency.rb",
+     "symbol": "in_schedule_order",
+     "why": "Loads all linked tasks once, then gives predecessors before successors and children before parents.",
+     "where": "upstream",
+     "line": 59,
+     "sha": "ba46bbfdb957c33b592a2d25c89e7f7069e0d058"
+    },
+    {
+     "what": "Move dates after a change",
+     "file": "app/services/work_packages/set_schedule_service.rb",
+     "symbol": "reschedule",
+     "why": "Parents take dates from children, single tasks from predecessors, and tasks set to manual stay put.",
+     "where": "upstream",
+     "line": 111,
+     "sha": "ba46bbfdb957c33b592a2d25c89e7f7069e0d058"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Ruby on Rails",
+    "PostgreSQL"
+   ],
+   "change": "GPL: run it as a separate service and use its API v3; do not copy code into closed software.",
+   "risks": "Tied to the app's own database queries. Changing one task can move many others; the caller must save them all together.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "app/services/work_packages/schedule_dependency.rb",
+    "app/services/work_packages/set_schedule_service.rb"
+   ]
+  }
+ ],
+ "picks": [
+  {
+   "category": "business-operations/project-management",
+   "task": "Move dependent tasks when a date changes",
+   "start": "opf/openproject",
+   "file": "app/services/work_packages/schedule_dependency.rb",
+   "why": "Works out the right order through predecessors, parents and children.",
+   "otherwise": "makeplane/plane if you need issues and cycles, not dependent dates."
+  },
+  {
+   "category": "business-operations/project-management",
+   "task": "Send webhooks to customers",
+   "start": "makeplane/plane",
+   "file": "apps/api/plane/bgtasks/webhook_task.py",
+   "why": "Signing, target check, time limit, log and auto turn-off in one task. Add a retry for HTTP errors.",
+   "otherwise": "openproject was not read for webhooks."
+  },
+  {
+   "category": "business-operations/project-management",
+   "task": "Offer saved filters with AND, OR and NOT",
+   "start": "makeplane/plane",
+   "file": "apps/api/plane/utils/filters/filter_backend.py",
+   "why": "Limits fields and depth before building the query.",
+   "otherwise": "openproject when you want a finished tool with Gantt and time tracking."
+  }
+ ]
+}

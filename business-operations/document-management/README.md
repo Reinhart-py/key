@@ -4,6 +4,10 @@
 
 OCR document scanning, full-text indexing, and self-hosted archiving (Paperless-ngx, Teedy).
 
+<!-- best:start -->
+**Building something? Read [BEST-PARTS.md](./BEST-PARTS.md) first.** It names the exact file and function to reuse from each project, based on reading the code.
+<!-- best:end -->
+
 ## What This Category Contains
 
 - [`configs/docker-compose.paperless.yml`](./configs/docker-compose.paperless.yml) - Self-hosted Paperless-ngx + PostgreSQL + Valkey Compose stack

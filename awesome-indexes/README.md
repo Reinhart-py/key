@@ -4,9 +4,13 @@
 
 Master curated indexes and machine-readable software catalogs for AI coding agents and developers.
 
+<!-- best:start -->
+**Building something? Read [BEST-PARTS.md](./BEST-PARTS.md) first.** It names the exact file and function to reuse from each project, based on reading the code.
+<!-- best:end -->
+
 ## What This Category Contains
 
-- [`scripts/search_apps.py`](./scripts/search_apps.py) - CLI tool to query the 4,815-app JSON dataset locally
+- [`scripts/search_apps.py`](./scripts/search_apps.py) - CLI tool to query the 5,739-app JSON dataset locally
 - [`vendored/awesome/`](./vendored/awesome/) - Vendored `sindresorhus/awesome` master index (`CC0-1.0`)
 - [`vendored/awesome-self-hosted-apps/`](./vendored/awesome-self-hosted-apps/) - Vendored `awesome-self-hosted-apps` CSV & JSON dataset (`CC-BY-4.0`)
 
@@ -16,7 +20,7 @@ Master curated indexes and machine-readable software catalogs for AI coding agen
 | :--- | :--- | :--- | :--- |
 | `sindresorhus/awesome` | Broad domain discovery across all software ecosystems | Markdown | CC0-1.0 |
 | `awesome-selfhosted` | Evaluating deployable self-hosted open-source applications | Markdown | CC-BY-SA-3.0 |
-| `awesome-self-hosted-apps` | Programmatic filtering of 4,815 apps across 42 categories | CSV / JSON | CC-BY-4.0 |
+| `awesome-self-hosted-apps` | Programmatic filtering of 5,739 apps across 48 categories | CSV / JSON | CC-BY-4.0 |
 
 ## How It Works (Architecture)
 
@@ -24,7 +28,7 @@ Master curated indexes and machine-readable software catalogs for AI coding agen
 flowchart LR
   A["Developer / AI Agent Need"] --> B["CATALOG.json (Local Warehouse)"]
   B -->|Found locally| C["Vendored Code / Config / Schema"]
-  B -->|Need broader ecosystem| D["awesome-self-hosted-apps (4,815 JSON/CSV)"]
+  B -->|Need broader ecosystem| D["awesome-self-hosted-apps (5,739 JSON/CSV)"]
   D --> E["scripts/search_apps.py"]
   B -->|Need niche domain index| F["sindresorhus/awesome"]
 ```
@@ -36,7 +40,7 @@ flowchart LR
 ## Setup & Quickstart
 
 ```bash
-# Search 4,815 self-hosted apps locally by keyword, category, or license
+# Search 5,739 self-hosted apps locally by keyword, category, or license
 python awesome-indexes/scripts/search_apps.py invoice --license MIT
 python awesome-indexes/scripts/search_apps.py crm --limit 10
 ```

@@ -1,0 +1,261 @@
+{
+ "projects": [
+  {
+   "slug": "frappe/lms",
+   "verdict": "reference",
+   "build": [
+    "prevent double booking of a time slot",
+    "show booking slots in user's timezone",
+    "assign next free evaluator in turn",
+    "limit bookings per user safely under load"
+   ],
+   "does": "Python learning app on the Frappe framework. Besides courses and quizzes it books one-to-one evaluations: it builds free slots from a weekly schedule, picks a free evaluator, and guards the booking against two people taking the same slot.",
+   "best": [
+    {
+     "what": "Booking guard against double booking",
+     "file": "lms/lms/doctype/lms_certificate_request/lms_certificate_request.py",
+     "symbol": "validate_slot_against_committed_rows",
+     "why": "Locks the evaluator's row first, then rechecks for an overlapping booking with a locking read after its own insert. That catches a booking saved while this request waited for the lock, which a normal check in the same transaction would miss. The one-upcoming-booking and booking-limit rules are rechecked the same way.",
+     "where": "upstream",
+     "line": 264,
+     "sha": "54c52a4d7387faaf1fb6e233e9de2539fa3cfbe5"
+    },
+    {
+     "what": "Slots grouped by the viewer's date",
+     "file": "lms/lms/evaluations/slots.py",
+     "symbol": "group_slots_by_display_date",
+     "why": "Converts first and groups afterwards, so a Monday morning slot in India appears under Sunday for a US viewer. Each slot keeps both the stored time and the shown time, plus a separate end date when it crosses midnight.",
+     "where": "upstream",
+     "line": 150,
+     "sha": "54c52a4d7387faaf1fb6e233e9de2539fa3cfbe5"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Python",
+    "Frappe framework",
+    "MariaDB"
+   ],
+   "change": "AGPL: use it as a Frappe app, or follow the pattern: lock the resource row, insert, then recheck overlaps with a locking read in the same transaction.",
+   "risks": "The locked checks are written for MariaDB-style snapshots and gap locks; PostgreSQL rejects FOR UPDATE on a COUNT query, so there use an exclusion constraint instead. A booking must match a weekly slot exactly, and the picker looks 60 days ahead, both fixed in code. Time zones that are not valid names are shown unconverted. Turn-taking reads every past booking in the batch.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "lms/lms/doctype/lms_certificate_request/lms_certificate_request.py",
+    "lms/lms/evaluations/slots.py",
+    "lms/lms/schedule_utils.py",
+    "lms/lms/locking.py",
+    "lms/lms/learner_access.py",
+    "lms/lms/doctype/lms_quiz/lms_quiz.py",
+    "lms/tests/test_concurrency.py",
+    "lms/tests/test_evaluations.py",
+    "README.md"
+   ]
+  },
+  {
+   "slug": "instructure/canvas-lms",
+   "verdict": "reference",
+   "build": [
+    "drop lowest grades calculation",
+    "weighted gradebook total",
+    "bulk recompute due dates per student",
+    "current grade versus final grade",
+    "batch upsert submissions in Postgres"
+   ],
+   "does": "Rails learning platform. A calculator turns submissions into assignment group and course totals, with drop rules and weights. A separate manager works out each student's due date and creates, updates or removes submission rows in bulk.",
+   "best": [
+    {
+     "what": "Drop-lowest and drop-highest grade rules",
+     "file": "lib/grade_calculator.rb",
+     "symbol": "drop_assignments",
+     "why": "Dropping the lowest percentage is wrong when assignments have different points. This searches by bisection for the set that gives the best (or worst) total, honours never-drop items, keeps at least one submission, and has a separate path for groups worth zero points.",
+     "where": "upstream",
+     "line": 863,
+     "sha": "1c9f0bb8013ed69c4f2efe11fd483025469b7e6c"
+    },
+    {
+     "what": "Bulk due date and submission sync",
+     "file": "lib/submission_lifecycle_manager.rb",
+     "symbol": "perform_submission_upsert",
+     "why": "Updates only rows whose values really changed (IS DISTINCT FROM), inserts the missing ones, works in batches of 1,000, and turns deadlocks and duplicate-key errors into job retries. The caller queues one job strand per course so runs do not collide.",
+     "where": "upstream",
+     "line": 481,
+     "sha": "1c9f0bb8013ed69c4f2efe11fd483025469b7e6c"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Ruby on Rails",
+    "PostgreSQL",
+    "delayed job queue"
+   ],
+   "change": "AGPL: use Canvas through its API, or write your own from the method. The drop logic only needs a list of score and points pairs, so it is easy to reimplement and test. Use decimals as Canvas does for sums.",
+   "risks": "Tied to Canvas sharding, feature flags and its delayed-job system; the retries do nothing without a queue that honours RetriableError. The upsert is assembled as a SQL string, so every value must be quoted before it gets there. The bisection stops early when floats cannot get closer. The browser has a second copy of the grade logic in ui/shared/grading that must stay in step.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "lib/grade_calculator.rb",
+    "lib/submission_lifecycle_manager.rb"
+   ]
+  },
+  {
+   "slug": "moodle/moodle",
+   "verdict": "reference",
+   "build": [
+    "quiz engine with regrading",
+    "conditional access rules AND OR NOT",
+    "unlock lesson after conditions are met",
+    "replay quiz attempt after fixing a question",
+    "adaptive quiz with penalties"
+   ],
+   "does": "PHP learning platform. Course items carry a JSON tree of access conditions that is checked per user or turned into SQL for a whole class. Each quiz answer is stored as a list of steps, so an attempt can be replayed when a question changes.",
+   "best": [
+    {
+     "what": "Access rule tree (AND, OR, NOT AND, NOT OR)",
+     "file": "public/availability/classes/tree.php",
+     "symbol": "check_available",
+     "why": "Passes negation down to the children, keeps checking an AND group after the first failure so every unmet condition can be shown, and has a show-or-hide flag per condition. The same tree can filter a user list or build one INTERSECT/UNION query instead of testing users one by one.",
+     "where": "upstream",
+     "line": 245,
+     "sha": "a8cfae9d7aa3eab9c4771e5f667eef0f60c92b2c"
+    },
+    {
+     "what": "Quiz attempt that can be regraded",
+     "file": "public/question/engine/questionattempt.php",
+     "symbol": "regrade",
+     "why": "Rebuilds an attempt by replaying every saved step with its original time, user and step ID through the current question and marking behaviour. Keeps autosaved answers separate from submitted ones and carries the random variant over.",
+     "where": "upstream",
+     "line": 1434,
+     "sha": "a8cfae9d7aa3eab9c4771e5f667eef0f60c92b2c"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "PHP",
+    "Moodle core",
+    "SQL database"
+   ],
+   "change": "GPL: run Moodle and extend it with plugins, or design your own version from these ideas. For access rules, write a small tree of conditions behind one interface. For quizzes, store steps rather than only the final mark.",
+   "risks": "Both classes depend on Moodle globals, the plugin manager and its database layer. When the tree is loaded in lax mode, a condition whose plugin is missing or disabled is dropped silently, so the restriction disappears instead of blocking access. The code comment itself says filtering user lists is likely to be fairly slow.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "public/availability/classes/tree.php",
+    "public/availability/tests/tree_test.php",
+    "public/question/engine/questionattempt.php",
+    "public/question/engine/questionusage.php",
+    "public/question/engine/datalib.php",
+    "public/question/behaviour/adaptive/behaviour.php",
+    "public/lib/completionlib.php",
+    "public/lib/classes/lock/postgres_lock_factory.php"
+   ]
+  },
+  {
+   "slug": "openedx/edx-platform",
+   "verdict": "reference",
+   "build": [
+    "walk course tree with shared children",
+    "inherit start dates down a content tree",
+    "recalculate grades in background after score change",
+    "topological traversal in Python"
+   ],
+   "does": "Django monolith behind Open edX (now named openedx-platform). Courses are stored as a graph of blocks; transformers walk it to work out what each learner may see. Celery tasks recalculate grades when a score changes.",
+   "best": [
+    {
+     "what": "Graph walkers for trees with shared children",
+     "file": "openedx/core/lib/graph_traversals.py",
+     "symbol": "traverse_topologically",
+     "why": "Visits a node only after all its parents, without recursion, and can filter as it goes. You pass in functions for parents and children, so it works on any data. A node with several parents stays visible if any one of them is visible.",
+     "where": "upstream",
+     "line": 116,
+     "sha": "1ab564dec51f5453f94b4f53e10c42a5be103e70"
+    },
+    {
+     "what": "Safe background grade update",
+     "file": "lms/djangoapps/grades/tasks.py",
+     "symbol": "_recalculate_subsection_grade",
+     "why": "Each task carries the time the score was changed and checks that the database already shows it, retrying if the web request has not committed yet. Skips frozen courses, handles deleted scores separately, and caps run time and retries.",
+     "where": "upstream",
+     "line": 212,
+     "sha": "1ab564dec51f5453f94b4f53e10c42a5be103e70"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Python",
+    "Django",
+    "Celery"
+   ],
+   "change": "AGPL: use Open edX as a service or plugin. The traversal idea is small enough to write yourself; in Django, transaction.on_commit is a simpler cure for the not-yet-saved race.",
+   "risks": "The topological walk silently skips a node if one of its parents lies outside the part being walked, and there is no cycle detection; a cycle would make the post-order walk loop forever. In compute_grades_for_course the first learner with an error stops the rest of that batch, and batches use offsets ordered only by enrolment time, so learners can be missed or repeated if enrolments change.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "openedx/core/lib/graph_traversals.py",
+    "openedx/core/djangoapps/content/block_structure/block_structure.py",
+    "lms/djangoapps/course_blocks/transformers/start_date.py",
+    "lms/djangoapps/course_blocks/transformers/utils.py",
+    "lms/djangoapps/grades/tasks.py",
+    "README.rst"
+   ]
+  }
+ ],
+ "picks": [
+  {
+   "category": "business-operations/lms",
+   "task": "Calculate grades with drop-lowest rules and weights",
+   "start": "instructure/canvas-lms",
+   "file": "lib/grade_calculator.rb",
+   "why": "The only one read here that finds the best set to drop when assignments have different points.",
+   "otherwise": "For recalculating grades in background jobs, study openedx/edx-platform."
+  },
+  {
+   "category": "business-operations/lms",
+   "task": "Build a quiz engine that can regrade old attempts",
+   "start": "moodle/moodle",
+   "file": "public/question/engine/questionattempt.php",
+   "why": "Stores every step and replays it, so a corrected question can be applied to past attempts.",
+   "otherwise": "For a simple timed quiz in a Frappe app, use frappe/lms."
+  },
+  {
+   "category": "business-operations/lms",
+   "task": "Lock lessons until conditions are met",
+   "start": "moodle/moodle",
+   "file": "public/availability/classes/tree.php",
+   "why": "Nested AND, OR and NOT rules that also explain what is missing and can filter a whole class.",
+   "otherwise": "If the rule is only a start date inherited through a course tree, openedx/edx-platform is simpler to follow."
+  },
+  {
+   "category": "business-operations/lms",
+   "task": "Work out visibility in a course tree with shared content",
+   "start": "openedx/edx-platform",
+   "file": "openedx/core/lib/graph_traversals.py",
+   "why": "Handles items with several parents, which simple tree code gets wrong.",
+   "otherwise": "If each lesson has exactly one parent, a plain loop is enough."
+  },
+  {
+   "category": "business-operations/lms",
+   "task": "Give each student their own due date in bulk",
+   "start": "instructure/canvas-lms",
+   "file": "lib/submission_lifecycle_manager.rb",
+   "why": "Writes only changed rows in batches and retries deadlocks.",
+   "otherwise": "For small classes, work out the date when it is read."
+  },
+  {
+   "category": "business-operations/lms",
+   "task": "Book one-to-one sessions with teachers",
+   "start": "frappe/lms",
+   "file": "lms/lms/doctype/lms_certificate_request/lms_certificate_request.py",
+   "why": "Rechecks the slot under a lock, so two learners cannot take the same time.",
+   "otherwise": "For a full public booking site, start from alextselegidis/easyappointments and add this guard."
+  },
+  {
+   "category": "business-operations/lms",
+   "task": "Stop two customers booking the same slot",
+   "start": "frappe/lms",
+   "file": "lms/lms/doctype/lms_certificate_request/lms_certificate_request.py",
+   "why": "Locks the evaluator and rechecks after inserting. Easy!Appointments has no such guard in the code read.",
+   "otherwise": "On PostgreSQL, prefer an exclusion constraint on staff member and time range."
+  }
+ ]
+}

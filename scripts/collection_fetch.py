@@ -204,7 +204,7 @@ def fetch(j):
 - **License**: `{j['lic']}`
 - **Fetched On**: {datetime.date.today()}
 - **Included**: {len(keep)} unmodified files ({j['how']}). This is a selection, not the full project: get everything at the pinned commit above.
-{('- **Left out**: ' + '; '.join(f'`{e}` (other licence terms)' for e in j['excl']) + chr(10)) if j['excl'] else ''}{('- **Credit**: ' + CREDITS[j['full']] + chr(10)) if j['full'] in CREDITS else ''}
+{('- **Left out**: ' + '; '.join(f'`{e}` (not copied: other licence terms or sample keys)' for e in j['excl']) + chr(10)) if j['excl'] else ''}{('- **Credit**: ' + CREDITS[j['full']] + chr(10)) if j['full'] in CREDITS else ''}
 All files in this directory come from the upstream repository above and remain subject to its original license (preserved here).
 """, encoding="utf-8", newline="\n")
     wipe(dest); os.rename(lp(tmp), lp(dest))

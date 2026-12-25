@@ -4,6 +4,10 @@
 
 Speech recognition, synthesis and speech-to-speech, including Indian languages.
 
+<!-- best:start -->
+**Building something? Read [BEST-PARTS.md](./BEST-PARTS.md) first.** It names the exact file and function to reuse from each project, based on reading the code.
+<!-- best:end -->
+
 ## When to Use What
 
 | You need | Start with | Why |

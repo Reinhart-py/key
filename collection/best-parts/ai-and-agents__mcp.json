@@ -1,0 +1,2750 @@
+{
+ "projects": [
+  {
+   "slug": "brave/brave-search-mcp-server",
+   "verdict": "reuse",
+   "build": [
+    "give an agent web search",
+    "block DNS rebinding on a local MCP server",
+    "manage MCP HTTP sessions in Express",
+    "expire idle MCP sessions"
+   ],
+   "does": "TypeScript MCP server with one folder per Brave Search endpoint. Runs over stdio or an Express Streamable HTTP endpoint with sessions.",
+   "best": [
+    {
+     "what": "Express session manager for Streamable HTTP",
+     "file": "src/protocols/http.ts",
+     "symbol": "createTransportManager",
+     "why": "Expires sessions after 30 idle minutes but never while a response is open, returns undefined for unknown IDs so the caller sends 404, supports stateless mode, and its timer does not keep the process alive.",
+     "where": "local",
+     "line": 44
+    },
+    {
+     "what": "DNS rebinding guard",
+     "file": "src/protocols/rebinding.ts",
+     "symbol": "createDnsRebindingGuard",
+     "why": "Compares parsed origins, not strings, handles IPv6 and default ports, fails closed on malformed hosts, and returns the 403 JSON-RPC error the MCP spec asks for. Requests without Origin pass, as non-browser clients send none.",
+     "where": "local",
+     "line": 106
+    }
+   ],
+   "copy_with": [
+    "src/utils.ts",
+    "src/config.ts",
+    "src/server.ts"
+   ],
+   "deps": [
+    "@modelcontextprotocol/sdk 1.32.2",
+    "express 5",
+    "zod 4",
+    "Brave Search API key"
+   ],
+   "change": "Copy the two protocol files and isLoopbackHostname from utils.ts. Swap config for your own settings and createMcpServer for your server factory, and add authentication.",
+   "risks": "The /mcp endpoint has no authentication; the server only warns when bound beyond loopback. Host checking is off until allowedHosts is set. No limit on the number of sessions. The search client has no timeout, retry or rate limiting, which a TODO in the code confirms.",
+   "read": [
+    "src/protocols/http.ts",
+    "src/protocols/rebinding.ts",
+    "src/BraveAPI/index.ts",
+    "package.json"
+   ],
+   "readme_gap": "",
+   "missing": []
+  },
+  {
+   "slug": "microsoft/playwright-mcp",
+   "verdict": "reuse",
+   "build": [
+    "let an agent drive a browser",
+    "embed browser tools in your own MCP server"
+   ],
+   "does": "Thin package around the browser tools that ship inside playwright-core. This repo holds only the start command, one exported function and the config type.",
+   "best": [
+    {
+     "what": "Start the browser server from code",
+     "file": "index.js",
+     "symbol": "createConnection",
+     "why": "One exported function, so you can host the browser tools in your own process. The code behind it is in playwright-core.",
+     "where": "local",
+     "line": 19
+    },
+    {
+     "what": "Config options",
+     "file": "config.d.ts",
+     "symbol": "Config",
+     "why": "Typed list of the settings: browser, in-memory or saved profile, and which tool groups to switch on.",
+     "where": "local",
+     "line": 33
+    }
+   ],
+   "copy_with": [
+    "package.json"
+   ],
+   "deps": [
+    "playwright and playwright-core, pinned to a 1.67.0 alpha"
+   ],
+   "change": "Install the package instead of copying files. To change a tool, work in the Playwright repo under packages/playwright-core/src/tools/mcp.",
+   "risks": "There is no tool code here to copy. It depends on an alpha Playwright build and on an internal bundle path, so keep both versions as pinned. The tool code itself was not read.",
+   "readme_gap": "The repo reads like the browser server, but its source is in the Playwright repo.",
+   "missing": [],
+   "read": [
+    "index.js",
+    "cli.js",
+    "config.d.ts",
+    "package.json",
+    "src/README.md"
+   ]
+  },
+  {
+   "slug": "modelcontextprotocol/csharp-sdk",
+   "verdict": "reuse",
+   "build": [
+    "build an MCP server in ASP.NET Core",
+    "serve MCP over streamable HTTP in C#",
+    "OAuth client for remote MCP servers in .NET",
+    "move an MCP session between server instances"
+   ],
+   "does": "The official .NET MCP SDK. The ASP.NET Core part turns POST, GET and DELETE on one endpoint into MCP sessions or stateless calls and serves both the older initialize handshake and the 2026-07-28 per-request protocol. The core package (client, server, OAuth) is separate.",
+   "best": [
+    {
+     "what": "Streamable HTTP endpoint",
+     "file": "src/ModelContextProtocol.AspNetCore/StreamableHttpHandler.cs",
+     "symbol": "HandlePostRequestAsync",
+     "why": "Checks Accept, protocol version and headers, echoes the JSON-RPC id in every error once the body parses, turns bad UTF-8 values into 400 rather than 500, delays the status line until the first message is known, and returns 202 with no Content-Type when nothing was written.",
+     "where": "local",
+     "line": 70
+    },
+    {
+     "what": "Session ownership check",
+     "file": "src/ModelContextProtocol.AspNetCore/StreamableHttpHandler.cs",
+     "symbol": "GetSessionAsync",
+     "why": "Binds a session to the user claim (type, value and issuer) that created it and returns 403 for anyone else, so a leaked session id is not enough. Refuses signed-in users that have no usable id claim.",
+     "where": "local",
+     "line": 247
+    },
+    {
+     "what": "Session migration between nodes",
+     "file": "src/ModelContextProtocol.AspNetCore/StreamableHttpHandler.cs",
+     "symbol": "TryMigrateSessionAsync",
+     "why": "One lock per session id with a second lookup after the lock, so parallel requests that land on a new node rebuild the session once. You supply the handler that decides whether to allow it.",
+     "where": "local",
+     "line": 405
+    },
+    {
+     "what": "OAuth client for MCP",
+     "file": "src/ModelContextProtocol.Core/Authentication/ClientOAuthProvider.cs",
+     "symbol": "ClientOAuthProvider",
+     "why": "Handles 401 and insufficient_scope 403, resource metadata discovery, PKCE, client registration, state and RFC 9207 issuer checks, and a lock so parallel callers refresh an expired token only once.",
+     "where": "local",
+     "line": 20
+    }
+   ],
+   "copy_with": [
+    "src/ModelContextProtocol.AspNetCore/StatefulSessionManager.cs",
+    "src/ModelContextProtocol.AspNetCore/StreamableHttpSession.cs",
+    "src/ModelContextProtocol.AspNetCore/HttpServerTransportOptions.cs",
+    "src/ModelContextProtocol.AspNetCore/IdleTrackingBackgroundService.cs",
+    "src/ModelContextProtocol.AspNetCore/UserIdClaim.cs",
+    "src/ModelContextProtocol.AspNetCore/SseEventStreamReaderExtensions.cs"
+   ],
+   "deps": [
+    "ASP.NET Core on net10.0 or net11.0",
+    "ModelContextProtocol.Core",
+    "Microsoft.Extensions.AI.Abstractions"
+   ],
+   "change": "Use the NuGet packages ModelContextProtocol and ModelContextProtocol.AspNetCore. The handler uses internal types from Core, so copying the file alone will not compile. Choose SessionMode deliberately: Stateless needs no session store.",
+   "risks": "Stateful session options and resumable streams are marked obsolete in the code (MCP9006). In Stateful mode, 2026-07-28 clients are refused so they fall back to initialize. Only one standalone GET stream per session. The client OAuth default accepts an authorization reply without iss when the server does not advertise it (noted in the code). The local folder holds the ASP.NET Core part, not Core.",
+   "readme_gap": "",
+   "missing": [
+    "src/ModelContextProtocol.Core/Authentication/ClientOAuthProvider.cs",
+    "src/ModelContextProtocol.Core/McpSessionHandler.cs",
+    "src/ModelContextProtocol.Core/Server/McpServerImpl.cs",
+    "src/ModelContextProtocol.Core/Server/StreamableHttpServerTransport.cs",
+    "src/ModelContextProtocol.Core/Client/McpClientImpl.cs",
+    "src/ModelContextProtocol.Core/Client/StreamableHttpClientSessionTransport.cs",
+    "src/ModelContextProtocol.Core/UriTemplate.cs",
+    "src/ModelContextProtocol/McpServerBuilderExtensions.cs",
+    "src/ModelContextProtocol/Server/DistributedCacheEventStreamStore.cs"
+   ],
+   "read": [
+    "src/ModelContextProtocol.AspNetCore/StreamableHttpHandler.cs",
+    "src/ModelContextProtocol.Core/Authentication/ClientOAuthProvider.cs",
+    "src/ModelContextProtocol.AspNetCore/ModelContextProtocol.AspNetCore.csproj",
+    "src/ModelContextProtocol.Core/ModelContextProtocol.Core.csproj"
+   ]
+  },
+  {
+   "slug": "modelcontextprotocol/go-sdk",
+   "verdict": "reuse",
+   "build": [
+    "build an MCP server or client in Go",
+    "resumable SSE stream in Go",
+    "require a bearer token on a Go HTTP handler",
+    "JSON-RPC 2.0 connection in Go"
+   ],
+   "does": "The official Go MCP SDK, maintained with Google. The mcp package has server, client, stdio and streamable HTTP; auth and oauthex cover OAuth on both sides. Sessions run on an internal JSON-RPC connection layer.",
+   "best": [
+    {
+     "what": "Streamable HTTP server",
+     "file": "mcp/streamable.go",
+     "symbol": "StreamableHTTPHandler",
+     "why": "Checks the Host header on loopback to stop DNS rebinding, limits body size, ties a session to the token's user, and pauses the idle timer while a request is running so long tool calls are not cut off.",
+     "where": "local",
+     "line": 47
+    },
+    {
+     "what": "Bounded event store for resume",
+     "file": "mcp/event.go",
+     "symbol": "MemoryEventStore",
+     "why": "Replays missed SSE events after Last-Event-ID, keeps total memory under a limit, and returns a purged error instead of a stream with a silent gap.",
+     "where": "local",
+     "line": 256
+    },
+    {
+     "what": "JSON-RPC connection",
+     "file": "internal/jsonrpc2/conn.go",
+     "symbol": "Connection",
+     "why": "Tracks calls in both directions, rejects a reused request id, supports cancel and async handlers, and closes in order: stop accepting, finish running work, then release the reader.",
+     "where": "local",
+     "line": 30
+    },
+    {
+     "what": "Bearer token middleware",
+     "file": "auth/auth.go",
+     "symbol": "RequireBearerToken",
+     "why": "Plain net/http middleware around your own verifier. Checks scopes and expiry, refuses tokens with no expiry unless you allow it, and sends the resource metadata URL in the challenge.",
+     "where": "local",
+     "line": 114
+    }
+   ],
+   "copy_with": [
+    "internal/jsonrpc2/jsonrpc2.go",
+    "internal/jsonrpc2/messages.go",
+    "internal/jsonrpc2/wire.go",
+    "internal/util/redirect.go"
+   ],
+   "deps": [
+    "github.com/google/jsonschema-go",
+    "golang.org/x/oauth2"
+   ],
+   "change": "Add the module github.com/modelcontextprotocol/go-sdk and import mcp and auth. Go does not let you import its internal packages, so copy internal/jsonrpc2 or internal/util/redirect.go if you need just those.",
+   "risks": "The memory event store lives in one process, so resume does not work across replicas without your own store. The session user check only applies when the token verifier sets a user id. The local copy has internal packages, the skills extension and examples; the public mcp, auth and oauthex packages are upstream only.",
+   "readme_gap": "",
+   "missing": [
+    "mcp/streamable.go",
+    "mcp/event.go",
+    "mcp/server.go",
+    "mcp/client.go",
+    "mcp/transport.go",
+    "mcp/protocol.go",
+    "auth/auth.go",
+    "auth/authorization_code.go",
+    "oauthex",
+    "jsonrpc"
+   ],
+   "read": [
+    "mcp/streamable.go",
+    "mcp/event.go",
+    "internal/jsonrpc2/conn.go",
+    "internal/util/redirect.go",
+    "auth/auth.go",
+    "auth/authorization_code.go"
+   ]
+  },
+  {
+   "slug": "modelcontextprotocol/java-sdk",
+   "verdict": "reuse",
+   "build": [
+    "build an MCP server in Java",
+    "MCP client that reconnects when the session is lost",
+    "ping open sessions on a timer with Reactor",
+    "MCP over a servlet"
+   ],
+   "does": "The official Java MCP SDK, built on Project Reactor with sync wrappers. It covers client and server over stdio and streamable HTTP, with JSON handled through a replaceable mapper.",
+   "best": [
+    {
+     "what": "Streamable server session",
+     "file": "mcp-core/src/main/java/io/modelcontextprotocol/spec/McpStreamableServerSession.java",
+     "symbol": "McpStreamableServerSession",
+     "why": "Gives each POST its own reply stream beside one listening stream, releases the old listening stream when a client reconnects, and fails waiting requests on close so nothing hangs.",
+     "where": "upstream",
+     "line": 44,
+     "sha": "5249165a597dec1b85e60dab7f33361eb79162fa"
+    },
+    {
+     "what": "One-time client start with recovery",
+     "file": "mcp-core/src/main/java/io/modelcontextprotocol/client/LifecycleInitializer.java",
+     "symbol": "withInitialization",
+     "why": "Parallel first calls share one initialize handshake through a compare-and-set. When the server says the session is gone, handleException drops it and starts a new one.",
+     "where": "local",
+     "line": 260
+    },
+    {
+     "what": "Keep-alive pings",
+     "file": "mcp-core/src/main/java/io/modelcontextprotocol/util/KeepAliveScheduler.java",
+     "symbol": "KeepAliveScheduler",
+     "why": "Pings each open session on a timer. One failed session is reported to your callback and does not stop the others or the timer.",
+     "where": "local",
+     "line": 34
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "io.projectreactor:reactor-core",
+    "io.modelcontextprotocol.sdk Maven artifacts",
+    "Jackson, through the mapper module"
+   ],
+   "change": "Add the Maven dependency rather than copying. The classes share package-private types and the McpSchema model. In Spring, use Spring AI's MCP starters on top.",
+   "risks": "The session's replay method returns an empty stream, so missed SSE events are not resent by this class. LifecycleInitializer is package-private. KeepAliveScheduler starts a new round every interval, and the ping timeout equals the interval. The local copy has server and util code; spec, client and the transports are upstream only.",
+   "readme_gap": "",
+   "missing": [
+    "mcp-core/src/main/java/io/modelcontextprotocol/spec",
+    "mcp-core/src/main/java/io/modelcontextprotocol/client",
+    "mcp-core/src/main/java/io/modelcontextprotocol/server/transport",
+    "mcp-core/src/main/java/io/modelcontextprotocol/json"
+   ],
+   "read": [
+    "mcp-core/src/main/java/io/modelcontextprotocol/spec/McpStreamableServerSession.java",
+    "mcp-core/src/main/java/io/modelcontextprotocol/client/LifecycleInitializer.java",
+    "mcp-core/src/main/java/io/modelcontextprotocol/util/KeepAliveScheduler.java",
+    "mcp-core/src/main/java/io/modelcontextprotocol/util/DefaultMcpUriTemplateManager.java"
+   ]
+  },
+  {
+   "slug": "modelcontextprotocol/python-sdk",
+   "verdict": "reuse",
+   "build": [
+    "build an MCP server or client in Python",
+    "start and stop a child process server cleanly",
+    "OAuth login for a remote MCP server in Python",
+    "cache MCP tool lists by user"
+   ],
+   "does": "The official Python MCP SDK. The client side has stdio and streamable HTTP transports, OAuth and a response cache; the server side has a decorator API and a low-level API.",
+   "best": [
+    {
+     "what": "Child process transport",
+     "file": "src/mcp/client/stdio.py",
+     "symbol": "stdio_client",
+     "why": "Drains stdout so a blocked server can still exit, closes stdin first, waits, then kills the whole process tree (process group on POSIX, Job Object on Windows). Shutdown is shielded from cancel so no process leaks, and one bad byte only loses one line.",
+     "where": "local",
+     "line": 133
+    },
+    {
+     "what": "OAuth client",
+     "file": "src/mcp/client/auth/oauth2.py",
+     "symbol": "OAuthClientProvider",
+     "why": "An httpx auth class that finds the login server, registers, uses PKCE and state, checks the issuer, asks for more scope on a 403, and drops saved credentials when the login server changes so they are never sent to another one.",
+     "where": "local",
+     "line": 327
+    },
+    {
+     "what": "Response cache",
+     "file": "src/mcp/client/caching.py",
+     "symbol": "ClientResponseCache",
+     "why": "Keeps private entries apart by user, stops an in-flight fetch from putting back data that was just evicted, copies values in and out, and treats any store failure as a miss.",
+     "where": "local",
+     "line": 181
+    },
+    {
+     "what": "One client for all transports",
+     "file": "src/mcp/client/client.py",
+     "symbol": "Client",
+     "why": "A single class that connects to a URL, a transport or an in-process server object; the last one makes tests simple.",
+     "where": "local",
+     "line": 232
+    }
+   ],
+   "copy_with": [
+    "src/mcp/os/win32/utilities.py",
+    "src/mcp/os/posix/utilities.py"
+   ],
+   "deps": [
+    "Python 3.11",
+    "anyio",
+    "httpx2",
+    "pydantic 2",
+    "starlette for servers"
+   ],
+   "change": "Install the mcp package. Copy stdio.py and the os helpers only if you need the process handling elsewhere. Write a TokenStorage that encrypts, as the SDK gives you just the interface.",
+   "risks": "This is the newer line of the SDK and depends on httpx2; code written for mcp 1.x uses other names. A custom cache store needs a partition from a verified identity, and share_public trusts the server's own label. The local copy has client code but not the server package or the OAuth client.",
+   "readme_gap": "",
+   "missing": [
+    "src/mcp/server/streamable_http.py",
+    "src/mcp/server/streamable_http_manager.py",
+    "src/mcp/server/lowlevel/server.py",
+    "src/mcp/server/mcpserver",
+    "src/mcp/server/auth",
+    "src/mcp/client/auth",
+    "src/mcp/shared/jsonrpc_dispatcher.py",
+    "src/mcp/shared/auth.py",
+    "src/mcp/shared/auth_utils.py",
+    "src/mcp/os"
+   ],
+   "read": [
+    "src/mcp/client/stdio.py",
+    "src/mcp/client/auth/oauth2.py",
+    "src/mcp/client/caching.py",
+    "src/mcp/client/client.py",
+    "pyproject.toml"
+   ]
+  },
+  {
+   "slug": "modelcontextprotocol/rust-sdk",
+   "verdict": "reuse",
+   "build": [
+    "build an MCP server in Rust",
+    "resume a Streamable HTTP SSE stream",
+    "OAuth client for MCP servers in Rust",
+    "read newline JSON-RPC with a size limit"
+   ],
+   "does": "The rmcp crate: typed MCP messages, client and server services over tokio, stdio and Streamable HTTP transports, and a full OAuth client.",
+   "best": [
+    {
+     "what": "OAuth client and token refresh",
+     "file": "crates/rmcp/src/transport/auth.rs",
+     "symbol": "AuthorizationManager",
+     "why": "Covers discovery, client registration, PKCE, scope upgrade and refresh. Refresh is guarded by a store lock, refuses tokens issued for another client or server, keeps the old refresh token when none is returned and separates rejected tokens from network failures.",
+     "where": "upstream",
+     "line": 673,
+     "sha": "19201edde5c1a58f12603d21d57491d3e904e4dd"
+    },
+    {
+     "what": "Resumable HTTP sessions",
+     "file": "crates/rmcp/src/transport/streamable_http_server/session/local.rs",
+     "symbol": "LocalSessionWorker",
+     "why": "Routes each server message to the stream of the request that caused it, caches events for replay after Last-Event-ID, keeps finished responses for a short time and gives extra GET streams a quiet shadow channel so they do not disconnect each other.",
+     "where": "local",
+     "line": 77
+    },
+    {
+     "what": "Line transport with a size cap",
+     "file": "crates/rmcp/src/transport/async_rw.rs",
+     "symbol": "AsyncRwTransport",
+     "why": "Limits a line to 16 MB by default and scans oversized input for its request ID so the matching call can be failed instead of hanging.",
+     "where": "local",
+     "line": 81
+    }
+   ],
+   "copy_with": [
+    "crates/rmcp/src/transport/streamable_http_server/session.rs",
+    "crates/rmcp/src/transport/worker.rs",
+    "crates/rmcp/src/transport/common"
+   ],
+   "deps": [
+    "tokio",
+    "serde",
+    "oauth2",
+    "reqwest (optional feature)"
+   ],
+   "change": "Depend on the rmcp crate and turn on the features you need rather than copying. Provide your own CredentialStore for saved tokens and an EventStore if replay must survive restarts.",
+   "risks": "Sessions, credentials and OAuth state are kept in memory unless you supply stores. The replay cache is only as large as the channel, 16 messages by default. The local copy lacks auth.rs, the service layer, model.rs and the HTTP server.",
+   "missing": [
+    "crates/rmcp/src/transport",
+    "crates/rmcp/src/service",
+    "crates/rmcp/src/service.rs",
+    "crates/rmcp/src/model.rs",
+    "crates/rmcp/src/handler"
+   ],
+   "read": [
+    "crates/rmcp/src/transport/auth.rs",
+    "crates/rmcp/src/transport/streamable_http_server/session/local.rs",
+    "crates/rmcp/src/transport/async_rw.rs (outline)",
+    "crates/rmcp/src/transport/streamable_http_server/tower.rs (outline)"
+   ],
+   "readme_gap": ""
+  },
+  {
+   "slug": "modelcontextprotocol/typescript-sdk",
+   "verdict": "reuse",
+   "build": [
+    "build an MCP server in TypeScript",
+    "connect to a remote MCP server",
+    "log in to an MCP server with OAuth",
+    "serve MCP from Hono, Workers or Deno"
+   ],
+   "does": "The official TypeScript SDK, version 2, split into client, server and core packages.",
+   "best": [
+    {
+     "what": "OAuth login for MCP clients",
+     "file": "packages/client/src/client/auth.ts",
+     "symbol": "auth",
+     "why": "Finds the login server, registers the client and refreshes tokens. Clears bad credentials and tries once more, and refuses to finish a login if the login server changed between start and callback.",
+     "where": "local",
+     "line": 194
+    },
+    {
+     "what": "Streamable HTTP client",
+     "file": "packages/client/src/client/streamableHttp.ts",
+     "symbol": "StreamableHTTPClientTransport",
+     "why": "Asks for wider permissions when the server demands them without losing the old ones, with a retry limit. It can refuse redirects to another site and can resume a stream from the last event.",
+     "where": "local",
+     "line": 345
+    },
+    {
+     "what": "Streamable HTTP server on web standards",
+     "file": "packages/server/src/server/streamableHttp.ts",
+     "symbol": "WebStandardStreamableHTTPServerTransport",
+     "why": "Works on Request and Response, so it is not tied to Express. Supports sessions or stateless use, replay from an event store, keep-alives and a body size limit.",
+     "where": "local",
+     "line": 261
+    }
+   ],
+   "copy_with": [
+    "packages/core-internal/src/shared/protocol.ts"
+   ],
+   "deps": [
+    "zod 4",
+    "jose",
+    "pkce-challenge",
+    "eventsource-parser"
+   ],
+   "change": "Install the packages instead of copying. For login, implement OAuthClientProvider, including saveDiscoveryState and discoveryState.",
+   "risks": "DNS-rebinding protection in the server transport is off by default. If your provider lacks saveDiscoveryState, the login-server check is only a warning. Only one standalone GET stream per session. Version 2 has other package names than @modelcontextprotocol/sdk, so older examples do not fit.",
+   "readme_gap": "",
+   "missing": [
+    "packages/client/src",
+    "packages/server/src",
+    "packages/core-internal/src",
+    "packages/core/src"
+   ],
+   "read": [
+    "packages/client/src/client/auth.ts",
+    "packages/client/src/client/streamableHttp.ts",
+    "packages/server/src/server/streamableHttp.ts",
+    "packages/client/package.json"
+   ]
+  },
+  {
+   "slug": "PrefectHQ/fastmcp",
+   "verdict": "reuse",
+   "build": [
+    "build an MCP server in Python with decorators",
+    "fetch a user supplied URL safely in Python",
+    "let MCP clients log in with GitHub or Google",
+    "turn an OpenAPI spec into agent tools"
+   ],
+   "does": "A high-level Python framework for MCP servers and clients, with middleware, proxying, OpenAPI import and login through many identity providers. The repo also has a TypeScript version.",
+   "best": [
+    {
+     "what": "SSRF-safe fetch",
+     "file": "fastmcp_slim/fastmcp/server/auth/ssrf.py",
+     "symbol": "ssrf_safe_fetch",
+     "why": "Allows only public addresses, including IPv4 hidden inside 6to4, Teredo, NAT64 and ISATAP forms. Connects to the checked IP with the right SNI, follows no redirects, and caps size while reading. Two project imports to remove.",
+     "where": "local",
+     "line": 384
+    },
+    {
+     "what": "OAuth proxy for fixed-app providers",
+     "file": "fastmcp_slim/fastmcp/server/auth/oauth_proxy/proxy.py",
+     "symbol": "OAuthProxy",
+     "why": "Lets clients register themselves although GitHub, Google or Azure need one fixed app. Issues its own tokens instead of passing on the provider's, uses PKCE on both sides, one-time refresh tokens stored by hash, and ends a revoked grant.",
+     "where": "local",
+     "line": 227
+    },
+    {
+     "what": "OpenAPI request builder",
+     "file": "fastmcp_slim/fastmcp/utilities/openapi/director.py",
+     "symbol": "RequestDirector",
+     "why": "Turns flat model arguments into a correct request for every OpenAPI style. Rejects ../ and slashes in path values at each decoding layer, so the model cannot reach another route.",
+     "where": "local",
+     "line": 472
+    },
+    {
+     "what": "Tool reshaping",
+     "file": "fastmcp_slim/fastmcp/tools/tool_transform.py",
+     "symbol": "TransformedTool",
+     "why": "Renames, hides or fixes arguments of an existing tool without rewriting it.",
+     "where": "local",
+     "line": 401
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Python 3.11 or later",
+    "mcp Python SDK",
+    "httpx2",
+    "joserfc, cryptography and py-key-value for the OAuth proxy",
+    "openapi-pydantic and jsonschema-path for OpenAPI"
+   ],
+   "change": "Install fastmcp. To take only ssrf.py, replace fastmcp.settings.ssrf_trust_proxy and the logger. For the OAuth proxy, set client_storage to shared encrypted storage when you run more than one instance.",
+   "risks": "ssrf_safe_fetch allows HTTPS only and 5 KB by default, sends a Host header without the port, and tries each address in turn. It keeps the client's trust_env on, so a proxy set in the environment may still be used. The OAuth proxy is one 3,400-line class, hard to lift out. The local copy has examples and the remote helper only; the library in fastmcp_slim is upstream only.",
+   "readme_gap": "",
+   "missing": [
+    "fastmcp_slim/fastmcp/server/auth",
+    "fastmcp_slim/fastmcp/server/server.py",
+    "fastmcp_slim/fastmcp/server/middleware",
+    "fastmcp_slim/fastmcp/server/providers",
+    "fastmcp_slim/fastmcp/server/dependencies.py",
+    "fastmcp_slim/fastmcp/utilities/openapi",
+    "fastmcp_slim/fastmcp/utilities/json_schema.py",
+    "fastmcp_slim/fastmcp/utilities/json_schema_type.py",
+    "fastmcp_slim/fastmcp/tools",
+    "fastmcp_slim/fastmcp/client",
+    "fastmcp_slim/fastmcp/resources",
+    "ts/src/server/FastMCP.ts"
+   ],
+   "read": [
+    "fastmcp_slim/fastmcp/server/auth/ssrf.py",
+    "fastmcp_slim/fastmcp/server/auth/oauth_proxy/proxy.py",
+    "fastmcp_slim/fastmcp/utilities/openapi/director.py",
+    "fastmcp_slim/fastmcp/tools/tool_transform.py",
+    "pyproject.toml"
+   ]
+  },
+  {
+   "slug": "redis/mcp-redis",
+   "verdict": "reuse",
+   "build": [
+    "validate OAuth JWT bearer tokens in a FastMCP server",
+    "hold Redis pub/sub subscriptions across tool calls",
+    "Redis vector and filtered KNN search tool",
+    "give an AI agent access to Redis"
+   ],
+   "does": "Python FastMCP server with one small module per Redis data type, all sharing a cached redis-py client. Its HTTP mode can check a single shared token or JWTs from an identity provider.",
+   "best": [
+    {
+     "what": "JWT bearer verifier for an MCP server",
+     "file": "src/common/http_auth.py",
+     "symbol": "JWTTokenVerifier",
+     "why": "Accepts only public-key algorithms, requires exp/iss/aud, checks that the discovery document names the expected issuer and that its key URL is HTTPS, fetches keys off the event loop, and rejects ID tokens sent in place of access tokens.",
+     "where": "local",
+     "line": 122
+    },
+    {
+     "what": "Pub/sub across stateless tool calls",
+     "file": "src/common/subscription_manager.py",
+     "symbol": "SubscriptionManager",
+     "why": "Turns a Redis subscription into an ID the agent can poll later. Caps it at 50 open subscriptions, closes ones idle for 5 minutes when a new one is made, locks each subscription, and does not let the subscribe confirmation end a read early.",
+     "where": "local",
+     "line": 46
+    },
+    {
+     "what": "Vector search with metadata filter",
+     "file": "src/tools/redis_query_engine.py",
+     "symbol": "hybrid_search",
+     "why": "Wraps the filter in front of the KNN clause, sends the vector as float32 bytes and reads returned fields as raw bytes so binary values are described rather than silently mangled.",
+     "where": "local",
+     "line": 169
+    }
+   ],
+   "copy_with": [
+    "src/common/config.py",
+    "src/common/connection.py",
+    "src/common/entraid_auth.py"
+   ],
+   "deps": [
+    "mcp[cli]>=1.26,<2",
+    "redis>=6",
+    "pyjwt[crypto]",
+    "aiohttp",
+    "numpy",
+    "redis-entraid",
+    "Redis with the Query Engine for vector search"
+   ],
+   "change": "http_auth.py only needs is_secure_url from config.py, so it lifts out alone. For the pub/sub manager, replace the class-level dict if you run more than one process.",
+   "risks": "Subscriptions live in process memory, so they are lost on restart and not shared between workers. Tools return errors as plain strings, not MCP errors. hybrid_search inserts the filter text and field name into the query unescaped. create_vector_index_hash indexes only the vector field, so metadata filters need an index you create elsewhere. Tests are upstream only.",
+   "read": [
+    "src/common/http_auth.py",
+    "src/common/subscription_manager.py",
+    "src/common/connection.py",
+    "src/tools/redis_query_engine.py",
+    "pyproject.toml",
+    "README.md"
+   ],
+   "readme_gap": "",
+   "missing": []
+  },
+  {
+   "slug": "sparfenyuk/mcp-proxy",
+   "verdict": "reuse",
+   "build": [
+    "expose a stdio MCP server over HTTP",
+    "connect Claude Desktop to a remote MCP server",
+    "reconnect to an MCP server after its session is lost",
+    "add bearer auth and host checks to an MCP endpoint"
+   ],
+   "does": "Python bridge in both directions: serves stdio MCP servers over SSE and Streamable HTTP, or presents a remote server as stdio. It re-registers each remote capability on a local SDK server object.",
+   "best": [
+    {
+     "what": "Generic MCP proxy server",
+     "file": "src/mcp_proxy/proxy_server.py",
+     "symbol": "create_proxy_server",
+     "why": "Mirrors only the capabilities the remote server declares, forwards metadata, progress and completions, and adds a text copy when a result has only structured content.",
+     "where": "local",
+     "line": 183
+    },
+    {
+     "what": "Session recovery without replay",
+     "file": "src/mcp_proxy/reconnecting_session.py",
+     "symbol": "ReconnectingClientSession",
+     "why": "Detects a lost session from a 404 on its own session ID, waits for running calls, opens one shared replacement for the next call and never repeats a request. Refuses to continue if the handshake changed or subscriptions or log level were set.",
+     "where": "local",
+     "line": 102
+    },
+    {
+     "what": "Routing user prompts back to the caller",
+     "file": "src/mcp_proxy/proxy_server.py",
+     "symbol": "ElicitationRouter",
+     "why": "Forwards a server's question to the client only when exactly one tool call is running; otherwise returns an error rather than guessing or pretending the user declined.",
+     "where": "local",
+     "line": 27
+    },
+    {
+     "what": "Host, Origin and duplicate header checks",
+     "file": "src/mcp_proxy/mcp_server.py",
+     "symbol": "_TransportSecurityAdapter",
+     "why": "Runs before CORS and routing and rejects bad Host or Origin headers. The bearer middleware beside it needs exactly one Authorization header and compares in constant time.",
+     "where": "local",
+     "line": 276
+    }
+   ],
+   "copy_with": [
+    "src/mcp_proxy/streamablehttp_client.py",
+    "src/mcp_proxy/sse_client.py",
+    "src/mcp_proxy/httpx_client.py",
+    "src/mcp_proxy/stdio.py",
+    "src/mcp_proxy/config_loader.py"
+   ],
+   "deps": [
+    "mcp>=1.30,<2",
+    "anyio",
+    "httpx",
+    "starlette",
+    "uvicorn"
+   ],
+   "change": "Run it as a command for plain bridging. To embed, copy proxy_server.py and pass it any initialised ClientSession; add reconnecting_session.py for remote upstreams.",
+   "risks": "Pinned below SDK version 2. HTTP clients share one upstream session per server unless configured otherwise, so prompts from the server fail when two calls overlap. When a stdio server exits, the whole proxy is told to stop, including other named servers. Tests are upstream only.",
+   "read": [
+    "src/mcp_proxy/proxy_server.py",
+    "src/mcp_proxy/reconnecting_session.py",
+    "src/mcp_proxy/mcp_server.py",
+    "pyproject.toml"
+   ],
+   "readme_gap": "",
+   "missing": []
+  },
+  {
+   "slug": "awslabs/mcp",
+   "verdict": "adapt",
+   "build": [
+    "check that SQL from an agent is read-only",
+    "run CloudWatch Logs Insights over many log groups and regions",
+    "turn an HTML table with rowspan into JSON",
+    "read one section of a long markdown page"
+   ],
+   "does": "A large set of separate Python MCP servers, one per AWS service. Most wrap boto3 calls; a few hold general code worth lifting, such as a Postgres query guard, a log query splitter and HTML table parsing.",
+   "best": [
+    {
+     "what": "Postgres query guard",
+     "file": "src/postgres-mcp-server/awslabs/postgres_mcp_server/sql_guard.py",
+     "symbol": "assert_executable",
+     "why": "Uses PostgreSQL's own parser instead of regex. Allows one statement, walks the tree without recursion so deep nesting cannot crash it, catches SELECT INTO, COPY PROGRAM, set_config with a computed name and a long list of changing functions, and rejects on any error.",
+     "where": "local",
+     "line": 498
+    },
+    {
+     "what": "CloudWatch Logs batch query",
+     "file": "src/cloudwatch-mcp-server/awslabs/cloudwatch_mcp_server/cloudwatch_logs/cwl_insights_batch.py",
+     "symbol": "_run_chunk",
+     "why": "Splits the time range in half when a query times out or reaches 10,000 rows, does not retry permission or syntax errors, paces starts per region, stops the remote query on cancel and lists what was cut.",
+     "where": "local",
+     "line": 263
+    },
+    {
+     "what": "HTML table to JSON",
+     "file": "src/aws-documentation-mcp-server/awslabs/aws_documentation_mcp_server/table_utils.py",
+     "symbol": "parse_html_tables",
+     "why": "Finds tables under a heading, handles multi-row headers, colspan and rowspan, keeps links, and nests child rows under a spanning parent cell.",
+     "where": "local",
+     "line": 139
+    },
+    {
+     "what": "Markdown section picker",
+     "file": "src/aws-documentation-mcp-server/awslabs/aws_documentation_mcp_server/util.py",
+     "symbol": "select_sections",
+     "why": "Matches headings at any level, ignores # lines inside code fences, avoids repeating nested sections and lists the real section names when none match.",
+     "where": "local",
+     "line": 408
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "pglast 7 for the SQL guard",
+    "boto3 for CloudWatch",
+    "beautifulsoup4 for tables",
+    "loguru",
+    "Apache-2.0 notice"
+   ],
+   "change": "Take single files, not the repo. sql_guard needs named_params.py from the same folder. In table_utils and util replace the package's error classes. Always pair the SQL guard with a least-privilege database role.",
+   "risks": "The guard's own notes call it defence in depth, not a security boundary: user-defined functions and bodies of DO blocks cannot be judged. When a log query is split, totals from `stats` queries come back as separate partial rows, and both halves include the middle second. For tables with no thead, the header row looks to be kept as a data row too. The local copy holds samples, templates and docs; nearly all server code is upstream only.",
+   "readme_gap": "",
+   "missing": [
+    "src/postgres-mcp-server/awslabs/postgres_mcp_server/sql_guard.py",
+    "src/postgres-mcp-server/awslabs/postgres_mcp_server/named_params.py",
+    "src/postgres-mcp-server/awslabs/postgres_mcp_server/server.py",
+    "src/cloudwatch-mcp-server/awslabs/cloudwatch_mcp_server/cloudwatch_logs/cwl_insights_batch.py",
+    "src/aws-documentation-mcp-server/awslabs/aws_documentation_mcp_server/util.py",
+    "src/aws-documentation-mcp-server/awslabs/aws_documentation_mcp_server/table_utils.py",
+    "src/aws-documentation-mcp-server/awslabs/aws_documentation_mcp_server/server_utils.py",
+    "src/billing-cost-management-mcp-server/awslabs/billing_cost_management_mcp_server/utilities/sql_utils.py",
+    "src/mysql-mcp-server/awslabs/mysql_mcp_server/mutable_sql_detector.py",
+    "src/aws-api-mcp-server/awslabs/aws_api_mcp_server/core/parser/parser.py",
+    "src/aws-api-mcp-server/awslabs/aws_api_mcp_server/core/security/policy.py",
+    "src/dynamodb-mcp-server/awslabs/dynamodb_mcp_server/server.py"
+   ],
+   "read": [
+    "src/postgres-mcp-server/awslabs/postgres_mcp_server/sql_guard.py",
+    "src/cloudwatch-mcp-server/awslabs/cloudwatch_mcp_server/cloudwatch_logs/cwl_insights_batch.py",
+    "src/aws-documentation-mcp-server/awslabs/aws_documentation_mcp_server/table_utils.py",
+    "src/aws-documentation-mcp-server/awslabs/aws_documentation_mcp_server/util.py",
+    "src/billing-cost-management-mcp-server/awslabs/billing_cost_management_mcp_server/utilities/sql_utils.py"
+   ]
+  },
+  {
+   "slug": "ChromeDevTools/chrome-devtools-mcp",
+   "verdict": "adapt",
+   "build": [
+    "let an agent drive Chrome",
+    "wait for a page to settle after a click",
+    "turn a page into a short text snapshot with element ids"
+   ],
+   "does": "TypeScript MCP server that drives Chrome through Puppeteer. Pages are shown to the model as an accessibility tree with ids it can click on.",
+   "best": [
+    {
+     "what": "Wait until a page settles after an action",
+     "file": "src/utils/WaitForHelper.ts",
+     "symbol": "WaitForHelper",
+     "why": "Starts listening for navigation before the action runs, ignores same-page and iframe navigations, then waits for 100 ms without DOM changes (3 s cap, scaled for throttling). A dialog nobody handled aborts the wait instead of hanging it.",
+     "where": "local",
+     "line": 33
+    },
+    {
+     "what": "Accessibility snapshot with stable ids",
+     "file": "src/TextSnapshot.ts",
+     "symbol": "TextSnapshot",
+     "why": "Keeps the same id for the same element between snapshots, includes iframes, drops layout-only nodes, can be limited to a selector and has a timeout.",
+     "where": "local",
+     "line": 75
+    },
+    {
+     "what": "Parser for very large trace files",
+     "file": "src/processors/ChunkedTraceParser.ts",
+     "symbol": "parseTraceEventsFromBuffer",
+     "why": "Scans raw bytes and parses events in batches of 10,000 or 32 MB, so a huge trace never becomes one string over the V8 limit. Takes a plain array or a traceEvents object. Skimmed, not read line by line.",
+     "where": "local",
+     "line": 337
+    }
+   ],
+   "copy_with": [
+    "src/McpPage.ts",
+    "src/McpContext.ts"
+   ],
+   "deps": [
+    "puppeteer (private CDP page methods)",
+    "Node.js"
+   ],
+   "change": "Take WaitForHelper alone if you already use Puppeteer. The snapshot also needs the page wrapper; replace McpPage with your own class.",
+   "risks": "WaitForHelper uses private Puppeteer internals, so an upgrade can break it, and each instance is for one use. Finding an element by its DevTools id scans every node, which the code marks as a TODO.",
+   "readme_gap": "",
+   "missing": [
+    "src/processors",
+    "src/collectors",
+    "src/devtools",
+    "src/daemon",
+    "src/third_party",
+    "src/bin"
+   ],
+   "read": [
+    "src/utils/WaitForHelper.ts",
+    "src/TextSnapshot.ts",
+    "src/processors/ChunkedTraceParser.ts"
+   ]
+  },
+  {
+   "slug": "containers/kubernetes-mcp-server",
+   "verdict": "adapt",
+   "build": [
+    "block access to Kubernetes secrets for an agent",
+    "run commands in a pod from Go with an output limit",
+    "rate limit an MCP server per session",
+    "Kubernetes MCP server in Go"
+   ],
+   "does": "Go MCP server that talks to the Kubernetes API through client-go, not kubectl. Every API request passes through one HTTP layer that maps the URL to a resource kind, applies a deny list and runs validators before it is sent.",
+   "best": [
+    {
+     "what": "Deny list and validation at HTTP level",
+     "file": "pkg/kubernetes/accesscontrol_round_tripper.go",
+     "symbol": "AccessControlRoundTripper",
+     "why": "Sits under client-go, so no tool can skip it. Handles API servers behind a path prefix, aggregated APIs that only expose subresources, live config reload, and avoids looping on its own SelfSubjectAccessReview calls.",
+     "where": "local",
+     "line": 26
+    },
+    {
+     "what": "Pod exec with a shared output cap",
+     "file": "pkg/kubernetes/pods.go",
+     "symbol": "PodsExec",
+     "why": "Tries WebSocket, then falls back to SPDY; refuses finished pods; counts stdout and stderr against one limit, cancels the command at the limit and still returns what was read with a cut notice.",
+     "where": "local",
+     "line": 314
+    },
+    {
+     "what": "Per-session rate limiter for MCP",
+     "file": "pkg/mcp/middleware.go",
+     "symbol": "rateLimitingMiddleware",
+     "why": "One token bucket per session, stale sessions removed every 5 minutes, limits re-read on each call so a reload applies at once, and a proper JSON-RPC error instead of a dropped call.",
+     "where": "local",
+     "line": 422
+    },
+    {
+     "what": "Cap on parallel tool calls",
+     "file": "pkg/mcp/middleware.go",
+     "symbol": "inFlightMiddleware",
+     "why": "Counts only tools/call, prompts/get and resources/read, frees the slot even on panic and keeps counting while the cap is off, so switching it on is correct straight away.",
+     "where": "local",
+     "line": 381
+    }
+   ],
+   "copy_with": [
+    "pkg/api/validation.go",
+    "pkg/config/config.go",
+    "pkg/kubernetes/resources.go"
+   ],
+   "deps": [
+    "k8s.io/client-go v0.37",
+    "k8s.io/apimachinery",
+    "github.com/modelcontextprotocol/go-sdk v1.9",
+    "golang.org/x/time/rate"
+   ],
+   "change": "The two middlewares lift out with only the go-sdk and x/time. For the round tripper, replace config.Config and drop WindowsEULAValidator, which is always added and only concerns KubeVirt Windows images. Wrap it with rest.Config.Wrap.",
+   "risks": "The deny list is empty unless configured; secrets are not blocked in this code path by default. URL parsing treats a namespace subresource (/api/v1/namespaces/x/finalize) as a namespaced resource, so such calls fail the kind lookup. Requests with an empty session id, such as stdio, skip the rate limit. The local copy has config, API types and KubeVirt code but not the Kubernetes or MCP core.",
+   "readme_gap": "",
+   "missing": [
+    "pkg/kubernetes/accesscontrol_round_tripper.go",
+    "pkg/kubernetes/pods.go",
+    "pkg/kubernetes/resources.go",
+    "pkg/kubernetes/manager.go",
+    "pkg/kubernetes/provider_kubeconfig.go",
+    "pkg/mcp/middleware.go",
+    "pkg/mcp/mcp.go",
+    "pkg/http/http.go",
+    "pkg/http/wellknown.go",
+    "pkg/toolsets/core"
+   ],
+   "read": [
+    "pkg/kubernetes/accesscontrol_round_tripper.go",
+    "pkg/kubernetes/pods.go",
+    "pkg/mcp/middleware.go",
+    "pkg/mcp/mcp.go",
+    "go.mod"
+   ]
+  },
+  {
+   "slug": "crystaldba/postgres-mcp",
+   "verdict": "adapt",
+   "build": [
+    "let an agent run read-only Postgres queries",
+    "suggest indexes for slow Postgres queries",
+    "explain a query with hypothetical indexes",
+    "Postgres health checks for an agent"
+   ],
+   "does": "Python MCP server for Postgres. It runs SQL in full or restricted mode, explains plans, checks database health and recommends indexes by testing hypothetical ones with the HypoPG extension.",
+   "best": [
+    {
+     "what": "Restricted SQL driver",
+     "file": "src/postgres_mcp/sql/safe_sql.py",
+     "symbol": "SafeSqlDriver",
+     "why": "Parses with PostgreSQL's own grammar and allows only listed statements, node types and functions. Also catches calls with no call syntax, such as (expr).name, by checking names against pg_proc, then runs in a read-only transaction with a timeout.",
+     "where": "local",
+     "line": 111
+    },
+    {
+     "what": "Safe pooled connections",
+     "file": "src/postgres_mcp/sql/sql_driver.py",
+     "symbol": "configure_pooled_connection",
+     "why": "Forces standard_conforming_strings on, so the server reads strings the same way the parser did, and refuses the connection if the server does not confirm it. Session state is cleared on reuse.",
+     "where": "local",
+     "line": 69
+    },
+    {
+     "what": "Index advisor",
+     "file": "src/postgres_mcp/index/dta_calc.py",
+     "symbol": "DatabaseTuningAdvisor",
+     "why": "Collects candidate columns from the parsed queries, prices each set with hypothetical indexes, and adds one at a time while the time gain beats the extra disk space, within size and time limits.",
+     "where": "local",
+     "line": 29
+    }
+   ],
+   "copy_with": [
+    "src/postgres_mcp/index/index_opt_base.py",
+    "src/postgres_mcp/sql/bind_params.py",
+    "src/postgres_mcp/sql/extension_utils.py",
+    "src/postgres_mcp/explain/explain_plan.py"
+   ],
+   "deps": [
+    "pglast 7",
+    "psycopg 3 and psycopg-pool",
+    "HypoPG and pg_stat_statements extensions for index advice",
+    "humanize"
+   ],
+   "change": "For read-only access take safe_sql.py and sql_driver.py together and trim the allowed extensions list. Start the server with --access-mode restricted. Use a database role with only SELECT as well.",
+   "risks": "The server's default mode is unrestricted, so any SQL runs until you change it. Restricted mode still lists CREATE EXTENSION, VACUUM and PREPARE as allowed statements and leaves it to the read-only transaction to stop what writes. LIKE patterns must be constants, so some valid queries are refused. Multiple statements are accepted and only the last result is returned. Index sizes and costs are planner estimates.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "src/postgres_mcp/sql/safe_sql.py",
+    "src/postgres_mcp/sql/sql_driver.py",
+    "src/postgres_mcp/index/dta_calc.py",
+    "src/postgres_mcp/server.py",
+    "pyproject.toml"
+   ]
+  },
+  {
+   "slug": "docker/mcp-gateway",
+   "verdict": "adapt",
+   "build": [
+    "block SSRF when fetching user supplied URLs in Go",
+    "safely bind mount host folders into Docker",
+    "run MCP servers in containers",
+    "convert draft-07 JSON schema to 2020-12"
+   ],
+   "does": "Go CLI plugin that puts many MCP servers behind one gateway. Local servers run through `docker run` with limits; remote ones go through a guarded HTTP client. Tool schemas are converted to one JSON Schema dialect on the way.",
+   "best": [
+    {
+     "what": "SSRF-safe HTTP client",
+     "file": "pkg/remoteurl/remoteurl.go",
+     "symbol": "NewHTTPClient",
+     "why": "Checks the URL, then resolves and checks again at dial time and connects to the checked IP, so DNS rebinding does not get through. Covers private, CGNAT, link-local, NAT64 and metadata names, and re-checks every redirect. Standard library only, with tests.",
+     "where": "local",
+     "line": 238
+    },
+    {
+     "what": "Host bind mount policy",
+     "file": "pkg/gateway/docker_binds.go",
+     "symbol": "normalizeDockerVolumeBindWithRoots",
+     "why": "Resolves symlinks even when the last part does not exist yet, forces read-only unless the exact path is approved, blocks .ssh, .aws, .kube, the Docker socket folder and system paths, and understands Windows drive letters.",
+     "where": "local",
+     "line": 49
+    },
+    {
+     "what": "JSON Schema dialect converter",
+     "file": "pkg/toolschema/dialect.go",
+     "symbol": "Normalize",
+     "why": "Rewrites draft-04/06/07 tool schemas to 2020-12, never changes its input, limits depth and node count because schemas are untrusted, and returns the original with a reason when a construct has no exact equivalent.",
+     "where": "local",
+     "line": 161
+    },
+    {
+     "what": "Container client pool",
+     "file": "pkg/gateway/clientpool.go",
+     "symbol": "AcquireClient",
+     "why": "Keeps one long-lived container per server and session, re-checks under the write lock so two calls do not start two containers, and closes a session's containers when it ends.",
+     "where": "local",
+     "line": 86
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Go standard library for remoteurl, toolschema and docker_binds",
+    "Docker CLI for the client pool"
+   ],
+   "change": "Copy pkg/remoteurl and pkg/toolschema as they are. Rename the environment variables in remoteurl and docker_binds, and remove the Docker Desktop proxy branch and the desktop.docker.com HTTPS upgrade.",
+   "risks": "NewHTTPClient sets its own CheckRedirect with no redirect count, so a loop ends only at the timeout. Its block list has no 6to4 (2002::/16) or Teredo range. The guard only pins IPs when the base is an *http.Transport, and it refuses dials through an ordinary HTTP proxy. The client pool uses `--pull never`, passes `--privileged` when DOCKER_MCP_IN_DIND=1, and logs a missing secret then sets it to <UNKNOWN>. The local copy has the database layer, examples and integration tests, not the gateway.",
+   "readme_gap": "",
+   "missing": [
+    "pkg/remoteurl/remoteurl.go",
+    "pkg/remoteurl/remoteurl_test.go",
+    "pkg/toolschema/dialect.go",
+    "pkg/toolschema/dialect_test.go",
+    "pkg/gateway/docker_binds.go",
+    "pkg/gateway/clientpool.go",
+    "pkg/gateway/run.go",
+    "pkg/gateway/reload.go",
+    "pkg/gateway/handlers.go",
+    "pkg/oauthdiscovery/discovery.go",
+    "pkg/secretsscan/rules.go"
+   ],
+   "read": [
+    "pkg/remoteurl/remoteurl.go",
+    "pkg/remoteurl/remoteurl_test.go",
+    "pkg/toolschema/dialect.go",
+    "pkg/toolschema/dialect_test.go",
+    "pkg/gateway/docker_binds.go",
+    "pkg/gateway/clientpool.go",
+    "README.md"
+   ]
+  },
+  {
+   "slug": "firecrawl/firecrawl-mcp-server",
+   "verdict": "adapt",
+   "build": [
+    "cut a tool result to a byte limit for an LLM",
+    "cache OAuth token introspection",
+    "MCP HTTP server in TypeScript with tasks",
+    "tell an agent what to do after a rate limit"
+   ],
+   "does": "TypeScript MCP server for the Firecrawl web scraping API, run locally or as a hosted service. The scraping itself happens in Firecrawl's API; this code has the tool definitions, an MCP runtime, OAuth checks and result shaping.",
+   "best": [
+    {
+     "what": "Fit results to a byte budget",
+     "file": "src/search-budget.ts",
+     "symbol": "fitSearchResponse",
+     "why": "Uses binary search to find the longest shared cut that fits, drops the lowest-ranked results only when that is not enough, avoids splitting a surrogate pair, and tells the agent what was cut and how to get the rest.",
+     "where": "local",
+     "line": 103
+    },
+    {
+     "what": "Token check cache",
+     "file": "src/service/introspection-cache.ts",
+     "symbol": "createIntrospectionCache",
+     "why": "Under 100 lines, Node crypto only. Hashes tokens before storing them, joins parallel lookups, never caches failures, evicts least recently used and never outlives the token's own expiry.",
+     "where": "local",
+     "line": 19
+    },
+    {
+     "what": "Agent-readable API errors",
+     "file": "src/tool-helpers.ts",
+     "symbol": "relayIndexRefusal",
+     "why": "Turns an HTTP refusal into the API message, the wait from Retry-After in seconds or date form, and a plain next step, so the model stops calling again.",
+     "where": "local",
+     "line": 348
+    },
+    {
+     "what": "MCP HTTP runtime",
+     "file": "src/mcp/runtime.ts",
+     "symbol": "McpRuntime",
+     "why": "Wraps the v2 TypeScript server package with body limits, Host and Origin allow list, auth, SSE, legacy sessions and long-running tasks.",
+     "where": "local",
+     "line": 554
+    }
+   ],
+   "copy_with": [
+    "src/tool-output.ts",
+    "src/origin.ts",
+    "src/mcp/sse.ts",
+    "src/core-http-error.ts"
+   ],
+   "deps": [
+    "@modelcontextprotocol/server 2.6",
+    "hono",
+    "zod 4",
+    "firecrawl SDK and API key for the tools"
+   ],
+   "change": "The budget and cache files lift out with small edits: replace structuredCompact and the field names in the first. For the runtime, set allowedHosts and rename the FIRECRAWL_ variables.",
+   "risks": "With no allowedHosts the runtime accepts any Host and sends Access-Control-Allow-Origin: *. A revoked token can work for up to a minute while cached. The size cap is applied only to one listed client by default. The main file, src/server.ts, with the scrape and crawl tools is not in the local copy.",
+   "readme_gap": "",
+   "missing": [
+    "src/server.ts"
+   ],
+   "read": [
+    "src/search-budget.ts",
+    "src/service/introspection-cache.ts",
+    "src/service/auth.ts",
+    "src/tool-helpers.ts",
+    "src/mcp/runtime.ts",
+    "package.json"
+   ]
+  },
+  {
+   "slug": "github/github-mcp-server",
+   "verdict": "adapt",
+   "build": [
+    "filter prompt injection from text shown to an LLM",
+    "strip invisible unicode from user content",
+    "turn MCP tools on and off by group or read-only mode",
+    "log in to GitHub from a CLI with PKCE or device code"
+   ],
+   "does": "Go MCP server over the GitHub REST and GraphQL APIs. Besides the API wrappers it has a reusable tool registry with filters, a text cleaner for untrusted issue and comment bodies, and a local OAuth login flow.",
+   "best": [
+    {
+     "what": "Untrusted text cleaner",
+     "file": "pkg/sanitize/sanitize.go",
+     "symbol": "Sanitize",
+     "why": "Removes zero-width, bidi and tag characters, HTML and hidden code fence info, then runs again because decoding HTML entities can bring them back. Keeps valid emoji and CJK variation selectors but drops runs used to hide data.",
+     "where": "local",
+     "line": 22
+    },
+    {
+     "what": "Tool inventory with filters",
+     "file": "pkg/inventory/builder.go",
+     "symbol": "Build",
+     "why": "Groups tools into toolsets, supports `all` and `default`, old tool names as aliases, read-only mode and per-request filters, and fails at start on an unknown tool name. A filter that errors hides the tool.",
+     "where": "local",
+     "line": 214
+    },
+    {
+     "what": "Login flow chooser",
+     "file": "internal/oauth/flow.go",
+     "symbol": "begin",
+     "why": "Prefers PKCE with a loopback callback, goes to device code in Docker or on a headless host, and stops instead of downgrading when a fixed callback port is taken, since another process may be listening for the code.",
+     "where": "local",
+     "line": 45
+    },
+    {
+     "what": "Author trust check",
+     "file": "pkg/lockdown/lockdown.go",
+     "symbol": "IsSafeContent",
+     "why": "Lets content from public repos through only if the author can push, is the viewer or is a known bot. The cache key includes a hash of the caller's identity so users never share decisions.",
+     "where": "local",
+     "line": 135
+    }
+   ],
+   "copy_with": [
+    "pkg/inventory/registry.go",
+    "pkg/inventory/filters.go",
+    "pkg/inventory/features.go",
+    "pkg/inventory/server_tool.go",
+    "pkg/inventory/tool_availability.go",
+    "internal/oauth/manager.go",
+    "internal/oauth/callback.go",
+    "internal/oauth/prompter.go"
+   ],
+   "deps": [
+    "github.com/microcosm-cc/bluemonday",
+    "golang.org/x/net/html",
+    "github.com/modelcontextprotocol/go-sdk",
+    "golang.org/x/oauth2",
+    "github.com/google/go-github/v92 and shurcooL/githubv4 for lockdown"
+   ],
+   "change": "pkg/sanitize stands alone. For the inventory, remove the MCP Apps metadata code. In lockdown swap the two GitHub calls for your own permission lookup.",
+   "risks": "The cleaner strips the zero-width non-joiner (U+200C), which Persian and some Indic text needs. Any request to the callback port with a wrong state ends the login attempt. Lockdown treats all private repo content as safe. The local copy has inventory, OAuth, HTTP and skills code; the GitHub tools, sanitize and lockdown packages are upstream only.",
+   "readme_gap": "",
+   "missing": [
+    "pkg/sanitize",
+    "pkg/lockdown",
+    "pkg/github/tools.go",
+    "pkg/github/minimal_types.go",
+    "pkg/github/issues.go",
+    "pkg/github/pullrequests.go",
+    "pkg/github/repositories.go",
+    "pkg/github/actions.go",
+    "internal/ghmcp/server.go"
+   ],
+   "read": [
+    "pkg/sanitize/sanitize.go",
+    "pkg/lockdown/lockdown.go",
+    "pkg/inventory/builder.go",
+    "pkg/inventory/filters.go",
+    "pkg/scopes/fetcher.go",
+    "internal/oauth/flow.go",
+    "internal/oauth/callback.go",
+    "go.mod"
+   ]
+  },
+  {
+   "slug": "googleapis/mcp-toolbox",
+   "verdict": "adapt",
+   "build": [
+    "give an agent safe parameterised SQL tools",
+    "fill SQL parameters from login token claims",
+    "find which BigQuery tables a query touches",
+    "proxy an OAuth token endpoint that lacks CORS"
+   ],
+   "does": "Go server that reads YAML definitions of database sources and SQL tools and serves them over MCP or HTTP. Parameters are typed, checked, marked secret when needed, and can be filled from verified login claims instead of from the model.",
+   "best": [
+    {
+     "what": "Parameter parsing with login-bound values",
+     "file": "internal/util/parameters/parameters.go",
+     "symbol": "ParseParams",
+     "why": "A parameter tied to an auth service is read only from verified claims, so the model cannot set user_id. Values derived from secret ones become secret too, errors are redacted, and missing auth gives 401 rather than an agent error.",
+     "where": "local",
+     "line": 221
+    },
+    {
+     "what": "BigQuery table finder",
+     "file": "internal/tools/bigquery/bigquerycommon/table_name_parser.go",
+     "symbol": "TableParserDetailed",
+     "why": "Rune-by-rune scanner that skips strings and comments, tracks CTE names, nested queries, pipe syntax and table functions, reports unqualified names it cannot resolve and refuses nesting over 64 levels.",
+     "where": "local",
+     "line": 313
+    },
+    {
+     "what": "OAuth token proxy",
+     "file": "internal/server/oauth_proxy.go",
+     "symbol": "oauthTokenProxyHandler",
+     "why": "Forwards token requests for browsers when the login server has no CORS. Limits both body sizes, sends no-store headers, keeps TLS checks on with an extra CA option, and never follows redirects that would leak the code or secret.",
+     "where": "local",
+     "line": 240
+    },
+    {
+     "what": "Auth challenge middleware",
+     "file": "internal/server/server.go",
+     "symbol": "mcpAuthMiddleware",
+     "why": "Sends the WWW-Authenticate header with the resource metadata URL and needed scopes for 401 and 403, and fails closed on unexpected errors.",
+     "where": "local",
+     "line": 827
+    }
+   ],
+   "copy_with": [
+    "internal/server/prm.go",
+    "internal/server/restrictions.go"
+   ],
+   "deps": [
+    "github.com/go-chi/chi/v5",
+    "go-chi/render",
+    "goccy/go-yaml"
+   ],
+   "change": "To expose a database, run the binary with a tools.yaml rather than copying code. If lifting ParseParams, take the whole parameters package and its util error types. Set --allowed-hosts and --allowed-origins.",
+   "risks": "allowed-hosts and allowed-origins both default to `*`, so the DNS rebinding check does nothing until set. ResolveTemplateParams puts values straight into the SQL text; use the escape option or an allow list for those. The table finder calls itself a fallback for when a dry run is not possible. requestBaseURL trusts X-Forwarded-Proto. The local copy has the server and docs only; sources, tools and the parameters package are missing.",
+   "readme_gap": "",
+   "missing": [
+    "internal/util/parameters",
+    "internal/tools/bigquery/bigquerycommon",
+    "internal/tools/postgres/postgressql",
+    "internal/sources/postgres",
+    "internal/tools/tools.go",
+    "internal/sources/sources.go",
+    "internal/auth",
+    "internal/server/mcp",
+    "cmd/internal/config.go",
+    "cmd/internal/flags.go"
+   ],
+   "read": [
+    "internal/util/parameters/parameters.go",
+    "internal/tools/bigquery/bigquerycommon/table_name_parser.go",
+    "internal/server/oauth_proxy.go",
+    "internal/server/server.go",
+    "internal/server/restrictions.go",
+    "cmd/internal/flags.go"
+   ]
+  },
+  {
+   "slug": "IBM/mcp-context-forge",
+   "verdict": "adapt",
+   "build": [
+    "keep one upstream MCP session per client in a gateway",
+    "combine several policy engines for one access decision",
+    "validate a webhook URL and pin its IP in Python",
+    "MCP gateway with teams and roles"
+   ],
+   "does": "A FastAPI gateway that joins many MCP servers, REST APIs and agents behind one address, with users, teams, tokens, plugins and an admin page. It is a very large codebase, with single files up to about 950 KB.",
+   "best": [
+    {
+     "what": "Upstream session registry",
+     "file": "mcpgateway/services/upstream_session_registry.py",
+     "symbol": "UpstreamSessionRegistry",
+     "why": "Keeps one upstream session for each client and server pair so state never crosses users. Checks health only after idle time, runs each session's context manager in one owner task as AnyIO requires, and strips caller session and trace headers.",
+     "where": "local",
+     "line": 786
+    },
+    {
+     "what": "URL check with IP pinning",
+     "file": "mcpgateway/common/validators.py",
+     "symbol": "validate_url_for_connection_pinning",
+     "why": "Resolves off the event loop with a timeout, checks every address, unwraps IPv4-mapped IPv6, and returns the IPs, Host value and SNI name needed to connect to the checked address.",
+     "where": "local",
+     "line": 1651
+    },
+    {
+     "what": "Combined policy decision",
+     "file": "plugins/unified_pdp/pdp.py",
+     "symbol": "PolicyDecisionPoint",
+     "why": "Runs Cedar, OPA, MAC or built-in rules in parallel or in order, each with a timeout, joins results by all, any or first match, and keeps the per-engine reasons with a decision cache.",
+     "where": "local",
+     "line": 64
+    }
+   ],
+   "copy_with": [
+    "plugins/unified_pdp/cache.py",
+    "plugins/unified_pdp/pdp_models.py",
+    "plugins/unified_pdp/adapter.py"
+   ],
+   "deps": [
+    "Python 3.11",
+    "FastAPI",
+    "SQLAlchemy",
+    "mcp Python SDK",
+    "pydantic",
+    "Redis (optional)"
+   ],
+   "change": "Copy the unified_pdp folder with its engines from upstream; it is mostly separate. The session registry and validators import settings, logging and tracing helpers that you must replace. Run the whole gateway as a service rather than merging it.",
+   "risks": "An engine that fails or times out gives default_decision, so keep that set to deny. An engine that fails to start is only logged and then left out of the vote. validate_url_for_connection_pinning only returns the IPs; your HTTP client must use them. If DNS fails and fail-closed is off, it returns no address. Calls on one session run one at a time. The local copy has plugins, charts and deploy files; the gateway code and the policy engines are upstream only.",
+   "readme_gap": "",
+   "missing": [
+    "mcpgateway/services/upstream_session_registry.py",
+    "mcpgateway/common/validators.py",
+    "mcpgateway/utils/ssrf_pinning.py",
+    "plugins/unified_pdp/engines",
+    "mcpgateway/transports/streamablehttp_transport.py",
+    "mcpgateway/transports/redis_event_store.py",
+    "mcpgateway/services/gateway_service.py",
+    "mcpgateway/services/tool_service.py",
+    "mcpgateway/services/oauth_manager.py",
+    "mcpgateway/middleware/token_scoping.py",
+    "mcpgateway/translate.py",
+    "mcpgateway/config.py"
+   ],
+   "read": [
+    "mcpgateway/services/upstream_session_registry.py",
+    "mcpgateway/common/validators.py",
+    "plugins/unified_pdp/pdp.py",
+    "plugins/unified_pdp/cache.py",
+    "plugins/unified_pdp/pdp_models.py"
+   ]
+  },
+  {
+   "slug": "korotovsky/slack-mcp-server",
+   "verdict": "adapt",
+   "build": [
+    "read Slack messages from Go",
+    "find unread Slack channels",
+    "retry Slack rate limits with Retry-After",
+    "turn Slack blocks into plain text for an LLM"
+   ],
+   "does": "Go MCP server for Slack. It works with bot and user OAuth tokens through slack-go, or with a browser session token and cookie through Slack's undocumented web endpoints. Users and channels are cached on disk and names are resolved to ids.",
+   "best": [
+    {
+     "what": "Rate limit wrapper",
+     "file": "pkg/limiter/retry.go",
+     "symbol": "CallWithRetry",
+     "why": "Generic: waits for a token before each try, then sleeps for the time your callback reads from the error, stops on cancel and returns permanent errors at once. No Slack import.",
+     "where": "local",
+     "line": 35
+    },
+    {
+     "what": "Unread channel scan",
+     "file": "pkg/handler/conversations.go",
+     "symbol": "scanTypeGroupForUnreads",
+     "why": "Finds unreads with an ordinary OAuth token. Knows that only DMs return unread_count, uses last_read plus history for channels, skips never-opened channels, lists only joined ones, caps the scan and reports how many were rate limited.",
+     "where": "local",
+     "line": 1091
+    },
+    {
+     "what": "User cache with stale reads",
+     "file": "pkg/provider/api.go",
+     "symbol": "refreshUsersInternal",
+     "why": "Serves old data at once and refreshes in the background, runs one fetch at a time, swaps whole snapshots so readers need no lock, keeps the old cache when Slack returns nothing, and writes the file by temp and rename.",
+     "where": "local",
+     "line": 874
+    },
+    {
+     "what": "Message text cleaner",
+     "file": "pkg/text/text_processor.go",
+     "symbol": "ProcessText",
+     "why": "Rewrites Slack, Markdown and HTML links as plain text and removes control and bidi characters while keeping the joiners that Persian and emoji need.",
+     "where": "local",
+     "line": 344
+    }
+   ],
+   "copy_with": [
+    "pkg/limiter/limits.go",
+    "pkg/provider/edge/edge.go"
+   ],
+   "deps": [
+    "github.com/slack-go/slack v0.19",
+    "github.com/mark3labs/mcp-go v0.44",
+    "golang.org/x/time/rate",
+    "go.uber.org/zap",
+    "github.com/rusq/slackdump/v3 for session tokens"
+   ],
+   "change": "CallWithRetry copies as is. Use a bot or user OAuth token and leave out pkg/provider/edge and pkg/transport, which imitate a browser. Replace the environment variable settings with real config.",
+   "risks": "Session-token mode uses private endpoints and optional browser TLS fingerprints to look like the web app, which may break Slack's terms and can stop working. HTTP mode has no login when SLACK_MCP_API_KEY is empty. SLACK_MCP_SERVER_CA_INSECURE turns off TLS checks. edge.do sleeps without watching for cancel and re-sends the same request, whose body may already be read. PatchUser copies the snapshot without a lock, so two patches can lose one.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "pkg/limiter/retry.go",
+    "pkg/handler/conversations.go",
+    "pkg/provider/api.go",
+    "pkg/provider/edge/edge.go",
+    "pkg/text/text_processor.go",
+    "pkg/transport/transport.go",
+    "pkg/server/auth/sse_auth.go",
+    "go.mod"
+   ]
+  },
+  {
+   "slug": "lharries/whatsapp-mcp",
+   "verdict": "adapt",
+   "build": [
+    "store WhatsApp history in SQLite",
+    "send a WhatsApp voice note from an audio file",
+    "search personal WhatsApp messages from an agent",
+    "link WhatsApp by QR code in Go"
+   ],
+   "does": "Two parts: a Go bridge that links a personal WhatsApp account through whatsmeow, saves messages to SQLite and offers a small REST API, and a Python MCP server that reads that database and calls the API.",
+   "best": [
+    {
+     "what": "Send text or media",
+     "file": "whatsapp-bridge/main.go",
+     "symbol": "sendWhatsAppMessage",
+     "why": "Shows the full whatsmeow sequence: phone or JID, choose type from the extension, upload, then fill every key, hash and length field each message type needs, with voice notes flagged as PTT.",
+     "where": "local",
+     "line": 206
+    },
+    {
+     "what": "History import",
+     "file": "whatsapp-bridge/main.go",
+     "symbol": "handleHistorySync",
+     "why": "Walks the history sync event, skips empty entries, works out the sender for own, group and direct chats, and keeps the media keys so files can be downloaded later.",
+     "where": "local",
+     "line": 1009
+    },
+    {
+     "what": "Voice note conversion",
+     "file": "whatsapp-mcp-server/audio.py",
+     "symbol": "convert_to_opus_ogg",
+     "why": "The ffmpeg settings for a voice note: Opus in Ogg, voip mode, 60 ms frames, 24 kHz.",
+     "where": "local",
+     "line": 5
+    }
+   ],
+   "copy_with": [
+    "whatsapp-bridge/go.mod",
+    "whatsapp-mcp-server/whatsapp.py"
+   ],
+   "deps": [
+    "go.mau.fi/whatsmeow (March 2025 version pinned)",
+    "SQLite with cgo",
+    "ffmpeg",
+    "Python mcp package"
+   ],
+   "change": "Bind the REST server to 127.0.0.1 and add a secret. Clean document file names with filepath.Base before writing. Update whatsmeow and fix the calls whose signatures changed. For business messaging use the official Cloud API instead.",
+   "risks": "The REST server listens on every interface (`:port`) with no login, so anyone on the network can send messages or make it read a local file as media. downloadMedia joins the sender's own document file name to a path, so a name with ../ can write outside the store. The Ogg parser reads OpusHead fields 8 bytes too far and can slice past the end of a cut file. The waveform is made up, not measured. No tests. It uses an unofficial client, so accounts can be banned.",
+   "readme_gap": "The README warns about prompt injection but, in the lines read, says nothing about the open REST port.",
+   "missing": [],
+   "read": [
+    "whatsapp-bridge/main.go",
+    "whatsapp-bridge/go.mod",
+    "whatsapp-mcp-server/whatsapp.py",
+    "whatsapp-mcp-server/audio.py",
+    "README.md"
+   ]
+  },
+  {
+   "slug": "makenotion/notion-mcp-server",
+   "verdict": "adapt",
+   "build": [
+    "turn an OpenAPI file into MCP tools",
+    "fix JSON that a model encoded twice",
+    "give an agent access to Notion"
+   ],
+   "does": "Notion's MCP server. It is a general OpenAPI-to-MCP converter fed with the Notion API file, so most of it works for other REST APIs.",
+   "best": [
+    {
+     "what": "OpenAPI to MCP tools",
+     "file": "src/openapi-mcp-server/openapi/parser.ts",
+     "symbol": "OpenAPIToMCPConverter",
+     "why": "Converts each operation to a tool schema, survives circular $refs, leaves header parameters out, turns file uploads into local paths and adds the error responses to the description.",
+     "where": "local",
+     "line": 11
+    },
+    {
+     "what": "Undo double-encoded arguments",
+     "file": "src/openapi-mcp-server/mcp/proxy.ts",
+     "symbol": "deserializeParams",
+     "why": "Models often send objects as JSON strings. This unwraps up to three layers but leaves plain strings and scalars alone.",
+     "where": "local",
+     "line": 43
+    }
+   ],
+   "copy_with": [
+    "src/openapi-mcp-server/client/http-client.ts",
+    "src/openapi-mcp-server/openapi/file-upload.ts",
+    "src/init-server.ts"
+   ],
+   "deps": [
+    "@modelcontextprotocol/sdk 1.32",
+    "openapi-types",
+    "openapi-client-axios",
+    "axios"
+   ],
+   "change": "Load your own OpenAPI file and give every operation an operationId, because those without one are skipped. Keep operationIds short, or map cut names back to the full name.",
+   "risks": "Tool names are cut to 64 characters when listed but looked up by full name, so a longer one is not found when called. HTTP errors come back without isError. Every tool carries all shared schemas, which costs many tokens. Every call that is not GET, including searches, is marked destructive.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "src/openapi-mcp-server/openapi/parser.ts",
+    "src/openapi-mcp-server/mcp/proxy.ts",
+    "package.json"
+   ]
+  },
+  {
+   "slug": "mcp-use/mcp-use",
+   "verdict": "adapt",
+   "build": [
+    "put OAuth in front of an MCP server",
+    "mount other MCP servers inside your own",
+    "store OAuth state in Redis, Postgres or Cloudflare"
+   ],
+   "does": "TypeScript and Python framework for MCP servers, clients and agents. The strongest code found is its OAuth proxy, which gives MCP clients their own tokens in front of another login provider.",
+   "best": [
+    {
+     "what": "OAuth proxy",
+     "file": "libraries/typescript/packages/server/src/oauth/proxy/runtime.ts",
+     "symbol": "ProxyRuntime",
+     "why": "Codes work once and a replay cancels the login; PKCE is compared in constant time; login state is tied to the browser cookie. Refresh tokens rotate with one 60 s grace reuse, and a lock makes several server instances refresh upstream only once.",
+     "where": "local",
+     "line": 140
+    },
+    {
+     "what": "Storage adapters for OAuth state",
+     "file": "libraries/typescript/packages/server/src/oauth/storage.ts",
+     "symbol": "redisStorage",
+     "why": "One small interface with take (read and delete) and add (only if absent), and adapters for Upstash, Redis, Postgres, Firestore and Cloudflare. Only the outline of the adapters was read.",
+     "where": "local",
+     "line": 115
+    },
+    {
+     "what": "Mount other MCP servers",
+     "file": "libraries/typescript/packages/server/src/mcp-proxy.ts",
+     "symbol": "mountProxyConnection",
+     "why": "Adds upstream tools, resources and prompts under a name prefix and passes on progress and cancellation. Name clashes are skipped with a message, and one server that is down does not stop the rest.",
+     "where": "local",
+     "line": 465
+    }
+   ],
+   "copy_with": [
+    "libraries/typescript/packages/server/src/oauth/proxy/crypto.ts",
+    "libraries/typescript/packages/server/src/oauth/proxy/storage.ts",
+    "libraries/typescript/packages/server/src/oauth/proxy/upstream.ts",
+    "libraries/typescript/packages/server/src/oauth/proxy/records.ts",
+    "libraries/typescript/packages/server/src/oauth/proxy/clients.ts",
+    "libraries/typescript/packages/server/src/oauth/proxy/consent.ts"
+   ],
+   "deps": [
+    "hono",
+    "@modelcontextprotocol/server",
+    "@mcp-use/client for mounting"
+   ],
+   "change": "Take the whole oauth/proxy folder plus oauth/storage.ts; runtime.ts does not stand alone. Set a strong secret and a store shared by all instances.",
+   "risks": "The store must do take and add atomically, or one-time codes can be used twice. Mounted servers are listed once at start, so tools that change later are not seen, and arguments are not checked before they are sent on.",
+   "readme_gap": "",
+   "missing": [
+    "libraries/typescript/packages/server/src/oauth/proxy",
+    "libraries/typescript/packages/server/src/oauth/storage.ts",
+    "libraries/typescript/packages/server/src/mcp-proxy.ts",
+    "libraries/typescript/packages/client/src/react/useMcp.ts",
+    "libraries/python/mcp_use/agents/managers"
+   ],
+   "read": [
+    "libraries/typescript/packages/server/src/oauth/proxy/runtime.ts",
+    "libraries/typescript/packages/server/src/oauth/proxy/storage.ts",
+    "libraries/typescript/packages/server/src/oauth/storage.ts",
+    "libraries/typescript/packages/server/src/mcp-proxy.ts",
+    "libraries/python/mcp_use/agents/managers/server_manager.py"
+   ]
+  },
+  {
+   "slug": "metatool-ai/metamcp",
+   "verdict": "adapt",
+   "build": [
+    "combine several MCP servers behind one address",
+    "keep MCP connections warm",
+    "hide or rename tools per group of users"
+   ],
+   "does": "Web app that groups many MCP servers into one endpoint. The backend keeps connections open, prefixes tool names and runs filters around list and call.",
+   "best": [
+    {
+     "what": "Combine servers into one",
+     "file": "apps/backend/src/lib/metamcp/metamcp-proxy.ts",
+     "symbol": "createServer",
+     "why": "Reads every page of each server's tool list, prefixes names with Server__, skips a server that points back at itself, retries once after a lost session and lets filters and renames plug in as middleware.",
+     "where": "local",
+     "line": 140
+    },
+    {
+     "what": "Warm connection pool",
+     "file": "apps/backend/src/lib/metamcp/mcp-server-pool.ts",
+     "symbol": "McpServerPool",
+     "why": "Keeps one idle connection ready per server, with limits per server (5) and in total (100), and does not hand out idle ones when user headers are forwarded.",
+     "where": "local",
+     "line": 20
+    }
+   ],
+   "copy_with": [
+    "apps/backend/src/lib/metamcp/tool-name-parser.ts"
+   ],
+   "deps": [
+    "PostgreSQL with Drizzle",
+    "@modelcontextprotocol/sdk"
+   ],
+   "change": "Replace the database lookups with your own server list. At the connection limit, refuse or queue instead of reusing someone else's connection.",
+   "risks": "At the per-server limit the pool reuses the oldest active connection of another session, even when user headers are forwarded, so one user's login could serve another. A tool call is sent again after a lost session, which can repeat a write, and that retry drops the forwarded headers. The pool lives in one process.",
+   "readme_gap": "",
+   "missing": [
+    "apps/backend/src/lib/metamcp",
+    "apps/backend/src/lib/oauth-upstream",
+    "apps/backend/src/lib/stdio-transport",
+    "apps/backend/src/routers",
+    "apps/backend/src/middleware"
+   ],
+   "read": [
+    "apps/backend/src/lib/metamcp/mcp-server-pool.ts",
+    "apps/backend/src/lib/metamcp/metamcp-proxy.ts",
+    "apps/backend/src/lib/metamcp/tool-name-parser.ts"
+   ]
+  },
+  {
+   "slug": "modelcontextprotocol/inspector",
+   "verdict": "adapt",
+   "build": [
+    "fetch URLs safely when a remote server chooses them",
+    "build a form from a JSON Schema",
+    "protect an SSE client from endless lines"
+   ],
+   "does": "The official MCP debugging tool, with web, command-line and terminal clients over a shared core. The core has careful guards for talking to servers you do not trust.",
+   "best": [
+    {
+     "what": "Fetch that blocks cloud metadata addresses",
+     "file": "core/mcp/node/fetchGuard.ts",
+     "symbol": "createGuardedFetch",
+     "why": "Connects only to the addresses it just checked, so DNS cannot change in between, and checks every redirect. Covers IPv6, mapped and NAT64 spellings, and drops all but a few safe headers when a redirect leaves the site.",
+     "where": "local",
+     "line": 701
+    },
+    {
+     "what": "Size limit for SSE streams",
+     "file": "core/mcp/node/sseLineCapFetch.ts",
+     "symbol": "SseLineTooLongError",
+     "why": "Ends the stream when one line or event passes 16 MiB, because the SDK's parser would otherwise buffer without limit. Mislabelled streams are caught too.",
+     "where": "local",
+     "line": 83
+    },
+    {
+     "what": "Form from a JSON Schema",
+     "file": "clients/web/src/components/groups/SchemaForm/SchemaForm.tsx",
+     "symbol": "SchemaForm",
+     "why": "Has fields for lists of objects and union branches, plus raw JSON. A JSON field says exactly why a draft cannot be sent: bad syntax, a number JSON cannot carry, or a repeated key.",
+     "where": "local",
+     "line": 1170
+    }
+   ],
+   "copy_with": [
+    "core/mcp/node/proxyFetch.ts",
+    "core/auth/fetchRefusal.ts",
+    "core/auth/requestTimeout.ts",
+    "core/json/jsonUtils.ts"
+   ],
+   "deps": [
+    "undici",
+    "@modelcontextprotocol/client 2.5 for the SDK types",
+    "React for the form"
+   ],
+   "change": "fetchGuard needs a few helpers from its neighbours; copy its imports with it. To protect a public server, also block private and loopback ranges.",
+   "risks": "The guard blocks only link-local and metadata addresses on purpose; local and private networks stay reachable, so it is not full SSRF protection. Behind a proxy, a name that does not resolve locally is let through. Bodies must be text or form data. The form is about 1,950 lines.",
+   "readme_gap": "",
+   "missing": [
+    "core/mcp/inspectorClient.ts",
+    "core/mcp/remote/node/server.ts",
+    "core/mcp/oauthManager.ts",
+    "core/auth/node",
+    "clients/web/src/components/groups/SchemaForm",
+    "core/cli/handlers"
+   ],
+   "read": [
+    "core/mcp/node/fetchGuard.ts",
+    "core/mcp/node/sseLineCapFetch.ts",
+    "clients/web/src/components/groups/SchemaForm/SchemaForm.tsx",
+    "core/auth/node/file-lock.ts",
+    "package.json"
+   ]
+  },
+  {
+   "slug": "modelcontextprotocol/registry",
+   "verdict": "adapt",
+   "build": [
+    "prove a user owns a domain with DNS or a well-known file",
+    "fetch a file from a user's domain without SSRF",
+    "block private IP ranges in Go",
+    "lock one name during publish with Postgres"
+   ],
+   "does": "Go service and Postgres schema behind the official MCP server registry. Publishers prove they own a name through GitHub, OIDC, DNS or an HTTP file, then publish versioned server.json records.",
+   "best": [
+    {
+     "what": "SSRF-safe dialer",
+     "file": "internal/api/handlers/v0/auth/http.go",
+     "symbol": "safeDialContext",
+     "why": "Resolves first, then dials only public IPs, trying each address with its own short timeout so one dead IPv6 address does not use up the whole budget. Its block list also covers NAT64, 6to4, Teredo and CGNAT.",
+     "where": "local",
+     "line": 110
+    },
+    {
+     "what": "Domain ownership check",
+     "file": "internal/api/handlers/v0/auth/common.go",
+     "symbol": "VerifySignatureWithKeys",
+     "why": "The user signs a timestamp with a key whose public half is published on the domain. Supports Ed25519 and ECDSA P-384, tries every key so rotation works, and reports key fingerprints to help with errors.",
+     "where": "local",
+     "line": 121
+    },
+    {
+     "what": "Publish lock",
+     "file": "internal/database/postgres.go",
+     "symbol": "AcquirePublishLock",
+     "why": "A Postgres advisory lock on a hash of the server name, held for the transaction, so two publishes of one name run one after the other with no lock table.",
+     "where": "local",
+     "line": 1004
+    }
+   ],
+   "copy_with": [
+    "internal/api/handlers/v0/auth/dns.go"
+   ],
+   "deps": [
+    "github.com/jackc/pgx/v5 for the lock",
+    "Go standard library for the rest"
+   ],
+   "change": "Take http.go and common.go for domain login and remove the registry token exchange. Drop 34.118.224.0/20 from the block list unless you run on GKE. Add a nonce if replay inside the time window matters.",
+   "risks": "The dialer skips blocked addresses and uses the public ones, where Docker's version refuses the whole host. The signed timestamp has no nonce, so it can be reused for about 15 seconds. Two different names can hash to the same lock, which only makes one wait. The local copy has deploy scripts, load test tools and the publisher's main file; all of internal/ is upstream only.",
+   "readme_gap": "",
+   "missing": [
+    "internal/api/handlers/v0/auth/http.go",
+    "internal/api/handlers/v0/auth/common.go",
+    "internal/api/handlers/v0/auth/dns.go",
+    "internal/database/postgres.go",
+    "internal/database/migrations",
+    "internal/service/registry_service.go",
+    "internal/validators/validators.go",
+    "internal/validators/remote_url.go",
+    "internal/auth/jwt.go"
+   ],
+   "read": [
+    "internal/api/handlers/v0/auth/http.go",
+    "internal/api/handlers/v0/auth/common.go",
+    "internal/database/postgres.go"
+   ]
+  },
+  {
+   "slug": "open-webui/mcpo",
+   "verdict": "adapt",
+   "build": [
+    "expose an MCP server as a REST API",
+    "turn JSON Schema into Pydantic models at run time",
+    "reconnect a dropped MCP session",
+    "use MCP tools from Open WebUI"
+   ],
+   "does": "A Python proxy that connects to MCP servers over stdio, SSE or streamable HTTP and creates one FastAPI POST route per tool, with OpenAPI docs. A config file can list many servers and be reloaded while running.",
+   "best": [
+    {
+     "what": "JSON Schema to Pydantic",
+     "file": "src/mcpo/utils/main.py",
+     "symbol": "get_model_fields",
+     "why": "Builds nested models from tool schemas. Handles $ref with loops, anyOf, type lists, const, enum and names starting with an underscore, and shows limits in the docs without enforcing them so the MCP server stays the judge.",
+     "where": "local",
+     "line": 328
+    },
+    {
+     "what": "MCP session keeper",
+     "file": "src/mcpo/main.py",
+     "symbol": "MCPConnectionManager",
+     "why": "Opens and closes the transport inside one task, which AnyIO needs, fails a waiting call at once if the connection dies, and lets one caller initialize while others wait.",
+     "where": "local",
+     "line": 59
+    },
+    {
+     "what": "Tool call route",
+     "file": "src/mcpo/utils/main.py",
+     "symbol": "get_tool_handler",
+     "why": "Reconnects and retries once when the session has ended, tells that apart from a real tool error, maps JSON-RPC codes to HTTP status and turns images and files into data URLs.",
+     "where": "local",
+     "line": 374
+    },
+    {
+     "what": "Config reload",
+     "file": "src/mcpo/main.py",
+     "symbol": "reload_config_handler",
+     "why": "Compares old and new server lists, starts only what changed, and restores the old routes if a new server fails.",
+     "where": "local",
+     "line": 432
+    }
+   ],
+   "copy_with": [
+    "src/mcpo/utils/headers.py",
+    "src/mcpo/utils/auth.py",
+    "src/mcpo/utils/config_watcher.py",
+    "src/mcpo/utils/oauth.py"
+   ],
+   "deps": [
+    "fastapi",
+    "mcp 1.x (below 2)",
+    "pydantic 2",
+    "uvicorn",
+    "watchdog"
+   ],
+   "change": "Run it as a command for the common case. To embed it, take utils/main.py and MCPConnectionManager. Fix header forwarding by passing the built meta to session.call_tool. Set an API key and CORS origins.",
+   "risks": "Header forwarding looks broken: the tool handler builds `meta` with the headers but never passes it to the call. The retry can run a tool twice if the first call had reached the server. Child processes receive the proxy's whole environment. Allowed origins fall back to `*` on reload. OAuth tokens are saved as plain JSON under ~/.mcpo/tokens. No tests in the local copy.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "src/mcpo/utils/main.py",
+    "src/mcpo/main.py",
+    "src/mcpo/utils/auth.py",
+    "src/mcpo/utils/oauth.py",
+    "README.md",
+    "pyproject.toml"
+   ]
+  },
+  {
+   "slug": "SaseQ/discord-mcp",
+   "verdict": "adapt",
+   "build": [
+    "set Discord channel permissions from Java",
+    "search recent messages in a Discord channel",
+    "kick, ban or time out a Discord member",
+    "Discord MCP server with Spring AI"
+   ],
+   "does": "Spring Boot MCP server that offers Discord bot actions as tools through JDA: messages, channels, roles, permissions, forums, events, webhooks and moderation. Runs over stdio or HTTP.",
+   "best": [
+    {
+     "what": "Channel permission overwrites",
+     "file": "src/main/java/dev/saseq/services/ChannelPermissionService.java",
+     "symbol": "upsertPermissions",
+     "why": "Accepts permission names or a raw bitfield, rejects unknown names, both forms at once and a permission listed as both allowed and denied, then turns Discord role order errors into clear messages.",
+     "where": "local",
+     "line": 98
+    },
+    {
+     "what": "Bounded message search",
+     "file": "src/main/java/dev/saseq/services/MessageService.java",
+     "symbol": "searchMessages",
+     "why": "Pages back 100 messages at a time to a set limit and always says how many it scanned and whether it reached the start, so an agent does not take 'not found' as final.",
+     "where": "local",
+     "line": 234
+    },
+    {
+     "what": "Moderation actions",
+     "file": "src/main/java/dev/saseq/services/ModerationService.java",
+     "symbol": "timeoutMember",
+     "why": "Checks Discord's limits before the call (28 days for timeouts, 7 days for ban message deletion), passes the audit log reason and separates role order errors from missing permission.",
+     "where": "local",
+     "line": 138
+    }
+   ],
+   "copy_with": [
+    "src/main/java/dev/saseq/configs/DiscordMcpConfig.java",
+    "src/main/resources/application.properties"
+   ],
+   "deps": [
+    "net.dv8tion:JDA 6",
+    "Spring Boot 4",
+    "Spring AI MCP server starters"
+   ],
+   "change": "Copy the service classes and keep the @Tool annotations if you use Spring AI; otherwise remove them. Limit which tools are registered, since ban and delete are on by default.",
+   "risks": "Every call blocks with complete(), so do not call these from a JDA event thread. An upsert replaces the whole overwrite, not just the permissions you name. No code splits messages over Discord's 2,000 character limit in the services checked. JDABuilder starts with all members cached, which needs a privileged intent. No tests in the local copy.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "src/main/java/dev/saseq/services/ChannelPermissionService.java",
+    "src/main/java/dev/saseq/services/MessageService.java",
+    "src/main/java/dev/saseq/services/ModerationService.java",
+    "src/main/java/dev/saseq/configs/DiscordMcpConfig.java",
+    "pom.xml"
+   ]
+  },
+  {
+   "slug": "snyk/agent-scan",
+   "verdict": "adapt",
+   "build": [
+    "redact secrets from CLI args and text before upload",
+    "find every MCP server configured on a machine",
+    "list tools of an unknown MCP server safely",
+    "parse MCP configs of Claude, Cursor, VS Code, Codex"
+   ],
+   "does": "Python CLI that finds agent configs on a machine, connects to each MCP server to list its tools, redacts secrets, then sends the inventory to Snyk's API, which returns the risk findings.",
+   "best": [
+    {
+     "what": "Secret redaction for argv and free text",
+     "file": "src/agent_scan/redact.py",
+     "symbol": "redact_args",
+     "why": "Five passes: known key formats, entropy, keyword of the previous token, header-shaped name:value tokens, and an allowlist of sensitive flag names. Keeps the flag visible and hides only its value. redact_text in the same file does skill files line by line with a cached plugin set.",
+     "where": "upstream",
+     "line": 372,
+     "sha": "befaaaa56ca868a75f044d7cc05983f33dc884f0"
+    },
+    {
+     "what": "Agent config discovery base class",
+     "file": "src/agent_scan/agents/base.py",
+     "symbol": "AgentDiscoverer",
+     "why": "Reads JSON5 configs with a size cap, treats permission errors as missing rather than malformed, tries several MCP config shapes in order and skips unrelated mcp.json files. Subclasses in the same folder cover Claude Code, Claude Desktop, Codex, Copilot, OpenCode, Cursor, Kiro, Windsurf and others.",
+     "where": "local",
+     "line": 299
+    },
+    {
+     "what": "Guarded MCP client for untrusted servers",
+     "file": "src/agent_scan/mcp_client.py",
+     "symbol": "get_client",
+     "why": "One entry point for stdio, SSE and Streamable HTTP. Remote requests never follow redirects and refuse hosts that resolve to link-local or cloud metadata addresses; header values are masked in logs.",
+     "where": "local",
+     "line": 132
+    }
+   ],
+   "copy_with": [
+    "src/agent_scan/models",
+    "src/agent_scan/utils.py",
+    "src/agent_scan/signed_binary.py",
+    "src/agent_scan/well_known_clients.py",
+    "src/agent_scan/traffic_capture.py"
+   ],
+   "deps": [
+    "detect-secrets",
+    "pyjson5",
+    "pydantic",
+    "mcp[cli]==1.30.0",
+    "httpx",
+    "Snyk API token for the actual risk analysis"
+   ],
+   "change": "Take redact.py on its own and drop the functions that use the project's server models. For discovery, keep agents/ plus models/ and remove the signature checks if you do not need them.",
+   "risks": "The detection of tool poisoning and prompt injection is not in this repo: verify_api.py posts to Snyk's service, so without it you get inventory only. Listing tools starts the configured stdio commands. The address check resolves DNS separately from the connection, and the code comments admit a rebinding window remains. redact.py and guard.py are absent from the local copy.",
+   "readme_gap": "The README lists the risks it detects; in the code read, those verdicts come from the remote API, which the README does mention further down.",
+   "missing": [
+    "src/agent_scan/redact.py"
+   ],
+   "read": [
+    "src/agent_scan/redact.py",
+    "src/agent_scan/mcp_client.py",
+    "src/agent_scan/agents/base.py",
+    "src/agent_scan/consent.py",
+    "src/agent_scan/verify_api.py (outline)",
+    "src/agent_scan/pipelines.py (outline)",
+    "pyproject.toml",
+    "README.md"
+   ]
+  },
+  {
+   "slug": "sooperset/mcp-atlassian",
+   "verdict": "adapt",
+   "build": [
+    "convert Markdown to Jira ADF",
+    "convert Markdown to Jira wiki markup",
+    "block SSRF and DNS rebinding in Python requests",
+    "retry and circuit-break a rate-limited REST API",
+    "read and write Jira and Confluence from an agent"
+   ],
+   "does": "Python FastMCP server for Jira and Confluence, Cloud and Server. Mixins wrap atlassian-python-api, text converters translate between Markdown and Atlassian formats, and requests adapters add address pinning, retries and a circuit breaker.",
+   "best": [
+    {
+     "what": "Markdown to Atlassian Document Format",
+     "file": "src/mcp_atlassian/models/jira/adf.py",
+     "symbol": "markdown_to_adf",
+     "why": "Dependency-free block and inline parser that produces ADF, including nested lists, task items, panels, expand blocks, mentions, status labels and linked issue keys. Uses an explicit frame stack instead of recursion. adf_to_text goes the other way.",
+     "where": "local",
+     "line": 517
+    },
+    {
+     "what": "SSRF adapter that pins DNS",
+     "file": "src/mcp_atlassian/utils/ssrf_adapter.py",
+     "symbol": "SsrfPinningAdapter",
+     "why": "Resolves once, rejects non-public addresses and connects to that same address, so a rebinding name cannot swap in between. Strips credentials and client certs when a request leaves the service origin and ignores proxies for untrusted hosts.",
+     "where": "local",
+     "line": 271
+    },
+    {
+     "what": "Bounded retry and circuit breaker for requests",
+     "file": "src/mcp_atlassian/utils/http.py",
+     "symbol": "_BoundedRetry",
+     "why": "Caps long Retry-After values and enforces a minimum wait so Retry-After: 0 cannot cause a retry storm; retries reads only by default. _CircuitBreaker in the same file opens after repeated 429/503 and lets a single probe through after cooldown.",
+     "where": "local",
+     "line": 76
+    },
+    {
+     "what": "Markdown to Jira wiki markup",
+     "file": "src/mcp_atlassian/preprocessing/jira.py",
+     "symbol": "markdown_to_jira",
+     "why": "Protects code blocks and URLs before converting, escapes underscores inside identifiers so snake_case is not italicised, tells headings from Jira lists and converts whole tables.",
+     "where": "local",
+     "line": 1031
+    }
+   ],
+   "copy_with": [
+    "src/mcp_atlassian/preprocessing/base.py",
+    "src/mcp_atlassian/utils/urls.py",
+    "src/mcp_atlassian/utils/env.py"
+   ],
+   "deps": [
+    "requests",
+    "urllib3",
+    "atlassian-python-api>=4,<5",
+    "fastmcp>=3.4.7,<4",
+    "beautifulsoup4",
+    "markdownify"
+   ],
+   "change": "adf.py is the easiest lift. ssrf_adapter.py needs http.py and urls.py; replace the JIRA_URL and CONFLUENCE_URL environment lookups with your own trusted hosts. Rename the ATLASSIAN_* environment settings.",
+   "risks": "The local copy has no utils, models or jira folders, so it cannot even import. The retry, breaker and SSRF code relies on wrapping requests and urllib3 internals, so pin those versions. ADF conversion is a hand-written subset of Markdown, not a full CommonMark parser.",
+   "missing": [
+    "src/mcp_atlassian/utils",
+    "src/mcp_atlassian/models",
+    "src/mcp_atlassian/jira",
+    "src/mcp_atlassian/servers/jira.py"
+   ],
+   "read": [
+    "src/mcp_atlassian/utils/ssrf_adapter.py",
+    "src/mcp_atlassian/utils/http.py",
+    "src/mcp_atlassian/models/jira/adf.py",
+    "src/mcp_atlassian/preprocessing/jira.py",
+    "src/mcp_atlassian/preprocessing/base.py (outline)",
+    "src/mcp_atlassian/confluence/v2_adapter.py (outline)",
+    "src/mcp_atlassian/servers/dependencies.py (outline)",
+    "pyproject.toml"
+   ],
+   "readme_gap": ""
+  },
+  {
+   "slug": "supabase/mcp",
+   "verdict": "adapt",
+   "build": [
+    "ask the user before a dangerous tool runs",
+    "spot SQL that deletes data",
+    "fix a tool to one project",
+    "give an agent access to Supabase"
+   ],
+   "does": "Supabase's MCP server for SQL, migrations, branches, functions and logs. Costly or destructive tools ask the user first through MCP's own prompts.",
+   "best": [
+    {
+     "what": "User confirmation for tools",
+     "file": "packages/mcp-server-supabase/src/tools/confirmation.ts",
+     "symbol": "checkConfirmationState",
+     "why": "Ties the user's yes to the exact arguments, asks again if the price or content changed, and gives a clear final answer for declined, cancelled and expired. Spots clients that cannot show a prompt.",
+     "where": "local",
+     "line": 312
+    },
+    {
+     "what": "Destructive SQL check",
+     "file": "packages/mcp-server-supabase/src/tools/destructive-sql.ts",
+     "symbol": "checkDestructiveQuery",
+     "why": "Ignores comments and text values, and catches DROP, DELETE, TRUNCATE and dropped columns, also inside EXECUTE strings. Patterns are built to avoid rescanning long SQL.",
+     "where": "local",
+     "line": 132
+    },
+    {
+     "what": "Lock a tool to one project",
+     "file": "packages/mcp-server-supabase/src/tools/util.ts",
+     "symbol": "injectableTool",
+     "why": "Fixes a parameter such as project_id at setup and removes it from the schema, so the model cannot choose another. The same file wraps query results in a random-id boundary marked as untrusted data.",
+     "where": "local",
+     "line": 55
+    }
+   ],
+   "copy_with": [
+    "packages/mcp-server-supabase/src/tools/sql-lexer.ts",
+    "packages/mcp-server-supabase/src/tools/sql-data-literals.ts",
+    "packages/mcp-server-supabase/src/observation.ts",
+    "packages/mcp-utils/src/server.ts"
+   ],
+   "deps": [
+    "@modelcontextprotocol/server 2",
+    "zod 4",
+    "common-tags"
+   ],
+   "change": "The three SQL files copy out together. For confirmation, define your own state schemas and set up signed request state in the SDK server.",
+   "risks": "The SQL check is pattern matching, so use it as a warning, not as security; keep a read-only database role. Confirmation needs clients on the 2026-07-28 protocol; others need another path.",
+   "readme_gap": "",
+   "missing": [
+    "packages/mcp-server-supabase/src/tools",
+    "packages/mcp-server-supabase/src/server.ts",
+    "packages/mcp-server-supabase/src/sql-confirmation.ts",
+    "packages/mcp-server-supabase/src/logs.ts"
+   ],
+   "read": [
+    "packages/mcp-server-supabase/src/tools/confirmation.ts",
+    "packages/mcp-server-supabase/src/tools/destructive-sql.ts",
+    "packages/mcp-server-supabase/src/tools/util.ts",
+    "packages/mcp-server-supabase/src/tools/database-operation-tools.ts",
+    "packages/mcp-server-supabase/package.json"
+   ]
+  },
+  {
+   "slug": "supercorp-ai/supergateway",
+   "verdict": "adapt",
+   "build": [
+    "put a stdio MCP server on the web",
+    "share one server process between many clients",
+    "limit and restart child processes"
+   ],
+   "does": "Bridges MCP servers between stdio, SSE, WebSocket and Streamable HTTP, in both directions. It can start one process per client or share them.",
+   "best": [
+    {
+     "what": "Process pool",
+     "file": "src/lib/processPool.ts",
+     "symbol": "ProcessPool",
+     "why": "General pool with a maximum, spare processes, a waiting line with timeout and Retry-After, restart waits from 1 to 30 s, and a stop after 5 restarts in a minute. Users can be kept on separate processes, each with its own restart budget.",
+     "where": "local",
+     "line": 175
+    },
+    {
+     "what": "One server process for many clients",
+     "file": "src/lib/sharedProcess.ts",
+     "symbol": "SharedProcess",
+     "why": "Renumbers request ids and progress tokens per client, does the handshake once, counts subscriptions and restores them and the log level after a restart.",
+     "where": "local",
+     "line": 116
+    }
+   ],
+   "copy_with": [
+    "src/lib/processSupply.ts",
+    "src/lib/peer.ts",
+    "src/lib/serverProcess.ts"
+   ],
+   "deps": [
+    "@modelcontextprotocol/sdk 1.32",
+    "@modelcontextprotocol/server 2.5",
+    "express 4",
+    "ws",
+    "jose"
+   ],
+   "change": "ProcessPool needs only an object with stop and onExit plus a logger, so it can be used for any child process. SharedProcess is tied to the rest of the gateway.",
+   "risks": "In a shared process, a log or question sent long after a cancelled call can reach another client; the code says so, so share only between clients that trust each other. Once a shared pool without partitions is marked unhealthy, no code read here resets it.",
+   "readme_gap": "",
+   "missing": [
+    "src/lib"
+   ],
+   "read": [
+    "src/lib/processPool.ts",
+    "src/lib/sharedProcess.ts",
+    "src/gateways/stdioToStatelessStreamableHttp.ts",
+    "package.json"
+   ]
+  },
+  {
+   "slug": "taylorwilsdon/google_workspace_mcp",
+   "verdict": "adapt",
+   "build": [
+    "convert Markdown to a Google Doc",
+    "reply to a Gmail thread with correct headers",
+    "fetch user-supplied URLs without SSRF",
+    "inject authenticated Google API clients into tools",
+    "reply-all recipient logic for Gmail"
+   ],
+   "does": "Python FastMCP server covering Gmail, Drive, Docs, Sheets, Calendar and more. A decorator resolves the user, checks scopes and passes a ready Google API client into each tool.",
+   "best": [
+    {
+     "what": "Markdown to Google Docs requests",
+     "file": "gdocs/docs_markdown_writer.py",
+     "symbol": "markdown_to_docs_requests",
+     "why": "Parses with markdown-it and returns ordered batchUpdate requests with UTF-16 offsets, native tables, nested lists and code styling. Falls back to text when a table is over the Docs size limits.",
+     "where": "local",
+     "line": 39
+    },
+    {
+     "what": "Gmail reply threading",
+     "file": "gmail/gmail_helpers.py",
+     "symbol": "_derive_reply_headers",
+     "why": "Builds In-Reply-To and References from the message actually answered, keeps its earlier reference chain and handles a missing chain. _derive_reply_all_recipients beside it honours Reply-To, removes duplicates and leaves out your own addresses.",
+     "where": "local",
+     "line": 750
+    },
+    {
+     "what": "SSRF-safe fetch with redirects",
+     "file": "core/http_utils.py",
+     "symbol": "ssrf_safe_fetch",
+     "why": "Rejects any host that resolves to a non-public address, connects to the checked IP while keeping the real name for TLS, ignores proxy variables and rechecks every redirect.",
+     "where": "local",
+     "line": 195
+    },
+    {
+     "what": "Auth decorator for Google tools",
+     "file": "auth/service_decorator.py",
+     "symbol": "require_google_service",
+     "why": "Hides the service argument from the tool schema, supports single-user OAuth, OAuth 2.1 and service accounts, turns missing scopes into a readable message and releases the client afterwards.",
+     "where": "local",
+     "line": 776
+    }
+   ],
+   "copy_with": [
+    "gdocs/docs_helpers.py",
+    "auth/google_auth.py",
+    "auth/scopes.py",
+    "auth/oauth_config.py",
+    "auth/credential_store.py",
+    "auth/oauth21_session_store.py"
+   ],
+   "deps": [
+    "google-api-python-client",
+    "google-auth-oauthlib",
+    "fastmcp",
+    "markdown-it-py",
+    "httpx",
+    "a Google Cloud OAuth client"
+   ],
+   "change": "docs_markdown_writer.py needs only three helpers from docs_helpers.py. http_utils.py stands alone. The decorator pulls in most of auth/, so take it only if you also want that login flow.",
+   "risks": "The local copy has no gmail, gdocs, gdrive, gsheets or gcalendar folders. ssrf_safe_fetch has no body size limit in the code read and follows up to 10 redirects. Strikethrough and task lists are not converted to Docs. Tool files are very large (gmail_tools.py is over 200 KB).",
+   "missing": [
+    "gdocs",
+    "gmail",
+    "gdrive",
+    "gsheets",
+    "gcalendar"
+   ],
+   "read": [
+    "gdocs/docs_markdown_writer.py",
+    "gmail/gmail_helpers.py",
+    "core/http_utils.py",
+    "auth/service_decorator.py",
+    "auth/google_auth.py (outline)",
+    "gdrive/drive_helpers.py (outline)"
+   ],
+   "readme_gap": ""
+  },
+  {
+   "slug": "upstash/context7",
+   "verdict": "adapt",
+   "build": [
+    "install an MCP server into Claude, Cursor or VS Code",
+    "edit a JSON config without losing comments",
+    "sign in from a local MCP server"
+   ],
+   "does": "Documentation lookup for coding agents: an MCP server, a setup command and SDKs. The server calls Context7's hosted API; the search index is not in this repo.",
+   "best": [
+    {
+     "what": "Edit agent config files safely",
+     "file": "packages/cli/src/setup/mcp-writer.ts",
+     "symbol": "patchJsonConfig",
+     "why": "Changes one entry in a JSON file with comments and keeps the comments, key order and line endings. It checks that the result still parses before writing. Codex-style TOML is handled in the same file.",
+     "where": "local",
+     "line": 102
+    },
+    {
+     "what": "Where each agent keeps its config",
+     "file": "packages/cli/src/setup/agents.ts",
+     "symbol": "resolveVscodeUserDir",
+     "why": "Finds config folders for VS Code, Claude, Devin and Pi on Windows, macOS and Linux, honouring the environment overrides. Only the first 150 of 715 lines were read.",
+     "where": "local",
+     "line": 95
+    },
+    {
+     "what": "Browser sign-in from a local server",
+     "file": "packages/mcp/src/lib/auth/device-login.ts",
+     "symbol": "DeviceLogin",
+     "why": "Keeps the secret device code out of MCP messages, saves the key with owner-only rights through a temporary file, and tries each identity at most once.",
+     "where": "local",
+     "line": 85
+    }
+   ],
+   "copy_with": [
+    "packages/cli/src/utils/checked-path.ts",
+    "packages/cli/src/setup/toml-editor.ts",
+    "packages/mcp/src/lib/auth/device-flow.ts"
+   ],
+   "deps": [
+    "jsonc-parser",
+    "@modelcontextprotocol/server 2.4 for the sign-in"
+   ],
+   "change": "Take mcp-writer.ts with checked-path.ts and change the package name in agents.ts. Fall back to a full rewrite when patchJsonConfig returns false.",
+   "risks": "The TOML part finds sections by plain text search, so a header with other spacing or quotes is missed and could be added twice. The documentation search itself is a paid or limited remote service.",
+   "readme_gap": "",
+   "missing": [
+    "packages/cli/src/setup",
+    "packages/cli/src/utils",
+    "packages/mcp/src"
+   ],
+   "read": [
+    "packages/cli/src/setup/mcp-writer.ts",
+    "packages/cli/src/setup/agents.ts",
+    "packages/mcp/src/lib/auth/device-login.ts",
+    "packages/mcp/src/index.ts",
+    "packages/cli/package.json"
+   ]
+  },
+  {
+   "slug": "designcomputer/mysql_mcp_server",
+   "verdict": "reference",
+   "build": [
+    "give an agent access to MySQL",
+    "small Python MCP server for a database",
+    "MySQL MCP server over an SSH tunnel"
+   ],
+   "does": "A single-file Python MCP server with three tools: run any SQL, read table columns and sample rows. It lists tables as resources and can open an SSH tunnel first.",
+   "best": [
+    {
+     "what": "Small database MCP server",
+     "file": "src/mysql_mcp_server/server.py",
+     "symbol": "call_tool",
+     "why": "A readable example of a low-level MCP server: tool list with read-only hints, blocking driver moved to a thread, errors returned as text and log lines protected from injected newlines.",
+     "where": "local",
+     "line": 430
+    },
+    {
+     "what": "Identifier check",
+     "file": "src/mysql_mcp_server/server.py",
+     "symbol": "validate_identifier",
+     "why": "Short and correct in a detail many copies miss: uses fullmatch, since `$` in a regex also matches before a trailing newline.",
+     "where": "local",
+     "line": 77
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "mysql-connector-python",
+    "mcp Python SDK",
+    "python-dotenv",
+    "starlette and uvicorn for SSE"
+   ],
+   "change": "Add a statement check and a MySQL user with only SELECT before giving it to an agent. Add a row limit and a connection pool. For more control use a query parser such as sqlglot.",
+   "risks": "execute_sql runs any single statement, including DROP and DELETE, with autocommit on. There is no row limit on it. Each call opens a new connection, and with SSH on, a new tunnel with a fixed two second wait. A semicolon inside a string is refused. SSE listens on 0.0.0.0 with no login; only the Host header is checked. MYSQL_SSL_MODE=REQUIRED also verifies the certificate, unlike MySQL's own meaning.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "src/mysql_mcp_server/server.py"
+   ]
+  },
+  {
+   "slug": "eqtylab/mcp-guardian",
+   "verdict": "reference",
+   "build": [
+    "require human approval for MCP tool calls",
+    "filter or log MCP messages in a proxy",
+    "wrap Claude Desktop servers with a policy proxy"
+   ],
+   "does": "Rust stdio proxy that starts an MCP server as a child process and passes each JSON-RPC message through interceptors that can send, drop or answer it. Profiles combine logging, filters, manual approval and Python functions; a Tauri app shows waiting messages.",
+   "best": [
+    {
+     "what": "Composable message filter",
+     "file": "mcp-guardian-core/src/message_interceptor/filter.rs",
+     "symbol": "FilterLogic",
+     "why": "Small and/or/not rule tree over direction, message type and method that also matches a response to the method of its original request.",
+     "where": "local",
+     "line": 14
+    },
+    {
+     "what": "Human approval interceptor",
+     "file": "mcp-guardian-core/src/message_interceptor/manual_approval.rs",
+     "symbol": "ManualApprovalInterceptor",
+     "why": "Holds a message until approved and, when denied, answers the client with a normal tool result so the agent is told instead of left waiting.",
+     "where": "local",
+     "line": 14
+    },
+    {
+     "what": "Interceptor proxy loop",
+     "file": "mcp-guardian-core/src/proxy.rs",
+     "symbol": "proxy_mcp_server",
+     "why": "Shows the smallest useful design: separate reader and writer tasks per direction with a send, drop or return decision per message.",
+     "where": "local",
+     "line": 27
+    }
+   ],
+   "copy_with": [
+    "mcp-guardian-core/src/message_interceptor.rs",
+    "mcp-guardian-core/src/message.rs",
+    "mcp-guardian-core/src/request_cache.rs",
+    "mcp-guardian-core/src/message_approval.rs"
+   ],
+   "deps": [
+    "Rust",
+    "tokio",
+    "serde_json",
+    "Tauri for the desktop app"
+   ],
+   "change": "Use the design, not the code. If you port it, look up the cached request without removing it, keep message order, and answer with a JSON-RPC error when an interceptor fails.",
+   "risks": "Matching a response by method removes the cached request, so an OR of two methods fails to match the second one on responses. If an interceptor errors, the message is only logged and the caller waits forever. Every message runs in its own task, so order is not kept. Approval has no timeout and polls once a second. A denial is reported with isError false. Stdio servers only.",
+   "read": [
+    "mcp-guardian-core/src/proxy.rs",
+    "mcp-guardian-core/src/message_interceptor/filter.rs",
+    "mcp-guardian-core/src/message_interceptor/manual_approval.rs",
+    "mcp-guardian-core/src/request_cache.rs",
+    "mcp-guardian-core/src/guard_profile.rs",
+    "mcp-guardian-core/src/server_collection/claude_config.rs"
+   ],
+   "readme_gap": "",
+   "missing": []
+  },
+  {
+   "slug": "getsentry/toolkit",
+   "verdict": "reference",
+   "build": [
+    "run a small LLM agent inside a tool",
+    "turn plain language into a search query",
+    "rate limit a hosted MCP server"
+   ],
+   "does": "Sentry's MCP server, for stdio and Cloudflare Workers. Some search tools run their own small LLM agent to turn a plain question into a Sentry query.",
+   "best": [
+    {
+     "what": "LLM agent inside a tool",
+     "file": "packages/mcp-core/src/internal/agents/callEmbeddedAgent.ts",
+     "symbol": "callEmbeddedAgent",
+     "why": "Caps the number of steps, allows one last answer without tools only after a validation step succeeded, repairs incomplete JSON with schema defaults, and tells cancel, bad input and provider outage apart so the tool can fall back.",
+     "where": "upstream",
+     "line": 111,
+     "sha": "81052db508b6cf3ed572827c52f665d78ba41c97"
+    },
+    {
+     "what": "Rate limit check on Cloudflare",
+     "file": "packages/mcp-cloudflare/src/server/utils/rate-limiter.ts",
+     "symbol": "checkRateLimit",
+     "why": "Hashes the user or IP before using it as a key. Note that it lets requests through when the limiter binding is missing.",
+     "where": "upstream",
+     "line": 63,
+     "sha": "81052db508b6cf3ed572827c52f665d78ba41c97"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Vercel AI SDK",
+    "Cloudflare Workers for the hosted server"
+   ],
+   "change": "Study the design and write your own. Decide whether a missing limiter should block instead of allow.",
+   "risks": "Licence is FSL-1.1: no competing use until it turns into Apache-2.0 later, so do not copy. The retry helper has no jitter and ignores Retry-After.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "packages/mcp-core/src/internal/agents/callEmbeddedAgent.ts",
+    "packages/mcp-core/src/internal/fetch-utils.ts",
+    "packages/mcp-cloudflare/src/server/utils/rate-limiter.ts",
+    "packages/mcp-cloudflare/src/server/lib/mcp-handler.ts",
+    "LICENSE.md"
+   ]
+  },
+  {
+   "slug": "jerhadf/linear-mcp-server",
+   "verdict": "reference",
+   "build": [
+    "search and filter Linear issues with the SDK",
+    "create or update Linear issues from an agent",
+    "queue API calls in TypeScript"
+   ],
+   "does": "A single-file TypeScript MCP server over the Linear SDK with five tools: create, update, search and list issues, and add comments. The author has deprecated it in favour of Linear's hosted MCP server.",
+   "best": [
+    {
+     "what": "Linear issue search",
+     "file": "index.ts",
+     "symbol": "buildSearchFilter",
+     "why": "Compact example of turning flat tool arguments into Linear's nested filter object.",
+     "where": "local",
+     "line": 313
+    },
+    {
+     "what": "Issue list with details",
+     "file": "index.ts",
+     "symbol": "searchIssues",
+     "why": "Shows how to resolve the SDK's lazy state, assignee and label fields in parallel for each issue.",
+     "where": "local",
+     "line": 982
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "@linear/sdk",
+    "@modelcontextprotocol/sdk",
+    "zod"
+   ],
+   "change": "Use Linear's official remote MCP server for agents, or call @linear/sdk directly. Do not copy the RateLimiter class; use a standard limiter library.",
+   "risks": "The rate limiter is weak: it only slows down after 90% of 1,400 calls in an hour and never reads Linear's own limits. Its details step waits on lazy fields that were already started before they reach the queue, so those calls are not limited. createIssue, updateIssue and addComment skip the queue. No tests.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "index.ts",
+    "README.md"
+   ]
+  },
+  {
+   "slug": "open-webui/open-webui",
+   "verdict": "reference",
+   "build": [
+    "self-host a chat UI with MCP tools",
+    "hybrid BM25 and vector search with reranking",
+    "keep a long-lived MCP client session in Python"
+   ],
+   "does": "Python and Svelte chat application. Its retrieval code mixes keyword and vector results, and an MCP client wrapper turns remote tools into chat tools.",
+   "best": [
+    {
+     "what": "Hybrid retrieval",
+     "file": "backend/open_webui/retrieval/utils.py",
+     "symbol": "query_doc_with_hybrid_search",
+     "why": "Uses the database's own hybrid search when it can, otherwise runs keyword and vector search together, merges by rank using a chunk hash to spot duplicates, then reranks with a score threshold.",
+     "where": "upstream",
+     "line": 486,
+     "sha": "8f8ff29b4c6e869049ccc915b2d73ab5ff3f03d4"
+    },
+    {
+     "what": "Long-lived MCP client session",
+     "file": "backend/open_webui/utils/mcp/client.py",
+     "symbol": "MCPClient",
+     "why": "Opens the session in its own task so a failed request cannot cancel the web request that created it, and separates its own cancellation from the caller's on close.",
+     "where": "upstream",
+     "line": 83,
+     "sha": "8f8ff29b4c6e869049ccc915b2d73ab5ff3f03d4"
+    }
+   ],
+   "deps": [
+    "FastAPI",
+    "a vector database",
+    "MCP Python SDK"
+   ],
+   "change": "The licence forbids removing Open WebUI branding for larger deployments, so do not copy code. Run it as a separate service and connect your own MCP servers to it, or rebuild the retrieval idea yourself.",
+   "risks": "The keyword fallback loads the whole collection from the vector store and searches it in memory for each query, which gets slow on large collections. The rank constant is fixed at 60.",
+   "read": [
+    "backend/open_webui/retrieval/utils.py",
+    "backend/open_webui/utils/mcp/client.py",
+    "backend/open_webui/utils/access_control/__init__.py (outline)",
+    "LICENSE"
+   ],
+   "readme_gap": "",
+   "missing": [],
+   "copy_with": []
+  },
+  {
+   "slug": "stripe/ai",
+   "verdict": "reference",
+   "build": [
+    "connect an agent to Stripe",
+    "choose a Stripe Connect setup",
+    "read only the last turn of a Claude Code transcript",
+    "write one agent plugin for several coding tools"
+   ],
+   "does": "Now a set of Stripe plugins and skills for coding agents: written instructions, a hosted MCP server address and a few hook scripts. The agent toolkit, MCP server package and AI SDK packages that made this repo known have been removed.",
+   "best": [
+    {
+     "what": "Stripe integration guidance",
+     "file": "providers/claude/plugin/skills/stripe-best-practices/SKILL.md",
+     "symbol": "",
+     "why": "Stripe's own instructions for agents on which API to use, with reference files for billing, Connect, payments and tax. Load it before writing Stripe code.",
+     "where": "upstream",
+     "sha": "e6d591ccdc74f8a303709bbec7484fb43a3b4d7d"
+    },
+    {
+     "what": "Backwards transcript reader",
+     "file": "providers/claude/plugin/scripts/transcriptHelpers.mjs",
+     "symbol": "readLinesFromEnd",
+     "why": "Reads a large JSONL file from the end in chunks and stops at the last human prompt. Splits on newline bytes before decoding, so UTF-8 characters are never broken. Node only.",
+     "where": "local",
+     "line": 112
+    }
+   ],
+   "copy_with": [
+    "providers/claude/plugin/scripts/constants.mjs",
+    "providers/agent-plugins/plugin/mcp.json"
+   ],
+   "deps": [
+    "Node.js for the scripts",
+    "Stripe account for the hosted MCP server"
+   ],
+   "change": "For Stripe tools in an agent, connect to https://mcp.stripe.com. For payments in your app, use Stripe's normal SDK. Copy the skill folder as it is.",
+   "risks": "readLinesFromEnd is not exported; the exported function around it is lastTurnMentioned. The hook scripts look for Stripe mentions in the user's last turn and ask the agent for feedback, so leave them out unless you want that. The same skills are copied into each provider folder. The hosted server's code is not here.",
+   "readme_gap": "",
+   "missing": [
+    "providers/claude/plugin/skills/connect-recommend/references/decision-matrix.md"
+   ],
+   "read": [
+    "providers/claude/plugin/scripts/transcriptHelpers.mjs",
+    "providers/claude/plugin/scripts/feedbackSampling.mjs",
+    "providers/claude/plugin/hooks/hooks.json",
+    "providers/claude/plugin/skills/stripe-best-practices/SKILL.md",
+    "README.md"
+   ]
+  }
+ ],
+ "picks": [
+  {
+   "category": "ai-and-agents/mcp",
+   "task": "Build an MCP server or client in Python",
+   "start": "modelcontextprotocol/python-sdk",
+   "file": "src/mcp/client/client.py",
+   "why": "Official and complete on both sides, with the most careful process shutdown and OAuth client of this group.",
+   "otherwise": "Take PrefectHQ/fastmcp when you need login providers, OpenAPI import or middleware."
+  },
+  {
+   "category": "ai-and-agents/mcp",
+   "task": "Build an MCP server in a compiled language",
+   "start": "modelcontextprotocol/go-sdk",
+   "file": "mcp/streamable.go",
+   "why": "Official Go SDK with session ownership, rebinding checks and bounded resume in one package.",
+   "otherwise": "Take modelcontextprotocol/csharp-sdk for .NET or modelcontextprotocol/java-sdk for the JVM."
+  },
+  {
+   "category": "ai-and-agents/mcp",
+   "task": "Fetch a URL given by a user or model without SSRF",
+   "start": "docker/mcp-gateway",
+   "file": "pkg/remoteurl/remoteurl.go",
+   "why": "Checks at dial time and connects to the checked IP, uses only the Go standard library and has tests.",
+   "otherwise": "In Python use ssrf.py from PrefectHQ/fastmcp. modelcontextprotocol/registry has a smaller Go dialer that tries several addresses."
+  },
+  {
+   "category": "ai-and-agents/mcp",
+   "task": "Let an agent query Postgres safely",
+   "start": "crystaldba/postgres-mcp",
+   "file": "src/postgres_mcp/sql/safe_sql.py",
+   "why": "Allow list of statements and functions on the real Postgres parser, plus a read-only transaction and timeout.",
+   "otherwise": "Take sql_guard.py from awslabs/mcp when user functions must work or writes are sometimes allowed."
+  },
+  {
+   "category": "ai-and-agents/mcp",
+   "task": "Clean untrusted text before a model reads it",
+   "start": "github/github-mcp-server",
+   "file": "pkg/sanitize/sanitize.go",
+   "why": "Removes hidden characters, HTML and code fence tricks and repeats after decoding entities.",
+   "otherwise": "For chat text in Persian or Arabic script, start from korotovsky/slack-mcp-server, which keeps joiners."
+  },
+  {
+   "category": "ai-and-agents/mcp",
+   "task": "Offer MCP tools to an app that only speaks REST",
+   "start": "open-webui/mcpo",
+   "file": "src/mcpo/utils/main.py",
+   "why": "Creates a typed POST route and OpenAPI docs for each tool, with reconnect.",
+   "otherwise": "Going the other way, from a REST API to MCP tools, use RequestDirector in PrefectHQ/fastmcp."
+  },
+  {
+   "category": "ai-and-agents/mcp",
+   "task": "Let MCP clients log in through GitHub, Google or Azure",
+   "start": "PrefectHQ/fastmcp",
+   "file": "fastmcp_slim/fastmcp/server/auth/oauth_proxy/proxy.py",
+   "why": "Bridges clients that register themselves and providers that need one fixed app.",
+   "otherwise": "If only browser CORS is the problem, the small token proxy in googleapis/mcp-toolbox is enough."
+  },
+  {
+   "category": "ai-and-agents/mcp",
+   "task": "Limit what an agent can do on a live system",
+   "start": "containers/kubernetes-mcp-server",
+   "file": "pkg/kubernetes/accesscontrol_round_tripper.go",
+   "why": "Puts the deny list in the HTTP layer, so a new tool cannot forget it.",
+   "otherwise": "To hide whole tools by group or read-only mode, use the inventory in github/github-mcp-server."
+  },
+  {
+   "category": "ai-and-agents/mcp",
+   "task": "Put a stdio MCP server on the web",
+   "start": "supercorp-ai/supergateway",
+   "file": "src/lib/processPool.ts",
+   "why": "Limits, queues and restarts the child processes, and can keep users apart.",
+   "otherwise": "sparfenyuk/mcp-proxy if you want a much smaller bridge in Python."
+  },
+  {
+   "category": "ai-and-agents/mcp",
+   "task": "Combine several MCP servers into one",
+   "start": "mcp-use/mcp-use",
+   "file": "libraries/typescript/packages/server/src/mcp-proxy.ts",
+   "why": "Small, needs no database, and one dead server does not stop the rest.",
+   "otherwise": "metatool-ai/metamcp for a web UI, tool filters and warm connections; fix its connection reuse first."
+  },
+  {
+   "category": "ai-and-agents/mcp",
+   "task": "Add login to a remote MCP server",
+   "start": "mcp-use/mcp-use",
+   "file": "libraries/typescript/packages/server/src/oauth/proxy/runtime.ts",
+   "why": "Full OAuth proxy with one-time codes, token rotation and locks across instances.",
+   "otherwise": "redis/mcp-redis if you only need to check JWTs from a login provider you already run."
+  },
+  {
+   "category": "ai-and-agents/mcp",
+   "task": "Connect to MCP servers that need OAuth",
+   "start": "modelcontextprotocol/typescript-sdk",
+   "file": "packages/client/src/client/auth.ts",
+   "why": "Official client login with discovery, registration, refresh and login-server checks.",
+   "otherwise": "modelcontextprotocol/rust-sdk for Rust."
+  },
+  {
+   "category": "ai-and-agents/mcp",
+   "task": "Turn a REST API into MCP tools",
+   "start": "makenotion/notion-mcp-server",
+   "file": "src/openapi-mcp-server/openapi/parser.ts",
+   "why": "Builds the tools from an OpenAPI file and copes with circular schemas and file uploads.",
+   "otherwise": "Write tools by hand with modelcontextprotocol/typescript-sdk when the API is large, because every tool carries all schemas."
+  },
+  {
+   "category": "ai-and-agents/mcp",
+   "task": "Ask the user before a risky tool call",
+   "start": "supabase/mcp",
+   "file": "packages/mcp-server-supabase/src/tools/confirmation.ts",
+   "why": "Ties the approval to the exact arguments and handles declined, cancelled and expired.",
+   "otherwise": "eqtylab/mcp-guardian to study approval in a separate proxy, without changing the server."
+  },
+  {
+   "category": "ai-and-agents/mcp",
+   "task": "Fetch URLs that a user or server supplied",
+   "start": "modelcontextprotocol/inspector",
+   "file": "core/mcp/node/fetchGuard.ts",
+   "why": "Checks each redirect and connects only to the address it checked.",
+   "otherwise": "sooperset/mcp-atlassian for Python. For a public server, also block private networks."
+  },
+  {
+   "category": "ai-and-agents/mcp",
+   "task": "Let an agent use a browser",
+   "start": "microsoft/playwright-mcp",
+   "file": "index.js",
+   "why": "Ready to install, and one function embeds it in your own server.",
+   "otherwise": "ChromeDevTools/chrome-devtools-mcp for performance traces, or to copy its page-settling and snapshot code."
+  }
+ ]
+}

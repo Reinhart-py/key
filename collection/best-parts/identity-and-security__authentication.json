@@ -1,0 +1,2010 @@
+{
+ "projects": [
+  {
+   "slug": "auth0/node-jsonwebtoken",
+   "verdict": "reuse",
+   "build": [
+    "sign JWT in Node",
+    "verify JWT signature and expiry",
+    "stop JWT algorithm confusion",
+    "check JWT audience and issuer in Express"
+   ],
+   "does": "Node JWT signing and verifying in CommonJS. It wraps the jws package and adds key type checks, algorithm allow-lists and claim checks (exp, nbf, aud, iss, sub, jti, nonce, maxAge).",
+   "best": [
+    {
+     "what": "JWT verify with key and claim checks",
+     "file": "verify.js",
+     "symbol": "module.exports",
+     "why": "Turns the key into a KeyObject first, then picks default algorithms from the key type, so a public RSA key can never be used as an HMAC secret. Unsigned tokens need no key and an explicit algorithms list. Supports an async key lookup callback, array or RegExp audiences and clock tolerance.",
+     "where": "local",
+     "line": 21
+    },
+    {
+     "what": "Algorithm to key matching",
+     "file": "lib/validateAsymmetricKey.js",
+     "symbol": "allowedAlgorithmsForKeys",
+     "why": "Rejects an EC key on the wrong curve for ES256/384/512 and RSA-PSS keys whose hash, MGF1 hash or salt length do not fit the algorithm.",
+     "where": "local",
+     "line": 4
+    },
+    {
+     "what": "JWT sign with option checks",
+     "file": "sign.js",
+     "symbol": "options_to_payload",
+     "why": "Refuses RSA keys under 2048 bits, refuses an option that would overwrite a claim already in the payload, and copies the payload unless mutatePayload is set.",
+     "where": "local",
+     "line": 69
+    }
+   ],
+   "copy_with": [
+    "lib",
+    "decode.js",
+    "index.js",
+    "package.json"
+   ],
+   "deps": [
+    "jws",
+    "ms",
+    "semver",
+    "lodash.* single-function packages"
+   ],
+   "change": "Install the npm package rather than copying. Always pass algorithms, audience and issuer yourself: each claim check is skipped when its option is missing or empty.",
+   "risks": "No EdDSA: an Ed25519 key hits 'Unknown key type'. No JWKS fetching. No minimum length for HMAC secrets, and the 2048-bit RSA check is only in sign, not verify. A token without exp is accepted. In callback mode, sign can call the callback twice when an option clashes with a payload claim, because the return inside forEach does not stop the function. Tests exist upstream but not in the local copy.",
+   "readme_gap": "",
+   "missing": [
+    "test"
+   ],
+   "read": [
+    "verify.js",
+    "sign.js",
+    "lib/validateAsymmetricKey.js",
+    "lib/timespan.js",
+    "package.json"
+   ]
+  },
+  {
+   "slug": "better-auth/better-auth",
+   "verdict": "reuse",
+   "build": [
+    "email and social login in TypeScript",
+    "safe OAuth account linking",
+    "two-factor login with attempt limits",
+    "rate limit login endpoints",
+    "trusted device cookie for 2FA"
+   ],
+   "does": "TypeScript auth server library with a plugin system and database adapters. Endpoints cover sign-in, sessions, OAuth, organizations and two-factor, with verification records that are consumed atomically.",
+   "best": [
+    {
+     "what": "OAuth sign-in and account linking",
+     "file": "packages/better-auth/src/oauth2/link-account.ts",
+     "symbol": "handleOAuthUserInfo",
+     "why": "Prevents takeover through a matching email: it links only if the provider is trusted or says the email is verified, and by default the local account's email must be verified too. Existing links are found by provider and account ID, not by email.",
+     "where": "local",
+     "line": 203
+    },
+    {
+     "what": "Two-factor challenge",
+     "file": "packages/better-auth/src/plugins/two-factor/verify-two-factor.ts",
+     "symbol": "verifyTwoFactor",
+     "why": "The attempt counter is a record that is consumed and re-created, so parallel guesses cannot share one attempt. The challenge is consumed before a session is made, and trusted-device cookies are signed and backed by a server record.",
+     "where": "local",
+     "line": 23
+    },
+    {
+     "what": "Login rate limiter",
+     "file": "packages/better-auth/src/api/rate-limiter/index.ts",
+     "symbol": "createDatabaseStorageWrapper",
+     "why": "Uses conditional increments and retries on a lost race instead of read-then-write, so parallel requests cannot pass the limit. Stricter defaults for sign-in and reset paths, and a shared bucket when no client IP is trusted.",
+     "where": "local",
+     "line": 116
+    }
+   ],
+   "copy_with": [
+    "packages/better-auth/package.json"
+   ],
+   "deps": [
+    "@better-auth/core",
+    "@better-auth/utils",
+    "a supported database adapter",
+    "optional Redis-like secondary storage"
+   ],
+   "change": "Use it as an npm dependency; these files rely on the internal adapter and context and do not lift out cleanly. To copy the ideas, keep the linking conditions and the consume-once pattern.",
+   "risks": "The limiter sends X-Retry-After, not the standard Retry-After header. The database limiter moves lastRequest on every allowed call, so steady slow traffic can still hit the limit. verify-totp shows no check against the last used time step, so a code may be reusable in a second login while valid. When linking, idToken is saved as is while the access and refresh tokens go through setTokenUtil. The local copy has only configs, demos and docs, no library source.",
+   "readme_gap": "",
+   "missing": [
+    "packages/better-auth/src/oauth2",
+    "packages/better-auth/src/plugins/two-factor",
+    "packages/better-auth/src/plugins/organization",
+    "packages/better-auth/src/api/rate-limiter",
+    "packages/better-auth/src/api/middlewares",
+    "packages/better-auth/src/api/routes",
+    "packages/better-auth/src/cookies",
+    "packages/better-auth/src/crypto"
+   ],
+   "read": [
+    "packages/better-auth/src/oauth2/link-account.ts",
+    "packages/better-auth/src/plugins/two-factor/verify-two-factor.ts",
+    "packages/better-auth/src/plugins/two-factor/totp/index.ts",
+    "packages/better-auth/src/api/rate-limiter/index.ts"
+   ]
+  },
+  {
+   "slug": "casbin/casbin",
+   "verdict": "reuse",
+   "build": [
+    "add role-based access control to a Go app",
+    "RBAC with tenants or domains",
+    "attribute-based rules in process",
+    "allow and deny policy with priority"
+   ],
+   "does": "Go authorization library. A model file defines the request, policy and matcher; the enforcer evaluates the matcher against each policy and merges the effects.",
+   "best": [
+    {
+     "what": "Policy enforcer",
+     "file": "enforcer.go",
+     "symbol": "enforceWithEffect",
+     "why": "Caches compiled matchers, stops early when the effect is decided, can report which rule matched, and turns panics in matchers into errors.",
+     "where": "local",
+     "line": 825
+    },
+    {
+     "what": "Effect merging",
+     "file": "effector/default_effector.go",
+     "symbol": "MergeEffects",
+     "why": "Handles allow-override, deny-override, allow-and-deny and priority, which is easy to get wrong by hand.",
+     "where": "local",
+     "line": 36
+    },
+    {
+     "what": "Role graph with inheritance",
+     "file": "rbac/default-role-manager/role_manager.go",
+     "symbol": "RoleManagerImpl",
+     "why": "Inherited roles with a depth limit, optional pattern matching of role names, and domain support.",
+     "where": "local",
+     "line": 185
+    },
+    {
+     "what": "URL and path matchers",
+     "file": "util/builtin_operators.go",
+     "symbol": "KeyMatch",
+     "why": "Several path styles, with a bounded cache of compiled patterns.",
+     "where": "local",
+     "line": 249
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Go",
+    "govaluate",
+    "a policy file or storage adapter"
+   ],
+   "change": "Import the module and write a model plus an adapter; start from the example models in the local copy.",
+   "risks": "The plain Enforcer is not locked, so use SyncedEnforcer when policies change while serving. EnableEnforce(false) allows everything. The cache behind g() can grow without limit on high-cardinality input. A matcher error on one policy fails the whole request.",
+   "readme_gap": "",
+   "missing": [
+    "enforcer.go",
+    "enforcer_synced.go",
+    "internal_api.go",
+    "management_api.go",
+    "rbac_api.go",
+    "effector",
+    "model",
+    "rbac",
+    "util",
+    "persist"
+   ],
+   "read": [
+    "enforcer.go",
+    "effector/default_effector.go",
+    "util/builtin_operators.go",
+    "rbac/default-role-manager/role_manager.go"
+   ]
+  },
+  {
+   "slug": "MasterKale/SimpleWebAuthn",
+   "verdict": "reuse",
+   "build": [
+    "add passkey login",
+    "verify WebAuthn registration",
+    "passkey autofill in the browser",
+    "explain passkey errors to users"
+   ],
+   "does": "TypeScript server and browser packages for passkeys. The server checks challenge, origin, RP ID, flags, attestation, signature and counter; the browser part converts data to and from JSON and explains errors.",
+   "best": [
+    {
+     "what": "Passkey login check",
+     "file": "packages/server/src/authentication/verifyAuthenticationResponse.ts",
+     "symbol": "verifyAuthenticationResponse",
+     "why": "Checks type, challenge, origin, embedding top origin, RP ID hash, user presence and verification. Refuses a counter that did not increase, while allowing passkeys that always report 0.",
+     "where": "local",
+     "line": 26
+    },
+    {
+     "what": "Passkey registration check",
+     "file": "packages/server/src/registration/verifyRegistrationResponse.ts",
+     "symbol": "verifyRegistrationResponse",
+     "why": "Handles seven attestation formats including TPM, Apple and Android, checks the key algorithm is one you offered, and returns the public key, counter and backup state to store.",
+     "where": "local",
+     "line": 41
+    },
+    {
+     "what": "Authenticator data parser",
+     "file": "packages/server/src/helpers/parseAuthenticatorData.ts",
+     "symbol": "parseAuthenticatorData",
+     "why": "Reads the binary format, works around devices that send badly encoded Ed25519 keys, and rejects leftover bytes.",
+     "where": "local",
+     "line": 12
+    },
+    {
+     "what": "Browser sign-in call",
+     "file": "packages/browser/src/methods/startAuthentication.ts",
+     "symbol": "startAuthentication",
+     "why": "Handles passkey autofill, passes an abort signal for each new request, and turns vague browser errors into named ones.",
+     "where": "local",
+     "line": 17
+    }
+   ],
+   "copy_with": [
+    "packages/server/src",
+    "packages/browser/src"
+   ],
+   "deps": [
+    "@levischuck/tiny-cbor",
+    "@hexagon/base64",
+    "@peculiar/asn1-* and @peculiar/x509"
+   ],
+   "change": "Install @simplewebauthn/server and @simplewebauthn/browser. Keep the challenge server-side and delete it after one use, look up the credential by response.id and check it belongs to the user, then save newCounter. Always pass expectedRPID at registration, where it is optional.",
+   "risks": "verifyAuthenticationResponse never compares response.id with credential.id. generateRegistrationOptions changes its shared default object when preferredAuthenticatorType is set without authenticatorSelection, so that choice leaks into later calls; pass your own object each time. The two verify functions disagree on the tokenBinding spelling (not-supported and notSupported). The local copy lacks packages/server/src/helpers, so its server code does not run alone.",
+   "readme_gap": "",
+   "missing": [
+    "packages/server/src/helpers",
+    "packages/server/src/authentication/verifyAuthenticationResponse.test.ts",
+    "packages/server/src/registration/verifyRegistrationResponse.test.ts"
+   ],
+   "read": [
+    "packages/server/src/authentication/verifyAuthenticationResponse.ts",
+    "packages/server/src/registration/verifyRegistrationResponse.ts",
+    "packages/server/src/registration/generateRegistrationOptions.ts",
+    "packages/server/src/helpers/parseAuthenticatorData.ts",
+    "packages/server/src/helpers/verifySignature.ts",
+    "packages/server/src/helpers/verifyTopOrigin.ts",
+    "packages/browser/src/methods/startAuthentication.ts",
+    "packages/browser/src/helpers/identifyRegistrationError.ts",
+    "packages/server/deno.json"
+   ]
+  },
+  {
+   "slug": "nextauthjs/next-auth",
+   "verdict": "reuse",
+   "build": [
+    "social login for Next.js",
+    "OAuth callback with state PKCE and nonce",
+    "encrypted session cookie",
+    "rotate session secrets without logout",
+    "split large cookies"
+   ],
+   "does": "Auth.js: a framework-neutral core built on web Request and Response, plus framework wrappers and database adapters. OAuth is handled by oauth4webapi; sessions are encrypted JWTs or database rows.",
+   "best": [
+    {
+     "what": "Encrypted session token",
+     "file": "packages/core/src/jwt.ts",
+     "symbol": "getDerivedEncryptionKey",
+     "why": "Derives a separate key per cookie name with HKDF and puts the key thumbprint in the token header, so several secrets can be active and rotation does not log users out.",
+     "where": "local",
+     "line": 60
+    },
+    {
+     "what": "State, PKCE and nonce cookies",
+     "file": "packages/core/src/lib/actions/callback/oauth/checks.ts",
+     "symbol": "sealCookie",
+     "why": "Stores each check in its own encrypted 15-minute cookie tied to the provider that made it, so a callback for one provider cannot use another's check. Cleared after use.",
+     "where": "local",
+     "line": 29
+    },
+    {
+     "what": "Sign-in and account linking rules",
+     "file": "packages/core/src/lib/actions/callback/handle-login.ts",
+     "symbol": "handleLoginOrRegister",
+     "why": "Covers new user, known account, signed-in user adding an account, and email clash. A matching email is refused unless allowDangerousEmailAccountLinking is on for that provider.",
+     "where": "local",
+     "line": 26
+    },
+    {
+     "what": "Cookie splitting",
+     "file": "packages/core/src/lib/utils/cookie.ts",
+     "symbol": "SessionStore",
+     "why": "Splits a session over several cookies when it is too big, joins them in number order, and expires leftover pieces.",
+     "where": "local",
+     "line": 140
+    }
+   ],
+   "copy_with": [
+    "packages/core/src/errors.ts",
+    "packages/core/src/types.ts"
+   ],
+   "deps": [
+    "jose",
+    "@panva/hkdf",
+    "oauth4webapi",
+    "preact (built-in pages)"
+   ],
+   "change": "Install next-auth or @auth/core. If you only want encrypted cookies, jwt.ts and cookie.ts lift out with small type edits. Turn debug logging off in production.",
+   "risks": "Debug logs contain the raw state, nonce and PKCE verifier. The createUser event also fires when a dangerous email link joins an existing user. Requests to providers set allowInsecureRequests, so plain HTTP is not refused there. JWT sessions have no built-in way to be cancelled early in the code read. SimpleWebAuthn peer versions are 9.x, well behind the current one. The local copy is examples, docs and adapter configs without packages/core.",
+   "readme_gap": "",
+   "missing": [
+    "packages/core/src/jwt.ts",
+    "packages/core/src/errors.ts",
+    "packages/core/src/types.ts",
+    "packages/core/src/index.ts",
+    "packages/core/src/lib",
+    "packages/core/package.json",
+    "packages/core/test",
+    "packages/adapter-pg/src/index.ts"
+   ],
+   "read": [
+    "packages/core/src/jwt.ts",
+    "packages/core/src/lib/actions/callback/oauth/checks.ts",
+    "packages/core/src/lib/actions/callback/oauth/callback.ts",
+    "packages/core/src/lib/actions/callback/handle-login.ts",
+    "packages/core/src/lib/utils/cookie.ts",
+    "packages/core/package.json"
+   ]
+  },
+  {
+   "slug": "oauthlib/oauthlib",
+   "verdict": "reuse",
+   "build": [
+    "build OAuth2 server in Python",
+    "OAuth 1.0a request signing",
+    "validate authorization code with PKCE",
+    "OAuth2 provider for Django or Flask"
+   ],
+   "does": "Python OAuth 1 and OAuth 2 logic with no web framework or storage. You subclass RequestValidator for your database and it runs the grant checks and builds the responses.",
+   "best": [
+    {
+     "what": "Authorization code grant with PKCE",
+     "file": "oauthlib/oauth2/rfc6749/grant_types/authorization_code.py",
+     "symbol": "AuthorizationCodeGrant",
+     "why": "Separates fatal errors (bad client or redirect URI, never redirected) from errors safe to send back to the client. Rejects duplicate parameters, a missing challenge when PKCE is required, and a code_verifier sent for a code that had no challenge.",
+     "where": "local",
+     "line": 98
+    },
+    {
+     "what": "OAuth 1 signature base string",
+     "file": "oauthlib/oauth1/rfc5849/signature.py",
+     "symbol": "base_string_uri",
+     "why": "Handles the details that break OAuth 1 signatures: lower-case host, default port removal, IPv6 brackets, empty path and Host header override. The same file sorts parameters after escaping and compares HMACs with a safe string compare.",
+     "where": "local",
+     "line": 106
+    },
+    {
+     "what": "Storage hooks you must implement",
+     "file": "oauthlib/oauth2/rfc6749/request_validator.py",
+     "symbol": "RequestValidator",
+     "why": "One class lists every database question an OAuth server has to answer, so it works as a checklist when connecting your own tables.",
+     "where": "local",
+     "line": 10
+    }
+   ],
+   "copy_with": [
+    "oauthlib/common.py",
+    "oauthlib/oauth2/rfc6749",
+    "oauthlib/oauth1/rfc5849",
+    "oauthlib/uri_validate.py",
+    "oauthlib/signals.py"
+   ],
+   "deps": [],
+   "change": "Import the package. Write a RequestValidator subclass and make is_pkce_required return True for public clients. Make validate_code claim the code atomically in your database.",
+   "risks": "create_token_response saves the token before it invalidates the code, and nothing locks between them, so two parallel requests with one code can both succeed unless your validate_code prevents it. The plain PKCE method is still accepted and is the default when no method is sent. Codes are written to debug logs. Tests are upstream only.",
+   "readme_gap": "",
+   "missing": [
+    "tests/oauth2/rfc6749/grant_types",
+    "tests/oauth1/rfc5849/test_signatures.py"
+   ],
+   "read": [
+    "oauthlib/oauth1/rfc5849/signature.py",
+    "oauthlib/oauth2/rfc6749/grant_types/authorization_code.py"
+   ]
+  },
+  {
+   "slug": "panva/jose",
+   "verdict": "reuse",
+   "build": [
+    "verify JWT with JWKS URL",
+    "JWT in edge or Cloudflare Workers",
+    "encrypt JWT payload",
+    "sign tokens with EdDSA",
+    "cache and rotate JWKS keys"
+   ],
+   "does": "JavaScript library for signed and encrypted tokens and keys, built on Web Crypto with no runtime dependencies. Works from one algorithm table shared by signing, verifying and key import.",
+   "best": [
+    {
+     "what": "Remote key set with rotation",
+     "file": "src/jwks/remote.ts",
+     "symbol": "createRemoteJWKSet",
+     "why": "Caches keys for 10 minutes, refetches when a key ID is unknown but at most once per 30 seconds, shares one request between parallel calls, ignores older responses that arrive late, times out after 5 seconds and does not follow redirects.",
+     "where": "local",
+     "line": 432
+    },
+    {
+     "what": "Key selection from a key set",
+     "file": "src/jwks/local.ts",
+     "symbol": "createLocalJWKSet",
+     "why": "Matches on key type, curve, use, key_ops, alg and kid. Refuses symmetric algorithms and private keys, and lets you try each candidate when several keys match.",
+     "where": "local",
+     "line": 165
+    },
+    {
+     "what": "Claim validation",
+     "file": "src/lib/jwt_claims_set.ts",
+     "symbol": "validateClaimsSet",
+     "why": "Asking for an issuer, audience, subject or max age makes that claim required, so a token that leaves it out fails. Also checks the typ header and that dates are numbers.",
+     "where": "local",
+     "line": 131
+    },
+    {
+     "what": "Signature verification core",
+     "file": "src/lib/jws_verify.ts",
+     "symbol": "verifySignature",
+     "why": "Checks the algorithm allow-list and critical headers before any key work and enforces 2048-bit RSA keys.",
+     "where": "local",
+     "line": 113
+    }
+   ],
+   "copy_with": [
+    "src/lib",
+    "src/util",
+    "src/types.d.ts"
+   ],
+   "deps": [],
+   "change": "Install the package. Call jwtVerify(token, createRemoteJWKSet(url), { issuer, audience, algorithms }) and create the key set once, outside the request handler.",
+   "risks": "ES modules only by package type. exp is not required unless you list it in requiredClaims, and algorithms is optional. After a failed fetch there is no cooldown, because the cooldown counts from the last success. When several keys match with no kid it throws, and you must loop over them yourself. Tests are upstream only.",
+   "readme_gap": "",
+   "missing": [
+    "test/jwks"
+   ],
+   "read": [
+    "src/jwks/remote.ts",
+    "src/jwks/local.ts",
+    "src/lib/jwt_claims_set.ts",
+    "src/lib/jws_verify.ts",
+    "src/lib/jws_algorithms.ts",
+    "src/jwt/verify.ts",
+    "package.json"
+   ]
+  },
+  {
+   "slug": "panva/openid-client",
+   "verdict": "reuse",
+   "build": [
+    "log in with any OpenID Connect provider",
+    "OAuth code flow with PKCE in Node",
+    "device code login for a CLI",
+    "OAuth with DPoP",
+    "Passport OIDC strategy"
+   ],
+   "does": "OAuth 2 and OpenID Connect client for JavaScript. Most of it is one file that sits on oauth4webapi and jose and adds discovery, configuration, polling and retries.",
+   "best": [
+    {
+     "what": "Authorization code exchange",
+     "file": "src/index.ts",
+     "symbol": "authorizationCodeGrant",
+     "why": "Takes the callback URL or Request, including form posts, checks state, nonce, max age and issuer, sends the PKCE verifier, and retries through its retryable check without validating the callback again.",
+     "where": "local",
+     "line": 3520
+    },
+    {
+     "what": "Discovery",
+     "file": "src/index.ts",
+     "symbol": "performDiscovery",
+     "why": "Checks that the discovered issuer equals the URL you gave, with narrow exceptions for Microsoft Entra ID and Azure B2C, whose documents do not match.",
+     "where": "local",
+     "line": 1339
+    },
+    {
+     "what": "Device code polling",
+     "file": "src/index.ts",
+     "symbol": "pollGrant",
+     "why": "Adds 5 seconds on slow_down, honours Retry-After as seconds or a date, stops when the code expires or you abort, and gives each request its own timeout.",
+     "where": "local",
+     "line": 2395
+    },
+    {
+     "what": "Passport strategy",
+     "file": "src/passport.ts",
+     "symbol": "Strategy",
+     "why": "Ready Passport strategy on top of the same client.",
+     "where": "local",
+     "line": 242
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "jose",
+    "oauth4webapi"
+   ],
+   "change": "Install the package. Create one Configuration with discovery() at startup and reuse it. Pass expectedState or expectedNonce and pkceCodeVerifier on every callback, and save them in the user's session before redirecting.",
+   "risks": "If pkceCodeVerifier is left out it silently sends no PKCE. Issuer mismatch is accepted for any host ending in .b2clogin.com. Behind a proxy you must rebuild the public callback URL yourself, because the redirect URI comes from it. I read only the parts named here, not JARM or CIBA in detail. The local copy has only passport.ts, examples and tools; src/index.ts is missing.",
+   "readme_gap": "",
+   "missing": [
+    "src/index.ts",
+    "test"
+   ],
+   "read": [
+    "src/index.ts",
+    "src/passport.ts",
+    "package.json"
+   ]
+  },
+  {
+   "slug": "pyauth/pyotp",
+   "verdict": "reuse",
+   "build": [
+    "add TOTP two-factor in Python",
+    "generate Google Authenticator QR URI",
+    "verify 6 digit authenticator code",
+    "parse otpauth URI in Python"
+   ],
+   "does": "Small Python library for TOTP and HOTP codes using only the standard library, plus building and parsing otpauth URIs.",
+   "best": [
+    {
+     "what": "TOTP verify that returns the time step",
+     "file": "src/pyotp/totp.py",
+     "symbol": "verify_and_get_timecode",
+     "why": "Returns which time step matched, so you can store it and refuse any code from the same or an earlier step. Plain verify() cannot give you that replay protection.",
+     "where": "local",
+     "line": 113
+    },
+    {
+     "what": "otpauth URI parser",
+     "file": "src/pyotp/__init__.py",
+     "symbol": "parse_uri",
+     "why": "Splits issuer and account before unquoting, so an encoded colon in a name is not read as the separator. Rejects duplicate security parameters and an issuer that differs between label and query.",
+     "where": "local",
+     "line": 34
+    },
+    {
+     "what": "Code comparison",
+     "file": "src/pyotp/utils.py",
+     "symbol": "strings_equal",
+     "why": "Caps input at 1024 characters before Unicode normalisation, then compares in constant time.",
+     "where": "local",
+     "line": 83
+    }
+   ],
+   "copy_with": [
+    "src/pyotp/otp.py",
+    "src/pyotp/hotp.py",
+    "src/pyotp/exceptions.py",
+    "src/pyotp/compat.py",
+    "src/pyotp/contrib"
+   ],
+   "deps": [],
+   "change": "Install the package. Use verify_and_get_timecode with valid_window=1, save the returned step per user, and add your own attempt limit. Store secrets encrypted.",
+   "risks": "No replay memory or rate limit of its own. Secrets under 80 bits raise an error and under 128 bits warn, so very short old secrets will fail to load. Intervals above 120 seconds are refused. HOTP verify checks one counter only, with no look-ahead.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "src/pyotp/totp.py",
+    "src/pyotp/otp.py",
+    "src/pyotp/hotp.py",
+    "src/pyotp/utils.py",
+    "src/pyotp/__init__.py"
+   ]
+  },
+  {
+   "slug": "webauthn4j/webauthn4j",
+   "verdict": "reuse",
+   "build": [
+    "add passkey login to a Java server",
+    "verify WebAuthn registration",
+    "verify WebAuthn assertions",
+    "check passkey attestation"
+   ],
+   "does": "Java library that parses and verifies WebAuthn registration and login responses, following the checks in the specification.",
+   "best": [
+    {
+     "what": "Library entry point",
+     "file": "webauthn4j-core/src/main/java/com/webauthn4j/WebAuthnManager.java",
+     "symbol": "WebAuthnManager",
+     "why": "Parses browser JSON and runs verification. The non-strict factory suits normal passkey login, where attestation is not needed.",
+     "where": "local",
+     "line": 60
+    },
+    {
+     "what": "Login verification",
+     "file": "webauthn4j-core/src/main/java/com/webauthn4j/verifier/AuthenticationDataVerifier.java",
+     "symbol": "AuthenticationDataVerifier",
+     "why": "Checks challenge, origin, top origin, RP id hash, user presence and verification, backup flags, signature and the sign counter.",
+     "where": "local",
+     "line": 54
+    },
+    {
+     "what": "Attestation trust",
+     "file": "webauthn4j-core/src/main/java/com/webauthn4j/verifier/AttestationVerifier.java",
+     "symbol": "AttestationVerifier",
+     "why": "Handles self, basic, CA and no attestation separately and requires a zero AAGUID for U2F keys.",
+     "where": "local",
+     "line": 39
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Java",
+    "Jackson"
+   ],
+   "change": "Add it as a Maven or Gradle dependency. You write the challenge store and the credential table.",
+   "risks": "You must match the credential to the user, use each challenge once, and save the updated record. The record is changed in memory before custom verifiers run. The non-strict factory accepts attestation statements without checking them.",
+   "readme_gap": "",
+   "missing": [
+    "webauthn4j-core/src/main/java/com/webauthn4j/verifier/attestation"
+   ],
+   "read": [
+    "webauthn4j-core/src/main/java/com/webauthn4j/WebAuthnManager.java",
+    "webauthn4j-core/src/main/java/com/webauthn4j/verifier/AuthenticationDataVerifier.java",
+    "webauthn4j-core/src/main/java/com/webauthn4j/verifier/AttestationVerifier.java"
+   ]
+  },
+  {
+   "slug": "yeojz/otplib",
+   "verdict": "reuse",
+   "build": [
+    "add TOTP two-factor in Node",
+    "authenticator app codes in JavaScript",
+    "stop reuse of a TOTP code",
+    "parse otpauth QR code URI in TypeScript"
+   ],
+   "does": "TypeScript packages for TOTP and HOTP, split into core, totp, hotp and uri, with swappable crypto for Node, browser or pure JavaScript.",
+   "best": [
+    {
+     "what": "TOTP verify with replay guard",
+     "file": "packages/totp/src/index.ts",
+     "symbol": "verify",
+     "why": "Accepts afterTimeStep and skips any step at or before it, so passing the last used step blocks reuse. Past and future tolerance are set separately in seconds, and it returns the step that matched.",
+     "where": "local",
+     "line": 355
+    },
+    {
+     "what": "Checks and limits",
+     "file": "packages/core/src/utils.ts",
+     "symbol": "createGuardrails",
+     "why": "Holds the limits on secret length (16 to 64 bytes), period and window, beside the constant-time compare and code truncation helpers.",
+     "where": "local",
+     "line": 223
+    },
+    {
+     "what": "otpauth URI parser",
+     "file": "packages/uri/src/parse.ts",
+     "symbol": "parse",
+     "why": "Limits the length of the URI, label and values, accepts only whole-number digits, period and counter, and avoids putting the secret in an error message when the label is missing.",
+     "where": "local",
+     "line": 76
+    }
+   ],
+   "copy_with": [
+    "packages/hotp/src",
+    "packages/core/src",
+    "packages/otplib/src"
+   ],
+   "deps": [
+    "@noble/hashes and @scure/base through the default plugins"
+   ],
+   "change": "Install otplib v13. Store result.timeStep after each success and pass it as afterTimeStep next time. Allow about 30 seconds of past tolerance, since the default is 0. Add an attempt limit.",
+   "risks": "Version 13 is a rewrite, so older authenticator examples need the v11 or v12 adapter package. Default tolerance is 0, so a code typed just as it changes fails. Secrets under 16 bytes are rejected by default, which can break old 10-byte secrets. The URI parser keeps the first of duplicate parameters and does not compare the label issuer with the issuer parameter. The local copy has only configs and READMEs, no source.",
+   "readme_gap": "",
+   "missing": [
+    "packages/core/src",
+    "packages/hotp/src",
+    "packages/totp/src",
+    "packages/uri/src",
+    "packages/otplib/src",
+    "packages/plugin-crypto-node/src",
+    "packages/plugin-crypto-noble/src",
+    "packages/plugin-base32-scure/src"
+   ],
+   "read": [
+    "packages/totp/src/index.ts",
+    "packages/totp/package.json",
+    "packages/core/src/utils.ts",
+    "packages/uri/src/parse.ts",
+    "packages/plugin-crypto-node/src/index.ts",
+    "packages/otplib/src/functional.ts",
+    "packages/otplib/src/defaults.ts",
+    "README.md"
+   ]
+  },
+  {
+   "slug": "authelia/authelia",
+   "verdict": "adapt",
+   "build": [
+    "ban users or IPs after failed logins",
+    "encrypt server-side sessions",
+    "stop TOTP code reuse",
+    "forward-auth access rules by domain and path"
+   ],
+   "does": "Go login portal and forward-auth server. The parts read cover brute-force bans, sealed session data, TOTP sign-in and ordered access rules.",
+   "best": [
+    {
+     "what": "Login regulation with separate IP and user bans",
+     "file": "internal/regulation/regulator.go",
+     "symbol": "Regulator",
+     "why": "Counts only failures since the last success inside the find window, sets expiry from the newest failure, and does not extend a ban while it is active.",
+     "where": "local",
+     "line": 20
+    },
+    {
+     "what": "Sealed session codec",
+     "file": "internal/session/codec.go",
+     "symbol": "SecureCodec",
+     "why": "Requires different HMAC keys per purpose, derives the AES key with HKDF, and binds ciphertext to domain and session id so a stored blob cannot be moved to another session.",
+     "where": "local",
+     "line": 61
+    },
+    {
+     "what": "TOTP sign-in with replay protection",
+     "file": "internal/handlers/handler_sign_totp.go",
+     "symbol": "TimeBasedOneTimePasswordPOST",
+     "why": "Records used time steps so a code is refused twice, regenerates the session after the second factor, and returns generic errors.",
+     "where": "local",
+     "line": 74
+    },
+    {
+     "what": "Ordered access-rule matcher",
+     "file": "internal/authorization/authorizer.go",
+     "symbol": "GetRequiredLevel",
+     "why": "First match wins over domain, path, query, method, network and subject, with a default policy when nothing matches.",
+     "where": "local",
+     "line": 55
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Go",
+    "SQL storage for attempts and bans"
+   ],
+   "change": "Replace AutheliaCtx, fasthttp and logrus with your own request context, and put your store behind the regulator.",
+   "risks": "Only first-factor failures count toward bans. If saving a ban fails, the error is only logged. TOTP history is checked and then saved in two calls; whether a database constraint closes that race was not checked.",
+   "readme_gap": "",
+   "missing": [
+    "internal/regulation",
+    "internal/session",
+    "internal/authorization",
+    "internal/handlers/handler_sign_totp.go",
+    "internal/handlers/handler_authz.go"
+   ],
+   "read": [
+    "internal/regulation/regulator.go",
+    "internal/session/codec.go",
+    "internal/authorization/authorizer.go",
+    "internal/authorization/access_control_rule.go",
+    "internal/handlers/handler_sign_totp.go",
+    "internal/handlers/handler_authz.go"
+   ]
+  },
+  {
+   "slug": "authzed/spicedb",
+   "verdict": "adapt",
+   "build": [
+    "relationship-based permissions",
+    "Google Zanzibar style check engine",
+    "deduplicate concurrent permission checks",
+    "validate a permission schema in memory"
+   ],
+   "does": "Go permission database in the Zanzibar style. It resolves checks by walking relationships in parallel and ties answers to database snapshots.",
+   "best": [
+    {
+     "what": "Parallel check engine",
+     "file": "internal/graph/check.go",
+     "symbol": "ConcurrentChecker",
+     "why": "Runs union, intersection and exclusion with concurrency limits, cancels siblings once decided, removes duplicate ids, and refuses a wildcard subject.",
+     "where": "local",
+     "line": 49
+    },
+    {
+     "what": "Deduplication that cannot deadlock on recursion",
+     "file": "internal/dispatch/singleflight/singleflight.go",
+     "symbol": "Dispatcher",
+     "why": "Shares identical in-flight checks but uses a traversal bloom filter to spot recursive calls and bypass sharing. Debug requests also bypass it.",
+     "where": "local",
+     "line": 31
+    },
+    {
+     "what": "Postgres snapshot comparison",
+     "file": "internal/datastore/postgres/snapshot.go",
+     "symbol": "pgSnapshot",
+     "why": "Parses pg_snapshot values and tells concurrent apart from older or newer, which plain transaction ids cannot do.",
+     "where": "local",
+     "line": 56
+    },
+    {
+     "what": "Garbage-collection loop",
+     "file": "pkg/datastore/gc.go",
+     "symbol": "RunGarbageCollection",
+     "why": "Takes a lock across nodes, uses the database clock for the cutoff, and records partial deletes.",
+     "where": "local",
+     "line": 212
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Go",
+    "Postgres or another supported datastore"
+   ],
+   "change": "Run it as a service, or import the pkg/ packages. Copy a single internal file only for the idea it solves.",
+   "risks": "The engine sits in internal/ packages, which other Go modules cannot import, and pgSnapshot is unexported. The code is tightly tied to its generated protobuf types.",
+   "readme_gap": "",
+   "missing": [
+    "internal/graph",
+    "internal/dispatch/singleflight",
+    "internal/dispatch/keys",
+    "internal/datastore/postgres/snapshot.go",
+    "internal/datastore/postgres/revisions.go",
+    "internal/taskrunner"
+   ],
+   "read": [
+    "internal/graph/check.go",
+    "internal/dispatch/singleflight/singleflight.go",
+    "internal/datastore/postgres/snapshot.go",
+    "internal/datastore/postgres/revisions.go",
+    "pkg/development/devcontext.go",
+    "pkg/datastore/gc.go",
+    "internal/checkbaseline/audit.go"
+   ]
+  },
+  {
+   "slug": "casdoor/casdoor",
+   "verdict": "adapt",
+   "build": [
+    "step-up MFA before a sensitive action",
+    "single-use TOTP codes",
+    "OAuth dynamic client registration for MCP clients",
+    "social login providers in Go"
+   ],
+   "does": "Go identity server with a web console. The code read issues short-lived step-up proofs after an MFA check and lets OAuth clients register themselves.",
+   "best": [
+    {
+     "what": "Single-use step-up proof",
+     "file": "object/mfa_step_up.go",
+     "symbol": "RedeemStepUpToken",
+     "why": "The signed proof is tied to one app and action, and a conditional database update lets it be redeemed only once. The same file saves the last TOTP step so a code cannot be replayed.",
+     "where": "local",
+     "line": 333
+    },
+    {
+     "what": "Dynamic client registration",
+     "file": "object/oauth_dcr.go",
+     "symbol": "getReusableDynamicClient",
+     "why": "Off unless the organization enables it. Reuses a matching public client while ignoring loopback ports, never reuses one that has a secret, and a cleanup job removes unused clients.",
+     "where": "local",
+     "line": 196
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Go",
+    "xorm-supported SQL database",
+    "golang-jwt",
+    "pquerna/otp"
+   ],
+   "change": "Replace the global ormer and the Application and User models with your own; keep the conditional updates.",
+   "risks": "Redeeming returns the claims, so the caller must still check that they belong to the current user, and an empty action skips the action check. The user syncer prints whole user records to stdout. Logic depends on a global database handle.",
+   "readme_gap": "",
+   "missing": [
+    "object/mfa_step_up.go",
+    "object/oauth_dcr.go",
+    "idp"
+   ],
+   "read": [
+    "object/mfa_step_up.go",
+    "object/oauth_dcr.go",
+    "object/syncer_sync.go",
+    "idp/provider.go"
+   ]
+  },
+  {
+   "slug": "cerbos/cerbos",
+   "verdict": "adapt",
+   "build": [
+    "externalize authorization policies",
+    "turn a policy into a database filter",
+    "policy scopes and derived roles",
+    "set Go memory limit from the container"
+   ],
+   "does": "Go policy decision service. It evaluates YAML policies with CEL conditions and can return a query plan for listing only the allowed records.",
+   "best": [
+    {
+     "what": "Rule evaluation",
+     "file": "internal/ruletable/check.go",
+     "symbol": "EvalContext",
+     "why": "Checks principal policies before resource policies, walks scopes with parent-consent rules, resolves derived roles, caches conditions and defaults to deny.",
+     "where": "local",
+     "line": 577
+    },
+    {
+     "what": "Query planner",
+     "file": "internal/ruletable/planner/planner.go",
+     "symbol": "EvaluateCondition",
+     "why": "Builds a condition tree from what is known at request time, for conversion to a database filter. Only part of this file was read.",
+     "where": "local",
+     "line": 314
+    },
+    {
+     "what": "Container-aware memory limit",
+     "file": "internal/server/memlimit.go",
+     "symbol": "configureMemoryLimit",
+     "why": "Derives the Go memory limit from the cgroup cap minus measured off-heap memory and a safety margin, and respects an explicit setting.",
+     "where": "local",
+     "line": 38
+    },
+    {
+     "what": "Large-number warning",
+     "file": "internal/engine/imprecise_numbers.go",
+     "symbol": "impreciseNumbers",
+     "why": "Flags numeric attributes at or above 2^53, where ids sent as JSON numbers silently change.",
+     "where": "local",
+     "line": 32
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Go",
+    "cel-go"
+   ],
+   "change": "Run it as a service or sidecar and call it through a client; memlimit.go is small enough to lift alone.",
+   "risks": "Unless strict evaluation is on, a rule whose condition errors is skipped, including deny rules, so another allow rule can still grant access. Core packages are internal. The memory-limit code relies on Linux /proc.",
+   "readme_gap": "",
+   "missing": [
+    "internal/ruletable",
+    "internal/engine",
+    "internal/conditions",
+    "internal/compile"
+   ],
+   "read": [
+    "internal/ruletable/check.go",
+    "internal/ruletable/planner/planner.go",
+    "internal/server/memlimit.go",
+    "internal/server/middleware.go",
+    "internal/engine/imprecise_numbers.go"
+   ]
+  },
+  {
+   "slug": "goauthentik/authentik",
+   "verdict": "adapt",
+   "build": [
+    "validate SAML response as service provider in Python",
+    "block SAML signature wrapping",
+    "multi-step login flow engine",
+    "policy engine with any/all rules",
+    "verify MFA code across several devices in Django"
+   ],
+   "does": "Django identity provider. Login is a flow: a planner evaluates policies and builds an ordered list of stages kept in the session. It also acts as a SAML and OAuth client and server.",
+   "best": [
+    {
+     "what": "SAML response validation",
+     "file": "authentik/sources/saml/processors/response.py",
+     "symbol": "ResponseProcessor",
+     "why": "Requires exactly one signature at a fixed path with one Reference pointing at the signed element, then uses only that assertion, which targets signature wrapping. Also checks audience, destination, recipient, time limits and InResponseTo, and stops replays with an atomic cache.add of the assertion ID for 24 hours.",
+     "where": "local",
+     "line": 73
+    },
+    {
+     "what": "Login flow planner",
+     "file": "authentik/flows/planner.py",
+     "symbol": "FlowPlanner",
+     "why": "Builds a per-user stage list from ordered bindings, caches it, and marks stages whose policy must be checked again later, so a step can depend on what the user did earlier in the same flow.",
+     "where": "local",
+     "line": 187
+    },
+    {
+     "what": "Policy evaluation",
+     "file": "authentik/policies/engine.py",
+     "symbol": "PolicyEngine",
+     "why": "Settles plain user and group bindings in one pass, loads policy subclasses in one query, combines results as any or all, and supports negate, expiry and dry-run bindings that are logged but not enforced.",
+     "where": "local",
+     "line": 253
+    },
+    {
+     "what": "MFA code and passkey checks",
+     "file": "authentik/stages/authenticator_validate/challenge.py",
+     "symbol": "validate_challenge_code",
+     "why": "Checks the code inside one transaction, only against devices that were actually offered, with per-class throttling. validate_challenge_webauthn beside it checks device owner and allowed model, drops the used challenge and saves the sign count.",
+     "where": "local",
+     "line": 143
+    }
+   ],
+   "copy_with": [
+    "authentik/common/saml",
+    "authentik/sources/saml/exceptions.py",
+    "authentik/policies/types.py",
+    "authentik/policies/process.py",
+    "authentik/flows/markers.py"
+   ],
+   "deps": [
+    "Django",
+    "lxml",
+    "xmlsec (native library)",
+    "shared Django cache for replay checks",
+    "webauthn (Python) for passkeys"
+   ],
+   "change": "ResponseProcessor is the easiest to lift: swap SAMLSource for your own config object, replace the reverse('authentik_sources_saml:acs') URLs, drop the user creation at the end, and make signature checking mandatory. The planner and policy engine are tied to authentik models, so follow the design instead of copying.",
+   "risks": "SAML signatures are checked only if a verification key is set and signed_response or signed_assertion is on; otherwise the assertion is accepted unsigned. Missing Conditions, Destination or assertion ID are let through. Times use replace(tzinfo=UTC), which misreads a non-UTC offset. In the policy engine, join(timeout) is followed by an unconditional recv(), and I saw nothing there that stops a hung policy. The authentik/enterprise folder has a different licence, so do not copy from it.",
+   "readme_gap": "",
+   "missing": [
+    "authentik/sources/saml/processors/response.py",
+    "authentik/sources/saml/exceptions.py",
+    "authentik/sources/saml/tests",
+    "authentik/common/saml",
+    "authentik/policies/engine.py",
+    "authentik/policies/process.py",
+    "authentik/policies/types.py",
+    "authentik/policies/models.py",
+    "authentik/flows/planner.py",
+    "authentik/flows/markers.py",
+    "authentik/flows/stage.py",
+    "authentik/stages/authenticator_validate/challenge.py"
+   ],
+   "read": [
+    "authentik/sources/saml/processors/response.py",
+    "authentik/flows/planner.py",
+    "authentik/policies/engine.py",
+    "authentik/stages/authenticator_validate/challenge.py",
+    "LICENSE"
+   ]
+  },
+  {
+   "slug": "keycloak/keycloak",
+   "verdict": "adapt",
+   "build": [
+    "validate OAuth redirect URIs",
+    "lock accounts after failed logins",
+    "verify PKCE",
+    "refresh tokens in a cluster"
+   ],
+   "does": "Java identity server. The code read covers redirect URI checks, brute-force lockout, PKCE, refresh-token rotation and HMAC one-time codes.",
+   "best": [
+    {
+     "what": "Redirect URI validation",
+     "file": "services/src/main/java/org/keycloak/protocol/oidc/utils/RedirectUtils.java",
+     "symbol": "verifyRedirectUri",
+     "why": "Turns wildcards off when the path contains encoded or double-encoded '..', refuses OAuth response parameters in the URI, and lets loopback URIs use any port.",
+     "where": "local",
+     "line": 71
+    },
+    {
+     "what": "Brute-force lockout",
+     "file": "services/src/main/java/org/keycloak/services/managers/DefaultBruteForceProtector.java",
+     "symbol": "DefaultBruteForceProtector",
+     "why": "Growing waits, a minimum wait for very fast attempts, optional permanent lockout, and a separate limit for one-time-code failures. It takes the row lock before reading the last failure.",
+     "where": "local",
+     "line": 54
+    },
+    {
+     "what": "Refresh rotation across nodes",
+     "file": "services/src/main/java/org/keycloak/protocol/oidc/refresh/AbstractRefreshTokenProvider.java",
+     "symbol": "refreshAccessToken",
+     "why": "Takes a short cluster lock when rotation is on, only lets scope shrink, and ends the client session on reuse.",
+     "where": "local",
+     "line": 62
+    },
+    {
+     "what": "HMAC one-time codes",
+     "file": "server-spi/src/main/java/org/keycloak/models/utils/HmacOTP.java",
+     "symbol": "validateHOTP",
+     "why": "Compares in constant time and accepts a look-around window.",
+     "where": "local",
+     "line": 82
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Java"
+   ],
+   "change": "Pull the logic out of KeycloakSession, RealmModel and ClientModel. HmacOTP is the most standalone.",
+   "risks": "A configured redirect of '*' accepts any http or https address. PkceUtils writes the code verifier to debug logs, does not compare in constant time, and treats a missing method as plain. Permanent lockout lets an attacker lock out a known user.",
+   "readme_gap": "",
+   "missing": [
+    "services/src/main/java/org/keycloak/protocol/oidc/utils/RedirectUtils.java",
+    "services/src/main/java/org/keycloak/protocol/oidc/refresh/AbstractRefreshTokenProvider.java",
+    "services/src/main/java/org/keycloak/protocol/oidc/utils/PkceUtils.java",
+    "services/src/main/java/org/keycloak/services/managers/DefaultBruteForceProtector.java",
+    "services/src/main/java/org/keycloak/services/managers/DefaultLockingBruteForceProtector.java",
+    "server-spi/src/main/java/org/keycloak/models/utils/HmacOTP.java"
+   ],
+   "read": [
+    "services/src/main/java/org/keycloak/protocol/oidc/utils/RedirectUtils.java",
+    "services/src/main/java/org/keycloak/protocol/oidc/refresh/AbstractRefreshTokenProvider.java",
+    "services/src/main/java/org/keycloak/protocol/oidc/utils/PkceUtils.java",
+    "services/src/main/java/org/keycloak/services/managers/DefaultBruteForceProtector.java",
+    "services/src/main/java/org/keycloak/services/managers/DefaultLockingBruteForceProtector.java",
+    "server-spi/src/main/java/org/keycloak/models/utils/HmacOTP.java"
+   ]
+  },
+  {
+   "slug": "lucia-auth/lucia",
+   "verdict": "adapt",
+   "build": [
+    "database session login without a library",
+    "session token cookie in TypeScript",
+    "sliding session expiry"
+   ],
+   "does": "No longer a library. The README says Lucia was deprecated in March 2025; the repo now holds one TypeScript file that shows how to create and check database sessions.",
+   "best": [
+    {
+     "what": "Session create and validate",
+     "file": "code/auth_session.ts",
+     "symbol": "validateAuthSessionToken",
+     "why": "The token is a public ID plus a 32-byte secret, and only the SHA-256 of the secret is stored, so a leaked database does not leak sessions. Constant-time compare, 10-day sliding expiry, and at most one database write per hour.",
+     "where": "local",
+     "line": 110
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Web Crypto",
+    "Uint8Array.toBase64 and fromBase64 (the file says Node.js 25)"
+   ],
+   "change": "Write the three database functions it calls, set the cookie yourself, and add the CSRF check described in its comment. On older Node versions swap toBase64 and fromBase64 for Buffer.",
+   "risks": "No function to delete one session or all sessions of a user, so logout and password-change cleanup are yours to add. Sessions have no absolute maximum age and can be extended for ever. The database functions are not defined. No tests. The code folder has its own no-attribution licence.",
+   "readme_gap": "",
+   "missing": [
+    "code/auth_session.ts",
+    "code/LICENSE"
+   ],
+   "read": [
+    "code/auth_session.ts",
+    "README",
+    "code/LICENSE"
+   ]
+  },
+  {
+   "slug": "open-policy-agent/opa",
+   "verdict": "adapt",
+   "build": [
+    "turn a policy into SQL WHERE",
+    "row-level filtering from Rego",
+    "mask secrets in audit logs",
+    "policy as code"
+   ],
+   "does": "Go policy engine for the Rego language. The local part converts partially evaluated policies into filter trees and SQL conditions.",
+   "best": [
+    {
+     "what": "Policy to SQL",
+     "file": "internal/compile/compile.go",
+     "symbol": "QueriesToSQL",
+     "why": "Takes the leftover conditions of a partial evaluation and produces SQL, with an explicit case for an unconditional yes.",
+     "where": "local",
+     "line": 53
+    },
+    {
+     "what": "Conditions to a filter tree",
+     "file": "internal/compile/ucast.go",
+     "symbol": "BodiesToUCAST",
+     "why": "Flips a comparison when the unknown is on the right and handles negation, null and field-to-field comparison.",
+     "where": "local",
+     "line": 23
+    },
+    {
+     "what": "Filter tree to SQL dialects",
+     "file": "internal/ucast/ucast.go",
+     "symbol": "AsSQL",
+     "why": "Quotes identifiers, escapes LIKE patterns and handles NULL for MySQL, Postgres, SQL Server and SQLite.",
+     "where": "local",
+     "line": 59
+    },
+    {
+     "what": "Decision-log masking",
+     "file": "v1/plugins/logs/mask.go",
+     "symbol": "maskRule",
+     "why": "Removes or replaces values by JSON pointer, including inside arrays, and records which paths were changed.",
+     "where": "local",
+     "line": 31
+    }
+   ],
+   "copy_with": [
+    "internal/compile/checks.go"
+   ],
+   "deps": [
+    "Go",
+    "OPA v1/ast and v1/rego",
+    "huandu/go-sqlbuilder"
+   ],
+   "change": "Use OPA as a library or server. To lift the SQL part, copy internal/compile and internal/ucast together and keep the OPA module as a dependency.",
+   "risks": "AsSQL returns SQL with values written in, not bound parameters. An unknown dialect falls back to SQLite. An empty string means everything is allowed, so callers must not confuse it with no result. These packages are internal.",
+   "readme_gap": "",
+   "missing": [
+    "v1/rego/rego.go",
+    "v1/plugins/logs/mask.go",
+    "v1/sdk/opa.go"
+   ],
+   "read": [
+    "internal/compile/compile.go",
+    "internal/compile/ucast.go",
+    "internal/compile/checks.go",
+    "internal/ucast/ucast.go",
+    "v1/plugins/logs/mask.go"
+   ]
+  },
+  {
+   "slug": "openfga/openfga",
+   "verdict": "adapt",
+   "build": [
+    "relationship-based permissions",
+    "share documents with users and groups",
+    "SQL schema for relationship tuples",
+    "cache permission checks safely"
+   ],
+   "does": "Go relationship-permission server. It resolves checks over a weighted graph of the model and stores relationships as tuples in SQL.",
+   "best": [
+    {
+     "what": "Check resolver",
+     "file": "internal/check/check.go",
+     "symbol": "ResolveCheck",
+     "why": "Answers no at once when the user type cannot reach the relation, includes context in cache keys, and reports a branch error only if no other branch allowed.",
+     "where": "local",
+     "line": 141
+    },
+    {
+     "what": "Changelog-driven cache invalidation",
+     "file": "internal/cachecontroller/cache_controller.go",
+     "symbol": "InvalidateIfNeeded",
+     "why": "Reads recent changes in the background, one run per store, and drops all or only the affected cached results.",
+     "where": "local",
+     "line": 80
+    },
+    {
+     "what": "Tuple table schema",
+     "file": "assets/migrations/postgres/001_initialize_schema.sql",
+     "why": "Primary key and partial indexes fit both direct-user and group lookups, with a changelog table beside it.",
+     "where": "local"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Go",
+    "Postgres, MySQL or SQLite"
+   ],
+   "change": "Run it as a server. If you only need the storage design, take the migrations in order, not just the first.",
+   "risks": "With caching on and default consistency, a check can return a stale answer until invalidation finishes; ask for higher consistency after revoking access. The engine is in internal packages.",
+   "readme_gap": "",
+   "missing": [
+    "internal/check",
+    "internal/cachecontroller",
+    "internal/graph",
+    "internal/condition",
+    "pkg/server/commands",
+    "pkg/storage"
+   ],
+   "read": [
+    "internal/check/check.go",
+    "internal/cachecontroller/cache_controller.go",
+    "assets/migrations/postgres/001_initialize_schema.sql"
+   ]
+  },
+  {
+   "slug": "ory/keto",
+   "verdict": "adapt",
+   "build": [
+    "relationship permissions on SQL",
+    "expand groups in one SQL query",
+    "parse a small permission language",
+    "union and intersection check steps"
+   ],
+   "does": "Go relationship-permission server. It expands groups in SQL and parses a TypeScript-like permission language with a hand-written parser.",
+   "best": [
+    {
+     "what": "Group expansion in one query",
+     "file": "internal/persistence/sql/traverser.go",
+     "symbol": "TraverseSubjectSetExpansion",
+     "why": "Fetches the next groups and checks direct membership with EXISTS in the same query, with keyset paging, which avoids one query per group.",
+     "where": "local",
+     "line": 118
+    },
+    {
+     "what": "Permission-language parser",
+     "file": "schema/parser.go",
+     "symbol": "parsePermissionExpressions",
+     "why": "Limits nesting depth and reports errors with positions.",
+     "where": "local",
+     "line": 299
+    },
+    {
+     "what": "Deferred type checks",
+     "file": "schema/typechecks.go",
+     "symbol": "checkNamespaceHasRelation",
+     "why": "Runs after parsing, so a namespace can refer to one defined later.",
+     "where": "local",
+     "line": 66
+    },
+    {
+     "what": "Check step executor",
+     "file": "internal/check/step/executor.go",
+     "symbol": "Executor",
+     "why": "Runs union and intersection groups with early exit and tracks when a depth limit cut the search short.",
+     "where": "local",
+     "line": 63
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Go",
+    "SQL database"
+   ],
+   "change": "Swap Ory's persister and namespace types for your own; the SQL in traverser.go is the part to carry over.",
+   "risks": "Outside strict mode, reaching the depth limit returns a plain no. The step executor looks concurrent but its limit is fixed at one, so it runs in sequence. The schema package imports internal types.",
+   "readme_gap": "",
+   "missing": [
+    "internal/check",
+    "internal/persistence/sql/traverser.go",
+    "internal/persistence/sql/relationtuples.go",
+    "internal/namespace/ast"
+   ],
+   "read": [
+    "internal/persistence/sql/traverser.go",
+    "internal/check/engine.go",
+    "internal/check/step/executor.go",
+    "schema/parser.go",
+    "schema/typechecks.go"
+   ]
+  },
+  {
+   "slug": "ory/kratos",
+   "verdict": "adapt",
+   "build": [
+    "one-time login codes by email or SMS",
+    "import users with old password hashes",
+    "limit hash cost on imported passwords",
+    "queue email and SMS in the database"
+   ],
+   "does": "Go identity server for login, recovery and verification. The code read covers one-time codes, checking many password hash formats and a database-backed message queue.",
+   "best": [
+    {
+     "what": "One-time code consumption",
+     "file": "persistence/sql/persister_code.go",
+     "symbol": "useOneTimeCode",
+     "why": "Counts the attempt before checking anything, compares keyed hashes in constant time across rotated secrets, and marks the code used only if it was still unused.",
+     "where": "local",
+     "line": 43
+    },
+    {
+     "what": "Multi-format password check",
+     "file": "hash/hash_comparator.go",
+     "symbol": "Compare",
+     "why": "Verifies bcrypt, argon2, PBKDF2, scrypt, Firebase scrypt, salted SHA, MD5 and more, so users keep passwords after a migration.",
+     "where": "local",
+     "line": 141
+    },
+    {
+     "what": "Cost limits for imported hashes",
+     "file": "hash/hash_limits.go",
+     "symbol": "ValidateImportedHash",
+     "why": "Rejects cost settings that would exhaust memory or CPU at login.",
+     "where": "local",
+     "line": 144
+    },
+    {
+     "what": "Database message queue",
+     "file": "courier/courier_dispatcher.go",
+     "symbol": "DispatchQueue",
+     "why": "Sends stored email and SMS with a retry limit, then marks a message abandoned.",
+     "where": "local",
+     "line": 99
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Go",
+    "SQL database",
+    "ory/x"
+   ],
+   "change": "The hash package is the easiest to lift. The code store needs its pop queries and Ory config calls replaced.",
+   "risks": "The queue code read has no backoff between retries, one failure requeues the rest of the batch, and a crash after sending can duplicate a message. No row lock was visible when it picks messages.",
+   "readme_gap": "",
+   "missing": [
+    "hash",
+    "persistence/sql/persister_code.go",
+    "persistence/sql/persister_courier.go",
+    "selfservice/strategy/code",
+    "courier",
+    "session"
+   ],
+   "read": [
+    "persistence/sql/persister_code.go",
+    "hash/hash_comparator.go",
+    "hash/hash_limits.go",
+    "courier/courier_dispatcher.go",
+    "persistence/sql/persister_courier.go"
+   ]
+  },
+  {
+   "slug": "ory/polis",
+   "verdict": "adapt",
+   "build": [
+    "add SAML single sign-on to a SaaS",
+    "enterprise SSO per customer tenant",
+    "SCIM user provisioning endpoint",
+    "SAML to OAuth bridge"
+   ],
+   "does": "Next.js service plus an npm library (formerly BoxyHQ Jackson). It accepts SAML or OIDC from a customer's identity provider and gives your app a normal OAuth code flow. It also receives SCIM user and group updates.",
+   "best": [
+    {
+     "what": "SAML to OAuth bridge",
+     "file": "npm/src/controller/oauth.ts",
+     "symbol": "OAuthController",
+     "why": "Picks the connection by issuer and then re-checks tenant and product against the original request, so one customer's identity provider cannot log users in to another tenant. Codes and tokens are stored encrypted with a key that exists only inside the code or token itself.",
+     "where": "local",
+     "line": 74
+    },
+    {
+     "what": "SCIM patch handling",
+     "file": "npm/src/directory-sync/scim/utils.ts",
+     "symbol": "updateRawUserAttributes",
+     "why": "Copes with the different PATCH shapes identity providers send: filter paths such as emails[type eq \"work\"].value, schema URNs with dots in them, values with no path, and removes.",
+     "where": "local",
+     "line": 246
+    },
+    {
+     "what": "Redirect URL allow-list",
+     "file": "npm/src/controller/oauth/allowed.ts",
+     "symbol": "redirect",
+     "why": "Compares protocol, host and port, and allows a wildcard for exactly one subdomain level.",
+     "where": "local",
+     "line": 3
+    }
+   ],
+   "copy_with": [
+    "npm/src/controller/utils.ts",
+    "npm/src/controller/sso-handler.ts",
+    "npm/src/saml",
+    "npm/src/db",
+    "npm/src/typings.ts"
+   ],
+   "deps": [
+    "@boxyhq/saml20",
+    "jose",
+    "openid-client",
+    "lodash",
+    "typeorm or Redis, MongoDB or DynamoDB"
+   ],
+   "change": "Run it as a service or import @boxyhq/saml-jackson. Turn on redirectExactMatch, change clientSecretVerifier, and leave IdP-initiated login off unless a customer needs it. The SCIM helpers can be copied alone with lodash.",
+   "risks": "Without redirectExactMatch any path on an allowed host is accepted. For an IdP-initiated login with no session, the token call has no branch that demands a client secret, so the code alone is enough. If deleting a used code fails, the error is swallowed and the code stays valid until it expires. Secrets are compared with plain !==. PKCE method plain is accepted. The local copy has the admin UI and deploy files but not npm/src.",
+   "readme_gap": "",
+   "missing": [
+    "npm/src/controller",
+    "npm/src/directory-sync",
+    "npm/src/saml",
+    "npm/src/db",
+    "npm/src/typings.ts",
+    "npm/src/index.ts",
+    "npm/package.json",
+    "npm/test/sso",
+    "npm/test/dsync"
+   ],
+   "read": [
+    "npm/src/controller/oauth.ts",
+    "npm/src/controller/oauth/allowed.ts",
+    "npm/src/controller/oauth/redirect.ts",
+    "npm/src/directory-sync/scim/utils.ts",
+    "npm/src/db/encrypter.ts",
+    "npm/package.json",
+    "lib/nextAuthAdapter.ts"
+   ]
+  },
+  {
+   "slug": "supabase/auth",
+   "verdict": "adapt",
+   "build": [
+    "rotate refresh tokens and detect theft",
+    "sign compact refresh tokens",
+    "validate user-supplied OAuth URLs against SSRF",
+    "MFA recovery codes"
+   ],
+   "does": "Go auth server behind Supabase. The code read rotates refresh tokens with reuse detection and holds token, password and recovery-code helpers.",
+   "best": [
+    {
+     "what": "Refresh-token rotation",
+     "file": "internal/tokens/service.go",
+     "symbol": "RefreshTokenGrant",
+     "why": "Tells a lost response or two open tabs apart from real theft, retries on row locks, and saves the revocation even when it returns an error.",
+     "where": "local",
+     "line": 194
+    },
+    {
+     "what": "Compact signed refresh token",
+     "file": "internal/crypto/refresh_tokens.go",
+     "symbol": "ParseRefreshToken",
+     "why": "Holds a session id and counter; a checksum rejects junk before the database is touched, then a signature is checked.",
+     "where": "local",
+     "line": 109
+    },
+    {
+     "what": "Recovery-code check",
+     "file": "internal/crypto/recovery_codes.go",
+     "symbol": "CompareHashAndRecoveryCode",
+     "why": "Uses argon2id with bounds on stored cost settings and normalizes what the user typed.",
+     "where": "local",
+     "line": 94
+    },
+    {
+     "what": "Outgoing URL check",
+     "file": "internal/utilities/url_validator.go",
+     "symbol": "ValidateOAuthURL",
+     "why": "Requires https and blocks private, loopback, link-local and multicast addresses.",
+     "where": "local",
+     "line": 17
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Go",
+    "Postgres"
+   ],
+   "change": "The crypto helpers lift out easily. Token rotation needs the session and token models and its transaction helper.",
+   "risks": "The URL check resolves the name, then the HTTP client resolves it again, so DNS rebinding is still possible, and 100.64.0.0/10 is not blocked. The rate limiter is in memory, so limits are per instance.",
+   "readme_gap": "",
+   "missing": [
+    "internal/tokens/service.go",
+    "internal/models/refresh_token.go",
+    "internal/models/sessions.go",
+    "internal/models/one_time_token.go",
+    "internal/api/verify.go",
+    "internal/api/pkce.go",
+    "internal/api/mfa.go"
+   ],
+   "read": [
+    "internal/tokens/service.go",
+    "internal/crypto/refresh_tokens.go",
+    "internal/crypto/password.go",
+    "internal/crypto/recovery_codes.go",
+    "internal/utilities/url_validator.go",
+    "internal/ratelimit/burst.go"
+   ]
+  },
+  {
+   "slug": "supertokens/supertokens-core",
+   "verdict": "adapt",
+   "build": [
+    "rotate refresh tokens and detect theft",
+    "passwordless email or SMS login",
+    "limit parallel password hashing",
+    "cap requests per tenant"
+   ],
+   "does": "Java auth service. The code read covers session refresh with theft detection, one-time codes and magic links, and password hashing with bounded memory use.",
+   "best": [
+    {
+     "what": "Session refresh with theft detection",
+     "file": "src/main/java/io/supertokens/session/Session.java",
+     "symbol": "refreshSessionHelper",
+     "why": "Keeps hashes of the current and previous token, allows a grace window for lost responses, and sorts reuse into recent, orphaned or old before revoking.",
+     "where": "local",
+     "line": 906
+    },
+    {
+     "what": "One-time code and magic-link check",
+     "file": "src/main/java/io/supertokens/passwordless/Passwordless.java",
+     "symbol": "checkCodeAndReturnDevice",
+     "why": "Counts wrong or expired codes per device in a transaction, deletes the device at the limit, and on success removes all codes for that email or phone.",
+     "where": "local",
+     "line": 300
+    },
+    {
+     "what": "Bounded password hashing",
+     "file": "src/main/java/io/supertokens/emailpassword/PasswordHashing.java",
+     "symbol": "verifyPasswordWithDummyHash",
+     "why": "A queue caps parallel argon2 work so logins cannot exhaust memory, and a dummy hash evens out timing for unknown accounts.",
+     "where": "local",
+     "line": 206
+    },
+    {
+     "what": "Per-tenant request cap",
+     "file": "src/main/java/io/supertokens/webserver/ConcurrencyLimiter.java",
+     "symbol": "ConcurrencyLimiter",
+     "why": "Applies the cap only when the server is saturated, so a busy tenant can use spare capacity.",
+     "where": "local",
+     "line": 40
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Java",
+    "supertokens-plugin-interface",
+    "SQL database"
+   ],
+   "change": "Replace the plugin-interface storage calls and the multitenant config lookups with your own.",
+   "risks": "Inside the grace window the previous refresh token is still accepted. Creating the user after a code is consumed is a separate step, so a failure there means a new code. Several token comparisons use plain string equality.",
+   "readme_gap": "",
+   "missing": [
+    "src/main/java/io/supertokens/session/Session.java",
+    "src/main/java/io/supertokens/session/refreshToken",
+    "src/main/java/io/supertokens/session/accessToken",
+    "src/main/java/io/supertokens/totp/Totp.java",
+    "src/main/java/io/supertokens/signingkeys"
+   ],
+   "read": [
+    "src/main/java/io/supertokens/session/Session.java",
+    "src/main/java/io/supertokens/session/refreshToken/RefreshToken.java",
+    "src/main/java/io/supertokens/passwordless/Passwordless.java",
+    "src/main/java/io/supertokens/emailpassword/PasswordHashing.java",
+    "src/main/java/io/supertokens/webserver/ConcurrencyLimiter.java"
+   ]
+  },
+  {
+   "slug": "logto-io/logto",
+   "verdict": "reference",
+   "build": [
+    "email or SMS one-time code login",
+    "refresh token rotation with reuse detection",
+    "self-hosted login service with organizations",
+    "OIDC tokens scoped to an organization"
+   ],
+   "does": "Self-hosted identity server in TypeScript on Postgres. It extends the oidc-provider library with its own grants and adds passcodes, social login, SSO and organization-scoped tokens.",
+   "best": [
+    {
+     "what": "One-time code lifecycle",
+     "file": "packages/core/src/libraries/passcode.ts",
+     "symbol": "createPasscodeLibrary",
+     "why": "Sending a new code deletes older ones. Each try is counted by a conditional SQL update before the code is compared, and success needs a second conditional update that marks it consumed, so parallel guesses cannot pass the limit or reuse a code.",
+     "where": "upstream",
+     "line": 35,
+     "sha": "37450b2b9a99c86d54a82089baea0e471cced559"
+    },
+    {
+     "what": "Refresh token grant",
+     "file": "packages/core/src/oidc/grants/refresh-token.ts",
+     "symbol": "buildHandler",
+     "why": "Reuse of a consumed token destroys it and revokes the whole grant. Checks client, expiry, DPoP and mTLS binding, re-checks app access and organization membership on every refresh, and never widens scope.",
+     "where": "upstream",
+     "line": 125,
+     "sha": "37450b2b9a99c86d54a82089baea0e471cced559"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "PostgreSQL",
+    "oidc-provider",
+    "@logto packages"
+   ],
+   "change": "Run Logto as a separate service and connect by OIDC, or write your own version of the passcode steps. MPL-2.0 is file-level copyleft: files you copy must stay under MPL.",
+   "risks": "Passcodes are saved in the database as plain text and compared with a normal string compare; the attempt limit is the real protection. The refresh grant follows oidc-provider internals closely, so upgrades there can break it.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "packages/core/src/libraries/passcode.ts",
+    "packages/core/src/queries/passcode.ts",
+    "packages/core/src/oidc/grants/refresh-token.ts"
+   ]
+  },
+  {
+   "slug": "osohq/oso",
+   "verdict": "reference",
+   "build": [
+    "policy as code authorization",
+    "list only records a user may see",
+    "turn permission rules into SQL filters",
+    "return 404 or 403 on denied access"
+   ],
+   "does": "Rust engine for the Polar policy language with bindings for several languages. It answers allow questions and can turn a partly evaluated policy into a database filter. The README says the project is archived and gets no fixes.",
+   "best": [
+    {
+     "what": "Policy to query filter",
+     "file": "polar-core/src/filter.rs",
+     "symbol": "Filter",
+     "why": "Turns leftover policy conditions into an OR of ANDs plus a list of joins, following dotted paths through declared relations. With no matching rule it returns an always-false filter, so it fails closed.",
+     "where": "upstream",
+     "line": 35,
+     "sha": "5fefae15ed140f8f85a9d504c765283c7e3822c4"
+    },
+    {
+     "what": "404 versus 403 decision",
+     "file": "languages/python/oso/oso/oso.py",
+     "symbol": "authorize",
+     "why": "On denial it also checks whether the user may read the item, and raises NotFound when they may not, so hidden records are not revealed. Small enough to rewrite in any stack.",
+     "where": "upstream",
+     "line": 90,
+     "sha": "5fefae15ed140f8f85a9d504c765283c7e3822c4"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "compiled Rust core (polar-core) through the language bindings"
+   ],
+   "change": "Do not start new work on it. Rewrite the authorize idea in your own code and study filter.rs if you need list filtering from rules.",
+   "risks": "Archived. The SQLAlchemy adapter's sqlize handles only Eq, Neq, In and Nin, and returns None for less-than and greater-than conditions. Its In case uses Python's 'in' on a column rather than in_(). It uses inner joins, so an OR across relations can drop rows with no related record. The local copy has only docs, examples and scripts.",
+   "readme_gap": "The README promises filtering of collections, but the SQLAlchemy adapter has no branch for the comparison operators (<, <=, >, >=) that the core can emit.",
+   "missing": [
+    "polar-core/src/filter.rs",
+    "polar-core/src/data_filtering.rs",
+    "languages/python/oso/oso/oso.py",
+    "languages/python/oso/polar/data/filter.py",
+    "languages/python/oso/polar/data/adapter/sqlalchemy_adapter.py"
+   ],
+   "read": [
+    "polar-core/src/filter.rs",
+    "languages/python/oso/oso/oso.py",
+    "languages/python/oso/polar/data/filter.py",
+    "languages/python/oso/polar/data/adapter/sqlalchemy_adapter.py",
+    "README.md"
+   ]
+  },
+  {
+   "slug": "Permify/permify",
+   "verdict": "reference",
+   "build": [
+    "relationship-based permissions",
+    "run permission branches in parallel",
+    "consistency tokens on Postgres"
+   ],
+   "does": "Go permission service in the Zanzibar style. Each permission becomes a set of small check functions combined as union, intersection or exclusion.",
+   "best": [
+    {
+     "what": "Check combinators",
+     "file": "internal/engines/check.go",
+     "symbol": "checkUnion",
+     "why": "Shows how to run branches with a limit, return as soon as the answer is known, and clean up cancelled branches in the background so they do not delay the reply.",
+     "where": "upstream",
+     "line": 635,
+     "sha": "b26153165e328af554a6f9e9a8034f605592cacb"
+    },
+    {
+     "what": "Snapshot token",
+     "file": "internal/storage/postgres/snapshot/token.go",
+     "symbol": "createFinalSnapshot",
+     "why": "Adds the writer's own transaction id to the snapshot so each concurrent write gets a distinct token, and still decodes the older format.",
+     "where": "upstream",
+     "line": 132,
+     "sha": "b26153165e328af554a6f9e9a8034f605592cacb"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Go",
+    "Postgres"
+   ],
+   "change": "",
+   "risks": "AGPL-3.0: learn from it, do not copy. In a union, the first branch error ends the check as denied even if another branch would have allowed. Token ordering compares only transaction ids, not the full snapshots.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "internal/engines/check.go",
+    "internal/storage/postgres/snapshot/token.go"
+   ]
+  },
+  {
+   "slug": "teamhanko/hanko",
+   "verdict": "reference",
+   "build": [
+    "server-driven login flow",
+    "multi-step sign-in state machine",
+    "email passcode login"
+   ],
+   "does": "Go passkey-first auth server. Its flowpilot package drives sign-in as a stored state machine, so the frontend only renders the current step and its allowed actions.",
+   "best": [
+    {
+     "what": "Server-side flow engine",
+     "file": "backend/flowpilot/context.go",
+     "symbol": "executeFlowAction",
+     "why": "Every action reloads the stored flow, checks expiry and a CSRF token, and is refused if it is not offered in the current state, so steps cannot be skipped from the browser.",
+     "where": "upstream",
+     "line": 176,
+     "sha": "6f4ba2eb6788a1c8a0955988b8cce509bc99b0dc"
+    },
+    {
+     "what": "Email passcodes",
+     "file": "backend/flow_api/services/passcode.go",
+     "symbol": "VerifyPasscodeCode",
+     "why": "Stores only a bcrypt hash, counts wrong tries up to a limit, and deletes the code once used.",
+     "where": "upstream",
+     "line": 83,
+     "sha": "6f4ba2eb6788a1c8a0955988b8cce509bc99b0dc"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Go",
+    "SQL database"
+   ],
+   "change": "",
+   "risks": "AGPL-3.0: learn from it, do not copy. The passcode try count is read, raised and saved without a visible lock, so parallel guesses may be undercounted. A static passcode mode exists and must stay off in production.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "backend/flowpilot/context.go",
+    "backend/flowpilot/flow.go",
+    "backend/flow_api/services/passcode.go"
+   ]
+  },
+  {
+   "slug": "zitadel/zitadel",
+   "verdict": "reference",
+   "build": [
+    "event-sourced user store",
+    "build read tables from an event log",
+    "accept password hashes from other systems"
+   ],
+   "does": "Go identity platform built on an event log. Workers turn events into read tables, one transaction per batch, using Postgres advisory locks.",
+   "best": [
+    {
+     "what": "Projection worker",
+     "file": "internal/eventstore/handler/v2/handler.go",
+     "symbol": "processEvents",
+     "why": "One worker per projection through an advisory lock, a savepoint per statement, and position saved with the data, so a restart continues where it stopped.",
+     "where": "upstream",
+     "line": 460,
+     "sha": "3ec2edf97e50f207444b6683eb12f51cd48cf41c"
+    },
+    {
+     "what": "Password hash validation",
+     "file": "internal/crypto/passwap.go",
+     "symbol": "ValidateEncodedHash",
+     "why": "Checks that an imported hash has a configured verifier and that its cost is within limits before it is stored.",
+     "where": "upstream",
+     "line": 52,
+     "sha": "3ec2edf97e50f207444b6683eb12f51cd48cf41c"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Go",
+    "Postgres",
+    "zitadel/passwap"
+   ],
+   "change": "",
+   "risks": "AGPL-3.0: learn from it, do not copy. An event that fails the maximum number of times is recorded and skipped, so a read table can drift from the log unless failed events are watched.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "internal/eventstore/handler/v2/handler.go",
+    "internal/eventstore/handler/v2/failed_event.go",
+    "internal/eventstore/v3/push.go",
+    "internal/crypto/passwap.go"
+   ]
+  },
+  {
+   "slug": "casdoor/awesome-auth",
+   "verdict": "skip",
+   "build": [
+    "find auth libraries by language"
+   ],
+   "does": "A README that lists links to authentication, SSO and authorization projects by language. It holds no source code.",
+   "best": [],
+   "copy_with": [],
+   "deps": [],
+   "change": "",
+   "risks": "Only a link list: README, licence, package.json and CI config. Nothing to reuse.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "README.md"
+   ]
+  }
+ ],
+ "picks": [
+  {
+   "category": "identity-and-security/authentication",
+   "task": "Rotate refresh tokens and detect stolen ones",
+   "start": "supabase/auth",
+   "file": "internal/tokens/service.go",
+   "why": "Separates a lost response and parallel tabs from real theft, handles row locks, and saves the revocation even on error.",
+   "otherwise": "supertokens/supertokens-core for Java, or when you want an explicit grace window with reuse classes."
+  },
+  {
+   "category": "identity-and-security/authentication",
+   "task": "Add passkey login to a Java backend",
+   "start": "webauthn4j/webauthn4j",
+   "file": "webauthn4j-core/src/main/java/com/webauthn4j/WebAuthnManager.java",
+   "why": "The only project in this list that is an importable WebAuthn verification library.",
+   "otherwise": "Run keycloak/keycloak if you want a full login server instead."
+  },
+  {
+   "category": "identity-and-security/authentication",
+   "task": "Email or SMS one-time codes that resist guessing",
+   "start": "ory/kratos",
+   "file": "persistence/sql/persister_code.go",
+   "why": "Counts the attempt before checking and marks the code used atomically.",
+   "otherwise": "supertokens/supertokens-core for Java, or when magic links and codes should share one device record."
+  },
+  {
+   "category": "identity-and-security/authentication",
+   "task": "Roles and permissions inside one Go app",
+   "start": "casbin/casbin",
+   "file": "enforcer.go",
+   "why": "Runs in process with no extra service and covers roles, tenants, deny rules and attributes.",
+   "otherwise": "openfga/openfga when access depends on sharing and nested groups; cerbos/cerbos when several services share policies."
+  },
+  {
+   "category": "identity-and-security/authentication",
+   "task": "Share documents with users and nested groups",
+   "start": "openfga/openfga",
+   "file": "internal/check/check.go",
+   "why": "Skips unreachable paths early and has clear cache and consistency rules, plus plain SQL migrations.",
+   "otherwise": "authzed/spicedb when you need snapshot-tied consistency; ory/keto for expanding groups in SQL."
+  },
+  {
+   "category": "identity-and-security/authentication",
+   "task": "List only the records a user may see",
+   "start": "open-policy-agent/opa",
+   "file": "internal/compile/compile.go",
+   "why": "Turns policy conditions directly into SQL for four databases.",
+   "otherwise": "cerbos/cerbos when you want a query plan to convert to your ORM."
+  },
+  {
+   "category": "identity-and-security/authentication",
+   "task": "Move users over with their old password hashes",
+   "start": "ory/kratos",
+   "file": "hash/hash_comparator.go",
+   "why": "Checks many legacy formats and comes with cost limits for imported hashes.",
+   "otherwise": "supabase/auth if you only need bcrypt, argon2 and Firebase scrypt."
+  },
+  {
+   "category": "identity-and-security/authentication",
+   "task": "Slow down and block password guessing",
+   "start": "keycloak/keycloak",
+   "file": "services/src/main/java/org/keycloak/services/managers/DefaultBruteForceProtector.java",
+   "why": "Growing waits, fast-attempt detection and a separate limit for one-time codes, with a lock before reading the count.",
+   "otherwise": "authelia/authelia in Go, or when you also need to ban by IP address."
+  },
+  {
+   "category": "identity-and-security/authentication",
+   "task": "Verify JWTs issued by another service or identity provider",
+   "start": "panva/jose",
+   "file": "src/jwks/remote.ts",
+   "why": "Fetches and rotates keys safely, supports EdDSA, needs no dependencies and makes requested claims mandatory.",
+   "otherwise": "In an older CommonJS Node app with one fixed key, auth0/node-jsonwebtoken is fine, but it cannot fetch keys or use EdDSA."
+  },
+  {
+   "category": "identity-and-security/authentication",
+   "task": "Add login to a TypeScript web app",
+   "start": "better-auth/better-auth",
+   "file": "packages/better-auth/src/oauth2/link-account.ts",
+   "why": "Includes two-factor, login rate limits and careful account linking in one library.",
+   "otherwise": "Choose nextauthjs/next-auth if you mainly need social login in Next.js. Use lucia-auth/lucia's single file if you want only sessions and will write the rest."
+  },
+  {
+   "category": "identity-and-security/authentication",
+   "task": "Add passkeys",
+   "start": "MasterKale/SimpleWebAuthn",
+   "file": "packages/server/src/authentication/verifyAuthenticationResponse.ts",
+   "why": "Covers both server and browser, all common attestation formats and known device quirks.",
+   "otherwise": "In Django, see how goauthentik/authentik wires the Python webauthn package in authenticator_validate/challenge.py."
+  },
+  {
+   "category": "identity-and-security/authentication",
+   "task": "Add authenticator app codes (TOTP)",
+   "start": "yeojz/otplib",
+   "file": "packages/totp/src/index.ts",
+   "why": "The replay guard is built in through afterTimeStep, and the crypto part can be swapped for the browser.",
+   "otherwise": "In Python use pyauth/pyotp and store the step from verify_and_get_timecode."
+  },
+  {
+   "category": "identity-and-security/authentication",
+   "task": "Connect to an OpenID Connect or OAuth provider yourself",
+   "start": "panva/openid-client",
+   "file": "src/index.ts",
+   "why": "Discovery, PKCE, nonce, DPoP and device polling are done, with checks for issuer mismatch.",
+   "otherwise": "If you also want users, sessions and sign-in pages, use nextauthjs/next-auth."
+  },
+  {
+   "category": "identity-and-security/authentication",
+   "task": "Offer SAML single sign-on to business customers",
+   "start": "ory/polis",
+   "file": "npm/src/controller/oauth.ts",
+   "why": "Your app only speaks OAuth while it handles SAML per tenant, and SCIM comes with it.",
+   "otherwise": "In Python, adapt goauthentik/authentik's ResponseProcessor, which has the clearer signature wrapping checks. Use logto-io/logto as a full hosted login service."
+  },
+  {
+   "category": "identity-and-security/authentication",
+   "task": "Build your own OAuth server",
+   "start": "oauthlib/oauthlib",
+   "file": "oauthlib/oauth2/rfc6749/grant_types/authorization_code.py",
+   "why": "Runs the protocol checks and leaves storage to you, with no framework tied in.",
+   "otherwise": "If you do not need your own code, run logto-io/logto or goauthentik/authentik as a service."
+  },
+  {
+   "category": "identity-and-security/authentication",
+   "task": "Database sessions with no auth library",
+   "start": "lucia-auth/lucia",
+   "file": "code/auth_session.ts",
+   "why": "One short file that hashes the secret, compares safely and extends expiry with few writes.",
+   "otherwise": "For encrypted cookie sessions with no database, take jwt.ts from nextauthjs/next-auth."
+  }
+ ]
+}

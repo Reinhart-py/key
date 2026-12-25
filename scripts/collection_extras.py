@@ -32,10 +32,11 @@ def jobs():
             m = aud.get(full.lower()); lic, ok, excl = licence(m) if m else (label(r), label(r) is not None, REVIEWED.get(full.lower(), ("", []))[1])
             if not ok or not (cache_dir(full) / "LICENSE.txt").exists(): no.append(f"{full}: licence"); continue
             T, got, size = tree(r), [], 0; old = man.get(full); have = set(old["blobs"]) if old else set()
+            rejected = tuple({d.rsplit(" (", 1)[0] for d in old["dropped"]}) if old else ()  # do not download these again
             for w in want:
                 w = w.rstrip("/")
                 for p in ([w] if w in T else sorted((p for p in T if p.startswith(w + "/")), key=lambda p: (p.count("/"), bool(re.search(r"test|spec|fixture|mock", p, re.I)), p))):
-                    if p in have or p in got or not usable(p, T[p], excl, 400_000): continue
+                    if p in have or p in got or any(p == x or (x.endswith("/") and p.startswith(x)) for x in rejected) or not usable(p, T[p], excl, 400_000): continue
                     if len(got) >= MAX_FILES or size + T[p] > MAX_BYTES: break
                     got.append(p); size += T[p]
             if not got: continue
@@ -47,7 +48,7 @@ def jobs():
                 taken.add(dest.lower())
             before = old.get("added", 0) if old else 0
             out.append(dict(full=full, slug=old["listed_as"] if old else full, url=r["url"], sha=pin[full.lower()], dest=dest, lic=lic, excl=excl, files=list(dict.fromkeys(base + got)), new=len(got), bytes=size,
-                            added=before + len(got), how=f"{how}; plus {before + len(got)} core files chosen by reading the code"))
+                            added=before + len(got), how=f"{how}; plus core files chosen by reading the code"))
     return out, no
 
 def main():
@@ -58,7 +59,9 @@ def main():
     p = COLL / "manifest.json"; man = load("manifest.json"); fails = []
     def run(j):
         for _ in range(3):
-            try: return dict(fetch(j), added=j["added"]), None
+            try:
+                ok = fetch(j); was = man["packages"].get(j["full"], {}).get("dropped", [])
+                return dict(ok, added=j["added"], dropped=list(dict.fromkeys(was + ok["dropped"]))), None
             except Exception as e: err = f"{type(e).__name__}: {e}"
         return None, err
     with ThreadPoolExecutor(10) as ex:

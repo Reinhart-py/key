@@ -4,6 +4,10 @@
 
 Reusable subscription & usage-metering PostgreSQL schema plus Kill Bill and Lago billing engines.
 
+<!-- best:start -->
+**Building something? Read [BEST-PARTS.md](./BEST-PARTS.md) first.** It names the exact file and function to reuse from each project, based on reading the code.
+<!-- best:end -->
+
 ## What This Category Contains
 
 - [`schemas/subscription-metering.sql`](./schemas/subscription-metering.sql) - Plans, subscriptions, idempotent usage events, and webhook log schema

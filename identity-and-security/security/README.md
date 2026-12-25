@@ -4,6 +4,10 @@
 
 OWASP references, secret scanning (`gitleaks`), container/dependency vulnerability scanning (`trivy`), and SAST (`semgrep`).
 
+<!-- best:start -->
+**Building something? Read [BEST-PARTS.md](./BEST-PARTS.md) first.** It names the exact file and function to reuse from each project, based on reading the code.
+<!-- best:end -->
+
 ## What This Category Contains
 
 - [`configs/gitleaks-default/`](./configs/gitleaks-default/) - Gitleaks default secret-detection rules (`MIT`)

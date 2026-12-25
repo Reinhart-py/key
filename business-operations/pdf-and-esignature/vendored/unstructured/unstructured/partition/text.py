@@ -1,0 +1,270 @@
+from __future__ import annotations
+
+import copy
+import re
+from typing import IO, Any, Callable, Literal
+
+from unstructured.chunking import add_chunking_strategy
+from unstructured.cleaners.core import (
+    auto_paragraph_grouper,
+    clean_bullets,
+)
+from unstructured.documents.coordinates import CoordinateSystem, Orientation
+from unstructured.documents.elements import (
+    Address,
+    Element,
+    ElementMetadata,
+    EmailAddress,
+    Footer,
+    Header,
+    ListItem,
+    NarrativeText,
+    Text,
+    Title,
+)
+from unstructured.file_utils.encoding import read_txt_file
+from unstructured.file_utils.model import FileType
+from unstructured.nlp.patterns import PARAGRAPH_PATTERN, UNICODE_BULLETS_RE
+from unstructured.partition.common.common import exactly_one
+from unstructured.partition.common.metadata import apply_metadata, get_last_modified_date
+from unstructured.partition.text_type import (
+    is_bulleted_text,
+    is_email_address,
+    is_possible_narrative_text,
+    is_possible_numbered_list,
+    is_possible_title,
+    is_us_city_state_zip,
+)
+from unstructured.telemetry import partition_runtime_telemetry
+
+
+@partition_runtime_telemetry("txt")
+@apply_metadata(FileType.TXT)
+@add_chunking_strategy
+def partition_text(
+    filename: str | None = None,
+    *,
+    file: IO[bytes] | None = None,
+    encoding: str | None = None,
+    text: str | None = None,
+    paragraph_grouper: Callable[[str], str] | Literal[False] | None = None,
+    detection_origin: str | None = "text",
+    **kwargs: Any,
+) -> list[Element]:
+    """Partition a plain-text document into elements.
+
+    To combine or split the resulting elements into chunks with a character limit, pass
+    `chunking_strategy="basic"` and `max_characters`.
+
+    Parameters
+    ----------
+    filename
+        A string defining the target filename path.
+    file
+        A file-like object using "rb" mode --> open(filename, "rb").
+    encoding
+        The encoding method used to decode the input bytes when drawn from `filename` or `file`.
+        When omitted, the encoding is detected from the input.
+    text
+        The string representation of the .txt document.
+    paragraph_grouper
+        A function that takes and returns the document text before it is split into elements.
+        By default, line breaks are grouped heuristically. Pass `False` to skip grouping and
+        split the input at its existing line breaks.
+    """
+    if text is not None and text.strip() == "" and not file and not filename:
+        return []
+
+    # -- Verify that only one of the arguments was provided --
+    exactly_one(filename=filename, file=file, text=text)
+
+    file_text = ""
+    if filename is not None:
+        encoding, file_text = read_txt_file(filename=filename, encoding=encoding)
+    elif file is not None:
+        encoding, file_text = read_txt_file(file=file, encoding=encoding)
+    elif text is not None:
+        file_text = str(text)
+
+    # The splitters recognize LF only. A CR-only file (classic Mac text, and
+    # some exporters) stayed one element and kept the CR characters. Convert
+    # those CRs once, before grouping. LF and CRLF are left alone: CRLF already
+    # breaks once, and a CR in text that also contains LF stays in the element.
+    # A caller-supplied paragraph_grouper, including a custom line_split, still
+    # sees the original characters.
+    if (paragraph_grouper is None or paragraph_grouper is False) and "\n" not in file_text:
+        file_text = file_text.replace("\r", "\n")
+
+    if paragraph_grouper is False:
+        pass
+    elif paragraph_grouper is not None:
+        file_text = paragraph_grouper(file_text)
+    else:
+        file_text = auto_paragraph_grouper(file_text)
+
+    file_content = _split_by_paragraph(file_text)
+
+    elements: list[Element] = []
+    metadata = ElementMetadata(
+        last_modified=get_last_modified_date(filename) if filename else None,
+    )
+    metadata.detection_origin = detection_origin
+
+    for ctext in file_content:
+        ctext = ctext.strip()
+
+        if ctext and not _is_empty_bullet(ctext):
+            element = element_from_text(ctext)
+            element.metadata = copy.deepcopy(metadata)
+            elements.append(element)
+
+    return elements
+
+
+def element_from_text(
+    text: str,
+    coordinates: tuple[tuple[float, float], ...] | None = None,
+    coordinate_system: CoordinateSystem | None = None,
+) -> Element:
+    element = _element_from_text_without_nlp(
+        text,
+        coordinates=coordinates,
+        coordinate_system=coordinate_system,
+    )
+    if element is not None:
+        return element
+    return _element_from_text_with_nlp(
+        text,
+        coordinates=coordinates,
+        coordinate_system=coordinate_system,
+    )
+
+
+def _element_from_text_without_nlp(
+    text: str,
+    coordinates: tuple[tuple[float, float], ...] | None = None,
+    coordinate_system: CoordinateSystem | None = None,
+) -> Element | None:
+    """Return an element when non-NLP classification rules are conclusive."""
+    if _is_in_header_position(coordinates, coordinate_system):
+        return Header(
+            text=text,
+            coordinates=coordinates,
+            coordinate_system=coordinate_system,
+        )
+    if _is_in_footer_position(coordinates, coordinate_system):
+        return Footer(
+            text=text,
+            coordinates=coordinates,
+            coordinate_system=coordinate_system,
+        )
+    if is_bulleted_text(text):
+        clean_text = clean_bullets(text)
+        return ListItem(
+            text=clean_text,
+            coordinates=coordinates,
+            coordinate_system=coordinate_system,
+        )
+    if is_email_address(text):
+        return EmailAddress(
+            text=text,
+            coordinates=coordinates,
+            coordinate_system=coordinate_system,
+        )
+    if is_us_city_state_zip(text):
+        return Address(
+            text=text,
+            coordinates=coordinates,
+            coordinate_system=coordinate_system,
+        )
+    if is_possible_numbered_list(text):
+        return ListItem(
+            text=text,
+            coordinates=coordinates,
+            coordinate_system=coordinate_system,
+        )
+    if text.isnumeric():
+        return Text(
+            text=text,
+            coordinates=coordinates,
+            coordinate_system=coordinate_system,
+        )
+    return None
+
+
+def _element_from_text_with_nlp(
+    text: str,
+    coordinates: tuple[tuple[float, float], ...] | None = None,
+    coordinate_system: CoordinateSystem | None = None,
+) -> Element:
+    """Classify text using rules that may require sentence segmentation or POS tagging."""
+    if is_possible_narrative_text(text):
+        return NarrativeText(
+            text=text,
+            coordinates=coordinates,
+            coordinate_system=coordinate_system,
+        )
+    if is_possible_title(text):
+        return Title(
+            text=text,
+            coordinates=coordinates,
+            coordinate_system=coordinate_system,
+        )
+    return Text(
+        text=text,
+        coordinates=coordinates,
+        coordinate_system=coordinate_system,
+    )
+
+
+# ================================================================================================
+# HELPER FUNCTIONS
+# ================================================================================================
+
+
+def _get_height_percentage(
+    coordinates: tuple[tuple[float, float], ...],
+    coordinate_system: CoordinateSystem,
+) -> float:
+    """Average vertical position measured from the top of the page."""
+    avg_y = sum(coordinate[1] for coordinate in coordinates) / len(coordinates)
+    if coordinate_system.orientation is Orientation.CARTESIAN:
+        avg_y = coordinate_system.height - avg_y
+    return avg_y / coordinate_system.height
+
+
+def _is_empty_bullet(text: str) -> bool:
+    """Checks if input text is an empty bullet."""
+    return bool(UNICODE_BULLETS_RE.match(text) and len(text) == 1)
+
+
+def _is_in_footer_position(
+    coordinates: tuple[tuple[float, float], ...] | None,
+    coordinate_system: CoordinateSystem | None,
+    threshold: float = 0.93,
+) -> bool:
+    """Checks to see if the position of the text indicates that the text belongs
+    to a footer."""
+    if coordinates is None or coordinate_system is None:
+        return False
+
+    height_percentage = _get_height_percentage(coordinates, coordinate_system)
+    return height_percentage > threshold
+
+
+def _is_in_header_position(
+    coordinates: tuple[tuple[float, float], ...] | None,
+    coordinate_system: CoordinateSystem | None,
+    threshold: float = 0.07,
+) -> bool:
+    """Checks to see if the position of the text indicates that the text belongs to a header."""
+    if coordinates is None or coordinate_system is None:
+        return False
+
+    height_percentage = _get_height_percentage(coordinates, coordinate_system)
+    return height_percentage < threshold
+
+
+def _split_by_paragraph(file_text: str) -> list[str]:
+    """Split text into paragraphs."""
+    return re.split(PARAGRAPH_PATTERN, file_text.strip())

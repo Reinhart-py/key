@@ -1,0 +1,345 @@
+{
+ "projects": [
+  {
+   "slug": "PostHog/posthog",
+   "verdict": "adapt",
+   "build": [
+    "block SSRF in Python requests",
+    "funnel calculation from events",
+    "product analytics platform",
+    "force tenant filter in SQL",
+    "feature flags backend"
+   ],
+   "does": "Product analytics platform: events, funnels, flags and session replay. It has its own SQL layer that forces a team filter onto every table.",
+   "best": [
+    {
+     "what": "Safe requests to user-given URLs",
+     "file": "posthog/security/pinned_requests.py",
+     "symbol": "pinned_request",
+     "why": "Connects to the exact IP that was checked, keeps TLS checks on the real host name, refuses unknown hosts and never follows redirects.",
+     "where": "local",
+     "line": 192
+    },
+    {
+     "what": "URL and IP rules behind it",
+     "file": "posthog/security/url_validation.py",
+     "symbol": "validate_url_and_pin_ips",
+     "why": "Blocks private, shared-carrier and metadata addresses, IPv4 hidden in IPv6 and odd URL shapes, with a DNS time limit.",
+     "where": "local",
+     "line": 500
+    },
+    {
+     "what": "Funnel step counter",
+     "file": "funnel-udf/src/steps.rs",
+     "symbol": "AggregateFunnelRow",
+     "why": "Handles optional steps, excluded events, a time limit, breakdown by step and several events with the same timestamp.",
+     "where": "local",
+     "line": 60
+    },
+    {
+     "what": "Forced tenant filter in generated SQL",
+     "file": "posthog/hogql/printer/clickhouse.py",
+     "symbol": "team_id_guard_for_table",
+     "why": "The SQL writer adds the team filter to each table itself, so a query author cannot forget it.",
+     "where": "local",
+     "line": 88
+    }
+   ],
+   "copy_with": [
+    "posthog/security/pinned_httpx.py",
+    "funnel-udf/src/types.rs",
+    "funnel-udf/src/parsing.rs",
+    "funnel-udf/src/unordered_steps.rs"
+   ],
+   "deps": [
+    "Python",
+    "requests",
+    "dnspython",
+    "idna",
+    "Rust (funnel part)",
+    "ClickHouse"
+   ],
+   "change": "For the URL guard, replace the Django settings, cloud and dev-mode checks and the logger. The funnel code is a small Rust program that reads JSON lines.",
+   "risks": "The URL guard turns itself off in dev mode. The pinning adapter is not thread-safe; use one session per request. The adapter changes urllib3 internals, so an upgrade can break it. The SQL layer is large and hard to lift out; learn from it. The ee folder has a different licence.",
+   "readme_gap": "",
+   "missing": [
+    "posthog/security/pinned_requests.py",
+    "posthog/security/url_validation.py",
+    "posthog/security/pinned_httpx.py",
+    "funnel-udf/src",
+    "posthog/hogql/printer",
+    "posthog/hogql/escape_sql.py"
+   ],
+   "read": [
+    "posthog/security/pinned_requests.py",
+    "posthog/security/url_validation.py",
+    "funnel-udf/src/steps.rs",
+    "posthog/hogql/printer/clickhouse.py",
+    "posthog/hogql/escape_sql.py"
+   ]
+  },
+  {
+   "slug": "umami-software/umami",
+   "verdict": "adapt",
+   "build": [
+    "cookieless website analytics",
+    "ClickHouse schema for page views",
+    "retention query SQL",
+    "funnel query SQL",
+    "track page views without cookies"
+   ],
+   "does": "Cookie-free web analytics on PostgreSQL or ClickHouse. Visitors are recognised by hashing site, IP, browser and a salt that rotates.",
+   "best": [
+    {
+     "what": "Visitor and visit ids without cookies",
+     "file": "src/lib/collection-session.ts",
+     "symbol": "resolveCollectionSession",
+     "why": "Hashes site, IP, user agent and a rotating salt, and starts a new visit after 30 idle minutes. Its sibling resolveIdentifiedSession keeps the same session when a visitor logs in.",
+     "where": "local",
+     "line": 12
+    },
+    {
+     "what": "ClickHouse tables with hourly rollup",
+     "file": "db/clickhouse/schema.sql",
+     "symbol": "website_event_stats_hourly",
+     "why": "A materialized view keeps hourly totals per visit with entry and exit pages, so dashboards avoid raw events. This file is in the local copy.",
+     "where": "local",
+     "line": 113
+    },
+    {
+     "what": "Event intake endpoint",
+     "file": "src/app/api/send/route.ts",
+     "symbol": "resolveIdentifiedSession",
+     "why": "Filters bots and blocked IPs, splits UTM tags and ad click ids, and drops self-referrals before saving.",
+     "where": "local",
+     "line": 3
+    },
+    {
+     "what": "Retention query for both databases",
+     "file": "src/queries/sql/retention/getRetention.ts",
+     "symbol": "getRetention",
+     "why": "Day-by-day return rates up to day 31 in one query, written for PostgreSQL and for ClickHouse, with the site's timezone.",
+     "where": "local",
+     "line": 20
+    }
+   ],
+   "copy_with": [
+    "src/lib/crypto.ts",
+    "src/lib/clickhouse.ts",
+    "src/lib/prisma.ts",
+    "src/lib/detect.ts"
+   ],
+   "deps": [
+    "Next.js",
+    "PostgreSQL",
+    "ClickHouse (optional)",
+    "isbot"
+   ],
+   "change": "Take the schema and queries first. Replace the parseFilters helper with your own filters, and pass salt settings in instead of reading environment variables.",
+   "risks": "People sharing one IP and browser count as one visitor. A changed IP splits a visitor in two. The funnel query compares only time order unless strict mode is on.",
+   "readme_gap": "",
+   "missing": [
+    "src/lib/collection-session.ts",
+    "src/lib/crypto.ts",
+    "src/app/api/send",
+    "src/queries/sql/retention",
+    "src/queries/sql/funnels",
+    "src/lib/clickhouse.ts",
+    "src/lib/prisma.ts",
+    "src/tracker"
+   ],
+   "read": [
+    "src/lib/collection-session.ts",
+    "db/clickhouse/schema.sql",
+    "src/app/api/send/route.ts",
+    "src/queries/sql/retention/getRetention.ts",
+    "src/queries/sql/funnels/getFunnel.ts",
+    "src/lib/clickhouse.ts"
+   ]
+  },
+  {
+   "slug": "matomo-org/matomo",
+   "verdict": "reference",
+   "build": [
+    "match returning visitor",
+    "invalidate cached reports for late events",
+    "self hosted Google Analytics alternative",
+    "visit window lookup"
+   ],
+   "does": "Full web analytics suite in PHP and MySQL. Raw visits are turned into stored daily, weekly and monthly reports.",
+   "best": [
+    {
+     "what": "Mark old reports for rebuild when late data arrives",
+     "file": "core/Archive/ArchiveInvalidator.php",
+     "symbol": "rememberToInvalidateArchivedReportsLater",
+     "why": "Many tracking requests can flag the same day at once without waiting on each other; the reports are rebuilt later.",
+     "where": "upstream",
+     "line": 103,
+     "sha": "d9520763eb1431ce9c62cf65edefba97747db925"
+    },
+    {
+     "what": "Match a request to a known visitor",
+     "file": "core/Tracker/VisitorRecognizer.php",
+     "symbol": "findKnownVisitor",
+     "why": "Looks up by visitor id, user id or device fingerprint in a time window, with clear rules for which one wins.",
+     "where": "upstream",
+     "line": 86,
+     "sha": "d9520763eb1431ce9c62cf65edefba97747db925"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "PHP",
+    "MySQL"
+   ],
+   "change": "GPL: run it as a separate service and use its HTTP API; do not copy code into closed software.",
+   "risks": "The flagging trick leaves some duplicate rows by design. A shared device fingerprint can merge visitors unless cookie-only matching is on.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "core/Archive/ArchiveInvalidator.php",
+    "core/Tracker/VisitorRecognizer.php"
+   ]
+  },
+  {
+   "slug": "metabase/metabase",
+   "verdict": "reference",
+   "build": [
+    "cache slow report queries",
+    "SQL template with optional filters",
+    "embedded BI dashboards",
+    "ask questions on a database"
+   ],
+   "does": "Business dashboards and a query builder over many databases, written in Clojure.",
+   "best": [
+    {
+     "what": "Result cache that avoids a rush of repeat queries",
+     "file": "src/metabase/query_processor/middleware/cache.clj",
+     "symbol": "maybe-serve-cached-results",
+     "why": "One request wins a lease to refresh, others get the slightly old result, and results that are too old are never served.",
+     "where": "upstream",
+     "line": 272,
+     "sha": "21c111562ef33b149748c1442751e6f9b81a4a67"
+    },
+    {
+     "what": "Fill SQL templates safely",
+     "file": "src/metabase/driver/sql/parameters/substitute.clj",
+     "symbol": "substitute",
+     "why": "Turns values into bound arguments, drops optional clauses with no value, and stops looping or oversized snippets.",
+     "where": "upstream",
+     "line": 1,
+     "sha": "21c111562ef33b149748c1442751e6f9b81a4a67"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Java",
+    "Clojure",
+    "an application database"
+   ],
+   "change": "AGPL code cannot be pasted into a closed product. Run it as a separate service and embed dashboards, or buy its commercial licence.",
+   "risks": "The enterprise folder is under a commercial licence. An empty field filter outside an optional clause becomes always true, so it shows all rows.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "src/metabase/query_processor/middleware/cache.clj",
+    "src/metabase/driver/sql/parameters/substitute.clj"
+   ]
+  },
+  {
+   "slug": "plausible/analytics",
+   "verdict": "reference",
+   "build": [
+    "session tracking without cookies",
+    "buffered inserts into ClickHouse",
+    "privacy friendly web analytics",
+    "bounce rate and visit duration"
+   ],
+   "does": "Privacy-first web analytics in Elixir. It keeps live sessions in memory and writes events to ClickHouse in batches.",
+   "best": [
+    {
+     "what": "Turn events into sessions",
+     "file": "lib/plausible/session/cache_store.ex",
+     "symbol": "on_event",
+     "why": "Handles one visitor's events in order, ends sessions after 30 idle minutes, and updates ClickHouse by writing a cancel row plus a new row instead of an update.",
+     "where": "upstream",
+     "line": 16,
+     "sha": "d763379c577ae33cad7c6fd57d3fa9d28d07468e"
+    },
+    {
+     "what": "Batch writer for ClickHouse",
+     "file": "lib/plausible/ingestion/write_buffer.ex",
+     "symbol": "do_flush",
+     "why": "Collects encoded rows and sends them when the buffer is full, on a timer, or at shutdown.",
+     "where": "upstream",
+     "line": 54,
+     "sha": "d763379c577ae33cad7c6fd57d3fa9d28d07468e"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Elixir",
+    "ClickHouse",
+    "PostgreSQL"
+   ],
+   "change": "AGPL code cannot be pasted into a closed product. Run it as a separate service and use its stats API.",
+   "risks": "Rows in memory are lost if the process dies hard or an insert fails; no retry in the buffer. Reports must sum the sign column or sessions are counted twice.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "lib/plausible/session/cache_store.ex",
+    "lib/plausible/ingestion/write_buffer.ex"
+   ]
+  }
+ ],
+ "picks": [
+  {
+   "category": "business-operations/analytics",
+   "task": "Add simple visitor analytics to your own app",
+   "start": "umami-software/umami",
+   "file": "src/lib/collection-session.ts",
+   "why": "MIT and compact: ids without cookies, intake endpoint, schema and reports for PostgreSQL or ClickHouse.",
+   "otherwise": "plausible/analytics to run a finished service."
+  },
+  {
+   "category": "business-operations/analytics",
+   "task": "Design a ClickHouse schema for events",
+   "start": "umami-software/umami",
+   "file": "db/clickhouse/schema.sql",
+   "why": "Raw events plus an hourly rollup in one readable file, included locally.",
+   "otherwise": "plausible/analytics for updating session rows with cancel and replace."
+  },
+  {
+   "category": "business-operations/analytics",
+   "task": "Calculate funnels with optional steps and time limits",
+   "start": "PostHog/posthog",
+   "file": "funnel-udf/src/steps.rs",
+   "why": "Covers exclusions, optional steps and events at the same moment.",
+   "otherwise": "umami for a plain SQL funnel."
+  },
+  {
+   "category": "business-operations/analytics",
+   "task": "Write many events to ClickHouse",
+   "start": "plausible/analytics",
+   "file": "lib/plausible/ingestion/write_buffer.ex",
+   "why": "Short example of a buffer that flushes by size, time and shutdown. AGPL: rebuild the idea and add retries.",
+   "otherwise": "umami if volume is low and direct inserts are enough."
+  },
+  {
+   "category": "business-operations/analytics",
+   "task": "Keep each customer's data apart in generated SQL",
+   "start": "PostHog/posthog",
+   "file": "posthog/hogql/printer/clickhouse.py",
+   "why": "The filter is added by the SQL writer to every table.",
+   "otherwise": "metabase/metabase to give customers dashboards from a separate service."
+  },
+  {
+   "category": "business-operations/analytics",
+   "task": "Give staff dashboards over existing databases",
+   "start": "metabase/metabase",
+   "file": "src/metabase/query_processor/middleware/cache.clj",
+   "why": "Ready service with safe SQL templates and a cache for slow reports.",
+   "otherwise": "matomo-org/matomo or plausible for website traffic only."
+  }
+ ]
+}

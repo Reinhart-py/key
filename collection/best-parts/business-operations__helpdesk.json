@@ -1,0 +1,287 @@
+{
+ "projects": [
+  {
+   "slug": "helpyio/helpy",
+   "verdict": "adapt",
+   "build": [
+    "turn incoming email into tickets",
+    "merge support tickets",
+    "Rails helpdesk",
+    "ticket reply by email"
+   ],
+   "does": "Rails helpdesk with tickets, forum, knowledge base and email intake.",
+   "best": [
+    {
+     "what": "Email to ticket",
+     "file": "lib/email_processor.rb",
+     "symbol": "EmailProcessor",
+     "why": "Splits mail into reply, forward or new ticket, scores spam at two levels, creates missing users and routes by plus-address.",
+     "where": "local",
+     "line": 1
+    },
+    {
+     "what": "Merge tickets into one",
+     "file": "app/models/topic.rb",
+     "symbol": "merge_topics",
+     "why": "Builds a new ticket from the chosen ones, skips repeated first messages, leaves a note and moves the originals to trash.",
+     "where": "local",
+     "line": 231
+    }
+   ],
+   "copy_with": [
+    "app/models/post.rb",
+    "app/models/user.rb"
+   ],
+   "deps": [
+    "Ruby on Rails",
+    "PostgreSQL",
+    "griddler-style parsed email object",
+    "acts-as-taggable-on"
+   ],
+   "change": "Use it as a guide for a new Rails intake. Replace the global AppSettings and the fixed ids, and match replies by mail headers or a signed address.",
+   "risks": "A reply is attached using only the number in the subject, so any sender can post into any ticket. Unknown reply senders get an account. Fixed user id 2 and forum ids 1 to 3. A reply to an unassigned ticket errors when Google Analytics is on. Merging is not in one transaction. A forward without a readable From line crashes.",
+   "readme_gap": "",
+   "missing": [
+    "lib/email_processor.rb",
+    "app/models/topic.rb",
+    "app/models/post.rb",
+    "app/models/user.rb"
+   ],
+   "read": [
+    "lib/email_processor.rb",
+    "app/models/topic.rb",
+    "app/controllers/webhook/inbound_controller.rb"
+   ]
+  },
+  {
+   "slug": "abhinavxd/libredesk",
+   "verdict": "reference",
+   "build": [
+    "SLA deadline with business hours in Go",
+    "helpdesk automation rules",
+    "live chat and email inbox",
+    "WhatsApp support inbox"
+   ],
+   "does": "Support desk in one Go program with email, live chat and WhatsApp, automation rules, SLAs and AI agents.",
+   "best": [
+    {
+     "what": "SLA deadline in working hours",
+     "file": "internal/sla/calculator.go",
+     "symbol": "CalculateDeadline",
+     "why": "Skips holidays and closed days in the team's timezone and carries part-used hours into the next day.",
+     "where": "upstream",
+     "line": 28,
+     "sha": "eccb00340f494d6cb3990b15d2259645ff8a32e1"
+    },
+    {
+     "what": "Record met and missed SLAs",
+     "file": "internal/sla/sla.go",
+     "symbol": "evaluateSLA",
+     "why": "Sends breach alerts only when its own update changed a row, so two runs do not alert twice.",
+     "where": "upstream",
+     "line": 948,
+     "sha": "eccb00340f494d6cb3990b15d2259645ff8a32e1"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Go",
+    "PostgreSQL",
+    "Redis"
+   ],
+   "change": "AGPL code cannot be pasted into a closed product. Run it as a separate service and use its API and webhooks.",
+   "risks": "Shifts that cross midnight work for the open or closed check but not in the deadline maths. Very long gaps in the calendar can hit the loop limit and return an error.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "internal/sla/calculator.go",
+    "internal/sla/sla.go"
+   ]
+  },
+  {
+   "slug": "frappe/helpdesk",
+   "verdict": "reference",
+   "build": [
+    "pause SLA while ticket on hold",
+    "working hours with breaks and holidays",
+    "ticketing on Frappe"
+   ],
+   "does": "Ticketing app on the Frappe framework with SLAs, assignment rules, portal and knowledge base.",
+   "best": [
+    {
+     "what": "SLA rules with pause and resume",
+     "file": "helpdesk/helpdesk/doctype/hd_service_level_agreement/hd_service_level_agreement.py",
+     "symbol": "set_hold_time",
+     "why": "Counts only working time on hold, adds it back to the close deadline and treats reopened tickets as held while they were resolved.",
+     "where": "upstream",
+     "line": 216,
+     "sha": "728ebc3dcfc490b83a913e030d313a498e288f2f"
+    },
+    {
+     "what": "Deadline over working spans",
+     "file": "helpdesk/helpdesk/doctype/hd_service_level_agreement/hd_service_level_agreement.py",
+     "symbol": "calc_time",
+     "why": "One list of working spans, minus breaks and holidays, drives both the deadline and the time used, so they always agree.",
+     "where": "upstream",
+     "line": 314,
+     "sha": "728ebc3dcfc490b83a913e030d313a498e288f2f"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Python",
+    "Frappe framework",
+    "MariaDB"
+   ],
+   "change": "AGPL code cannot be pasted into a closed product. Run it on Frappe as a separate service and use its REST API.",
+   "risks": "Hold time extends the close deadline only, not the first reply. A calendar whose every day is a holiday could loop for a very long time.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "helpdesk/helpdesk/doctype/hd_service_level_agreement/hd_service_level_agreement.py"
+   ]
+  },
+  {
+   "slug": "Open-HelpDesk/open-helpdesk",
+   "verdict": "reference",
+   "build": [
+    "business hours deadline TypeScript",
+    "inbound email webhook parser",
+    "SLA timers with warnings",
+    "Brevo Mailjet inbound email"
+   ],
+   "does": "Multi-tenant helpdesk in TypeScript with tickets, email, automations, SLAs and a customer portal.",
+   "best": [
+    {
+     "what": "Add working minutes to a date",
+     "file": "packages/rules/src/business-hours.ts",
+     "symbol": "addBusinessMinutes",
+     "why": "No library needed: handles timezones, clock changes, several open ranges a day and holidays.",
+     "where": "upstream",
+     "line": 150,
+     "sha": "5818c7b182ad990546a34a7842c712e3b9c62140"
+    },
+    {
+     "what": "One format for inbound email webhooks",
+     "file": "packages/mail/src/inbound-adapters.ts",
+     "symbol": "parseBrevoInbound",
+     "why": "Bad input is skipped instead of raising an error, so the provider does not resend forever; header names cannot attack the object.",
+     "where": "upstream",
+     "line": 118,
+     "sha": "5818c7b182ad990546a34a7842c712e3b9c62140"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "TypeScript",
+    "Drizzle ORM",
+    "PostgreSQL",
+    "BullMQ"
+   ],
+   "change": "AGPL code cannot be pasted into a closed product. Rewrite the idea from this description, or run it as a separate service. The ee folder has its own licence.",
+   "risks": "A calendar with no usable range falls back to 24/7 time without warning. The default timezone is Europe/Paris. The SLA sweep reads 1000 tickets with no order and has no lock, so two workers could alert twice. These parsers do not check who sent the webhook.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "packages/rules/src/business-hours.ts",
+    "packages/mail/src/inbound-adapters.ts"
+   ]
+  },
+  {
+   "slug": "zammad/zammad",
+   "verdict": "reference",
+   "build": [
+    "ticket SLA escalation",
+    "match email reply to ticket",
+    "business hours response time",
+    "helpdesk with email and chat"
+   ],
+   "does": "Helpdesk with email, chat, phone and social channels, plus rules, SLAs and a knowledge base.",
+   "best": [
+    {
+     "what": "SLA due times on a ticket",
+     "file": "lib/escalation.rb",
+     "symbol": "calculate_next_escalation",
+     "why": "Tracks first reply, next reply and close deadlines in working time, and recalculates only what changed.",
+     "where": "upstream",
+     "line": 188,
+     "sha": "fb5f344cd1705aab3059a6372c163ed6943666a9"
+    },
+    {
+     "what": "Match an email to its ticket",
+     "file": "app/models/channel/filter/follow_up_check.rb",
+     "symbol": "run",
+     "why": "Tries ticket number in subject, then optionally body and attachments, then mail reference headers with a same-subject check.",
+     "where": "upstream",
+     "line": 5,
+     "sha": "fb5f344cd1705aab3059a6372c163ed6943666a9"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Ruby on Rails",
+    "PostgreSQL",
+    "Redis",
+    "Elasticsearch (optional)"
+   ],
+   "change": "AGPL code cannot be pasted into a closed product. Run it as a separate service and use its REST API.",
+   "risks": "If an SLA changes, old reply-time figures are not fully recalculated (stated in the code). A ticket number in the subject is trusted at this step without checking the sender.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "lib/escalation.rb",
+    "app/models/channel/filter/follow_up_check.rb"
+   ]
+  }
+ ],
+ "picks": [
+  {
+   "category": "business-operations/helpdesk",
+   "task": "Work out SLA deadlines in business hours",
+   "start": "Open-HelpDesk/open-helpdesk",
+   "file": "packages/rules/src/business-hours.ts",
+   "why": "One file with no library needs; handles clock changes, breaks and holidays. AGPL: rewrite it.",
+   "otherwise": "abhinavxd/libredesk for Go; frappe/helpdesk for Python."
+  },
+  {
+   "category": "business-operations/helpdesk",
+   "task": "Pause an SLA while waiting for the customer",
+   "start": "frappe/helpdesk",
+   "file": "helpdesk/helpdesk/doctype/hd_service_level_agreement/hd_service_level_agreement.py",
+   "why": "Counts held time in working hours and handles reopened tickets.",
+   "otherwise": "zammad/zammad for first reply, next reply and close targets together."
+  },
+  {
+   "category": "business-operations/helpdesk",
+   "task": "Match an email reply to the right ticket",
+   "start": "zammad/zammad",
+   "file": "app/models/channel/filter/follow_up_check.rb",
+   "why": "Checks ticket number, then mail headers with a subject check.",
+   "otherwise": "helpyio/helpy is permissive but uses only the subject number."
+  },
+  {
+   "category": "business-operations/helpdesk",
+   "task": "Accept inbound email from Brevo or Mailjet",
+   "start": "Open-HelpDesk/open-helpdesk",
+   "file": "packages/mail/src/inbound-adapters.ts",
+   "why": "Turns both formats into one shape and never fails on bad input.",
+   "otherwise": "helpyio/helpy for what to do after parsing, in Rails."
+  },
+  {
+   "category": "business-operations/helpdesk",
+   "task": "Copy ticket code into a closed product",
+   "start": "helpyio/helpy",
+   "file": "lib/email_processor.rb",
+   "why": "The only MIT project here. Fix the reply matching before use.",
+   "otherwise": "Run zammad or libredesk as a service for a stronger helpdesk."
+  },
+  {
+   "category": "business-operations/helpdesk",
+   "task": "Run a full support desk with chat and WhatsApp",
+   "start": "abhinavxd/libredesk",
+   "file": "internal/sla/sla.go",
+   "why": "One Go program with email, live chat, WhatsApp, rules and SLAs.",
+   "otherwise": "zammad for more channels and a longer feature list; frappe/helpdesk if you already use Frappe."
+  }
+ ]
+}

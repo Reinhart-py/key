@@ -1,0 +1,394 @@
+{
+ "projects": [
+  {
+   "slug": "browser-use/browser-use",
+   "verdict": "adapt",
+   "build": [
+    "let an AI agent drive a browser",
+    "restrict which sites an agent may open",
+    "launch and clean up Chrome",
+    "click and type by accessibility id",
+    "AI browser automation in Python"
+   ],
+   "does": "An agent that controls Chrome over the DevTools protocol by writing Python in a live session. It prints the page as an accessibility list with ids, acts on those ids, and can limit which sites open.",
+   "best": [
+    {
+     "what": "Domain allow and block rules",
+     "file": "browser_use/domains.py",
+     "symbol": "DomainRules",
+     "why": "Reads URLs the way a browser does: punycode, odd IPv4 forms, backslashes, encoded dot segments. Tricks such as example.com@evil.com or example.com.evil.com do not match.",
+     "where": "local",
+     "line": 198
+    },
+    {
+     "what": "Blocks bad navigation in every tab",
+     "file": "browser_use/domains.py",
+     "symbol": "Guard",
+     "why": "Uses its own DevTools connection, so the agent cannot switch it off from its own. Covers redirects, popups and script navigation, and reconnects if dropped.",
+     "where": "local",
+     "line": 281
+    },
+    {
+     "what": "Click and type by element id",
+     "file": "browser_use/ax.py",
+     "symbol": "AxHelpers",
+     "why": "Refuses hidden, disabled or covered targets and names what covers them. Sets selects and dates directly, follows focus into overlay inputs, hides passwords from the log, and waits for the page to settle rather than sleeping.",
+     "where": "local",
+     "line": 260
+    },
+    {
+     "what": "Start and stop Chrome cleanly",
+     "file": "browser_use/browser/local.py",
+     "symbol": "LocalBrowser",
+     "why": "Finds the DevTools address, copies a profile without caches, closes Chrome so cookies are saved, and runs a watchdog that cleans up if the parent process is killed.",
+     "where": "local",
+     "line": 379
+    }
+   ],
+   "copy_with": [
+    "browser_use/exceptions.py",
+    "browser_use/utils.py"
+   ],
+   "deps": [
+    "Chrome or Chromium",
+    "browser-harness",
+    "websockets",
+    "idna",
+    "pydantic-ai-slim for the agent loop"
+   ],
+   "change": "domains.py lifts out with one import to replace (the TLS helper). In ax.py and local.py, swap the browser-harness calls for your own DevTools client.",
+   "risks": "Guard covers page navigation only; iframes, images and fetch calls pass, and its own notes say it is not a sandbox. The agent runs Python it writes. Chrome starts with --no-sandbox as root, in containers, or when no sandbox is available. AxHelpers sends no mouse-move event. Dependencies are pinned to exact versions.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "browser_use/domains.py",
+    "browser_use/ax.py",
+    "browser_use/browser/local.py",
+    "browser_use/agent/loop.py",
+    "pyproject.toml"
+   ]
+  },
+  {
+   "slug": "browserbase/stagehand",
+   "verdict": "adapt",
+   "build": [
+    "browser automation from plain English",
+    "find a clickable point on an element",
+    "page snapshot for an LLM with iframes",
+    "self-healing browser actions"
+   ],
+   "does": "Turns an instruction into a browser action: it snapshots the page as an accessibility tree with ids, asks a model for one action, and performs it over the DevTools protocol. The core runs inside a Chrome extension.",
+   "best": [
+    {
+     "what": "Find a point a click will really reach",
+     "file": "packages/extension/dom/locatorScripts/scripts.ts",
+     "symbol": "findClickablePoint",
+     "why": "Self-contained page function. Handles wrapped links, labels, shadow DOM and sticky headers by scrolling and trying other points, and reports what covers the element.",
+     "where": "local",
+     "line": 112
+    },
+    {
+     "what": "One page snapshot across iframes",
+     "file": "packages/extension/understudy/a11y/snapshot/capture.ts",
+     "symbol": "captureHybridSnapshot",
+     "why": "Joins the trees of all frames, including those in other processes, into one outline, with ids that map to full XPaths. Can focus on or ignore parts of the page.",
+     "where": "local",
+     "line": 42
+    },
+    {
+     "what": "Act, replay from cache, and self-heal",
+     "file": "packages/extension/services/actService.ts",
+     "symbol": "actWithProgress",
+     "why": "Replays saved actions without a model call. For two-step actions such as dropdowns it sends the model only what changed. Can take a new snapshot and retry once when an action fails.",
+     "where": "local",
+     "line": 69
+    },
+    {
+     "what": "Fill any input",
+     "file": "packages/extension/understudy/locator.ts",
+     "symbol": "fill",
+     "why": "Sets the value in the page when possible and falls back to real typing, resolving the element again first so text does not go to the wrong field.",
+     "where": "local",
+     "line": 454
+    }
+   ],
+   "copy_with": [
+    "packages/extension/understudy/a11y/snapshot/a11yTree.ts",
+    "packages/extension/understudy/a11y/snapshot/domTree.ts",
+    "packages/extension/understudy/selectorResolver.ts"
+   ],
+   "deps": [
+    "Chrome",
+    "an LLM",
+    "zod"
+   ],
+   "change": "Copy findClickablePoint alone; it is sent to the page as text and imports nothing. The snapshot and act code need the project's Page, Frame and Progress classes.",
+   "risks": "When every point is covered, click still presses the centre and only logs a warning, so it can hit the overlay. If an iframe's owner cannot be found, its XPaths get the parent's prefix. Self-heal is off by default inside the act service.",
+   "readme_gap": "",
+   "missing": [
+    "packages/extension/dom/locatorScripts/scripts.ts",
+    "packages/extension/understudy/a11y/snapshot",
+    "packages/extension/understudy/locator.ts",
+    "packages/extension/understudy/selectorResolver.ts",
+    "packages/extension/understudy/page.ts",
+    "packages/extension/understudy/frame.ts",
+    "packages/extension/services/actService.ts",
+    "packages/extension/services/cacheService.ts",
+    "packages/extension/prompt.ts",
+    "packages/extension/inference.ts"
+   ],
+   "read": [
+    "packages/extension/dom/locatorScripts/scripts.ts",
+    "packages/extension/understudy/a11y/snapshot/capture.ts",
+    "packages/extension/understudy/locator.ts",
+    "packages/extension/services/actService.ts",
+    "README.md"
+   ]
+  },
+  {
+   "slug": "simular-ai/Agent-S",
+   "verdict": "adapt",
+   "build": [
+    "computer-use agent from screenshots",
+    "turn a description into screen coordinates",
+    "retry LLM output until the format is right",
+    "clean up cloud VMs after a crash"
+   ],
+   "does": "A desktop agent that sees screenshots only. One model plans the next step and a second model turns the described target into coordinates for pyautogui. Agent S4 is research code that evolves the agent's tools on cloud machines.",
+   "best": [
+    {
+     "what": "Plan, reflect and act loop",
+     "file": "gui_agents/s3/agents/worker.py",
+     "symbol": "generate_next_action",
+     "why": "Adds a review of the last step before planning the next, passes on results from the code agent, and waits a turn when the plan is not valid.",
+     "where": "local",
+     "line": 178
+    },
+    {
+     "what": "Turn words into screen coordinates",
+     "file": "gui_agents/s3/agents/grounding.py",
+     "symbol": "OSWorldACI",
+     "why": "Keeps planning and pointing in separate models, and uses OCR word boxes to find the start or end of a text phrase.",
+     "where": "local",
+     "line": 180
+    },
+    {
+     "what": "Ask again until the format is valid",
+     "file": "gui_agents/s3/utils/common_utils.py",
+     "symbol": "call_llm_formatted",
+     "why": "Runs several checks and sends all the failures back to the model at once, on a copy of the message list.",
+     "where": "local",
+     "line": 61
+    },
+    {
+     "what": "Recover leaked cloud machines",
+     "file": "agent_s4/scratch_vm.py",
+     "symbol": "_recover_v2_scratch_records",
+     "why": "Checks host, boot id and process start time as well as the process id, so a reused id is not mistaken for the old owner. Leaves records from other hosts alone.",
+     "where": "local",
+     "line": 281
+    }
+   ],
+   "copy_with": [
+    "gui_agents/s3/memory/procedural_memory.py",
+    "gui_agents/s3/core/mllm.py",
+    "gui_agents/s3/utils/formatters.py",
+    "agent_s4/harness/ubuntu_vm.py"
+   ],
+   "deps": [
+    "a planning model",
+    "a separate grounding model",
+    "pyautogui",
+    "pytesseract and Tesseract",
+    "AWS for agent_s4 machines"
+   ],
+   "change": "Take worker.py and grounding.py with the prompt and model files, and replace the exec call in cli_app.py with your own approved action runner.",
+   "risks": "cli_app.py runs model output with exec. generate_coords reads the first two numbers in the reply and asserts, so a bad reply raises. OCR grounding falls back to word 0 when the model gives no id. Errors go to print. The recovery code uses fcntl and /proc, so it is Linux only.",
+   "readme_gap": "",
+   "missing": [
+    "gui_agents/s3/agents/worker.py",
+    "gui_agents/s3/agents/grounding.py",
+    "gui_agents/s3/agents/agent_s.py",
+    "gui_agents/s3/agents/code_agent.py",
+    "gui_agents/s3/core/mllm.py",
+    "gui_agents/s3/core/engine.py",
+    "gui_agents/s3/memory/procedural_memory.py",
+    "gui_agents/s3/utils/common_utils.py",
+    "gui_agents/s3/utils/formatters.py",
+    "gui_agents/s3/bbon/comparative_judge.py"
+   ],
+   "read": [
+    "gui_agents/s3/agents/worker.py",
+    "gui_agents/s3/agents/grounding.py",
+    "gui_agents/s3/agents/code_agent.py",
+    "gui_agents/s3/utils/common_utils.py",
+    "gui_agents/s3/bbon/comparative_judge.py",
+    "gui_agents/s3/cli_app.py",
+    "agent_s4/tournament.py",
+    "agent_s4/scratch_vm.py",
+    "README.md"
+   ]
+  },
+  {
+   "slug": "trycua/cua",
+   "verdict": "adapt",
+   "build": [
+    "desktop control for AI agents",
+    "check that a computer-use action worked",
+    "map clicks from a resized screenshot",
+    "computer-use MCP server"
+   ],
+   "does": "Tools for agents that use a desktop. The Rust driver exposes windows, screenshots, clicks and typing as tools on macOS, Windows and Linux; separate parts run virtual machines and benchmarks.",
+   "best": [
+    {
+     "what": "Check that the screen reached a state",
+     "file": "libs/cua-driver/rust/crates/cua-driver-core/src/expectation.rs",
+     "symbol": "evaluate_predicates",
+     "why": "Answers satisfied, unsatisfied or unknown. Never treats a cut-off read as proof that something is missing, and does not trust web page content or unclear matches.",
+     "where": "local",
+     "line": 422
+    },
+    {
+     "what": "Wait until the state is stable",
+     "file": "libs/cua-driver/rust/crates/cua-driver-core/src/expectation.rs",
+     "symbol": "VerifyStateTool",
+     "why": "Polls with a time limit and needs several good samples in a row, so a brief flash does not count as success.",
+     "where": "local",
+     "line": 234
+    },
+    {
+     "what": "Fix clicks from a resized screenshot",
+     "file": "libs/cua-driver/rust/crates/cua-driver-core/src/coordinate_space.rs",
+     "symbol": "map_args",
+     "why": "Scales points from the image the model saw back to the real screenshot, keeps edge points in bounds, and refuses when it has no matching screenshot.",
+     "where": "local",
+     "line": 363
+    }
+   ],
+   "copy_with": [
+    "libs/cua-driver/rust/crates/cua-driver-core/src/protocol.rs",
+    "libs/cua-driver/rust/crates/cua-driver-core/src/tool.rs",
+    "libs/cua-driver/rust/crates/cua-driver-core/src/tool_args.rs"
+   ],
+   "deps": [
+    "Rust",
+    "tokio",
+    "serde_json",
+    "the cua_driver_contract crate"
+   ],
+   "change": "The rules are small but use the driver's tool and session types. For another language, port evaluate_predicates and the scaling step; both are plain logic with tests in the same file.",
+   "risks": "Core files are very large; tool.rs is about 347 KB and was not read. State is matched on JSON field names. Platform input code, the Lume virtual machines and the benchmark were not read. The local real-matrix.py says it is a temporary file that should not be committed.",
+   "readme_gap": "",
+   "missing": [
+    "libs/cua-driver/rust/crates/cua-driver-core/src/expectation.rs",
+    "libs/cua-driver/rust/crates/cua-driver-core/src/coordinate_space.rs",
+    "libs/cua-driver/rust/crates/cua-driver-core/src/walk_budget.rs",
+    "libs/cua-driver/rust/crates/cua-driver-core/src/recovery_hint.rs",
+    "libs/cua-driver/rust/crates/cua-driver-core/src/protocol.rs",
+    "libs/cua-driver/rust/crates/cua-driver-core/src/tool.rs",
+    "libs/cua-driver/rust/crates/cua-driver-core/src/tool_args.rs"
+   ],
+   "read": [
+    "libs/cua-driver/rust/crates/cua-driver-core/src/expectation.rs",
+    "libs/cua-driver/rust/crates/cua-driver-core/src/coordinate_space.rs",
+    "libs/cua-driver/rust/crates/cua-driver-core/src/walk_budget.rs",
+    "libs/cua-driver/rust/crates/cua-driver-core/src/recovery_hint.rs",
+    "real-matrix.py",
+    "README.md"
+   ]
+  },
+  {
+   "slug": "Skyvern-AI/skyvern",
+   "verdict": "reference",
+   "build": [
+    "automate web forms with AI",
+    "find clickable elements on any page",
+    "connect to a remote browser reliably"
+   ],
+   "does": "Browser automation driven by an LLM. An injected script turns the page into a tree of usable elements, and Python code connects to local or remote browsers and performs the actions.",
+   "best": [
+    {
+     "what": "Decide what is clickable",
+     "file": "skyvern/webeye/scraper/domUtils.js",
+     "symbol": "isInteractable",
+     "why": "Goes past tags and roles: hover-only buttons, pointer cursors, jQuery and Angular click handlers, Google address suggestions, and date picker, DataTables and Kendo widgets.",
+     "where": "upstream",
+     "line": 1251,
+     "sha": "616f6eb35ae39ac58aa490bd2e188a7884a89141"
+    },
+    {
+     "what": "Remote browser connection with retry",
+     "file": "skyvern/webeye/cdp_retry.py",
+     "symbol": "connect_over_cdp_with_retry",
+     "why": "Checks the address, connects to the exact IP it checked, tries other IPs on later attempts, and retries only transport failures inside a deadline for each attempt.",
+     "where": "upstream",
+     "line": 241,
+     "sha": "616f6eb35ae39ac58aa490bd2e188a7884a89141"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Playwright",
+    "websockets"
+   ],
+   "change": "AGPL-3.0: do not copy into closed code. Learn the list of cases and write your own version.",
+   "risks": "domUtils.js is over 4,200 lines and many rules match class names of particular widgets, so they need upkeep. The tree stops at 15,000 elements. The connection code depends on Skyvern settings and address checks.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "skyvern/webeye/scraper/domUtils.js",
+    "skyvern/webeye/cdp_retry.py"
+   ]
+  }
+ ],
+ "picks": [
+  {
+   "category": "ai-and-agents/browser-agents",
+   "task": "Let a Python agent use a browser",
+   "start": "browser-use/browser-use",
+   "file": "browser_use/ax.py",
+   "why": "Acts by element id with clear refusals, and most of the project's code is in the local copy.",
+   "otherwise": "Use browserbase/stagehand for TypeScript or when each step is a plain-English instruction."
+  },
+  {
+   "category": "ai-and-agents/browser-agents",
+   "task": "Limit which sites an agent can open",
+   "start": "browser-use/browser-use",
+   "file": "browser_use/domains.py",
+   "why": "Careful URL matching plus a guard that covers every tab.",
+   "otherwise": "Add network-level blocking if iframes and fetch calls must be limited too."
+  },
+  {
+   "category": "ai-and-agents/browser-agents",
+   "task": "Click an element that may be covered",
+   "start": "browserbase/stagehand",
+   "file": "packages/extension/dom/locatorScripts/scripts.ts",
+   "why": "One page function with no imports that tries many points and scroll positions.",
+   "otherwise": "Use browser-use/browser-use ax.py when a covered target must be refused instead of clicked."
+  },
+  {
+   "category": "ai-and-agents/browser-agents",
+   "task": "Give an LLM a page with iframes",
+   "start": "browserbase/stagehand",
+   "file": "packages/extension/understudy/a11y/snapshot/capture.ts",
+   "why": "Joins all frames into one outline with ids that map to XPaths.",
+   "otherwise": "Read Skyvern-AI/skyvern domUtils.js for ideas when sites have poor accessibility data; its licence rules out copying."
+  },
+  {
+   "category": "ai-and-agents/browser-agents",
+   "task": "Check that a desktop action worked",
+   "start": "trycua/cua",
+   "file": "libs/cua-driver/rust/crates/cua-driver-core/src/expectation.rs",
+   "why": "Keeps unknown apart from failed and needs stable samples.",
+   "otherwise": "Use simular-ai/Agent-S worker.py when there are only screenshots to judge from."
+  },
+  {
+   "category": "ai-and-agents/browser-agents",
+   "task": "Control a desktop from screenshots only",
+   "start": "simular-ai/Agent-S",
+   "file": "gui_agents/s3/agents/grounding.py",
+   "why": "Separate pointing model and OCR text targeting need no accessibility tree.",
+   "otherwise": "Use trycua/cua when the app exposes accessibility data."
+  }
+ ]
+}

@@ -3,7 +3,7 @@
   "repository_name": "Universal Developer Resource Library",
   "total_categories": 59,
   "total_repositories": 955,
-  "total_vendored_packages": 618,
+  "total_vendored_packages": 653,
   "categories": {
     "awesome-indexes": {
       "title": "Awesome Indexes & Machine-Readable Discovery",
@@ -1321,7 +1321,8 @@
       ],
       "vendored": true,
       "vendored_path": "awesome-indexes/vendored/awesome",
-      "error": null
+      "error": null,
+      "core_path": "awesome-indexes/vendored/sindresorhus-awesome"
     },
     {
       "slug": "awesome-selfhosted/awesome-selfhosted",
@@ -3623,9 +3624,10 @@
         "sso",
         "webauthn"
       ],
-      "vendored": false,
-      "vendored_path": null,
-      "error": null
+      "vendored": true,
+      "vendored_path": "identity-and-security/authentication/vendored/casdoor",
+      "error": null,
+      "collection": "vendored"
     },
     {
       "slug": "ory/kratos",
@@ -3651,7 +3653,8 @@
       ],
       "vendored": true,
       "vendored_path": "identity-and-security/authentication/examples/ory-kratos-quickstart",
-      "error": null
+      "error": null,
+      "core_path": "identity-and-security/authentication/vendored/kratos"
     },
     {
       "slug": "nextauthjs/next-auth",
@@ -3748,9 +3751,10 @@
         "oauth",
         "typescript"
       ],
-      "vendored": false,
-      "vendored_path": null,
-      "error": null
+      "vendored": true,
+      "vendored_path": "identity-and-security/authentication/vendored/lucia",
+      "error": null,
+      "collection": "vendored"
     },
     {
       "slug": "openfga/openfga",
@@ -3782,7 +3786,8 @@
       ],
       "vendored": true,
       "vendored_path": "identity-and-security/authentication/examples/openfga-models",
-      "error": null
+      "error": null,
+      "core_path": "identity-and-security/authentication/vendored/openfga"
     },
     {
       "slug": "casbin/casbin",
@@ -3815,7 +3820,8 @@
       ],
       "vendored": true,
       "vendored_path": "identity-and-security/authentication/examples/casbin-models",
-      "error": null
+      "error": null,
+      "core_path": "identity-and-security/authentication/vendored/casbin"
     },
     {
       "slug": "Permify/permify",
@@ -3979,7 +3985,8 @@
       ],
       "vendored": true,
       "vendored_path": "identity-and-security/security/configs/gitleaks-default",
-      "error": null
+      "error": null,
+      "core_path": "identity-and-security/security/vendored/gitleaks"
     },
     {
       "slug": "postgres/postgres",
@@ -4131,9 +4138,10 @@
         "self-hosted",
         "sql"
       ],
-      "vendored": false,
-      "vendored_path": null,
-      "error": null
+      "vendored": true,
+      "vendored_path": "data-and-backend/databases/vendored/ClickHouse",
+      "error": null,
+      "collection": "vendored"
     },
     {
       "slug": "duckdb/duckdb",
@@ -4151,9 +4159,10 @@
         "olap",
         "sql"
       ],
-      "vendored": false,
-      "vendored_path": null,
-      "error": null
+      "vendored": true,
+      "vendored_path": "data-and-backend/databases/vendored/duckdb",
+      "error": null,
+      "collection": "vendored"
     },
     {
       "slug": "supabase/supabase",
@@ -4187,7 +4196,8 @@
       ],
       "vendored": true,
       "vendored_path": "data-and-backend/databases/configs/supabase-docker",
-      "error": null
+      "error": null,
+      "core_path": "data-and-backend/databases/vendored/supabase"
     },
     {
       "slug": "appwrite/appwrite",
@@ -4279,7 +4289,8 @@
       "vendored": true,
       "vendored_path": "data-and-backend/databases/vendored/orm",
       "error": null,
-      "collection": "vendored"
+      "collection": "vendored",
+      "core_path": "data-and-backend/databases/vendored/prisma"
     },
     {
       "slug": "drizzle-team/drizzle-orm",
@@ -4430,9 +4441,10 @@
         "nodejs",
         "server"
       ],
-      "vendored": false,
-      "vendored_path": null,
-      "error": null
+      "vendored": true,
+      "vendored_path": "data-and-backend/backend/vendored/express",
+      "error": null,
+      "collection": "vendored"
     },
     {
       "slug": "encode/django-rest-framework",
@@ -4449,9 +4461,10 @@
         "python",
         "rest"
       ],
-      "vendored": false,
-      "vendored_path": null,
-      "error": null
+      "vendored": true,
+      "vendored_path": "data-and-backend/backend/vendored/django-rest-framework",
+      "error": null,
+      "collection": "vendored"
     },
     {
       "slug": "laravel/laravel",
@@ -4486,9 +4499,10 @@
         "spring",
         "spring-boot"
       ],
-      "vendored": false,
-      "vendored_path": null,
-      "error": null
+      "vendored": true,
+      "vendored_path": "data-and-backend/backend/vendored/spring-boot",
+      "error": null,
+      "collection": "vendored"
     },
     {
       "slug": "honojs/hono",
@@ -4512,7 +4526,8 @@
       ],
       "vendored": true,
       "vendored_path": "data-and-backend/backend/examples/hono-examples",
-      "error": null
+      "error": null,
+      "core_path": "data-and-backend/backend/vendored/hono"
     },
     {
       "slug": "marmelab/awesome-rest",
@@ -4572,9 +4587,10 @@
         "resolvers",
         "restify"
       ],
-      "vendored": false,
-      "vendored_path": null,
-      "error": null
+      "vendored": true,
+      "vendored_path": "data-and-backend/apis/vendored/apollo-server",
+      "error": null,
+      "collection": "vendored"
     },
     {
       "slug": "hasura/graphql-engine",
@@ -4629,9 +4645,10 @@
         "w3c",
         "whatwg"
       ],
-      "vendored": false,
-      "vendored_path": null,
-      "error": null
+      "vendored": true,
+      "vendored_path": "data-and-backend/apis/vendored/graphql-yoga",
+      "error": null,
+      "collection": "vendored"
     },
     {
       "slug": "hayes/pothos",
@@ -4646,9 +4663,10 @@
         "graphql",
         "typescript"
       ],
-      "vendored": false,
-      "vendored_path": null,
-      "error": null
+      "vendored": true,
+      "vendored_path": "data-and-backend/apis/vendored/pothos",
+      "error": null,
+      "collection": "vendored"
     },
     {
       "slug": "99designs/gqlgen",
@@ -4668,9 +4686,10 @@
         "schema-first",
         "subscriptions"
       ],
-      "vendored": false,
-      "vendored_path": null,
-      "error": null
+      "vendored": true,
+      "vendored_path": "data-and-backend/apis/vendored/gqlgen",
+      "error": null,
+      "collection": "vendored"
     },
     {
       "slug": "svix/svix-webhooks",
@@ -4881,7 +4900,8 @@
       "vendored": true,
       "vendored_path": "data-and-backend/documentation/vendored/docusaurus",
       "error": null,
-      "collection": "vendored"
+      "collection": "vendored",
+      "core_path": "data-and-backend/documentation/vendored/facebook-docusaurus"
     },
     {
       "slug": "openstarterkit/nextjs-saas-starter-kit",
@@ -4949,9 +4969,10 @@
         "vitejs",
         "workers"
       ],
-      "vendored": false,
-      "vendored_path": null,
-      "error": null
+      "vendored": true,
+      "vendored_path": "saas-and-billing/saas/vendored/apptension-saas-boilerplate",
+      "error": null,
+      "collection": "vendored"
     },
     {
       "slug": "calcom/cal.com",
@@ -4978,7 +4999,8 @@
       "vendored": true,
       "vendored_path": "saas-and-billing/saas/vendored/cal.diy",
       "error": null,
-      "collection": "vendored"
+      "collection": "vendored",
+      "core_path": "saas-and-billing/saas/vendored/cal.com"
     },
     {
       "slug": "killbill/killbill",
@@ -7782,9 +7804,10 @@
         "rag",
         "typescript"
       ],
-      "vendored": false,
-      "vendored_path": null,
-      "error": null
+      "vendored": true,
+      "vendored_path": "ai-and-agents/ai-agents/vendored/langchain",
+      "error": null,
+      "collection": "vendored"
     },
     {
       "slug": "run-llama/llama_index",
@@ -7807,9 +7830,10 @@
         "rag",
         "vector-database"
       ],
-      "vendored": false,
-      "vendored_path": null,
-      "error": null
+      "vendored": true,
+      "vendored_path": "ai-and-agents/ai-agents/vendored/llama_index",
+      "error": null,
+      "collection": "vendored"
     },
     {
       "slug": "vercel/ai",
@@ -7888,9 +7912,10 @@
         "ollama",
         "qwen"
       ],
-      "vendored": false,
-      "vendored_path": null,
-      "error": null
+      "vendored": true,
+      "vendored_path": "ai-and-agents/ai-agents/vendored/ollama",
+      "error": null,
+      "collection": "vendored"
     },
     {
       "slug": "vllm-project/vllm",
@@ -7957,9 +7982,10 @@
         "transformer",
         "vlm"
       ],
-      "vendored": false,
-      "vendored_path": null,
-      "error": null
+      "vendored": true,
+      "vendored_path": "ai-and-agents/ai-agents/vendored/transformers",
+      "error": null,
+      "collection": "vendored"
     },
     {
       "slug": "ggml-org/llama.cpp",
@@ -7973,9 +7999,10 @@
       "topics": [
         "ggml"
       ],
-      "vendored": false,
-      "vendored_path": null,
-      "error": null
+      "vendored": true,
+      "vendored_path": "ai-and-agents/ai-agents/vendored/llama.cpp",
+      "error": null,
+      "collection": "vendored"
     },
     {
       "slug": "openai/openai-cookbook",
@@ -8008,7 +8035,8 @@
       "topics": [],
       "vendored": true,
       "vendored_path": "ai-and-agents/ai-agents/examples/mcp-reference-servers",
-      "error": null
+      "error": null,
+      "core_path": "ai-and-agents/ai-agents/vendored/servers"
     },
     {
       "slug": "punkpeye/awesome-mcp-servers",
@@ -8161,7 +8189,8 @@
       ],
       "vendored": true,
       "vendored_path": "ai-and-agents/voice-agents/examples/livekit-agents-examples",
-      "error": null
+      "error": null,
+      "core_path": "ai-and-agents/voice-agents/vendored/agents"
     },
     {
       "slug": "pipecat-ai/pipecat",
@@ -8182,7 +8211,8 @@
       ],
       "vendored": true,
       "vendored_path": "ai-and-agents/voice-agents/examples/pipecat-quickstart",
-      "error": null
+      "error": null,
+      "core_path": "ai-and-agents/voice-agents/vendored/pipecat"
     },
     {
       "slug": "vocodedev/vocode-core",
@@ -8232,7 +8262,8 @@
       ],
       "vendored": true,
       "vendored_path": "ai-and-agents/chatbots/examples/rasa-examples",
-      "error": null
+      "error": null,
+      "core_path": "ai-and-agents/chatbots/vendored/rasa"
     },
     {
       "slug": "botpress/botpress",
@@ -8540,7 +8571,8 @@
       ],
       "vendored": true,
       "vendored_path": "business-operations/pdf-and-esignature/examples/pdfme",
-      "error": null
+      "error": null,
+      "core_path": "business-operations/pdf-and-esignature/vendored/pdfme"
     },
     {
       "slug": "foliojs/pdfkit",
@@ -8554,7 +8586,8 @@
       "topics": [],
       "vendored": true,
       "vendored_path": "business-operations/pdf-and-esignature/examples/pdfkit-examples",
-      "error": null
+      "error": null,
+      "core_path": "business-operations/pdf-and-esignature/vendored/pdfkit"
     },
     {
       "slug": "VladSez/easy-invoice-pdf",
@@ -8850,9 +8883,10 @@
         "support",
         "ticketing"
       ],
-      "vendored": false,
-      "vendored_path": null,
-      "error": null
+      "vendored": true,
+      "vendored_path": "business-operations/helpdesk/vendored/helpy",
+      "error": null,
+      "collection": "vendored"
     },
     {
       "slug": "Open-HelpDesk/open-helpdesk",
@@ -9087,7 +9121,8 @@
       ],
       "vendored": true,
       "vendored_path": "business-operations/analytics/examples/umami-schema",
-      "error": null
+      "error": null,
+      "core_path": "business-operations/analytics/vendored/umami"
     },
     {
       "slug": "plausible/analytics",
@@ -11365,7 +11400,7 @@
       "category": "ai-and-agents/ai-agents",
       "domain": "AI, Voice & Chatbots",
       "url": "https://github.com/microsoft/autogen",
-      "license": "CC-BY-4.0",
+      "license": "MIT",
       "language": "Python",
       "stars": 62038,
       "description": "Conversational multi-agent systems, group chat, tool use, code execution, and event-driven agent runtime.",

@@ -4,6 +4,10 @@
 
 Real-time WebRTC/telephony voice agent examples from LiveKit Agents and Pipecat, plus Vocode and Rasa integration notes.
 
+<!-- best:start -->
+**Building something? Read [BEST-PARTS.md](./BEST-PARTS.md) first.** It names the exact file and function to reuse from each project, based on reading the code.
+<!-- best:end -->
+
 ## What This Category Contains
 
 - [`examples/livekit-agents-examples/`](./examples/livekit-agents-examples/) - LiveKit Agents real-time voice & telephony examples (`Apache-2.0`)
@@ -57,8 +61,8 @@ ls ai-and-agents/voice-agents/examples/pipecat-quickstart/examples/quickstart
 
 | Project | What it provides | Checked licence | Stars | Local copy | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- |
-| [livekit/agents](https://github.com/livekit/agents) | WebRTC, SIP, Twilio and Telnyx trunks through LiveKit SIP. | `Apache-2.0` | 16.0k | [`examples/livekit-agents-examples`](examples/livekit-agents-examples/) | **In this repo** |
-| [pipecat-ai/pipecat](https://github.com/pipecat-ai/pipecat) | Daily, WebRTC, Twilio, Telnyx, Plivo, and SIP-based transports. | `BSD-2-Clause` | 18.2k | [`examples/pipecat-quickstart`](examples/pipecat-quickstart/) | **In this repo** |
+| [livekit/agents](https://github.com/livekit/agents) | WebRTC, SIP, Twilio and Telnyx trunks through LiveKit SIP. | `Apache-2.0` | 16.0k | [`vendored/agents`](vendored/agents/) | **In this repo** |
+| [pipecat-ai/pipecat](https://github.com/pipecat-ai/pipecat) | Daily, WebRTC, Twilio, Telnyx, Plivo, and SIP-based transports. | `BSD-2-Clause` | 18.2k | [`vendored/pipecat`](vendored/pipecat/) | **In this repo** |
 | [TEN-framework/ten-framework](https://github.com/TEN-framework/ten-framework) | WebRTC and WebSocket, with telephony extensions. | `Apache-2.0 + extra conditions` | 11.3k | - | Link only (licence) |
 | [vocodedev/vocode-core](https://github.com/vocodedev/vocode-core) | Twilio and Vonage historically; SIP through custom adapters. | `MIT` | 3.8k | [`vendored/vocode-core`](vendored/vocode-core/) | **In this repo** |
 | [bolna-ai/bolna](https://github.com/bolna-ai/bolna) | Twilio, Plivo, and Exotel-oriented telephony. | `MIT` | 866 | [`vendored/bolna`](vendored/bolna/) | **In this repo** |

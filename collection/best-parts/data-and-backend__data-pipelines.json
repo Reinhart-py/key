@@ -1,0 +1,659 @@
+{
+ "projects": [
+  {
+   "slug": "dlt-hub/dlt",
+   "verdict": "reuse",
+   "build": [
+    "load nested JSON into relational tables",
+    "incremental API extraction with a cursor",
+    "paginate a REST API",
+    "merge or SCD2 load into SQL"
+   ],
+   "does": "Python library that extracts data, infers and evolves a schema, splits nested JSON into tables and loads it to many destinations. The local copy has the query layer over loaded data; extract, normalise and load are upstream.",
+   "best": [
+    {
+     "what": "Nested JSON to tables",
+     "file": "dlt/common/normalizers/json/relational.py",
+     "why": "Flattens objects into columns and lists into child tables, with parent ids and list positions. Child ids are derived from the parent, so reloading the same root row gives the same keys, and a depth limit stops endless nesting.",
+     "symbol": "DataItemNormalizer",
+     "where": "local",
+     "line": 59
+    },
+    {
+     "what": "Merge SQL generator",
+     "file": "dlt/destinations/sql_jobs.py",
+     "why": "Writes delete-insert, upsert and SCD2 SQL for a root table and all its child tables, with deduplication, hard deletes and statements that are safe to run again.",
+     "symbol": "SqlMergeFollowupJob",
+     "where": "local",
+     "line": 189
+    },
+    {
+     "what": "Incremental cursor filter",
+     "file": "dlt/extract/incremental/transform.py",
+     "why": "Keeps rows equal to the last cursor value but removes those already loaded by hash, so ties at the boundary are neither lost nor doubled. Handles missing cursors and time zone mismatch.",
+     "symbol": "JsonIncremental",
+     "where": "local",
+     "line": 176
+    },
+    {
+     "what": "REST pagination client",
+     "file": "dlt/sources/helpers/rest_client/client.py",
+     "why": "One paginate loop over link, cursor, offset and page number styles, which can guess the style and the data path from the first response.",
+     "symbol": "RESTClient",
+     "where": "local",
+     "line": 55
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "dlt",
+    "sqlglot (dataset queries)"
+   ],
+   "change": "Install dlt and write a source; there is little reason to copy. The local dlt/dataset/_join.py can join parent and child tables from the schema if you query the result.",
+   "risks": "Merge without a primary or merge key just appends. SCD2 closes every active row missing from the batch unless a merge key or scope limits it. At debug log level the REST client logs headers, parameters and body, which may hold secrets. Guessed pagination can be wrong, and the library itself advises setting it explicitly.",
+   "readme_gap": "",
+   "missing": [
+    "dlt/common",
+    "dlt/extract",
+    "dlt/normalize",
+    "dlt/load",
+    "dlt/pipeline",
+    "dlt/destinations",
+    "dlt/sources"
+   ],
+   "read": [
+    "dlt/common/normalizers/json/relational.py",
+    "dlt/destinations/sql_jobs.py",
+    "dlt/extract/incremental/transform.py",
+    "dlt/sources/helpers/rest_client/client.py",
+    "dlt/dataset/_join.py"
+   ]
+  },
+  {
+   "slug": "apache/airflow",
+   "verdict": "adapt",
+   "build": [
+    "schedule tasks with priorities and pool limits",
+    "run several schedulers against one database",
+    "map time partitions between datasets",
+    "parse a formatted date key back"
+   ],
+   "does": "Workflow scheduler for Python DAGs backed by a SQL database. The scheduler picks runnable task rows under pool, run, task and executor limits, and several schedulers can share one database.",
+   "best": [
+    {
+     "what": "Task picker under concurrency limits",
+     "file": "airflow-core/src/airflow/jobs/scheduler_job_runner.py",
+     "why": "Locks candidate rows with SKIP LOCKED, re-checks their state after the lock, counts slots in memory, and re-queries without starved pools, runs or tasks, so one full pool with high priority tasks cannot block everything else.",
+     "symbol": "_select_task_instances_to_queue",
+     "where": "local",
+     "line": 1477
+    },
+    {
+     "what": "Candidate query",
+     "file": "airflow-core/src/airflow/jobs/scheduler_job_runner.py",
+     "why": "Ranks waiting tasks per run with a window function so one large run cannot fill the batch, and ranks ids only before joining back, which avoids sorting full rows.",
+     "symbol": "_build_schedulable_tis_query",
+     "where": "local",
+     "line": 1802
+    },
+    {
+     "what": "Time partition mapper",
+     "file": "airflow-core/src/airflow/partition_mappers/temporal.py",
+     "why": "Turns a date format such as %Y-Q{quarter} into an anchored regex, so a partition key can be parsed back to its start. Rejects repeated or ambiguous placeholders when it is built rather than in the scheduler loop.",
+     "symbol": "_compile_output_format_regex",
+     "where": "local",
+     "line": 47
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "SQLAlchemy",
+    "PostgreSQL or MySQL for row locks"
+   ],
+   "change": "Run Airflow as a service. To write your own picker, port the loop: take a lock, read free slots, select with SKIP LOCKED, filter, re-query with exclusions, mark queued, commit. The regex helper is plain Python and lifts out alone.",
+   "risks": "The picker depends on Airflow models and assumes the caller already holds the pool lock and commits afterwards. It stops after a fixed number of refill queries, so a cycle can queue fewer tasks than there are slots. Locale directives such as %b are treated as literal text by the regex helper. Local copy lacks the jobs, models, serialization and timetables folders.",
+   "readme_gap": "",
+   "missing": [
+    "airflow-core/src/airflow/jobs",
+    "airflow-core/src/airflow/models",
+    "airflow-core/src/airflow/serialization",
+    "airflow-core/src/airflow/timetables",
+    "airflow-core/src/airflow/ti_deps",
+    "airflow-core/src/airflow/executors"
+   ],
+   "read": [
+    "airflow-core/src/airflow/jobs/scheduler_job_runner.py",
+    "airflow-core/src/airflow/partition_mappers/temporal.py",
+    "airflow-core/src/airflow/partition_mappers/window.py"
+   ]
+  },
+  {
+   "slug": "apache/nifi",
+   "verdict": "adapt",
+   "build": [
+    "write-ahead log for in-memory state",
+    "recover state after a crash",
+    "incremental fetch from a database table",
+    "visual dataflow with queues"
+   ],
+   "does": "Java dataflow server where processors pass data through persistent queues. Queue state is protected by a small write-ahead log module; database polling keeps the highest value seen per column.",
+   "best": [
+    {
+     "what": "Write-ahead log with snapshots",
+     "file": "nifi-commons/nifi-write-ahead-log/src/main/java/org/apache/nifi/wali/SequentialAccessWriteAheadLog.java",
+     "why": "Updates go to a journal first. A checkpoint switches journals under a short write lock and writes the snapshot outside it, then deletes old journals. Recovery loads the snapshot and replays newer journals.",
+     "symbol": "SequentialAccessWriteAheadLog",
+     "where": "local",
+     "line": 66
+    },
+    {
+     "what": "Journal file format",
+     "file": "nifi-commons/nifi-write-ahead-log/src/main/java/org/apache/nifi/wali/LengthDelimitedJournal.java",
+     "why": "Applies a transaction only after reading all of it, so a half-written tail is dropped. After any write error it refuses more writes, so later records never follow a damaged one, and very large updates go to a synced side file.",
+     "symbol": "LengthDelimitedJournal",
+     "where": "local",
+     "line": 53
+    },
+    {
+     "what": "Incremental table fetch",
+     "file": "nifi-extension-bundles/nifi-standard-bundle/nifi-standard-processors/src/main/java/org/apache/nifi/processors/standard/AbstractQueryDatabaseTable.java",
+     "why": "Keeps maximum values in shared state and moves them forward only after the result set was read without error. Can start from the current maximum and split results into batches.",
+     "symbol": "AbstractQueryDatabaseTable",
+     "where": "local",
+     "line": 74
+    }
+   ],
+   "copy_with": [
+    "nifi-commons/nifi-write-ahead-log/src/main/java"
+   ],
+   "deps": [
+    "slf4j"
+   ],
+   "change": "Copy the nifi-write-ahead-log module and implement SerDe for your record type. The table fetch is tied to the processor API, so port the logic.",
+   "risks": "An update is only guaranteed on disk when forceSync is true. The snapshot keeps every record in a memory map. If a fetch fails after some batches were committed, those rows are read again, so consumers must tolerate repeats. The table fetch uses > on the first maximum column, so rows added later with the same value as the maximum are missed. Local copy has the old org.wali interfaces but not this implementation.",
+   "readme_gap": "",
+   "missing": [
+    "nifi-commons/nifi-write-ahead-log/src/main/java/org/apache/nifi/wali",
+    "nifi-framework-bundle/nifi-framework/nifi-framework-core/src/main/java",
+    "nifi-extension-bundles/nifi-standard-bundle/nifi-standard-processors/src/main/java"
+   ],
+   "read": [
+    "nifi-commons/nifi-write-ahead-log/src/main/java/org/apache/nifi/wali/SequentialAccessWriteAheadLog.java",
+    "nifi-commons/nifi-write-ahead-log/src/main/java/org/apache/nifi/wali/LengthDelimitedJournal.java",
+    "nifi-commons/nifi-write-ahead-log/src/main/java/org/apache/nifi/wali/HashMapSnapshot.java",
+    "nifi-extension-bundles/nifi-standard-bundle/nifi-standard-processors/src/main/java/org/apache/nifi/processors/standard/AbstractQueryDatabaseTable.java"
+   ]
+  },
+  {
+   "slug": "bruin-data/bruin",
+   "verdict": "adapt",
+   "build": [
+    "generate Snowflake merge and SCD2 SQL",
+    "run a DAG of tasks with connection limits",
+    "detect anomalies in a metric series",
+    "check pipeline data quality"
+   ],
+   "does": "Go command-line tool that runs SQL and Python assets as a dependency graph. It builds warehouse-specific load SQL, runs checks and includes a time series anomaly detector.",
+   "best": [
+    {
+     "what": "Anomaly detector",
+     "file": "pkg/anomaly/detector.go",
+     "why": "Scores each point only from earlier points, so results match live monitoring. Offers many methods behind one function, learns the season as history grows, and supports minimum change and direction filters.",
+     "symbol": "Detect",
+     "where": "local",
+     "line": 291
+    },
+    {
+     "what": "Snowflake load SQL builder",
+     "file": "pkg/snowflake/materialization.go",
+     "why": "Covers replace, append, delete plus insert, merge, time window and two SCD2 modes. Checks required keys and rejects reserved column names before building SQL.",
+     "symbol": "buildSCD2ByColumnQuery",
+     "where": "local",
+     "line": 576
+    },
+    {
+     "what": "In-memory DAG scheduler",
+     "file": "pkg/scheduler/scheduler.go",
+     "why": "Queues tasks whose parents succeeded, limits tasks per connection, marks children of a failure, and on cancel waits up to 30 seconds for running work so the summary is right.",
+     "symbol": "Scheduler",
+     "where": "local",
+     "line": 335
+    }
+   ],
+   "copy_with": [
+    "pkg/anomaly"
+   ],
+   "deps": [
+    "Go"
+   ],
+   "change": "pkg/anomaly is the easiest to lift: copy the whole folder. The SQL builder and scheduler take Bruin pipeline and asset types, so define your own small structs. Add null-safe comparison to the SCD2 query.",
+   "risks": "SCD2 by column compares with !=, so a change to or from null is not seen as a change. SCD2 also closes any current row missing from the source, so feed it full data. The time window delete includes both ends. The delete plus insert SQL creates a temp table inside its transaction; Snowflake commits an open transaction on DDL, so check that it is atomic. Table and column names are placed in SQL unescaped.",
+   "readme_gap": "",
+   "missing": [
+    "pkg/anomaly",
+    "pkg/scheduler",
+    "pkg/pipeline",
+    "pkg/ansisql",
+    "pkg/sqlparser",
+    "pkg/query",
+    "pkg/executor"
+   ],
+   "read": [
+    "pkg/snowflake/materialization.go",
+    "pkg/anomaly/detector.go",
+    "pkg/scheduler/scheduler.go",
+    "pkg/sqlparser/readonly.go"
+   ]
+  },
+  {
+   "slug": "dagster-io/dagster",
+   "verdict": "adapt",
+   "build": [
+    "dequeue jobs by priority and tag limits",
+    "track which time partitions are done",
+    "retry failed runs once after a crash",
+    "run data assets with partitions"
+   ],
+   "does": "Data orchestrator built around assets, partitions and runs. A daemon takes queued runs and applies global, per-tag and per-pool limits; partition status is stored as merged time ranges.",
+   "best": [
+    {
+     "what": "Run queue daemon",
+     "file": "python_modules/dagster/dagster/_daemon/run_coordinator/queued_run_coordinator_daemon.py",
+     "why": "Pages through the queue so memory stays bounded, keeps first-in order within a priority, and applies tag and pool limits. Pauses a code location that is unreachable instead of failing its runs at once.",
+     "symbol": "_get_runs_to_dequeue",
+     "where": "local",
+     "line": 196
+    },
+    {
+     "what": "Compact set of time partitions",
+     "file": "python_modules/dagster/dagster/_core/definitions/partitions/subset/time_window.py",
+     "why": "Stores finished partitions as a short list of merged ranges, with union, intersection, difference and serialization. New ranges are joined to neighbours, even across excluded dates.",
+     "symbol": "TimeWindowPartitionsSubset",
+     "where": "local",
+     "line": 74
+    },
+    {
+     "what": "Crash-safe automatic retry",
+     "file": "python_modules/dagster/dagster/_daemon/auto_run_reexecution/auto_run_reexecution.py",
+     "why": "Looks for a retry already created for the failed run before making one, and submits it if the daemon died in between, so a restart does not start two retries.",
+     "symbol": "retry_run",
+     "where": "local",
+     "line": 149
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "dagster"
+   ],
+   "change": "Use the dagster package for the whole system. For your own queue, port the page, sort, filter, truncate loop and the look-before-create retry. The partition set needs its partitions definition for time arithmetic.",
+   "risks": "The daemon counts runs in progress without a lock in the code read, so treat it as a single active process. If the pool limit counter fails to load, it logs and stops enforcing pool limits for that pass. Runs from a paused location are added to the tag counters before they are removed, so they can briefly hold back others. The local copy has Helm charts, docs and examples, not the Python core.",
+   "readme_gap": "",
+   "missing": [
+    "python_modules/dagster/dagster/_daemon",
+    "python_modules/dagster/dagster/_core/definitions",
+    "python_modules/dagster/dagster/_core/storage",
+    "python_modules/dagster/dagster/_core/execution",
+    "python_modules/dagster/dagster/_core/op_concurrency_limits_counter.py",
+    "python_modules/dagster-graphql/dagster_graphql"
+   ],
+   "read": [
+    "python_modules/dagster/dagster/_daemon/run_coordinator/queued_run_coordinator_daemon.py",
+    "python_modules/dagster/dagster/_core/definitions/partitions/subset/time_window.py",
+    "python_modules/dagster/dagster/_daemon/auto_run_reexecution/auto_run_reexecution.py",
+    "python_modules/dagster/dagster/_core/op_concurrency_limits_counter.py"
+   ]
+  },
+  {
+   "slug": "dbt-labs/dbt",
+   "verdict": "adapt",
+   "build": [
+    "keep history of changing rows (SCD type 2)",
+    "incremental upsert into a warehouse table",
+    "handle new columns in incremental loads",
+    "retry warehouse connections"
+   ],
+   "does": "SQL transformation tool, here the Rust version 2 codebase, which still ships its table logic as Jinja SQL macros. Those macros hold the snapshot, merge and schema change patterns and can be read without the Rust engine.",
+   "best": [
+    {
+     "what": "Snapshot staging query (SCD type 2)",
+     "file": "crates/dbt-loader/src/dbt_macro_assets/dbt-adapters/macros/materializations/snapshots/helpers.sql",
+     "why": "Builds inserts, closes changed rows and handles deleted source rows in one query. Deletes can be ignored, close the row, or add a deleted marker row, and a returning key is reopened.",
+     "symbol": "default__snapshot_staging_table",
+     "where": "upstream",
+     "line": 50,
+     "sha": "296d1136b9b1232dc5ba5db851103dc2433e5b74"
+    },
+    {
+     "what": "Change detection strategies",
+     "file": "crates/dbt-loader/src/dbt_macro_assets/dbt-adapters/macros/materializations/snapshots/strategies.sql",
+     "why": "Two ways to detect change: a newer timestamp, or a null-safe comparison of columns. A newly added column counts as a change.",
+     "symbol": "snapshot_check_strategy",
+     "where": "upstream",
+     "line": 154,
+     "sha": "296d1136b9b1232dc5ba5db851103dc2433e5b74"
+    },
+    {
+     "what": "Incremental merge SQL",
+     "file": "crates/dbt-loader/src/dbt_macro_assets/dbt-adapters/macros/materializations/models/incremental/merge.sql",
+     "why": "Generates merge, delete plus insert, and overwrite statements with composite keys, chosen update columns and extra predicates that limit the scan of the target.",
+     "symbol": "default__get_merge_sql",
+     "where": "local",
+     "line": 19
+    },
+    {
+     "what": "Bounded retry loop",
+     "file": "crates/dbt-adapter-engine/src/retry/mod.rs",
+     "why": "Small generic Rust loop with a retry count, a total time budget checked before each sleep, and state passed from the error to the next attempt.",
+     "symbol": "retry_loop",
+     "where": "local",
+     "line": 150
+    }
+   ],
+   "copy_with": [
+    "crates/dbt-loader/src/dbt_macro_assets/dbt-adapters/macros/materializations/snapshots/snapshot_merge.sql",
+    "crates/dbt-loader/src/dbt_macro_assets/dbt-adapters/macros/materializations/models/incremental/on_schema_change.sql"
+   ],
+   "deps": [
+    "a SQL warehouse with MERGE",
+    "Jinja"
+   ],
+   "change": "Use dbt itself, or render the macros by hand once and keep the SQL. If you copy macros, replace adapter.dispatch, config.get and api.Relation. Apply the staging result with snapshot_merge.sql.",
+   "risks": "Merge needs a unique key that is unique in the source and not null, or rows are duplicated or the statement fails. sync_all_columns drops target columns that are missing from the source. The default hash uses md5 and turns null into an empty string, so null and empty keys collide. Local copy has only Jinja examples and config; the core crates are upstream.",
+   "readme_gap": "",
+   "missing": [
+    "crates/dbt-loader/src/dbt_macro_assets/dbt-adapters/macros/materializations",
+    "crates/dbt-adapter-engine/src",
+    "crates/dbt-selector-parser/src",
+    "crates/dbt-scheduler/src",
+    "crates/dbt-tasks-sa/src"
+   ],
+   "read": [
+    "crates/dbt-loader/src/dbt_macro_assets/dbt-adapters/macros/materializations/snapshots/helpers.sql",
+    "crates/dbt-loader/src/dbt_macro_assets/dbt-adapters/macros/materializations/snapshots/strategies.sql",
+    "crates/dbt-loader/src/dbt_macro_assets/dbt-adapters/macros/materializations/snapshots/snapshot_merge.sql",
+    "crates/dbt-loader/src/dbt_macro_assets/dbt-adapters/macros/materializations/models/incremental/merge.sql",
+    "crates/dbt-loader/src/dbt_macro_assets/dbt-adapters/macros/materializations/models/incremental/on_schema_change.sql",
+    "crates/dbt-adapter-engine/src/retry/mod.rs"
+   ]
+  },
+  {
+   "slug": "mage-ai/mage-ai",
+   "verdict": "adapt",
+   "build": [
+    "browser terminal over WebSocket with auth",
+    "local process job queue",
+    "reset jobs whose process died",
+    "notebook-style pipeline editor"
+   ],
+   "does": "Python web app for building and scheduling pipelines from code blocks. The local copy has the Tornado server, kernel and terminal parts; scheduling and data code are upstream.",
+   "best": [
+    {
+     "what": "Authenticated web terminal",
+     "file": "mage_ai/server/terminal_server.py",
+     "why": "Checks token and role before attaching to a shell or replaying its buffer, and again for output and input with a 5 second cache, so a revoked user is cut off quickly. Keeps the working folder inside the project.",
+     "symbol": "TerminalWebsocketServer",
+     "where": "local",
+     "line": 55
+    },
+    {
+     "what": "Process job queue",
+     "file": "mage_ai/orchestration/queue/process_queue.py",
+     "why": "Queue on multiprocessing with kill by job id, a worker pool that restarts if it dies with jobs waiting, and optional Redis keys so other replicas can see a job.",
+     "symbol": "ProcessQueue",
+     "where": "local",
+     "line": 46
+    },
+    {
+     "what": "Pipeline run scheduler",
+     "file": "mage_ai/orchestration/pipeline_scheduler_original.py",
+     "why": "Takes a lock per run, finds steps marked running whose job no longer exists, and resets them only if still unfinished, so a crash does not leave a run stuck.",
+     "symbol": "PipelineScheduler",
+     "where": "local",
+     "line": 78
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "tornado",
+    "terminado",
+    "psutil",
+    "redis (optional)"
+   ],
+   "change": "The terminal needs terminado and Tornado: replace the OAuth lookup and role check with yours. The queue needs its config object, Redis helper and Sentry/New Relic calls removed.",
+   "risks": "The terminal accepts any browser origin and allows everyone when REQUIRE_USER_AUTHENTICATION is off, which gives a shell to anyone who can reach the port. The queue checks for a job and then sets its Redis key in two steps, so two replicas can enqueue the same job. Killing uses SIGKILL, so jobs get no clean-up, and a reused process id can look alive.",
+   "readme_gap": "",
+   "missing": [
+    "mage_ai/orchestration",
+    "mage_ai/data_preparation",
+    "mage_ai/io",
+    "mage_integrations/mage_integrations"
+   ],
+   "read": [
+    "mage_ai/server/terminal_server.py",
+    "mage_ai/server/websocket_server.py",
+    "mage_ai/orchestration/pipeline_scheduler_original.py",
+    "mage_ai/orchestration/queue/process_queue.py"
+   ]
+  },
+  {
+   "slug": "meltano/meltano",
+   "verdict": "adapt",
+   "build": [
+    "pipe an extractor process into a loader process",
+    "run Singer taps and targets",
+    "select tables and columns with patterns",
+    "store pipeline state in files or cloud buckets"
+   ],
+   "does": "Command-line ELT runner that connects Singer taps to targets through process pipes, edits the tap catalog from select patterns, and keeps incremental state in a database, files or cloud storage.",
+   "best": [
+    {
+     "what": "Extract-load process supervisor",
+     "file": "src/meltano/core/block/extract_load.py",
+     "why": "Handles the awkward exits in a process chain: loader dies first (stop the extractor), extractor ends first (drain output, then close the next stdin), a middle step fails, or one output line is too long. Raises output handler errors before the loader can commit a partial load.",
+     "symbol": "ELBExecutionManager",
+     "where": "local",
+     "line": 694
+    },
+    {
+     "what": "Catalog selection rules",
+     "file": "src/meltano/core/plugin/singer/catalog.py",
+     "why": "Turns patterns such as users.* or !orders.id into ordered rules. Exclusions always win, and choosing a nested field also selects its parents.",
+     "symbol": "select_metadata_rules",
+     "where": "local",
+     "line": 204
+    },
+    {
+     "what": "State store over files or buckets",
+     "file": "src/meltano/core/state_store/filesystem.py",
+     "why": "One base class for local disk and cloud storage through smart_open, with lock files that expire after a timeout.",
+     "symbol": "BaseFilesystemStateStoreManager",
+     "where": "local",
+     "line": 52
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "structlog",
+    "smart_open (state store)"
+   ],
+   "change": "Use the meltano CLI to run connectors. To supervise your own process pipe, port ELBExecutionManager with its IOBlock interface. The catalog code works on plain Singer catalog dictionaries.",
+   "risks": "The file lock checks for a lock and then writes one as two steps, so two processes can both get it; use a conditional write if runs can overlap. The lock is deleted on exit without checking who owns it. Local copy has docs, database migrations and schemas but not src/meltano/core.",
+   "readme_gap": "",
+   "missing": [
+    "src/meltano/core/block",
+    "src/meltano/core/plugin",
+    "src/meltano/core/state_store",
+    "src/meltano/core/state_service.py",
+    "src/meltano/core/runner",
+    "src/meltano/core/venv_service.py"
+   ],
+   "read": [
+    "src/meltano/core/block/extract_load.py",
+    "src/meltano/core/plugin/singer/catalog.py",
+    "src/meltano/core/state_store/filesystem.py"
+   ]
+  },
+  {
+   "slug": "PrefectHQ/prefect",
+   "verdict": "adapt",
+   "build": [
+    "shared concurrency limits in a database",
+    "rate limit with decaying slots",
+    "work queue with per-queue and per-pool limits",
+    "roll back side effects when a task fails"
+   ],
+   "does": "Python workflow engine with an API server and workers. The parts read are its database concurrency slots, the Postgres query that hands runs to workers, and a transaction object for task results and side effects.",
+   "best": [
+    {
+     "what": "Atomic concurrency slots",
+     "file": "src/prefect/server/models/concurrency_limits_v2.py",
+     "why": "A single conditional UPDATE takes slots only if they fit, with no read first. Slots can decay per second, so the same table works as a semaphore or a rate limit.",
+     "symbol": "bulk_increment_active_slots",
+     "where": "local",
+     "line": 254
+    },
+    {
+     "what": "Worker queue claim query",
+     "file": "src/prefect/server/database/sql/postgres/get-runs-from-worker-queues.sql.jinja",
+     "why": "Uses lateral joins to give each pool and each queue its own limit based on free slots, orders by queue priority then start time, and locks rows with SKIP LOCKED.",
+     "where": "local"
+    },
+    {
+     "what": "Result transactions",
+     "file": "src/prefect/transactions.py",
+     "why": "Nested transactions for side effects: children commit with the parent, rollback hooks run in reverse order, and an existing result for the same key marks the work as already done.",
+     "symbol": "Transaction",
+     "where": "local",
+     "line": 259
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "SQLAlchemy",
+    "PostgreSQL (claim query)"
+   ],
+   "change": "The slot table and the claim SQL port to any app: rename tables and pass limits in. When taking several limits at once, roll back unless the row count equals the number asked for. transactions.py needs the Prefect ResultStore, so replace it with your own store and lock.",
+   "risks": "bulk_increment_active_slots can update some rows and return False; the function does not undo that, the caller must. A holder that crashes keeps its slots unless leases or decay free them. In the claim query the running counts are read without a lock, so two workers polling together may exceed a limit. Transaction locks apply only at the SERIALIZABLE isolation level. Local copy is mostly docs, examples and config.",
+   "readme_gap": "",
+   "missing": [
+    "src/prefect/server/models",
+    "src/prefect/server/orchestration",
+    "src/prefect/server/database",
+    "src/prefect/transactions.py",
+    "src/prefect/results.py",
+    "src/prefect/flow_engine.py",
+    "src/prefect/task_engine.py"
+   ],
+   "read": [
+    "src/prefect/server/models/concurrency_limits_v2.py",
+    "src/prefect/server/database/sql/postgres/get-runs-from-worker-queues.sql.jinja",
+    "src/prefect/transactions.py"
+   ]
+  },
+  {
+   "slug": "apache/hop",
+   "verdict": "reference",
+   "build": [
+    "load a slowly changing dimension row by row",
+    "cache versioned rows by date",
+    "visual ETL on the JVM"
+   ],
+   "does": "Java visual data integration tool, successor to Kettle. The dimension step looks up or updates versioned rows in a warehouse table one input row at a time.",
+   "best": [
+    {
+     "what": "Slowly changing dimension step",
+     "file": "plugins/transforms/dimensionlookup/src/main/java/org/apache/hop/pipeline/transforms/dimensionlookup/DimensionLookup.java",
+     "why": "Each column can choose its own behaviour: add a new version, overwrite the current version, or overwrite all versions. Supports auto-increment, sequence, table maximum, UUID and input field keys, and keeps the cache in step with writes.",
+     "symbol": "lookupValues",
+     "where": "upstream",
+     "line": 246,
+     "sha": "5eb1b4b3e844a4e30bc068d37cb40280077bde83"
+    },
+    {
+     "what": "Date range cache",
+     "file": "plugins/transforms/dimensionlookup/src/main/java/org/apache/hop/pipeline/transforms/dimensionlookup/DimensionCache.java",
+     "why": "Finds the version valid at a date by binary search inside one key's rows, treats null ends as open, and checks for bad or zero-length ranges before sorting.",
+     "symbol": "DimensionCache",
+     "where": "upstream",
+     "line": 55,
+     "sha": "5eb1b4b3e844a4e30bc068d37cb40280077bde83"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Java",
+    "Apache Hop engine"
+   ],
+   "change": "Run Hop for visual ETL. For your own code, borrow the per-column update rules and the range search; the classes depend on Hop row metadata and its database layer.",
+   "risks": "The step works row by row, so it is slow against a remote warehouse compared with one MERGE. Table maximum keys are a read then an insert, so avoid them with parallel writers. The local copy has only configs, Helm files and tool scripts, so all Java is upstream.",
+   "readme_gap": "",
+   "missing": [
+    "plugins/transforms/dimensionlookup/src/main/java/org/apache/hop/pipeline/transforms/dimensionlookup",
+    "engine/src/main/java/org/apache/hop/pipeline",
+    "core/src/main/java/org/apache/hop/core"
+   ],
+   "read": [
+    "plugins/transforms/dimensionlookup/src/main/java/org/apache/hop/pipeline/transforms/dimensionlookup/DimensionLookup.java",
+    "plugins/transforms/dimensionlookup/src/main/java/org/apache/hop/pipeline/transforms/dimensionlookup/DimensionCache.java"
+   ]
+  }
+ ],
+ "picks": [
+  {
+   "category": "data-and-backend/data-pipelines",
+   "task": "Load nested JSON from an API into SQL tables",
+   "start": "dlt-hub/dlt",
+   "file": "dlt/common/normalizers/json/relational.py",
+   "why": "Splits nested lists into linked child tables with stable row ids, and has pagination, incremental cursors and merge SQL in the same package.",
+   "otherwise": "To run existing Singer connectors, use meltano/meltano."
+  },
+  {
+   "category": "data-and-backend/data-pipelines",
+   "task": "Keep history of changing rows (SCD type 2)",
+   "start": "dbt-labs/dbt",
+   "file": "crates/dbt-loader/src/dbt_macro_assets/dbt-adapters/macros/materializations/snapshots/helpers.sql",
+   "why": "Null-safe change checks and a choice of what to do with deleted rows, in SQL you can read.",
+   "otherwise": "For Go code that builds the SQL see bruin-data/bruin, but its column comparison misses changes to or from null."
+  },
+  {
+   "category": "data-and-backend/data-pipelines",
+   "task": "Write a multi-server task scheduler on SQL",
+   "start": "apache/airflow",
+   "file": "airflow-core/src/airflow/jobs/scheduler_job_runner.py",
+   "why": "Row locks, state re-check and starvation handling for priorities and limits.",
+   "otherwise": "For a single process running a DAG in memory, bruin-data/bruin has a far smaller scheduler."
+  },
+  {
+   "category": "data-and-backend/data-pipelines",
+   "task": "Limit concurrency across workers with a database",
+   "start": "PrefectHQ/prefect",
+   "file": "src/prefect/server/models/concurrency_limits_v2.py",
+   "why": "Takes slots with one conditional UPDATE and supports decay for rate limits.",
+   "otherwise": "For limits by run tag inside a queue daemon, see dagster-io/dagster."
+  },
+  {
+   "category": "data-and-backend/data-pipelines",
+   "task": "Track which daily or hourly partitions are done",
+   "start": "dagster-io/dagster",
+   "file": "python_modules/dagster/dagster/_core/definitions/partitions/subset/time_window.py",
+   "why": "Stores merged time ranges and supports union, intersection and difference.",
+   "otherwise": "To map partitions between daily, weekly and monthly data, see apache/airflow."
+  },
+  {
+   "category": "data-and-backend/data-pipelines",
+   "task": "Detect odd values in pipeline metrics",
+   "start": "bruin-data/bruin",
+   "file": "pkg/anomaly/detector.go",
+   "why": "Twelve or so methods behind one function, each scoring a point only from earlier points.",
+   "otherwise": "No other project read here has a comparable detector."
+  },
+  {
+   "category": "data-and-backend/data-pipelines",
+   "task": "Persist fast-changing state so it survives a crash",
+   "start": "apache/nifi",
+   "file": "nifi-commons/nifi-write-ahead-log/src/main/java/org/apache/nifi/wali/SequentialAccessWriteAheadLog.java",
+   "why": "Append-only journal plus snapshots, with whole-transaction recovery.",
+   "otherwise": "If a database is already present, use its transactions instead."
+  }
+ ]
+}

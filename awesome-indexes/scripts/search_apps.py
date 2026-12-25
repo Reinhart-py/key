@@ -15,7 +15,7 @@ DATA_FILE = (
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Search 4,815+ self-hosted apps.")
+    parser = argparse.ArgumentParser(description="Search 5,739+ self-hosted apps.")
     parser.add_argument("query", nargs="?", default="", help="Keyword to match in name/description")
     parser.add_argument("--category", default="", help="Filter by category substring")
     parser.add_argument("--license", default="", help="Filter by SPDX license substring")
@@ -30,8 +30,8 @@ def main():
 
     matches = []
     for app in items:
-        text = f"{app.get('name', '')} {app.get('description', '')} {app.get('tags', '')}".lower()
-        cat = str(app.get("category", "")).lower()
+        text = f"{app.get('name', '')} {app.get('summary', '')} {' '.join(app.get('categories', []))}".lower()
+        cat = " ".join(app.get("categories", [])).lower()
         lic = str(app.get("license", "")).lower()
         if q and q not in text:
             continue
@@ -45,10 +45,10 @@ def main():
 
     print(f"Found {len(matches)} matches (limit={args.limit}):\n")
     for app in matches:
-        print(f"- {app.get('name')} [{app.get('license', '?')}] ({app.get('category', '?')})")
-        if app.get("description"):
-            print(f"  {app['description'][:120]}")
-        print(f"  URL: {app.get('source_code_url') or app.get('homepage_url') or app.get('url', '')}")
+        print(f"- {app.get('name')} [{app.get('license', '?')}] ({', '.join(app.get('categories', [])) or '?'})")
+        if app.get("summary"):
+            print(f"  {app['summary'][:120]}")
+        print(f"  URL: {app.get('source_code_url') or app.get('website_url') or app.get('url', '')}")
 
 
 if __name__ == "__main__":

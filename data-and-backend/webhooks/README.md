@@ -4,6 +4,10 @@
 
 Standard Webhooks specification & libraries, Svix webhook infrastructure, and Hookdeck local CLI.
 
+<!-- best:start -->
+**Building something? Read [BEST-PARTS.md](./BEST-PARTS.md) first.** It names the exact file and function to reuse from each project, based on reading the code.
+<!-- best:end -->
+
 ## What This Category Contains
 
 - [`examples/standard-webhooks/`](./examples/standard-webhooks/) - Standard Webhooks spec & reference libraries (`Apache-2.0`)

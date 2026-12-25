@@ -1,0 +1,907 @@
+{
+ "projects": [
+  {
+   "slug": "99designs/gqlgen",
+   "verdict": "reuse",
+   "build": [
+    "GraphQL subscriptions over WebSocket in Go",
+    "limit GraphQL query cost in Go",
+    "generate a Go GraphQL server from a schema"
+   ],
+   "does": "Generates a typed Go GraphQL server from SDL. The runtime parts read are the WebSocket transport, which speaks both common subscription protocols, and a query cost calculator.",
+   "best": [
+    {
+     "what": "GraphQL WebSocket transport",
+     "file": "graphql/handler/transport/websocket.go",
+     "why": "Speaks both graphql-ws and graphql-transport-ws, picked by subprotocol. Has init timeout, 1 MB read limit, ping/pong read deadlines, per-operation cancel, panic recovery that still sends an error, and a close reason carried in the context.",
+     "symbol": "Websocket",
+     "where": "local",
+     "line": 111
+    },
+    {
+     "what": "Query complexity calculator",
+     "file": "complexity/complexity.go",
+     "why": "Caches each named fragment so nested fragments do not blow up the check itself, uses saturating addition so an attacker cannot overflow the score, and charges interface fields at the cost of the dearest implementor.",
+     "symbol": "Calculate",
+     "where": "local",
+     "line": 11
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "github.com/vektah/gqlparser/v2",
+    "github.com/coder/websocket (default adapter)"
+   ],
+   "change": "Import github.com/99designs/gqlgen. For another Go GraphQL stack, the complexity walker needs gqlparser AST types and a cost lookup function.",
+   "risks": "The transport stores a new subscription under the client-supplied id without checking for one already active, so a reused id loses the first cancel function. A bad init payload returns without sending a close message. Keep-alive intervals are zero, so off, unless set. Complexity ignores @skip and @include, so it overcounts.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "graphql/handler/transport/websocket.go",
+    "complexity/complexity.go"
+   ]
+  },
+  {
+   "slug": "apollographql/apollo-server",
+   "verdict": "reuse",
+   "build": [
+    "block CSRF on a GraphQL endpoint",
+    "cache whole GraphQL responses per user",
+    "graceful shutdown for a Node HTTP server",
+    "limit GraphQL fragment expansion attacks"
+   ],
+   "does": "Node GraphQL server. The parts read are small, separate modules: a CSRF gate that runs before execution, a full-response cache plugin, a connection-draining HTTP stopper and a validation rule that limits expanded selections.",
+   "best": [
+    {
+     "what": "CSRF gate for GraphQL over HTTP",
+     "file": "packages/server/src/preventCsrf.ts",
+     "why": "Parses the content type properly and accepts only requests the browser must have preflighted: a content type outside the three CORS-safelisted ones, or a non-empty custom header. Covers GET, multipart upload and text/plain, which a check for POST would miss.",
+     "symbol": "preventCsrf",
+     "where": "local",
+     "line": 46
+    },
+    {
+     "what": "Graceful HTTP connection drain",
+     "file": "packages/server/src/plugin/drainHttpServer/stoppable.ts",
+     "why": "Counts requests per socket so idle keep-alive sockets close at once and busy ones close after their last response. Avoids closeIdleConnections, which its comments say can cut off queued data, and does not leak map entries when finish fires after close. Abort signal forces destruction.",
+     "symbol": "Stopper",
+     "where": "local",
+     "line": 47
+    },
+    {
+     "what": "Full response cache",
+     "file": "packages/plugin-response-cache/src/ApolloServerPluginResponseCache.ts",
+     "why": "Keeps three separate key modes (no session, private to a session, public but seen by a logged-in user). Refuses to store errors, uncacheable policies, incremental results, or PRIVATE data when there is no session id. Sets the Age header on hits.",
+     "symbol": "plugin",
+     "where": "local",
+     "line": 168
+    },
+    {
+     "what": "Expanded selection limit",
+     "file": "packages/server/src/validationRules/RecursiveSelectionsLimit.ts",
+     "why": "Counts the fields an operation would have after inlining fragments, with memoised per-fragment counts, so nested fragment bombs are measured without walking them. Tolerates cyclic and missing fragments.",
+     "symbol": "createMaxRecursiveSelectionsRule",
+     "where": "local",
+     "line": 157
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "graphql",
+    "whatwg-mimetype"
+   ],
+   "change": "Install @apollo/server and @apollo/server-plugin-response-cache rather than copying. To lift the CSRF gate or Stopper alone, replace BadRequestError and HeaderMap with your own. Stopper needs only node http/https; keep its embedded licence header.",
+   "risks": "The selection limit defaults to 10,000,000, so set it lower for real protection. The response cache only works if fields carry cache hints and you supply sessionId for private data. Cache writes are fire and forget and only log failures.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "packages/server/src/preventCsrf.ts",
+    "packages/server/src/plugin/drainHttpServer/stoppable.ts",
+    "packages/plugin-response-cache/src/ApolloServerPluginResponseCache.ts",
+    "packages/server/src/validationRules/RecursiveSelectionsLimit.ts"
+   ]
+  },
+  {
+   "slug": "dotansimha/graphql-code-generator",
+   "verdict": "reuse",
+   "build": [
+    "generate TypeScript types from GraphQL queries",
+    "write a GraphQL codegen plugin",
+    "typed GraphQL fragments"
+   ],
+   "does": "Loads a GraphQL schema and documents, validates them and runs plugins that print code. Core orchestration is in graphql-codegen-core; the type logic for query results is in visitor-plugin-common.",
+   "best": [
+    {
+     "what": "Selection set to TypeScript type",
+     "file": "packages/plugins/other/visitor-plugin-common/src/selection-set-to-object.ts",
+     "why": "Turns a query selection into an exact result type: one branch per possible object type, merged fragments, and optional fields for @skip, @include and @defer, including nested fragments inside conditional ones.",
+     "symbol": "SelectionSetToObject",
+     "where": "local",
+     "line": 104
+    },
+    {
+     "what": "Codegen pipeline",
+     "file": "packages/graphql-codegen-core/src/codegen.ts",
+     "why": "Lets plugins extend the schema, adds Federation definitions only when absent, validates documents with a hash-keyed cache, finds duplicate operation names, and sorts prepended lines so comments and imports come first.",
+     "symbol": "codegen",
+     "where": "local",
+     "line": 32
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "graphql",
+    "@graphql-tools/schema",
+    "@graphql-tools/utils"
+   ],
+   "change": "Use @graphql-codegen/cli with the client preset. For a custom generator, call codegen from @graphql-codegen/core with your own pluginMap.",
+   "risks": "Documents are merged and validated with several rules switched off (unused fragments, unused variables, known directives). Local copy has core and examples but not the visitors that produce the types.",
+   "readme_gap": "",
+   "missing": [
+    "packages/plugins/other/visitor-plugin-common/src",
+    "packages/plugins/typescript/operations/src",
+    "packages/plugins/typescript/typescript/src",
+    "packages/utils/plugins-helpers/src",
+    "packages/presets/client/src"
+   ],
+   "read": [
+    "packages/plugins/other/visitor-plugin-common/src/selection-set-to-object.ts",
+    "packages/graphql-codegen-core/src/codegen.ts"
+   ]
+  },
+  {
+   "slug": "graphql-hive/graphql-yoga",
+   "verdict": "reuse",
+   "build": [
+    "allow only persisted GraphQL queries",
+    "GraphQL subscriptions over SSE",
+    "entity-based GraphQL response cache invalidation",
+    "JWT auth for a GraphQL server"
+   ],
+   "does": "GraphQL server built on fetch Request and Response, with features split into plugins that hook parse, validate, execute and response stages.",
+   "best": [
+    {
+     "what": "Response cache with entity invalidation",
+     "file": "packages/envelop/plugins/response-cache/src/plugin.ts",
+     "why": "Records every type and id seen in a result and drops matching entries when a mutation returns the same entity. Tracks types behind null or empty lists too, so a later insert can invalidate them. Skips private fields without a session and uses the lowest TTL.",
+     "symbol": "useResponseCache",
+     "where": "local",
+     "line": 315
+    },
+    {
+     "what": "Persisted operations allow list",
+     "file": "packages/plugins/persisted-operations/src/index.ts",
+     "why": "Rejects any request that sends query text unless allowed per request, accepts stored text or a ready AST, and can skip validation only for operations that came from the store.",
+     "symbol": "usePersistedOperations",
+     "where": "local",
+     "line": 81
+    },
+    {
+     "what": "SSE result stream",
+     "file": "packages/graphql-yoga/src/plugins/result-processor/sse.ts",
+     "why": "Sends a first ping because some browsers wait for body bytes, pings every 12 seconds only when there is no backpressure, and releases the source iterator even if the client cancels before the stream starts.",
+     "symbol": "getSSEProcessor",
+     "where": "local",
+     "line": 10
+    },
+    {
+     "what": "JWT plugin",
+     "file": "packages/plugins/jwt/src/plugin.ts",
+     "why": "Tries several token locations and several key providers in order, picks the key by kid, and validates once per request even if several hooks ask.",
+     "symbol": "useJWT",
+     "where": "local",
+     "line": 30
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "graphql",
+    "@envelop/core",
+    "@whatwg-node/server",
+    "@whatwg-node/promise-helpers",
+    "jsonwebtoken (JWT plugin)"
+   ],
+   "change": "Use the published packages. The SSE processor is easy to lift: replace fetchAPI, getResponseInitByRespectingErrors and the stringify helper.",
+   "risks": "The response cache TTL defaults to Infinity, and the session function decides what is shared between users, so get it right. When NODE_ENV is test the SSE ping runs every 300 ms. A missing signing key throws a plain Error rather than a GraphQL auth error.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "packages/envelop/plugins/response-cache/src/plugin.ts",
+    "packages/plugins/persisted-operations/src/index.ts",
+    "packages/graphql-yoga/src/plugins/result-processor/sse.ts",
+    "packages/plugins/jwt/src/plugin.ts"
+   ]
+  },
+  {
+   "slug": "graphql/graphql-js",
+   "verdict": "reuse",
+   "build": [
+    "parse GraphQL queries in JavaScript",
+    "execute a GraphQL schema",
+    "write a lexer with good error positions",
+    "cancel GraphQL execution cleanly"
+   ],
+   "does": "Reference GraphQL parser, validator and executor in TypeScript, version 17.1.0 in this copy. No runtime dependencies in the files read.",
+   "best": [
+    {
+     "what": "GraphQL lexer",
+     "file": "src/language/lexer.ts",
+     "why": "Hand-written, with lookahead over a linked token list. Handles block string dedent and escaped triple quotes, variable-width unicode escapes, surrogate pairs and CRLF line counting.",
+     "symbol": "Lexer",
+     "where": "local",
+     "line": 37
+    },
+    {
+     "what": "Query executor",
+     "file": "src/execution/Executor.ts",
+     "why": "Runs fields in parallel or in series for mutations, stays synchronous when resolvers are, propagates nulls, and on abort closes open async iterators and signals resolvers.",
+     "symbol": "Executor",
+     "where": "local",
+     "line": 213
+    },
+    {
+     "what": "Leftover async work tracker",
+     "file": "src/execution/AsyncWorkTracker.ts",
+     "why": "Keeps count of promises still running after a sibling failed or the request was cancelled, so nothing becomes an unhandled rejection and a hook can fire when all work ends.",
+     "symbol": "AsyncWorkTracker",
+     "where": "local",
+     "line": 15
+    }
+   ],
+   "copy_with": [
+    "src/language",
+    "src/error",
+    "src/jsutils"
+   ],
+   "deps": [],
+   "change": "Install graphql. Do not vendor it next to another copy: the library checks class identity, so two copies break each other. The lexer can be lifted with ast, source, tokenKind, blockString, characterClasses and syntaxError.",
+   "risks": "The local copy will not compile alone: src/jsutils and src/type/definition.ts are absent but imported by the parser, source and executor. Version 17 differs from the widely used 16 line, so check that your server supports it. The lexer has no token limit by itself.",
+   "readme_gap": "",
+   "missing": [
+    "src/jsutils",
+    "src/type/definition.ts",
+    "src/utilities",
+    "src/validation/rules"
+   ],
+   "read": [
+    "src/language/lexer.ts",
+    "src/execution/Executor.ts",
+    "src/execution/AsyncWorkTracker.ts"
+   ]
+  },
+  {
+   "slug": "hayes/pothos",
+   "verdict": "reuse",
+   "build": [
+    "avoid N+1 queries with Prisma and GraphQL",
+    "field-level authorization in GraphQL",
+    "code-first GraphQL schema in TypeScript",
+    "cursor pagination over Prisma"
+   ],
+   "does": "Code-first GraphQL schema builder with plugins. The Prisma plugin turns GraphQL selections into Prisma selects and batches reloads; the scope-auth plugin caches permission checks per request.",
+   "best": [
+    {
+     "what": "Prisma reload batcher",
+     "file": "packages/plugin-prisma/src/model-loader.ts",
+     "why": "When a field needs data the parent query did not load, it merges compatible selections from the same tick into one batch and starts another batch when arguments conflict. The optional findMany mode caps keys at 900 parameters because of the SQLite limit.",
+     "symbol": "ModelLoader",
+     "where": "local",
+     "line": 43
+    },
+    {
+     "what": "Per-request permission cache",
+     "file": "packages/plugin-scope-auth/src/request-cache.ts",
+     "why": "Runs each scope check once per argument and request, including async ones. Supports all/any/granted maps, can treat thrown errors as denied, and treats pending grants as not granted.",
+     "symbol": "RequestCache",
+     "where": "local",
+     "line": 22
+    },
+    {
+     "what": "Prisma cursor pagination",
+     "file": "packages/plugin-prisma/src/util/cursors.ts",
+     "why": "Builds Prisma cursor arguments for Relay first/last/before/after, including composite keys and typed cursor parsing. Only the outline of this file was read.",
+     "symbol": "prismaCursorConnectionQuery",
+     "where": "local",
+     "line": 307
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "graphql",
+    "@pothos/core",
+    "@pothos/selection-mapper",
+    "@prisma/client"
+   ],
+   "change": "Use @pothos/core with @pothos/plugin-prisma and @pothos/plugin-scope-auth. The loader depends on the builder, the selection mapper and Prisma metadata, so lift ideas rather than files.",
+   "risks": "By default a reload batch still issues one findUnique per row and relies on Prisma to combine them; findMany batching needs batchReloadsWithFindMany. Object scope arguments only hit the cache if you set cacheKey, because the default key is the raw value.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "packages/plugin-prisma/src/model-loader.ts",
+    "packages/plugin-scope-auth/src/request-cache.ts",
+    "packages/plugin-prisma/src/util/cursors.ts"
+   ]
+  },
+  {
+   "slug": "apache/apisix",
+   "verdict": "adapt",
+   "build": [
+    "distributed rate limiting with Redis",
+    "sliding window rate limiter",
+    "least connections load balancing",
+    "API gateway with plugins"
+   ],
+   "does": "API gateway in Lua on OpenResty/Nginx, configured through etcd and extended by plugins. The balancers and the rate limiter are compact and self-contained enough to port.",
+   "best": [
+    {
+     "what": "Atomic sliding window script",
+     "file": "apisix/plugins/limit-count/sliding-window/store/redis.lua",
+     "why": "One Lua script decides and increments together, so parallel requests cannot all pass. It uses one key so it runs on Redis Cluster, reads the finished previous window separately, and falls back from EVALSHA to EVAL.",
+     "symbol": "check_and_incr",
+     "where": "local",
+     "line": 98
+    },
+    {
+     "what": "Sliding window logic",
+     "file": "apisix/plugins/limit-count/sliding-window/sliding-window.lua",
+     "why": "Weights the previous window by time left, counts only accepted requests, returns a computed wait time, and has a separate commit path for delayed sync that never loses already-permitted counts.",
+     "symbol": "incoming",
+     "where": "local",
+     "line": 114
+    },
+    {
+     "what": "Least connections balancer",
+     "file": "apisix/balancer/least_conn.lua",
+     "why": "Keeps in-flight counts across upstream changes, so long WebSocket connections are not forgotten when nodes scale. Uses a heap weighted by server weight, skips tried nodes, and frees state through weak references.",
+     "symbol": "sync_nodes",
+     "where": "local",
+     "line": 85
+    },
+    {
+     "what": "Latency-aware balancer",
+     "file": "apisix/balancer/ewma.lua",
+     "why": "Picks two random nodes and takes the one with the lower decaying average response time, shared between Nginx workers.",
+     "symbol": "_ewma_find",
+     "where": "local",
+     "line": 140
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "OpenResty",
+    "Redis (rate limiter)",
+    "lua binaryheap"
+   ],
+   "change": "The Redis script ports to any language: keep its argument order and compute window ids with one clock. The Lua modules need apisix.core replaced, plus binaryheap or lua-resty-lock.",
+   "risks": "The sliding window uses each gateway node's own clock. The check compares the estimate before adding the cost, so a request with cost above 1 can push the count over the limit. Least-connection counts are per worker, not global. The local copy lacks the plugins folder, so all rate limiting code is upstream only.",
+   "readme_gap": "",
+   "missing": [
+    "apisix/plugins/limit-count",
+    "apisix/plugin.lua",
+    "apisix/core",
+    "apisix/balancer.lua",
+    "apisix/healthcheck_manager.lua"
+   ],
+   "read": [
+    "apisix/plugins/limit-count/sliding-window/store/redis.lua",
+    "apisix/plugins/limit-count/sliding-window/sliding-window.lua",
+    "apisix/balancer/least_conn.lua",
+    "apisix/balancer/ewma.lua"
+   ]
+  },
+  {
+   "slug": "envoyproxy/gateway",
+   "verdict": "adapt",
+   "build": [
+    "cache private OCI artifacts safely",
+    "download and verify Wasm modules",
+    "recheck registry permissions in the background",
+    "run Kubernetes Gateway API on Envoy"
+   ],
+   "does": "Kubernetes controller that turns Gateway API resources into Envoy configuration. The local copy holds only its Wasm module cache and example extension servers.",
+   "best": [
+    {
+     "what": "Verified download cache",
+     "file": "internal/wasm/cache.go",
+     "why": "Fetches from HTTP or an OCI registry, checks the digest before pulling the body, validates the file, and follows Kubernetes pull policy rules (always for latest, otherwise only if absent, and no re-pull while the resource is unchanged). Total size is capped.",
+     "symbol": "localFileCache",
+     "where": "local",
+     "line": 56
+    },
+    {
+     "what": "Background permission cache",
+     "file": "internal/wasm/premissioncache.go",
+     "why": "A cached private image is only served if the caller's own pull secret was accepted by the registry. Results are rechecked hourly, 401 and 403 are not retried, and slower rechecks cannot overwrite newer results.",
+     "symbol": "permissionCache",
+     "where": "local",
+     "line": 75
+    }
+   ],
+   "copy_with": [
+    "internal/wasm"
+   ],
+   "deps": [
+    "github.com/google/go-containerregistry",
+    "github.com/avast/retry-go/v5"
+   ],
+   "change": "Copy the internal/wasm folder. Replace the logging, metrics and certificate helpers, drop the Wasm validity check for other artifacts, and rename the types.",
+   "risks": "The download runs without holding the lock, so the same module can be fetched twice at once. A full cache returns an error rather than evicting. After a revoked secret, access can last until the next recheck, up to an hour plus the interval. The Gateway API translator, the actual product, is not in the local copy and was not read.",
+   "readme_gap": "",
+   "missing": [
+    "internal/gatewayapi",
+    "internal/xds",
+    "internal/ir",
+    "internal/infrastructure",
+    "internal/logging"
+   ],
+   "read": [
+    "internal/wasm/cache.go",
+    "internal/wasm/premissioncache.go"
+   ]
+  },
+  {
+   "slug": "fern-api/fern",
+   "verdict": "adapt",
+   "build": [
+    "fetch wrapper with retries for an SDK",
+    "redact secrets from HTTP logs",
+    "convert OpenAPI unions to typed unions",
+    "generate SDKs from OpenAPI"
+   ],
+   "does": "TypeScript monorepo that converts OpenAPI, AsyncAPI or Fern definitions into an intermediate model and generates SDKs and docs. It also contains the dependency-light fetch runtime that its own generated TypeScript code uses.",
+   "best": [
+    {
+     "what": "SDK fetch wrapper with log redaction",
+     "file": "packages/cli/configuration/src/generators-yml/schemas/core/fetcher/Fetcher.ts",
+     "why": "Returns success or a typed failure (status code, timeout, unknown) instead of throwing. Logs hide sensitive headers and query values, including percent-encoded names and passwords inside the URL.",
+     "symbol": "fetcherImpl",
+     "where": "local",
+     "line": 251
+    },
+    {
+     "what": "HTTP retry with server hints",
+     "file": "packages/cli/configuration/src/generators-yml/schemas/core/fetcher/requestWithRetries.ts",
+     "why": "Retries 408, 429 and 5xx. Reads Retry-After as seconds or a date, then X-RateLimit-Reset, then exponential backoff with jitter; every wait is capped at 60 seconds.",
+     "symbol": "requestWithRetries",
+     "where": "local",
+     "line": 47
+    },
+    {
+     "what": "OpenAPI discriminated union converter",
+     "file": "packages/cli/api-importers/openapi/openapi-ir-parser/src/schema/convertDiscriminatedOneOf.ts",
+     "why": "Merges nested oneOf variants into one object, removes the discriminator from variants, and warns when a listed member is missing from the mapping and would be dropped from the SDK.",
+     "symbol": "convertDiscriminatedOneOf",
+     "where": "local",
+     "line": 22
+    }
+   ],
+   "copy_with": [
+    "packages/cli/configuration/src/generators-yml/schemas/core/fetcher"
+   ],
+   "deps": [
+    "fetch"
+   ],
+   "change": "Copy the fetcher folder with its sibling logging and json folders and the URL helpers it imports. Restrict retries to idempotent requests or add an idempotency key. Use the fern CLI for generation.",
+   "risks": "Retries apply to every method including POST, with no idempotency check. The retry wait does not listen to the abort signal, and network errors are not retried. The timeout is cleared once headers arrive, so a stalled body can hang. Local copy is mostly docs templates, configs and a small snippets package.",
+   "readme_gap": "",
+   "missing": [
+    "packages/cli/configuration/src/generators-yml/schemas/core/fetcher",
+    "packages/cli/configuration/src/generators-yml/schemas/core/logging",
+    "packages/cli/configuration/src/generators-yml/schemas/core/json.ts",
+    "packages/cli/api-importers/openapi/openapi-ir-parser/src/schema"
+   ],
+   "read": [
+    "packages/cli/configuration/src/generators-yml/schemas/core/fetcher/Fetcher.ts",
+    "packages/cli/configuration/src/generators-yml/schemas/core/fetcher/requestWithRetries.ts",
+    "packages/cli/configuration/src/generators-yml/schemas/core/fetcher/makeRequest.ts",
+    "packages/cli/configuration/src/generators-yml/schemas/core/fetcher/signals.ts",
+    "packages/cli/api-importers/openapi/openapi-ir-parser/src/schema/convertDiscriminatedOneOf.ts",
+    "packages/snippets/core/src/generateDynamicIR.ts"
+   ]
+  },
+  {
+   "slug": "hasura/graphql-engine",
+   "verdict": "adapt",
+   "build": [
+    "Postgres outbox queue for webhooks",
+    "deliver database change events with retries",
+    "row filter expression evaluator",
+    "build a Hasura data connector agent"
+   ],
+   "does": "GraphQL engine over databases, with the server in Haskell. Its event triggers write rows to a Postgres event_log table, which workers lock in batches, post to webhooks and mark delivered, failed or due for retry. The local copy instead has a TypeScript reference data connector that evaluates queries in memory.",
+   "best": [
+    {
+     "what": "Webhook outbox table and index",
+     "file": "server/src-rsr/init_pg_source.sql",
+     "why": "event_log table with delivered, error, tries, locked and next_retry_at, plus a partial index whose column order matches the fetch query. insert_event_log also captures session variables and trace context, and handles Postgres returning an empty string for unset settings.",
+     "where": "local"
+    },
+    {
+     "what": "Batch claim query with crash recovery",
+     "file": "server/src-lib/Hasura/Backends/Postgres/DDL/EventTrigger.hs",
+     "why": "One UPDATE with a FOR UPDATE SKIP LOCKED subselect claims work across several servers. Locks older than 30 minutes count as abandoned, and the ordering stops new events starving old ones.",
+     "symbol": "fetchEvents",
+     "where": "upstream",
+     "line": 92,
+     "sha": "15af404206c3243d4cd88feec1783775ed8425e5"
+    },
+    {
+     "what": "Delivery loop",
+     "file": "server/src-lib/Hasura/Eventing/EventTrigger.hs",
+     "why": "Prefetches the next batch while the current one runs, caps in-flight webhooks, times out each one, honours Retry-After, and warns after repeated full fetches that it is falling behind.",
+     "symbol": "processEventQueue",
+     "where": "upstream",
+     "line": 32,
+     "sha": "15af404206c3243d4cd88feec1783775ed8425e5"
+    },
+    {
+     "what": "In-memory filter evaluator",
+     "file": "dc-agents/reference/src/query.ts",
+     "why": "Evaluates and/or/not, unary, binary, IN and EXISTS over related or unrelated tables. Adds the join condition first so subqueries short-circuit.",
+     "symbol": "makeFilterPredicateBuilder",
+     "where": "local",
+     "line": 245
+    }
+   ],
+   "copy_with": [
+    "server/src-rsr/init_pg_source.sql",
+    "dc-agents/reference/src/util.ts",
+    "dc-agents/reference/src/functions.ts",
+    "dc-agents/reference/src/data/index.ts"
+   ],
+   "deps": [
+    "Postgres (outbox)",
+    "@hasura/dc-api-types and mathjs (TypeScript agent)"
+   ],
+   "change": "Port the SQL, not the Haskell: rename the hdb_catalog schema, use TIMESTAMPTZ for created_at and next_retry_at, and write the worker loop in your language. For the TypeScript agent, take query.ts with util.ts, functions.ts and data/index.ts.",
+   "risks": "created_at and next_retry_at have no time zone; the SQL itself notes this as a known problem. A comment in the retry code says a webhook that always sends Retry-After can bypass the retry limit. Delivery is at least once, so receivers must be idempotent. The TypeScript agent works on arrays in memory and is a reference, not a production connector.",
+   "readme_gap": "",
+   "missing": [
+    "server/src-rsr/init_pg_source.sql",
+    "server/src-lib/Hasura/Backends/Postgres/DDL/EventTrigger.hs",
+    "server/src-lib/Hasura/Eventing/EventTrigger.hs"
+   ],
+   "read": [
+    "server/src-rsr/init_pg_source.sql",
+    "server/src-lib/Hasura/Backends/Postgres/DDL/EventTrigger.hs",
+    "server/src-lib/Hasura/Eventing/EventTrigger.hs",
+    "dc-agents/reference/src/query.ts"
+   ]
+  },
+  {
+   "slug": "oauth2-proxy/oauth2-proxy",
+   "verdict": "adapt",
+   "build": [
+    "OIDC login for an internal app",
+    "refresh sessions without a race",
+    "prevent open redirects",
+    "store encrypted sessions in Redis"
+   ],
+   "does": "Go reverse proxy that signs users in through OIDC or OAuth providers and forwards identity headers. Session loading, refresh and storage are separate packages.",
+   "best": [
+    {
+     "what": "Session refresh under lock",
+     "file": "pkg/middleware/stored_session.go",
+     "why": "Takes a lock, reloads the session and checks again before refreshing, so parallel browser requests do not spend a one-time refresh token twice. Clears the session on invalid_grant or invalid_client but keeps it through network errors.",
+     "symbol": "refreshSessionIfNeeded",
+     "where": "local",
+     "line": 155
+    },
+    {
+     "what": "Encrypted server-side session ticket",
+     "file": "pkg/sessions/persistence/ticket.go",
+     "why": "The cookie holds a random id and a per-session AES-GCM key, so a leaked Redis dump alone does not reveal tokens. The cookie itself is signed and time-limited.",
+     "symbol": "ticket",
+     "where": "local",
+     "line": 40
+    },
+    {
+     "what": "OAuth start and callback",
+     "file": "oauthproxy.go",
+     "why": "Full code flow: PKCE, hashed state and OIDC nonce kept in a CSRF cookie, redirect rechecked after the round trip, and separate errors for a denied user and a server fault.",
+     "symbol": "OAuthCallback",
+     "where": "local",
+     "line": 900
+    },
+    {
+     "what": "Safe redirect check",
+     "file": "pkg/app/redirect/validator.go",
+     "why": "Allows only local paths or listed domains, and blocks //, /\\, whitespace and dot tricks that browsers read as another host.",
+     "symbol": "IsValidRedirect",
+     "where": "local",
+     "line": 41
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "github.com/justinas/alice",
+    "Redis (optional)",
+    "github.com/bsm/redislock"
+   ],
+   "change": "Run it as a proxy or forward-auth service. In your own Go app, take the redirect validator and copy the lock, reload, recheck pattern; the rest needs the options, sessions and encryption packages.",
+   "risks": "Lock times are constants: 5 seconds to obtain and 2 seconds held, so a slow identity provider can outlast the lock. Fatal errors are found by matching text in the error string. In the callback the code is redeemed before the state value is compared, though a valid CSRF cookie is already required by then. The local copy lacks pkg/sessions, pkg/cookies, pkg/encryption, pkg/middleware and pkg/apis.",
+   "readme_gap": "",
+   "missing": [
+    "pkg/middleware",
+    "pkg/sessions",
+    "pkg/cookies",
+    "pkg/encryption",
+    "pkg/app/redirect",
+    "pkg/apis",
+    "pkg/util",
+    "pkg/providers"
+   ],
+   "read": [
+    "oauthproxy.go",
+    "pkg/middleware/stored_session.go",
+    "pkg/sessions/persistence/ticket.go",
+    "pkg/sessions/redis/lock.go",
+    "pkg/app/redirect/validator.go"
+   ]
+  },
+  {
+   "slug": "ory/hydra",
+   "verdict": "adapt",
+   "build": [
+    "build an OAuth2 authorization server in Go",
+    "rotate refresh tokens and detect reuse",
+    "verify PKCE on the server",
+    "validate OAuth client registration"
+   ],
+   "does": "OAuth2 and OpenID Connect server that leaves login and consent screens to your app. The protocol engine is the fosite package inside the repo; client management is separate.",
+   "best": [
+    {
+     "what": "Refresh token rotation",
+     "file": "fosite/handler/oauth2/flow_refresh.go",
+     "why": "Rotates the token and stores the new pair in one transaction. A reused token revokes the whole token family, serialization conflicts become a retryable error, and scopes and audiences are checked again against the current client.",
+     "symbol": "RefreshTokenGrantHandler",
+     "where": "local",
+     "line": 21
+    },
+    {
+     "what": "PKCE check",
+     "file": "fosite/handler/pkce/handler.go",
+     "why": "Deletes the stored challenge before checking so it is single use, enforces verifier length and characters, can require PKCE for all or public clients, can forbid plain, and rejects a verifier when no challenge was sent.",
+     "symbol": "HandleTokenEndpointRequest",
+     "where": "local",
+     "line": 119
+    },
+    {
+     "what": "Client registration validator",
+     "file": "client/validator.go",
+     "why": "Checks redirect URIs, CORS origins, key settings and logout URLs. Can block URLs that resolve to private addresses, and stops self-registered clients from skipping consent or setting metadata.",
+     "symbol": "Validator",
+     "where": "local",
+     "line": 46
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Postgres, MySQL, CockroachDB or SQLite",
+    "github.com/ory/x"
+   ],
+   "change": "Run Hydra as a service with your own login and consent app. To embed, build on fosite and implement its storage interfaces with real transactions. The validator needs config, httpx and ipx packages.",
+   "risks": "The PKCE comparison is plain string inequality, not constant time. The private-address check is off unless configured. Minimum client secret length is 6 characters. The local copy has client and CLI code only; fosite, flow, consent and persistence are missing.",
+   "readme_gap": "",
+   "missing": [
+    "fosite",
+    "flow",
+    "consent",
+    "oauth2",
+    "persistence",
+    "jwk",
+    "driver",
+    "aead"
+   ],
+   "read": [
+    "fosite/handler/oauth2/flow_refresh.go",
+    "fosite/handler/pkce/handler.go",
+    "client/validator.go",
+    "flow/flow_encoding.go"
+   ]
+  },
+  {
+   "slug": "OpenAPITools/openapi-generator",
+   "verdict": "reference",
+   "build": [
+    "generate SDKs from OpenAPI in many languages",
+    "simplify messy OpenAPI specs before codegen",
+    "resolve OpenAPI discriminators",
+    "name and dedupe inline OpenAPI schemas"
+   ],
+   "does": "Java generator that loads an OpenAPI document, normalises it, lifts inline schemas into named models and fills templates per language. The hard part is the clean-up of real-world specs before any template runs.",
+   "best": [
+    {
+     "what": "Spec normaliser",
+     "file": "modules/openapi-generator/src/main/java/org/openapitools/codegen/OpenAPINormalizer.java",
+     "why": "Rewrites awkward schemas with named rules: collapse oneOf/anyOf with null into nullable, merge enum alternatives, repair duplicate operation ids, filter operations, convert 3.1 types. Tracks visited schemas so recursive specs end.",
+     "symbol": "OpenAPINormalizer",
+     "where": "upstream",
+     "line": 49,
+     "sha": "bd6ab8a7ef229d4f08a193738ce0496e04bc40f7"
+    },
+    {
+     "what": "Discriminator resolver",
+     "file": "modules/openapi-generator/src/main/java/org/openapitools/codegen/utils/DiscriminatorUtils.java",
+     "why": "Finds the discriminator through allOf, oneOf and anyOf, builds the list of descendants including grandchildren, checks that alternatives agree on the property, and guards against cycles.",
+     "symbol": "DiscriminatorUtils",
+     "where": "local",
+     "line": 20
+    },
+    {
+     "what": "Inline model extractor",
+     "file": "modules/openapi-generator/src/main/java/org/openapitools/codegen/InlineModelResolver.java",
+     "why": "Gives nested schemas unique names and reuses equal ones. Compares by a signature that ignores description, type and example, because the parser changes those between passes.",
+     "symbol": "InlineModelResolver",
+     "where": "upstream",
+     "line": 41,
+     "sha": "bd6ab8a7ef229d4f08a193738ce0496e04bc40f7"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Java",
+    "io.swagger.parser.v3"
+   ],
+   "change": "Run the released CLI, Docker image or Maven/Gradle plugin. Do not copy classes: they share ModelUtils, CodegenProperty and the swagger-parser model. For your own generator, reproduce the rule list and the order normalise, inline, generate.",
+   "risks": "Four normaliser rules are on by default and change the spec before generation; use DISABLE_ALL to turn them off. A custom normaliser class is loaded by name, so do not take that option from untrusted input. The structural signature ignores type, so two inline schemas that differ only in type could be merged.",
+   "readme_gap": "",
+   "missing": [
+    "modules/openapi-generator/src/main/java/org/openapitools/codegen/OpenAPINormalizer.java",
+    "modules/openapi-generator/src/main/java/org/openapitools/codegen/InlineModelResolver.java",
+    "modules/openapi-generator/src/main/java/org/openapitools/codegen/DefaultCodegen.java",
+    "modules/openapi-generator/src/main/java/org/openapitools/codegen/DefaultGenerator.java"
+   ],
+   "read": [
+    "modules/openapi-generator/src/main/java/org/openapitools/codegen/OpenAPINormalizer.java",
+    "modules/openapi-generator/src/main/java/org/openapitools/codegen/utils/DiscriminatorUtils.java",
+    "modules/openapi-generator/src/main/java/org/openapitools/codegen/InlineModelResolver.java"
+   ]
+  },
+  {
+   "slug": "speakeasy-api/speakeasy",
+   "verdict": "reference",
+   "build": [
+    "keep manual edits when regenerating code",
+    "detect moved or edited generated files",
+    "three-way merge for generated code"
+   ],
+   "does": "Go CLI around an OpenAPI SDK generator. The part worth studying keeps hand edits to generated code: each generation is stored as a git tree under a private ref and used as the merge base next time.",
+   "best": [
+    {
+     "what": "Generation snapshots in git",
+     "file": "internal/patches/git_adapter.go",
+     "why": "Writes blobs, trees and commits without touching the working tree, stores them under a private ref, sorts tree entries the way git requires, and can mark a file as conflicted so normal git tools resolve it.",
+     "symbol": "GitAdapter",
+     "where": "upstream",
+     "line": 68,
+     "sha": "45a4e2e903be653b5e04c19b620b2ddc5ebf5aca"
+    },
+    {
+     "what": "Generated file change detection",
+     "file": "internal/patches/pregeneration.go",
+     "why": "Matches files by an id in a header rather than by path, so a rename is told apart from a delete, and uses checksums to find edits.",
+     "symbol": "DetectFileChanges",
+     "where": "upstream",
+     "line": 149,
+     "sha": "45a4e2e903be653b5e04c19b620b2ddc5ebf5aca"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "git"
+   ],
+   "change": "Elastic License 2.0: do not copy. Run the CLI, or rebuild the idea with plain git plumbing: hash-object, mktree, commit-tree, update-ref, then merge-file.",
+   "risks": "In the pinned code the moved-file branch sets MovedTo to an empty string, although its comment says it records the new path, so the change summary would list no moves. Snapshot push is synchronous and fails the run if the remote refuses it. The generator is not in the files read; the adapter implements an interface from an outside package.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "internal/patches/git_adapter.go",
+    "internal/patches/pregeneration.go"
+   ]
+  },
+  {
+   "slug": "chentsulin/awesome-graphql",
+   "verdict": "skip",
+   "build": [
+    "find GraphQL servers, clients and tools"
+   ],
+   "does": "A README of links to GraphQL specs, libraries, tools and articles, with GitHub workflows that check links and open a quarterly review issue. No GraphQL code.",
+   "best": [],
+   "copy_with": [],
+   "deps": [],
+   "change": "",
+   "risks": "No code to take. Use it as a reading list.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "README.md",
+    ".github/workflows/maintenance.yml"
+   ]
+  },
+  {
+   "slug": "marmelab/awesome-rest",
+   "verdict": "skip",
+   "build": [
+    "find REST API design guides and tools"
+   ],
+   "does": "A single README of links about REST design, standards, clients, servers and testing. The repo has no code.",
+   "best": [],
+   "copy_with": [],
+   "deps": [],
+   "change": "",
+   "risks": "No code to take. The only other files are the licence, contributing notes and a link-check workflow. Use it as a reading list.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "README.md"
+   ]
+  }
+ ],
+ "picks": [
+  {
+   "category": "data-and-backend/apis",
+   "task": "Rate limit an API across several servers",
+   "start": "apache/apisix",
+   "file": "apisix/plugins/limit-count/sliding-window/store/redis.lua",
+   "why": "Checks and increments in one Redis script, so parallel requests cannot all slip through, and works on Redis Cluster.",
+   "otherwise": "For limits held in SQL rather than Redis, see the slot update in PrefectHQ/prefect."
+  },
+  {
+   "category": "data-and-backend/apis",
+   "task": "Issue and rotate OAuth2 tokens in Go",
+   "start": "ory/hydra",
+   "file": "fosite/handler/oauth2/flow_refresh.go",
+   "why": "Rotates refresh tokens in one transaction and revokes the whole family when an old one is reused.",
+   "otherwise": "If you only need to log users in to an app, use oauth2-proxy/oauth2-proxy."
+  },
+  {
+   "category": "data-and-backend/apis",
+   "task": "Put a login in front of an internal app",
+   "start": "oauth2-proxy/oauth2-proxy",
+   "file": "oauthproxy.go",
+   "why": "Complete code flow with PKCE, state and nonce checks, safe redirects and stored sessions.",
+   "otherwise": "To be the identity server yourself, use ory/hydra."
+  },
+  {
+   "category": "data-and-backend/apis",
+   "task": "Deliver database changes to webhooks with retries",
+   "start": "hasura/graphql-engine",
+   "file": "server/src-lib/Hasura/Backends/Postgres/DDL/EventTrigger.hs",
+   "why": "One SQL statement claims a batch across servers and recovers work left by a crashed one.",
+   "otherwise": "The surrounding code is Haskell, so port the SQL and write the worker yourself."
+  },
+  {
+   "category": "data-and-backend/apis",
+   "task": "Secure and cache a Node GraphQL server",
+   "start": "apollographql/apollo-server",
+   "file": "packages/server/src/preventCsrf.ts",
+   "why": "CSRF gate is on the request path before execution, and the response cache separates private from public data.",
+   "otherwise": "Use graphql-hive/graphql-yoga when cached entries must be dropped as mutations change entities."
+  },
+  {
+   "category": "data-and-backend/apis",
+   "task": "Serve GraphQL subscriptions over WebSocket in Go",
+   "start": "99designs/gqlgen",
+   "file": "graphql/handler/transport/websocket.go",
+   "why": "Handles both subscription protocols, timeouts, pings and panics in one file.",
+   "otherwise": "In Node, graphql-hive/graphql-yoga streams over SSE instead."
+  },
+  {
+   "category": "data-and-backend/apis",
+   "task": "Generate TypeScript types from GraphQL queries",
+   "start": "dotansimha/graphql-code-generator",
+   "file": "packages/graphql-codegen-core/src/codegen.ts",
+   "why": "Validated plugin pipeline, with exact result types from the visitor package.",
+   "otherwise": "For a schema written in TypeScript code, use hayes/pothos."
+  },
+  {
+   "category": "data-and-backend/apis",
+   "task": "Generate API clients from an OpenAPI file",
+   "start": "OpenAPITools/openapi-generator",
+   "file": "modules/openapi-generator/src/main/java/org/openapitools/codegen/OpenAPINormalizer.java",
+   "why": "Repairs awkward specs before generation. Run the CLI rather than copying classes.",
+   "otherwise": "For a TypeScript codebase and a small fetch runtime to copy, see fern-api/fern."
+  }
+ ]
+}

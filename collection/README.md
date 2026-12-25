@@ -11,7 +11,7 @@ This is the record of what the source document listed and what happened to each 
 | Listed URL no longer exists | 7 |
 | Hosted services and external sites (linked) | 61 |
 
-The new local code is 557 packages, 58,430 files, 255 MB. Each file was checked against its Git blob hash at the pinned upstream commit.
+The new local code is 592 packages, 75,750 files, 419 MB. Each file was checked against its Git blob hash at the pinned upstream commit.
 
 ## By document section
 

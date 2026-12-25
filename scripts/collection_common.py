@@ -57,6 +57,8 @@ PERMISSIVE = {"MIT", "MIT-0", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC
 # GitHub reports NOASSERTION for these; the licence text was read by hand.
 # full_name (lower case) -> (licence, path prefixes under other terms)
 REVIEWED = {k.lower(): v for k, v in {
+    "microsoft/autogen": ("MIT", ["docs/"]),  # LICENSE covers docs (CC-BY-4.0), LICENSE-CODE covers code
+    "gitleaks/gitleaks": ("MIT", ["cmd/generate/config/rules/"]),  # sample keys for its own detectors; GitHub push protection rejects them
     "gitlab-org/gitlab-foss": ("MIT", ["doc/", "doc-locale/", "ee/", "jh/"]),
     "Comcast/react-data-grid": ("MIT", []), "adr/madr": ("MIT OR CC0-1.0", []), "codemirror/dev": ("MIT", []),
     "caprover/caprover": ("Apache-2.0", []), "celery/celery": ("BSD-3-Clause", ["docs/"]), "faker-js/faker": ("MIT", []),

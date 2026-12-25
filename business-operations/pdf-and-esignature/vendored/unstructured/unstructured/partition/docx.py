@@ -1,0 +1,1966 @@
+# pyright: reportPrivateUsage=false
+
+from __future__ import annotations
+
+import copy
+import itertools
+import logging
+import os
+import re
+import zipfile
+from functools import cached_property
+from typing import IO, Any, Callable, Iterable, Iterator, Protocol, Type
+
+import docx
+from docx.document import Document
+from docx.enum.section import WD_SECTION_START
+from docx.oxml.ns import nsmap, qn
+from docx.oxml.table import CT_Tbl
+from docx.oxml.text.hyperlink import CT_Hyperlink
+from docx.oxml.text.paragraph import CT_P
+from docx.oxml.xmlchemy import BaseOxmlElement
+from docx.parts.document import DocumentPart
+from docx.parts.hdrftr import FooterPart, HeaderPart
+from docx.section import Section, _Footer, _Header
+from docx.table import Table as DocxTable
+from docx.table import _Cell, _Row
+from docx.text.hyperlink import Hyperlink
+from docx.text.pagebreak import RenderedPageBreak
+from docx.text.paragraph import Paragraph
+from lxml import etree
+from typing_extensions import TypeAlias
+
+from unstructured.chunking import add_chunking_strategy
+from unstructured.cleaners.core import clean_bullets
+from unstructured.common.html_table import (
+    collapse_matrix_of_keyed_cells_to_spans,
+    htmlify_matrix_of_spanned_cell_texts,
+)
+from unstructured.documents.elements import (
+    Address,
+    Element,
+    ElementMetadata,
+    EmailAddress,
+    Footer,
+    Header,
+    Image,
+    Link,
+    ListItem,
+    NarrativeText,
+    PageBreak,
+    Table,
+    Text,
+    Title,
+)
+from unstructured.file_utils.model import FileType
+from unstructured.partition.common.common import rewind_if_spooled
+from unstructured.partition.common.lang import detect_languages
+from unstructured.partition.common.metadata import apply_metadata, get_last_modified_date
+from unstructured.partition.text_type import (
+    is_bulleted_text,
+    is_email_address,
+    is_possible_narrative_text,
+    is_us_city_state_zip,
+)
+from unstructured.partition.utils.config import env_config
+from unstructured.partition.utils.constants import PartitionStrategy
+from unstructured.telemetry import partition_runtime_telemetry
+from unstructured.utils import is_temp_file_path
+
+_EMPTY_ELEMENTS = (
+    "r hyperlink sdt sdtContent smartTag ins del t delText bookmarkStart bookmarkEnd proofErr"
+    " permStart permEnd commentRangeStart commentRangeEnd lastRenderedPageBreak"
+)
+_CONTENT_XPATH = (
+    ".//w:t[string-length(.) > 0] | .//*[not(ancestor-or-self::w:pPr | ancestor-or-self::w:rPr"
+    f" | ancestor-or-self::w:sdtPr) and not(contains(' {_EMPTY_ELEMENTS} ', concat(' ',"
+    " local-name(), ' ')))]"
+)
+
+STYLE_TO_ELEMENT_MAPPING = {
+    "Caption": Text,  # TODO(robinson) - add caption element type
+    "Heading 1": Title,
+    "Heading 2": Title,
+    "Heading 3": Title,
+    "Heading 4": Title,
+    "Heading 5": Title,
+    "Heading 6": Title,
+    "Heading 7": Title,
+    "Heading 8": Title,
+    "Heading 9": Title,
+    "Intense Quote": Text,  # TODO(robinson) - add quote element type
+    "List": ListItem,
+    "List 2": ListItem,
+    "List 3": ListItem,
+    "List Bullet": ListItem,
+    "List Bullet 2": ListItem,
+    "List Bullet 3": ListItem,
+    "List Continue": ListItem,
+    "List Continue 2": ListItem,
+    "List Continue 3": ListItem,
+    "List Number": ListItem,
+    "List Number 2": ListItem,
+    "List Number 3": ListItem,
+    "List Paragraph": ListItem,
+    "Macro Text": Text,
+    "No Spacing": Text,
+    "Quote": Text,  # TODO(robinson) - add quote element type
+    "Subtitle": Title,
+    "TOCHeading": Title,
+    "Title": Title,
+}
+
+DETECTION_ORIGIN: str = "docx"
+# -- CT_* stands for "complex-type", an XML element type in docx parlance --
+BlockElement: TypeAlias = "CT_P | CT_Tbl"
+BlockItem: TypeAlias = "Paragraph | DocxTable"
+
+
+def register_picture_partitioner(picture_partitioner: PicturePartitionerT) -> None:
+    """Specify a pluggable sub-partitioner to be used for partitioning DOCX images."""
+    DocxPartitionerOptions.register_picture_partitioner(picture_partitioner)
+
+
+# ================================================================================================
+# DOCX DOMAIN MODEL DEFINITIONS
+# ================================================================================================
+
+
+class PicturePartitionerT(Protocol):
+    """Defines the interface for a pluggable sub-partitioner for DOCX Picture objects.
+
+    In Microsoft Word parlance, an image is a "picture". We use that term here for an image in a
+    DOCX file both for domain consistency and because it conveniently avoids confusion with an
+    `unstructured` `Image` element.
+
+    A picture can be either *inline* or *floating*. An inline picture is treated like a big
+    character in the text of a paragraph, moving with the text. A floating picture can be moved
+    freely and text flows around it.
+
+    Both inline and floating pictures are defined inside a paragraph in the DOCX file. A paragraph
+    can have zero or more pictures. A DOCX picture partitioner takes a `docx` `Paragraph` object
+    and generates an `Image` element for each picture found in that paragraph.
+    """
+
+    @classmethod
+    def iter_elements(cls, paragraph: Paragraph, opts: DocxPartitionerOptions) -> Iterator[Image]:
+        """Generate an `Image` element for each picture in `paragraph`."""
+        ...
+
+
+# ================================================================================================
+# PARTITIONER
+# ================================================================================================
+
+
+@partition_runtime_telemetry("docx")
+@apply_metadata(FileType.DOCX)
+@add_chunking_strategy
+def partition_docx(
+    filename: str | None = None,
+    *,
+    file: IO[bytes] | None = None,
+    include_page_breaks: bool = True,
+    infer_table_structure: bool = True,
+    starting_page_number: int = 1,
+    strategy: str | None = None,
+    languages: list[str] | None = None,
+    language_fallback: Callable[[str], list[str] | None] | None = None,
+    **kwargs: Any,
+) -> list[Element]:
+    """Partitions Microsoft Word Documents in .docx format into its document elements.
+
+    Parameters
+    ----------
+    filename
+        A string defining the target filename path.
+    file
+        A file-like object using "rb" mode --> open(filename, "rb").
+    include_page_breaks
+        When True, add a `PageBreak` element to the element-stream when a page-break is detected in
+        the document. Note that not all DOCX files include page-break information.
+    infer_table_structure
+        If True, any Table elements that are extracted will also have a metadata field
+        named "text_as_html" where the table's text content is rendered into an html string.
+        I.e., rows and cells are preserved.
+        Whether True or False, the "text" field is always present in any Table element
+        and is the text content of the table (no structure).
+    metadata_filename
+        The filename to use for the metadata. Relevant because partition_doc converts the document
+        to .docx before partition. We want the original source filename in the metadata.
+    metadata_last_modified
+        The last modified date for the document.
+    starting_page_number
+        Assign this number to the first page of this document and increment the page number from
+        there.
+    languages
+        The languages present in the document, for use in language-aware element classification
+        and `metadata.languages`. Language is auto-detected when not provided.
+    language_fallback
+        Optional callable for short ASCII text (fewer than 5 words) when language is auto-detected.
+        Receives the text; returns a list of ISO 639-3 codes or None. Applies to both element
+        classification and `metadata.languages`.
+    """
+    opts = DocxPartitionerOptions.load(
+        file=file,
+        file_path=filename,
+        include_page_breaks=include_page_breaks,
+        infer_table_structure=infer_table_structure,
+        starting_page_number=starting_page_number,
+        strategy=strategy,
+        languages=languages,
+        language_fallback=language_fallback,
+    )
+
+    elements = _DocxPartitioner.iter_document_elements(opts)
+
+    return list(elements)
+
+
+class DocxPartitionerOptions:
+    """Encapsulates partitioning option validation, computation, and application of defaults."""
+
+    _PicturePartitionerCls = None
+    """Sub-partitioner used to extract pictures from a paragraph as `Image` elements.
+
+    This value has module lifetime and is updated by calling the `register_picture_partitioner()`
+    function defined in this module. The value sent to `register_picture_partitioner()` must be a
+    pluggable sub-partitioner implementing the `PicturePartitionerT` interface. After
+    registration, all paragraphs in subsequently partitioned DOCX documents will be sent to this
+    sub-partitioner to extract images when so configured.
+    """
+
+    def __init__(
+        self,
+        *,
+        file: IO[bytes] | None,
+        file_path: str | None,
+        include_page_breaks: bool,
+        infer_table_structure: bool,
+        starting_page_number: int = 1,
+        strategy: str | None = None,
+        languages: list[str] | None = None,
+        language_fallback: Callable[[str], list[str] | None] | None = None,
+    ):
+        self._file = file
+        self._file_path = file_path
+        self._include_page_breaks = include_page_breaks
+        self._infer_table_structure = infer_table_structure
+        self._strategy = strategy
+        self._languages = languages
+        self._language_fallback = language_fallback
+        # -- options object maintains page-number state --
+        self._page_counter = starting_page_number
+
+    @classmethod
+    def load(cls, **kwargs: Any) -> DocxPartitionerOptions:
+        """Construct and validate an instance."""
+        return cls(**kwargs)._validate()
+
+    @classmethod
+    def register_picture_partitioner(cls, picture_partitioner: PicturePartitionerT):
+        """Specify a pluggable sub-partitioner to extract images from DOCX paragraphs."""
+        cls._PicturePartitionerCls = picture_partitioner
+
+    @cached_property
+    def document(self) -> Document:
+        """The python-docx `Document` object loaded from file or filename.
+
+        Content python-docx would skip because a wrapper element encloses it is lifted into place
+        first; see `_unwrap_nested_content()`.
+        """
+        document = docx.Document(self._docx_file)
+        for part in document.part.package.iter_parts():
+            if isinstance(part, (DocumentPart, HeaderPart, FooterPart)):
+                _unwrap_nested_content(part.element)
+                _unwrap_ruby_base(part.element)
+                _render_legacy_checkboxes(part.element)
+        return document
+
+    @cached_property
+    def include_page_breaks(self) -> bool:
+        """When True, include `PageBreak` elements in element-stream.
+
+        Note that regardless of this setting, page-breaks are detected, and page-number is tracked
+        and included in element metadata. Only the presence of distinct `PageBreak` elements (which
+        contain no text) in the element stream is affected.
+        """
+        return self._include_page_breaks
+
+    def increment_page_number(self) -> Iterator[PageBreak]:
+        """Increment page-number by 1 and generate a PageBreak element if enabled."""
+        self._page_counter += 1
+        # -- only emit page-breaks when enabled --
+        if self._include_page_breaks:
+            yield PageBreak("", detection_origin=DETECTION_ORIGIN)
+
+    @cached_property
+    def infer_table_structure(self) -> bool:
+        """True when partitioner should compute and apply `text_as_html` metadata for tables."""
+        return self._infer_table_structure
+
+    @cached_property
+    def languages(self) -> list[str]:
+        """The (human) languages present in the document, for language-aware classification.
+
+        User-specified `languages` when provided, otherwise detected from the document text.
+        Falls back to ["eng"] when no languages are available.
+        """
+        detected_languages = detect_languages(
+            text=self._document_text,
+            languages=self._languages,
+            language_fallback=self._language_fallback,
+        )
+        return detected_languages if detected_languages is not None else ["eng"]
+
+    @cached_property
+    def last_modified(self) -> str | None:
+        """The best last-modified date available, None if no sources are available."""
+        if not self._file_path:
+            return None
+
+        return (
+            None if is_temp_file_path(self._file_path) else get_last_modified_date(self._file_path)
+        )
+
+    @cached_property
+    def metadata_file_path(self) -> str | None:
+        """The best available file-path for this document or `None` if unavailable."""
+        return self._file_path
+
+    @property
+    def metadata_page_number(self) -> int | None:
+        """The current page number to report in metadata, or None if we can't really tell.
+
+        Page numbers are not added to element metadata if we can't find any page-breaks in the
+        document (which may be a common case).
+
+        In the DOCX format, determining page numbers is strictly a best-efforts attempt since
+        actual page-breaks are determined at rendering time (e.g. printing) based on the
+        font-metrics of the target device. Explicit (hard) page-breaks are always recorded in the
+        docx file but the rendered page-breaks are only added optionally.
+        """
+        return self._page_counter if self._document_contains_pagebreaks else None
+
+    @property
+    def page_number(self) -> int:
+        """The current page number.
+
+        Note this value may not represent the actual rendered page number when rendered page-break
+        indicators are not present in the document (not uncommon). Use `.metadata_page_number` for
+        metadata purposes, which is `None` when rendered page-breaks are not present in this
+        document.
+        """
+        return self._page_counter
+
+    @cached_property
+    def picture_partitioner(self) -> PicturePartitionerT:
+        """The sub-partitioner to use for DOCX image extraction."""
+        # -- Note this value has partitioning-run scope. An instance of this options class is
+        # -- instantiated once per partitioning run (each document can have different options).
+        # -- Because this is a lazyproperty, it is computed only on the first reference. All
+        # -- subsequent references during the same partitioning run will get the same value. This
+        # -- ensures image extraction is processed consistently within a single document.
+        return self._PicturePartitionerCls or _NullPicturePartitioner
+
+    @cached_property
+    def strategy(self) -> str:
+        """The partitioning strategy for this document.
+
+        One of "hi_res", "fast", and a few others. These are available as class attributes on
+        `unstructured.partition.utils.constants.PartitionStrategy` but resolve to str values.
+        """
+        return PartitionStrategy.HI_RES if self._strategy is None else self._strategy
+
+    @cached_property
+    def _document_text(self) -> str:
+        """The text of each body, table and text-box paragraph, used for language detection."""
+        paragraphs = self.document.element.body.xpath(".//w:p[not(ancestor::w:txbxContent)]")
+        texts = (text for p in paragraphs for text in _iter_paragraph_texts(p))
+        return " ".join(text for text in texts if text.strip())
+
+    @cached_property
+    def _document_contains_pagebreaks(self) -> bool:
+        """True when there is at least one page-break detected in the document.
+
+        Only `w:lastRenderedPageBreak` elements reliably indicate a page-break. These are reliably
+        inserted by Microsoft Word, but probably don't appear in documents converted into .docx
+        format from for example .odt format.
+        """
+        xpath = (
+            # NOTE(scanny) - w:lastRenderedPageBreak (lrpb) is run (w:r) inner content. `w:r` can
+            # appear in a paragraph (w:p). w:r can also appear in a hyperlink (w:hyperlink), which
+            # is w:p inner-content and both of these can occur inside a table-cell as well as the
+            # document body
+            "./w:body/w:p/w:r/w:lastRenderedPageBreak"
+            " | ./w:body/w:p/w:hyperlink/w:r/w:lastRenderedPageBreak"
+            " | ./w:body/w:tbl/w:tr/w:tc/w:p/w:r/w:lastRenderedPageBreak"
+            " | ./w:body/w:tbl/w:tr/w:tc/w:p/w:hyperlink/w:r/w:lastRenderedPageBreak"
+        )
+
+        return bool(self.document.element.xpath(xpath))
+
+    @cached_property
+    def _docx_file(self) -> str | IO[bytes]:
+        """The Word 2007+ document file to be partitioned.
+
+        This is either a `str` path or a file-like object. `python-docx` accepts either for opening
+        a document file.
+        """
+        if self._file_path:
+            return self._file_path
+
+        assert self._file is not None  # -- assured by `._validate()` --
+        return rewind_if_spooled(self._file)
+
+    def _validate(self) -> DocxPartitionerOptions:
+        """Raise on first invalide option, return self otherwise."""
+        # -- provide distinguished error between "file-not-found" and "not-a-DOCX-file" --
+        if self._file_path:
+            if not os.path.isfile(self._file_path):
+                raise FileNotFoundError(f"no such file or directory: {repr(self._file_path)}")
+            if not zipfile.is_zipfile(self._file_path):
+                raise ValueError(f"not a ZIP archive (so not a DOCX file): {repr(self._file_path)}")
+        elif self._file:
+            if not zipfile.is_zipfile(self._file):
+                raise ValueError(f"not a ZIP archive (so not a DOCX file): {repr(self._file)}")
+        else:
+            raise ValueError(
+                "no DOCX document specified, either `filename` or `file` argument must be provided"
+            )
+
+        return self
+
+
+class _DocxPartitioner:
+    """Provides `.partition()` for MS-Word 2007+ (.docx) files."""
+
+    def __init__(self, opts: DocxPartitionerOptions) -> None:
+        self._opts = opts
+        # -- layout-grid cells left for `text_as_html` across all tables of this document --
+        self._table_grid_cells_remaining = env_config.DOCX_TABLE_MAX_CELLS
+        # -- paragraph-style name by style-id, see `._style_name()` --
+        self._style_names: dict[str | None, str] = {}
+
+    @classmethod
+    def iter_document_elements(cls, opts: DocxPartitionerOptions) -> Iterator[Element]:
+        """Partition MS Word documents (.docx format) into its document elements."""
+        self = cls(opts)
+        # NOTE(scanny): It's possible for a Word document to have no sections. In particular, a
+        # Microsoft Teams chat transcript exported to DOCX contains no sections. Such a
+        # "section-less" document has to be interated differently and has no headers or footers and
+        # therefore no page-size or margins.
+        return (
+            self._iter_document_elements()
+            if self._document_contains_sections
+            else self._iter_sectionless_document_elements()
+        )
+
+    def _iter_document_elements(self) -> Iterator[Element]:
+        """Generate each document-element in (docx) `document` in document order."""
+        sections = iter(enumerate(self._document.sections))
+        section_idx, section = next(sections)
+
+        yield from self._iter_section_page_breaks(section_idx, section)
+        yield from self._iter_section_headers(section)
+
+        # -- Iterate document blocks only once. `Section.iter_inner_content()` scans from the start
+        # -- of the document to find each section's boundaries, which becomes prohibitively
+        # -- expensive for documents with many sections and paragraphs.
+        for block_item in self._document.iter_inner_content():
+            # -- a block-item can be a Paragraph or a Table, maybe others later so elif here.
+            # -- Paragraph is more common so check that first.
+            if isinstance(block_item, Paragraph):
+                yield from self._iter_paragraph_elements(block_item)
+            elif isinstance(  # pyright: ignore[reportUnnecessaryIsInstance]
+                block_item, DocxTable
+            ):
+                yield from self._iter_table_element(block_item)
+
+            # -- A paragraph-level sectPr marks the final paragraph governed by the current
+            # -- section. The final section's sectPr lives directly under w:body, so it is handled
+            # -- after the loop.
+            if (
+                isinstance(block_item, Paragraph)
+                and block_item._p.pPr is not None
+                and block_item._p.pPr.sectPr is section._sectPr
+            ):
+                yield from self._iter_section_footers(section)
+                next_section = next(sections, None)
+                if next_section is None:
+                    return
+                section_idx, section = next_section
+                yield from self._iter_section_page_breaks(section_idx, section)
+                yield from self._iter_section_headers(section)
+
+        yield from self._iter_section_footers(section)
+
+    def _iter_sectionless_document_elements(self) -> Iterator[Element]:
+        """Generate each document-element in a docx `document` that has no sections.
+
+        A "section-less" DOCX must be iterated differently. Also it will have no headers or footers
+        (because those live in a section).
+        """
+        for block_item in self._document.iter_inner_content():
+            if isinstance(block_item, Paragraph):
+                yield from self._iter_paragraph_elements(block_item)
+            # -- can only be a Paragraph or Table so far but more types may come later --
+            elif isinstance(block_item, DocxTable):  # pyright: ignore[reportUnnecessaryIsInstance]
+                yield from self._iter_table_element(block_item)
+
+    def _classify_paragraph_to_element(
+        self, paragraph: Paragraph, label: str = ""
+    ) -> Iterator[Element]:
+        """Generate zero-or-one document element for `paragraph`.
+
+        In Word, an empty paragraph is commonly used for inter-paragraph spacing. An empty paragraph
+        does not contribute to the document-element stream and will not cause an element to be
+        emitted.
+
+        `label` is the auto-numbering label of the numbered paragraph this is, or a fragment of, and
+        is prefixed to the text of whatever element it becomes.
+        """
+        text = _paragraph_text(paragraph)
+
+        # -- blank paragraphs are commonly used for spacing between paragraphs and do not
+        # -- contribute to the document-element stream
+        if not text.strip():
+            return
+
+        metadata = self._paragraph_metadata(paragraph)
+
+        # -- a list-item gets some special treatment, mutating the text to remove a
+        # -- bullet-character if present
+        if self._is_list_item(paragraph):
+            clean_text = clean_bullets(text).strip()
+            if clean_text:
+                # -- measured from the end because the text can repeat the removed bullet --
+                start = len(text.rstrip()) - len(clean_text)
+                self._clip_links(metadata, start, len(clean_text))
+                yield ListItem(
+                    text=self._prefix_label(label, clean_text, metadata),
+                    metadata=metadata,
+                    detection_origin=DETECTION_ORIGIN,
+                )
+            return
+
+        text = self._prefix_label(label, text, metadata)
+
+        # -- determine element-type from an explicit Word paragraph-style if possible --
+        TextSubCls = self._style_based_element_type(paragraph)
+        if TextSubCls is ListItem and self._is_numbered_heading_in_list_style(paragraph):
+            TextSubCls = None
+        if TextSubCls:
+            yield TextSubCls(text=text, metadata=metadata, detection_origin=DETECTION_ORIGIN)
+            return
+
+        # -- try to recognize the element type by parsing its text --
+        TextSubCls = self._parse_paragraph_text_for_element_type(paragraph)
+        if TextSubCls:
+            yield TextSubCls(text=text, metadata=metadata, detection_origin=DETECTION_ORIGIN)
+            return
+
+        # -- if all that fails we give it the default `Text` element-type --
+        yield Text(text, metadata=metadata, detection_origin=DETECTION_ORIGIN)
+
+    @staticmethod
+    def _prefix_label(label: str, text: str, metadata: ElementMetadata) -> str:
+        """`text` with `label` in front, and the link offsets in `metadata` moved to match."""
+        if not label:
+            return text
+        if metadata.links:
+            shift = len(label) + 1
+            metadata.links = [
+                {**link, "start_index": link["start_index"] + shift} for link in metadata.links
+            ]
+        return f"{label} {text}"
+
+    @staticmethod
+    def _clip_links(metadata: ElementMetadata, start: int, length: int) -> None:
+        """Make the links in `metadata` match text reduced to `length` characters from `start`.
+
+        A link that reaches outside the kept text loses those characters, and is removed when none
+        of its text is left.
+        """
+        if not metadata.links:
+            return
+        links: list[Link] = []
+        for link in metadata.links:
+            link_text, link_start = link["text"] or "", link["start_index"] - start
+            kept_text = link_text[max(0, -link_start) : max(0, length - link_start)]
+            if kept_text:
+                links.append(Link(text=kept_text, url=link["url"], start_index=max(0, link_start)))
+        metadata.links = links or None
+        metadata.link_texts = [link["text"] or "" for link in links] or None
+        metadata.link_urls = [link["url"] for link in links] or None
+
+    def _convert_table_to_html(self, table: DocxTable) -> str | None:
+        """HTML string version of `table`, or `None` when its layout-grid is too large.
+
+        Example:
+
+            <table>
+            <tbody>
+            <tr><th>item  </th><th style="text-align: right;">  qty</th></tr>
+            <tr><td>spam  </td><td style="text-align: right;">   42</td></tr>
+            <tr><td>eggs  </td><td style="text-align: right;">  451</td></tr>
+            <tr><td>bacon </td><td style="text-align: right;">    0</td></tr>
+            </tbody>
+            </table>
+
+        A merged cell (`gridSpan` and/or `vMerge`) is emitted as a single `<td>` carrying the
+        appropriate `colspan`/`rowspan` attribute rather than being repeated into every grid
+        position it visually covers.
+
+        `is_nested` is used for recursive calls when a nested table is encountered. Certain
+        behaviors are different in that case, but the caller can safely ignore that parameter and
+        allow it to take its default value.
+
+        The HTML needs a matrix with one entry per layout-grid position. Those counts come from
+        `w:gridBefore`, `w:gridAfter` and `w:gridSpan` values, which a small document can set to
+        millions, so `None` is returned once this document's tables exceed `DOCX_TABLE_MAX_CELLS`
+        grid positions in total. The table's text is still extracted.
+        """
+        try:
+            n_grid_cells = sum(_row_grid_width(row) for row in table.rows)
+        except Exception as e:
+            # -- e.g. a `w:gridSpan` value that is not a number; the grid size is unknown, so do
+            # -- not expand it. The table's text is still extracted from its physical cells. --
+            logging.warning(
+                f"Omitting text_as_html for a DOCX table with invalid layout-grid values: {e}"
+            )
+            return None
+        if n_grid_cells > self._table_grid_cells_remaining:
+            logging.warning(
+                f"Omitting text_as_html for a DOCX table spanning {n_grid_cells:,} layout-grid"
+                f" cells: the document's tables exceed DOCX_TABLE_MAX_CELLS"
+                f" ({env_config.DOCX_TABLE_MAX_CELLS:,})."
+            )
+            return None
+        self._table_grid_cells_remaining -= n_grid_cells
+
+        # -- a cell spanning several grid positions is repeated once per position; compute its
+        # -- text once --
+        cell_texts: dict[Any, str] = {}
+
+        # -- The origin `tc` of the vertical span covering each grid column, tracked while rows
+        # -- are visited top-down. This resolves `vMerge="continue"` without `row.cells`, which
+        # -- recurses to the cell above once per merged row and raises RecursionError on a long
+        # -- merge (the recursion is inside python-docx, so it can't be raised on its behalf). --
+        vmerge_origins: dict[int, Any] = {}
+
+        def iter_cell_block_items(cell: _Cell) -> Iterator[str]:
+            """Generate the text of each paragraph or table in `cell` as a separate string.
+
+            A table nested in `cell` is converted to the normalized text it contains.
+            """
+            for block_item in cell.iter_inner_content():
+                if isinstance(paragraph := block_item, Paragraph):
+                    # -- all docx content is ultimately in a paragraph; a nested table contributes
+                    # -- structure only
+                    yield paragraph.text
+                elif isinstance(table := block_item, DocxTable):
+                    # -- only the text matters, so visit each `tc` once rather than each grid
+                    # -- position; a vMerge="continue" `tc` repeats the cell above it --
+                    for row in table.rows:
+                        for tc in row._tr.tc_lst:
+                            if tc.vMerge != "continue":
+                                yield cell_text(_Cell(tc, table))
+
+        def cell_text(cell: _Cell) -> str:
+            """The normalized text of `cell`, including that of any table nested in it."""
+            if (text := cell_texts.get(cell._tc)) is None:
+                text = " ".join(iter_cell_block_items(cell))
+                text = cell_texts[cell._tc] = " ".join(text.split())
+            return text
+
+        def iter_row_cells(row: _Row) -> Iterator[tuple[str, _Cell | None]]:
+            """Generate (cell_text, cell) for each layout-grid position in `row`.
+
+            `cell` is `None` for a grid-position with no `tc` element -- the (rare) case of a row
+            that starts late or ends early, or one where `row.cells` raises because the table has
+            merged or malformed cells; `cell_text` is the empty string in each such case.
+            """
+            # -- Each omitted cell at the start of the row (pretty rare) gets the empty string.
+            # -- This preserves column alignment when one or more initial cells are omitted.
+            for _ in range(row.grid_cols_before):
+                yield "", None
+
+            try:
+                # -- Walk the row's own `tc` elements and expand their grid spans by hand rather
+                # -- than via `row.cells`: a `vMerge="continue"` tc is resolved to the origin
+                # -- tracked for its grid column (the same underlying `tc` python-docx would
+                # -- find by recursing upward), so no recursion runs however long the merge is.
+                # -- A malformed row can still raise (e.g. `ValueError` from a tc wider than the
+                # -- grid accounts for); that still skips the rest of the row, as before.
+                offset = row.grid_cols_before
+                covered_cols: set[int] = set()
+                for tc in row._tr.tc_lst:
+                    span = max(tc.grid_span, 1)
+                    covered_cols.update(range(offset, offset + span))
+                    if tc.vMerge == "continue":
+                        # -- resolve to the tracked origin, as python-docx would by recursing
+                        # -- upward. A "continue" with no origin in the row above is malformed;
+                        # -- emit an empty position rather than its own text, matching the
+                        # -- plain-text and emphasis walkers, which skip every continue tc.
+                        origin = vmerge_origins.get(offset)
+                        if origin is None:
+                            # -- This continuation is unresolved: its starting column has no
+                            # -- origin in the row above. It emits blanks for every column it
+                            # -- covers, so none of those columns may retain an origin from
+                            # -- older rows -- otherwise a later orphan "continue" in one of
+                            # -- them resolves to stale text several rows up. Drop them here
+                            # -- (the end-of-row pruning only removes columns this row did
+                            # -- NOT cover, which is the opposite set for a spanned cell). --
+                            for col in range(offset, offset + span):
+                                vmerge_origins.pop(col, None)
+                            for _ in range(span):
+                                yield "", None
+                            offset += span
+                            continue
+                        # -- A resolved continuation emits `origin` across its whole span,
+                        # -- so every column it covers now displays that origin. Track it
+                        # -- for all of them, not just the starting column: a non-starting
+                        # -- column would otherwise keep an origin from an older row and a
+                        # -- later orphan continuation there would re-emit stale text. --
+                    else:
+                        origin = tc
+                    for col in range(offset, offset + span):
+                        vmerge_origins[col] = origin
+                    origin_cell = _Cell(origin, table)
+                    for _ in range(span):
+                        yield cell_text(origin_cell), origin_cell
+                    offset += span
+            except Exception as e:
+                logging.warning(f"Skipping cell in _convert_table_to_html due to: {e}")
+                yield "", None
+            # -- An origin is only valid for the row immediately below it: a merged cell
+            # -- continues from the cell above in the same column. When a row omits a
+            # -- leading/trailing column (gridBefore/gridAfter) or is malformed, that
+            # -- column has no cell in this row, so a later orphan "continue" must not
+            # -- resolve back to a stale origin several rows up. Drop origins for every
+            # -- column this row did not cover. --
+            for col in set(vmerge_origins) - covered_cols:
+                del vmerge_origins[col]
+
+            # -- Each omitted cell at the end of the row (also rare) gets the empty string. --
+            for _ in range(row.grid_cols_after):
+                yield "", None
+
+        def iter_row_merge_keyed_texts(row: _Row) -> Iterator[tuple[str, object]]:
+            """Generate (cell_text, merge_key) for each layout-grid position in `row`.
+
+            `merge_key` is shared by every grid-position spanned by the same merged cell (DOCX
+            resolves both `gridSpan` and `vMerge="continue"` to the same underlying `tc` element),
+            and is otherwise unique, so it can be fed to `collapse_matrix_of_keyed_cells_to_spans()`
+            to recover the original merge geometry.
+            """
+            for text, cell in iter_row_cells(row):
+                yield text, (cell._tc if cell is not None else object())
+
+        matrix = [list(iter_row_merge_keyed_texts(row)) for row in table.rows]
+        spanned_matrix = collapse_matrix_of_keyed_cells_to_spans(matrix)
+        return htmlify_matrix_of_spanned_cell_texts(spanned_matrix)
+
+    @cached_property
+    def _document(self) -> Document:
+        """The python-docx `Document` object loaded from file or filename."""
+        return self._opts.document
+
+    @cached_property
+    def _document_contains_sections(self) -> bool:
+        """True when there is at least one section in the document.
+
+        This is always true for a document produced by Word, but may not always be the case when the
+        document results from conversion or export. In particular, a Microsoft Teams chat-transcript
+        export will have no sections.
+        """
+        return bool(self._document.sections)
+
+    def _header_footer_text(self, hdrftr: _Header | _Footer) -> str:
+        """The text enclosed in `hdrftr` as a single string.
+
+        Each paragraph is included along with the text of each table cell. Empty text is omitted.
+        Each paragraph text-item is separated by a newline ("\n") although note that a paragraph
+        that contains a line-break will also include a newline representing that line-break, so
+        newlines do not necessarily distinguish separate paragraphs.
+
+        The entire text of a table is included as a single string with a space separating the text
+        of each cell.
+
+        A header with no text or only whitespace returns the empty string ("").
+        """
+
+        def iter_hdrftr_texts(hdrftr: _Header | _Footer) -> Iterator[str]:
+            """Generate each text item in `hdrftr` stripped of leading and trailing whitespace.
+
+            This includes paragraphs as well as table cell contents.
+            """
+            # -- A corrupt DOCX can reference a header/footer part by a relationship-id that does
+            # -- not resolve to a part. python-docx raises `KeyError` resolving that missing part;
+            # -- treat it like an absent header/footer and contribute no text, but warn so the
+            # -- dropped header/footer is observable rather than silently lost. --
+            try:
+                block_items = list(hdrftr.iter_inner_content())
+            except KeyError as err:
+                logging.warning(
+                    "Skipping a header/footer with an unresolved relationship id %s", err
+                )
+                return
+            for block_item in block_items:
+                if isinstance(block_item, Paragraph):
+                    yield block_item.text.strip()
+                # -- can only be a Paragraph or Table so far but more types may come later --
+                elif isinstance(  # pyright: ignore[reportUnnecessaryIsInstance]
+                    block_item, DocxTable
+                ):
+                    yield " ".join(self._iter_table_texts(block_item))
+
+        return "\n".join(text for text in iter_hdrftr_texts(hdrftr) if text)
+
+    def _is_list_item(self, paragraph: Paragraph) -> bool:
+        """True when `paragraph` can be identified as a list-item.
+
+        A paragraph is a list-item when its text starts with a bullet or it is numbered, directly or
+        by its style. A numbered heading is not one, and neither is a paragraph numbered only by its
+        style when that style maps to another element type.
+        """
+        if is_bulleted_text(paragraph.text):
+            return True
+
+        if _has_numbering_outside_text_boxes(paragraph._p):
+            return not self._is_numbered_heading(paragraph)
+
+        if not self._list_labels.has_style_numbering(paragraph):
+            return False
+
+        style_type = self._style_based_element_type(paragraph)
+        if style_type is not None and style_type is not ListItem:
+            return False
+        return not self._has_outline_level(paragraph)
+
+    def _is_numbered_heading_in_list_style(self, paragraph: Paragraph) -> bool:
+        """True when a numbered heading has a list-mapped style, which must not make it a list-item.
+
+        Its type is then left to the text heuristics, like any other numbered heading.
+        """
+        own_num_ids = paragraph._p.xpath("./w:pPr/w:numPr/w:numId/@w:val")
+        is_numbered = (
+            own_num_ids[0] not in ("", "0")
+            if own_num_ids
+            else self._list_labels.has_style_numbering(paragraph)
+        )
+        return is_numbered and self._is_numbered_heading(paragraph)
+
+    def _is_numbered_heading(self, paragraph: Paragraph) -> bool:
+        """True when a numbered `paragraph` is a heading, by a title style or an outline level.
+
+        A paragraph with no explicit style is in the default style, which is not a title style.
+        """
+        if not paragraph._p.xpath("./w:pPr/w:pStyle"):
+            return self._has_outline_level(paragraph)
+        return self._style_based_element_type(paragraph) is Title or self._has_outline_level(
+            paragraph
+        )
+
+    def _has_outline_level(self, paragraph: Paragraph) -> bool:
+        """True when `paragraph` or its style chain gives it a heading outline level, 0 to 8.
+
+        The nearest `w:outlineLvl` decides; level 9 is body text.
+        """
+        own = paragraph._p.xpath("./w:pPr/w:outlineLvl/@w:val")
+        if own:
+            return self._is_heading_outline_level(own[0])
+        style = self._list_labels.style_of(paragraph)
+        if style is None:
+            return False
+        return self._style_has_outline_level(style)
+
+    @cached_property
+    def _style_outline_levels(self) -> dict[str, bool]:
+        """Whether each style seen so far gives a heading outline level, by style-id."""
+        return {}
+
+    def _style_has_outline_level(self, style: Any) -> bool:
+        """True when the nearest `w:outlineLvl` in the chain starting at `style` is 0 to 8.
+
+        The answer is recorded for every style on the way to it, so a chain is walked only once.
+        """
+        levels = self._style_outline_levels
+        walked: dict[str, None] = {}
+        result = False
+        while style is not None and style.style_id not in walked:
+            if style.style_id in levels:
+                result = levels[style.style_id]
+                break
+            walked[style.style_id] = None
+            level = style.element.xpath("./w:pPr/w:outlineLvl/@w:val")
+            if level:
+                result = self._is_heading_outline_level(level[0])
+                break
+            style = getattr(style, "base_style", None)
+        levels.update(dict.fromkeys(walked, result))
+        return result
+
+    @staticmethod
+    def _is_heading_outline_level(value: str) -> bool:
+        """True when `value` is a `w:outlineLvl` that marks a heading, an integer 0 to 8."""
+        try:
+            return 0 <= int(value) <= 8
+        except ValueError:
+            return False
+
+    @cached_property
+    def _list_labels(self) -> _ListLabels:
+        """Auto-numbering label renderer, holding list counters for this partitioning run."""
+        return _ListLabels(self._document)
+
+    def _iter_paragraph_elements(self, paragraph: Paragraph) -> Iterator[Element]:
+        """Generate zero-or-more document elements for `paragraph`.
+
+        The generated elements can be both textual elements and PageBreak elements. An empty
+        paragraph produces no elements of its own. The elements of the paragraphs in a text box
+        anchored in `paragraph` follow those of the part of `paragraph` on the page of the run that
+        anchors the text box, see `._iter_text_box_elements()`.
+        """
+
+        def iter_paragraph_items(paragraph: Paragraph) -> Iterator[Paragraph | RenderedPageBreak]:
+            """Generate Paragraph and RenderedPageBreak items from `paragraph`.
+
+            Each generated paragraph is the portion of the paragraph on the same page. When the
+            paragraph contains no page-breaks, it is iterated unchanged and iteration stops. When
+            there is a page-break, in general there one paragraph "fragment" before the page break,
+            the page break, and then the fragment after the page break. However many combinations
+            are possible. The first item can be either a page-break or a paragraph, but the type
+            always alternates throughout the sequence.
+            """
+            if not paragraph.contains_page_break:
+                yield paragraph
+                return
+
+            page_break = paragraph.rendered_page_breaks[0]
+
+            # -- preceding-fragment is None when first paragraph content is a page-break --
+            preceding_paragraph_fragment = page_break.preceding_paragraph_fragment
+            if preceding_paragraph_fragment:
+                yield preceding_paragraph_fragment
+
+            yield page_break
+
+            # -- following-fragment is None when page-break is last paragraph content. This is
+            # -- probably quite rare (Word moves these to the start of the next paragraph) but
+            # -- easier to check for it than prove it can't happen.
+            following_paragraph_fragment = page_break.following_paragraph_fragment
+            # -- the paragraph fragment following a page-break can itself contain another
+            # -- page-break; this would also be quite rare, but it can happen so we just recurse
+            # -- into the second fragment the same way we handled the original paragraph
+            if following_paragraph_fragment:
+                yield from iter_paragraph_items(following_paragraph_fragment)
+
+        label = self._list_labels.label(paragraph)
+        # -- the text boxes anchored before the first rendered page-break, then those anchored
+        # -- between it and the next one, and so on --
+        text_boxes_by_page = iter(_text_boxes_by_page(paragraph._p))
+        for item in iter_paragraph_items(paragraph):
+            if isinstance(item, Paragraph):
+                yield from self._classify_paragraph_to_element(item, label)
+                yield from self._iter_paragraph_images(item)
+                if _paragraph_text(item).strip():
+                    label = ""
+            else:
+                yield from self._iter_text_box_elements(paragraph, next(text_boxes_by_page, ()))
+                yield from self._opts.increment_page_number()
+
+        yield from self._iter_text_box_elements(
+            paragraph, itertools.chain.from_iterable(text_boxes_by_page)
+        )
+
+    def _iter_text_box_elements(
+        self, paragraph: Paragraph, text_boxes: Iterable[etree._Element]
+    ) -> Iterator[Element]:
+        """Generate the elements of the paragraphs in `text_boxes`, anchored in `paragraph`.
+
+        The runs of an inline DrawingML shape are part of the text of the paragraph that holds it,
+        but any other text box, floating or VML, is only anchored in its paragraph. Each paragraph
+        in such a text box is classified like a body paragraph, in document order, and is followed
+        by the elements of any text box anchored in it.
+
+        A text box sits on the page of the run it is anchored in, so a rendered page-break in it
+        neither splits its paragraph nor starts a page. Its paragraphs are not sent to the picture
+        sub-partitioner, which already receives the paragraph the text box is anchored in.
+
+        A table in a text box gives no element, but the list counters of the text box advance
+        through it, like those of the body through a table in the body.
+        """
+        for text_box in text_boxes:
+            # NOTE(tanishqbaweja): Word numbers the list paragraphs of each text box on their own,
+            # apart from those of the body and of any other text box. [MS-DOC] 2.4.6.4 counts, for
+            # a numbered paragraph, only the list paragraphs in the same "valid selection", and
+            # 2.2.3 keeps a valid selection within one document part and, in the text-box part,
+            # within one text box. So each text box gets list counters of its own.
+            list_labels = self._list_labels.with_new_counters()
+            for block in text_box.iterchildren(qn("w:p"), qn("w:tbl")):
+                if isinstance(block, CT_Tbl):
+                    self._advance_table_numbering(DocxTable(block, paragraph._parent), list_labels)
+                    continue
+                text_box_paragraph = Paragraph(block, paragraph._parent)
+                label = list_labels.label(text_box_paragraph)
+                yield from self._classify_paragraph_to_element(text_box_paragraph, label)
+                yield from self._iter_text_box_elements(
+                    text_box_paragraph, _text_boxes(text_box_paragraph._p)
+                )
+
+    def _iter_paragraph_emphasis(self, paragraph: Paragraph) -> Iterator[dict[str, str]]:
+        """Generate e.g. {"text": "MUST", "tag": "b"} for each emphasis in `paragraph`."""
+        for run in paragraph.runs:
+            text = run.text.strip() if run.text else ""
+            if not text:
+                continue
+            if run.bold:
+                yield {"text": text, "tag": "b"}
+            if run.italic:
+                yield {"text": text, "tag": "i"}
+
+    def _iter_paragraph_images(self, paragraph: Paragraph) -> Iterator[Image]:
+        """Generate `Image` element for each picture shape in `paragraph` when so configured."""
+        # -- Delegate this job to the pluggable Picture partitioner. Note the default picture
+        # -- partitioner does not extract images.
+        PicturePartitionerCls = self._opts.picture_partitioner
+        yield from PicturePartitionerCls.iter_elements(paragraph, self._opts)
+
+    def _iter_section_footers(self, section: Section) -> Iterator[Footer]:
+        """Generate any `Footer` elements defined for this section.
+
+        A Word document has up to three header and footer definition pairs for each document
+        section, a primary, first-page, and even-page header and footer. The first-page pair
+        applies only to the first page of the section (perhaps a title page or chapter start). The
+        even-page pair is used in book-bound documents where there are both recto and verso pages
+        (it is applied to verso (even-numbered) pages). A page where neither more specialized
+        footer applies uses the primary footer.
+        """
+
+        def iter_footer(footer: _Footer, header_footer_type: str) -> Iterator[Footer]:
+            """Generate zero-or-one Footer elements for `footer`."""
+            if footer.is_linked_to_previous:
+                return
+            text = self._header_footer_text(footer)
+            if not text:
+                return
+            yield Footer(
+                text=text,
+                detection_origin=DETECTION_ORIGIN,
+                metadata=ElementMetadata(
+                    filename=self._opts.metadata_file_path,
+                    header_footer_type=header_footer_type,
+                    category_depth=0,
+                ),
+            )
+
+        yield from iter_footer(section.footer, "primary")
+        if section.different_first_page_header_footer:
+            yield from iter_footer(section.first_page_footer, "first_page")
+        if self._document.settings.odd_and_even_pages_header_footer:
+            yield from iter_footer(section.even_page_footer, "even_page")
+
+    def _iter_section_headers(self, section: Section) -> Iterator[Header]:
+        """Generate `Header` elements for this section if it has them.
+
+        See `._iter_section_footers()` docstring for more on docx headers and footers.
+        """
+
+        def maybe_iter_header(header: _Header, header_footer_type: str) -> Iterator[Header]:
+            """Generate zero-or-one Header elements for `header`."""
+            if header.is_linked_to_previous:
+                return
+            text = self._header_footer_text(header)
+            if not text:
+                return
+            yield Header(
+                text=text,
+                detection_origin=DETECTION_ORIGIN,
+                metadata=ElementMetadata(
+                    filename=self._opts.metadata_file_path,
+                    header_footer_type=header_footer_type,
+                    category_depth=0,  # -- headers are always at the root level}
+                ),
+            )
+
+        yield from maybe_iter_header(section.header, "primary")
+        if section.different_first_page_header_footer:
+            yield from maybe_iter_header(section.first_page_header, "first_page")
+        if self._document.settings.odd_and_even_pages_header_footer:
+            yield from maybe_iter_header(section.even_page_header, "even_page")
+
+    def _iter_section_page_breaks(self, section_idx: int, section: Section) -> Iterator[PageBreak]:
+        """Generate zero-or-one `PageBreak` document elements for `section`.
+
+        A docx section has a "start" type which can be "continuous" (no page-break), "nextPage",
+        "evenPage", or "oddPage". For the next, even, and odd varieties, a `w:renderedPageBreak`
+        element signals one page break. Here we only need to handle the case where we need to add
+        another, for example to go from one odd page to another odd page and we need a total of
+        two page-breaks.
+        """
+
+        def page_is_odd() -> bool:
+            return self._opts.page_number % 2 == 1
+
+        start_type = section.start_type
+
+        # -- This method is called upon entering a new section, which happens before any paragraphs
+        # -- in that section are partitioned. A rendered page-break due to a section-start occurs
+        # -- in the first paragraph of the section and so occurs _later_ in the proces. Here we
+        # -- predict when two page breaks will be needed and emit one of them. The second will be
+        # -- emitted by the rendered page-break to follow.
+
+        if start_type == WD_SECTION_START.EVEN_PAGE:  # noqa
+            # -- on an even page we need two total, add one to supplement the rendered page break
+            # -- to follow. There is no "first-document-page" special case because 1 is odd.
+            if not page_is_odd():
+                yield from self._opts.increment_page_number()
+
+        elif start_type == WD_SECTION_START.ODD_PAGE:
+            # -- the first page of the document is an implicit "new" odd-page, so no page-break --
+            if section_idx == 0:
+                return
+            if page_is_odd():
+                yield from self._opts.increment_page_number()
+
+        # -- otherwise, start-type is one of "continuous", "new-column", or "next-page", none of
+        # -- which need our help to get the page-breaks right.
+        return
+
+    def _iter_table_element(self, table: DocxTable) -> Iterator[Table]:
+        """Generate zero-or-one Table element for a DOCX `w:tbl` XML element."""
+        self._advance_table_numbering(table, self._list_labels)
+        # -- at present, we always generate exactly one Table element, but we might want
+        # -- to skip, for example, an empty table.
+        html_table = (
+            self._convert_table_to_html(table) if self._opts.infer_table_structure else None
+        )
+        text_table = " ".join(self._iter_table_texts(table))
+        emphasized_text_contents, emphasized_text_tags = self._table_emphasis(table)
+
+        yield Table(
+            text_table,
+            detection_origin=DETECTION_ORIGIN,
+            metadata=ElementMetadata(
+                text_as_html=html_table,
+                filename=self._opts.metadata_file_path,
+                page_number=self._opts.metadata_page_number,
+                last_modified=self._opts.last_modified,
+                emphasized_text_contents=emphasized_text_contents or None,
+                emphasized_text_tags=emphasized_text_tags or None,
+            ),
+        )
+
+    def _advance_table_numbering(self, table: DocxTable, list_labels: _ListLabels) -> None:
+        """Advance `list_labels` for each numbered paragraph in `table`, in document order.
+
+        Table text is not labeled, but Word counts its numbered paragraphs like any other.
+        `list_labels` holds the counters of the body, or of the text box the table is in.
+        """
+        for row in table.rows:
+            for tc in row._tr.tc_lst:
+                if tc.vMerge == "continue":
+                    continue
+                for block_item in _Cell(tc, table).iter_inner_content():
+                    if isinstance(block_item, Paragraph):
+                        list_labels.label(block_item)
+                    else:
+                        self._advance_table_numbering(block_item, list_labels)
+
+    def _iter_table_emphasis(self, table: DocxTable) -> Iterator[dict[str, str]]:
+        """Generate e.g. {"text": "word", "tag": "b"} for each emphasis in `table`.
+
+        Each cell is visited once, like `._iter_table_texts()`, rather than once per layout-grid
+        position it spans. A paragraph whose formatting cannot be read (e.g. a `w:b` value that is
+        not a boolean) contributes no emphasis, and the rest of the table is unaffected.
+        """
+        for row in table.rows:
+            for tc in row._tr.tc_lst:
+                # -- vMerge="continue" indicates a spanned cell in a vertical merge --
+                if tc.vMerge == "continue":
+                    continue
+                for paragraph in _Cell(tc, table).paragraphs:
+                    # -- collect the paragraph's emphasis before yielding any, so a failure part
+                    # -- way through drops the whole paragraph and leaves no partial entries --
+                    try:
+                        emphases = list(self._iter_paragraph_emphasis(paragraph))
+                    except Exception as e:
+                        logging.warning(f"Skipping emphasis of a DOCX table paragraph due to: {e}")
+                        continue
+                    yield from emphases
+
+    def _iter_table_texts(self, table: DocxTable) -> Iterator[str]:
+        """Generate text of each cell in `table` stripped of leading and trailing whitespace.
+
+        Nested tables are recursed into and their text contributes to the output in depth-first
+        pre-order. Empty strings due to empty or whitespace-only cells are dropped.
+        """
+
+        def iter_cell_texts(cell: _Cell) -> Iterator[str]:
+            """Generate each text item in `cell` stripped of leading and trailing whitespace.
+
+            This includes paragraphs as well as table cell contents.
+            """
+            for block_item in cell.iter_inner_content():
+                if isinstance(block_item, Paragraph):
+                    yield block_item.text.strip()
+                # -- can only be a Paragraph or Table so far but more types may come later --
+                elif isinstance(  # pyright: ignore[reportUnnecessaryIsInstance]
+                    block_item, DocxTable
+                ):
+                    yield from self._iter_table_texts(block_item)
+
+        for row in table.rows:
+            tr = row._tr
+            for tc in tr.tc_lst:
+                # -- vMerge="continue" indicates a spanned cell in a vertical merge --
+                if tc.vMerge == "continue":
+                    continue
+                # -- do not generate empty strings --
+                yield from (text for text in iter_cell_texts(_Cell(tc, table)) if text)
+
+    def _paragraph_emphasis(self, paragraph: Paragraph) -> tuple[list[str], list[str]]:
+        """[contents, tags] pair describing emphasized text in `paragraph`."""
+        iter_p_emph, iter_p_emph_2 = itertools.tee(self._iter_paragraph_emphasis(paragraph))
+        return ([e["text"] for e in iter_p_emph], [e["tag"] for e in iter_p_emph_2])
+
+    def _paragraph_link_meta(self, paragraph: Paragraph) -> tuple[list[str], list[str], list[Link]]:
+        """Describes hyperlinks in `paragraph`, if any."""
+        if not paragraph.hyperlinks:
+            return [], [], []
+
+        def iter_paragraph_links() -> Iterator[Link]:
+            """Generate `Link` typed-dict for each external link in `paragraph`.
+
+            Word uses hyperlinks for internal "jumps" within the document, as well as for web and
+            other external locations. Only generate the external ones.
+            """
+            p = paragraph._p
+            offset = 0
+            # -- the items that make up `_paragraph_text()`, so the offsets fit that text --
+            for e in _PARAGRAPH_TEXT_XPATH(p, depth=_text_box_depth(p)):
+                text = e.text
+                start_index = offset
+                offset += len(text)
+                if isinstance(e, CT_Hyperlink):
+                    url = Hyperlink(e, paragraph).url
+                    # -- docx hyperlinks include "internal" links, like a table-of-contents
+                    # -- (TOC) entry has a jump to the named heading in the document (e.g.
+                    # -- '#_Toc147925734'. Such links have a fragment but not an address
+                    # -- (URL). Treat those as regular text.
+                    if not url:
+                        continue
+                    # -- all Word hyperlinks should contain text, otherwise they have no
+                    # -- visual appearance on the document. Not expected, but technically possible
+                    # -- so filter these out too.
+                    if not text:
+                        continue
+                    yield Link(text=text, url=url, start_index=start_index)
+
+        links = list(iter_paragraph_links())
+        # -- link["text"] is allowed to be None by the declared type for `Link`, but never will be
+        # -- here because such a link is filtered out above. Use empty str to satisfy type-checker.
+        link_texts = [link["text"] or "" for link in links]
+        link_urls = [link["url"] for link in links]
+        return link_texts, link_urls, links
+
+    def _paragraph_metadata(self, paragraph: Paragraph) -> ElementMetadata:
+        """ElementMetadata object describing `paragraph`."""
+        category_depth = self._parse_category_depth_by_style(paragraph)
+        emphasized_text_contents, emphasized_text_tags = self._paragraph_emphasis(paragraph)
+        link_texts, link_urls, links = self._paragraph_link_meta(paragraph)
+        element_metadata = ElementMetadata(
+            category_depth=category_depth,
+            emphasized_text_contents=emphasized_text_contents or None,
+            emphasized_text_tags=emphasized_text_tags or None,
+            filename=self._opts.metadata_file_path,
+            last_modified=self._opts.last_modified,
+            link_texts=link_texts or None,
+            link_urls=link_urls or None,
+            links=links or None,
+            page_number=self._opts.metadata_page_number,
+            # -- `category_depth` is 0 for both `Title` and `Heading 1`, so the style name is the
+            # -- only thing that lets a consumer tell a document title from a top-level heading.
+            style_name=self._style_name(paragraph),
+        )
+        element_metadata.detection_origin = "docx"
+        return element_metadata
+
+    def _parse_category_depth_by_style(self, paragraph: Paragraph) -> int:
+        """Determine category depth from paragraph metadata"""
+
+        style_name = self._style_name(paragraph)
+        depth = self._parse_category_depth_by_style_name(style_name)
+        if self._style_based_element_type(paragraph) is Title and (
+            depth > 0 or style_name.startswith("Heading")
+        ):
+            return depth
+
+        # Determine category depth from paragraph ilvl xpath
+        xpath = paragraph._element.xpath("./w:pPr/w:numPr/w:ilvl/@w:val")
+        if xpath:
+            return round(float(xpath[0]))
+
+        if depth > 0:
+            return depth
+        else:
+            # Check if category depth can be determined from style ilvl
+            return self._parse_category_depth_by_style_ilvl()
+
+    def _style_name(self, paragraph: Paragraph) -> str:
+        """Name of the paragraph-style applied to `paragraph`, "Normal" when it has none.
+
+        `Paragraph.style` searches the document's style definitions on every access, and a paragraph
+        with no explicit style (most of them) scans all of them for the default. The name depends
+        only on the paragraph's style-id, so it is looked up once per style-id.
+        """
+        style_id = paragraph._p.style
+        if style_id not in self._style_names:
+            # -- paragraph.style can be None in rare cases, so can style.name. That's going
+            # -- to mean default style which is equivalent to "Normal" for our purposes.
+            style = paragraph.style
+            self._style_names[style_id] = (style and style.name) or "Normal"
+        return self._style_names[style_id]
+
+    def _parse_category_depth_by_style_ilvl(self) -> int:
+        # TODO(newelh) Parsing category depth by style ilvl is not yet implemented
+        return 0
+
+    def _parse_category_depth_by_style_name(self, style_name: str) -> int:
+        """Parse category-depth from the style-name of `paragraph`.
+
+        Category depth is 0-indexed and relative to the other element types in the document.
+        """
+
+        def _extract_number(suffix: str) -> int:
+            parts = suffix.split()
+            return int(parts[-1]) - 1 if (parts and parts[-1].isdigit()) else 0
+
+        # Heading styles
+        if style_name.startswith("Heading"):
+            return _extract_number(style_name)
+
+        if style_name == "Subtitle":
+            return 1
+
+        # List styles
+        list_prefixes = ("List", "List Bullet", "List Continue", "List Number")
+        if style_name.startswith(list_prefixes):
+            return _extract_number(style_name)
+
+        # Other styles
+        return 0
+
+    def _parse_paragraph_text_for_element_type(self, paragraph: Paragraph) -> Type[Text] | None:
+        """Attempt to differentiate the element-type by inspecting the raw text."""
+        text = paragraph.text.strip()
+
+        if len(text) < 2:
+            return None
+        if is_us_city_state_zip(text):
+            return Address
+        if is_email_address(text):
+            return EmailAddress
+        if is_possible_narrative_text(text, languages=self._opts.languages):
+            return NarrativeText
+
+        return None
+
+    def _style_based_element_type(self, paragraph: Paragraph) -> Type[Text] | None:
+        """Element-type for `paragraph` based on its paragraph-style.
+
+        Returns `None` when the style doesn't tell us anything useful, including when it
+        is the default "Normal" style.
+        """
+        # NOTE(robinson) - documentation on built-in styles at the link below:
+        # https://python-docx.readthedocs.io/en/latest/user/styles-understanding.html \
+        # #paragraph-styles-in-default-template
+
+        style_name = self._style_name(paragraph)
+
+        # NOTE(robinson) - The "Normal" style name will return None since it's not
+        # in the mapping. Unknown style names will also return None.
+        return STYLE_TO_ELEMENT_MAPPING.get(style_name)
+
+    def _table_emphasis(self, table: DocxTable) -> tuple[list[str], list[str]]:
+        """[contents, tags] pair describing emphasized text in `table`."""
+        iter_tbl_emph, iter_tbl_emph_2 = itertools.tee(self._iter_table_emphasis(table))
+        return ([e["text"] for e in iter_tbl_emph], [e["tag"] for e in iter_tbl_emph_2])
+
+
+def _row_grid_width(row: _Row) -> int:
+    """The number of layout-grid positions `row` declares, without expanding any of them.
+
+    A malformed negative count expands to no positions, so it counts as 0 rather than offsetting
+    the positive counts it would otherwise cancel.
+    """
+    tr = row._tr
+    # -- cell spans are normalized to >=1 to match iter_row_cells (gridSpan<=0 still
+    # -- expands to one position); leading/trailing omissions charge max(count, 0). --
+    cell_positions = sum(max(tc.grid_span, 1) for tc in tr.tc_lst)
+    return max(tr.grid_before, 0) + cell_positions + max(tr.grid_after, 0)
+
+
+_W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+
+_OFF_VALUES = frozenset(("0", "false", "off"))
+
+_UNWRAPPED_TAGS = frozenset(
+    _W + tag for tag in ("ins", "moveTo", "customXml", "smartTag", "fldSimple", "dir", "bdo")
+)
+
+
+def _render_legacy_checkboxes(root: BaseOxmlElement) -> None:
+    """Expose an uncached FORMCHECKBOX at its position in the surrounding text."""
+    for checkbox in root.xpath('.//w:r/w:fldChar[@w:fldCharType="begin"]/w:ffData/w:checkBox'):
+        begin = checkbox.getparent().getparent()
+        if not _is_uncached_checkbox(begin):
+            continue
+
+        # Word uses the default only when the user has not set a current state.
+        state = checkbox.find(_W + "checked")
+        if state is None:
+            state = checkbox.find(_W + "default")
+        checked = state is not None and state.get(_W + "val") not in _OFF_VALUES
+        marker = etree.Element(_W + "t")
+        marker.text = "☒" if checked else "☐"
+        begin.addnext(marker)
+
+
+def _is_uncached_checkbox(begin: etree._Element) -> bool:
+    """Check the instruction and existing result up to the end of this complex field."""
+
+    def following_tokens() -> Iterator[etree._Element]:
+        yield from begin.itersiblings()
+        for sibling in begin.getparent().itersiblings():
+            tokens = etree.iterwalk(sibling, events=("start",))
+            for _, token in tokens:
+                if token.tag in (_W + "del", _W + "moveFrom"):
+                    tokens.skip_subtree()
+                else:
+                    yield token
+
+    instructions = []
+    for token in following_tokens():
+        if token.tag == _W + "instrText":
+            instructions.append(token.text or "")
+        elif token.tag == _W + "t" and (token.text or "").strip():
+            return False
+        elif token.tag == _W + "fldChar":
+            kind = token.get(_W + "fldCharType")
+            if kind == "begin":
+                return False
+            if kind == "end":
+                instruction = "".join(instructions).split()
+                return bool(instruction) and instruction[0].upper() == "FORMCHECKBOX"
+    return False
+
+
+def _unwrap_nested_content(root: BaseOxmlElement) -> None:
+    """Replace each wrapper element under `root` with its content, in place.
+
+    python-docx reads only the `w:p` and `w:tbl` children of the body, a cell, a header or a
+    footer, and only the runs and hyperlinks directly inside a paragraph. Content one level deeper
+    is skipped. That covers:
+
+    - content controls (`w:sdt`), which hold paragraphs, tables, rows, cells or runs in
+      `w:sdtContent`;
+    - insertions and moves made with track changes on (`w:ins`, `w:moveTo`);
+    - custom XML, smart tags, simple fields (`w:fldSimple`, which holds a caption's `SEQ`
+      number) and bidirectional spans (`w:dir`, `w:bdo`).
+
+    Deleted and moved-away content (`w:del`, `w:moveFrom`) is left where it is, where python-docx
+    skips it, so the text read is what Word shows once all revisions are accepted.
+
+    Two content controls keep their old treatment: the automatic table of contents stays unread,
+    and a control still showing its placeholder text is dropped, since that text only tells the
+    reader what to enter.
+    """
+    for wrapper in list(root.iter(_W + "sdt", *_UNWRAPPED_TAGS)):
+        parent = wrapper.getparent()
+        if parent is None:
+            continue
+        if wrapper.tag == _W + "sdt":
+            children = _content_control_children(wrapper)
+        else:
+            children = list(wrapper)
+        if children is None:
+            continue
+        index = parent.index(wrapper)
+        parent[index : index + 1] = children
+
+
+def _unwrap_ruby_base(root: BaseOxmlElement) -> None:
+    """Keep the visible base of East Asian ruby text where python-docx can read it.
+
+    A run's ``w:ruby`` contains pronunciation in ``w:rt`` and the corresponding document
+    text in ``w:rubyBase``. python-docx ignores both. Lift the base runs' content into the
+    enclosing run, retaining inline text, tabs and breaks without duplicating pronunciation.
+    The enclosing run's formatting applies; separate base-run formatting is not resolved.
+    """
+    for ruby in reversed(list(root.iter(_W + "ruby"))):
+        parent = ruby.getparent()
+        base = ruby.find(_W + "rubyBase")
+        if parent is None or base is None:
+            continue
+        children = [
+            child for run in base.findall(_W + "r") for child in run if child.tag != _W + "rPr"
+        ]
+        index = parent.index(ruby)
+        parent[index : index + 1] = children
+
+
+def _content_control_children(sdt: BaseOxmlElement) -> list[BaseOxmlElement] | None:
+    """The elements to put in place of content control `sdt`, or None to leave it as it is.
+
+    `w:showingPlcHdr` is an on/off flag: present without a value, or with any value but "0",
+    "false" or "off", it is on.
+    """
+    properties = sdt.find(_W + "sdtPr")
+    if properties is not None:
+        placeholder_flag = properties.find(_W + "showingPlcHdr")
+        if placeholder_flag is not None and placeholder_flag.get(_W + "val") not in _OFF_VALUES:
+            return []
+        gallery = properties.find(f"{_W}docPartObj/{_W}docPartGallery")
+        if gallery is not None and gallery.get(_W + "val") == "Table of Contents":
+            return None
+    content = sdt.find(_W + "sdtContent")
+    return [] if content is None else list(content)
+
+
+# ================================================================================================
+# SUB-PARTITIONERS
+# ================================================================================================
+
+
+def _paragraph_text(paragraph: Paragraph) -> str:
+    """The text of `paragraph` that becomes element text: its runs, hyperlinks and inline runs.
+
+    The runs of an inline shape in a text box that `paragraph` anchors belong instead to the
+    paragraph of the text box that holds the shape in one of its runs. An inline shape no such
+    paragraph holds, in a table in the text box for example, stays part of
+    the text of `paragraph`, and so does one in a text box that is only in `mc:Fallback`, which is
+    not read.
+    """
+    p = paragraph._p
+    return "".join(e.text for e in _PARAGRAPH_TEXT_XPATH(p, depth=_text_box_depth(p)))
+
+
+def _iter_paragraph_texts(p: CT_P) -> Iterator[str]:
+    """Generate the text of `p`, then that of each paragraph in the text boxes anchored in it."""
+    yield _paragraph_text(Paragraph(p, None))  # pyright: ignore[reportArgumentType]
+    for text_box in _text_boxes(p):
+        for text_box_p in text_box.iterchildren(qn("w:p")):
+            yield from _iter_paragraph_texts(text_box_p)
+
+
+def _text_boxes(p: CT_P) -> list[etree._Element]:
+    """The `w:txbxContent` element of each text box anchored in `p`, in document order.
+
+    A text box in an inline DrawingML shape (`wp:inline`) is left out because its runs are part of
+    the text of `p`. Later choices and the VML fallback copy are skipped. A text box nested in
+    another text box is read with that one.
+    """
+    return _TEXT_BOXES_XPATH(p, depth=_text_box_depth(p))
+
+
+def _has_numbering_outside_text_boxes(p: CT_P) -> bool:
+    """Ignore numbering owned by a separately emitted box or its alternate representation."""
+    if "<w:numPr>" not in p.xml:
+        return False
+    boxes = set(_text_boxes(p))
+    if not boxes:
+        return True
+    return any(boxes.isdisjoint(num_pr.iterancestors()) for num_pr in _NUMBERING_XPATH(p))
+
+
+def _text_boxes_by_page(p: CT_P) -> list[list[etree._Element]]:
+    """The text boxes of `_text_boxes(p)`, grouped by the rendered page-breaks in `p` before them.
+
+    The first group holds the text boxes anchored before the first page-break python-docx splits
+    `p` at, the second those anchored between it and the next one, and so on, so there is one more
+    group than there are such page-breaks. python-docx splits `p` at each rendered page-break in
+    its runs, but only at the first one in a hyperlink, because the part of `p` before that break
+    holds the whole hyperlink.
+    """
+    text_boxes_by_page: list[list[etree._Element]] = [[]]
+    for e in _TEXT_BOXES_AND_PAGE_BREAKS_XPATH(p, depth=_text_box_depth(p)):
+        if e.tag == qn("w:lastRenderedPageBreak"):
+            text_boxes_by_page.append([])
+        else:
+            text_boxes_by_page[-1].append(e)
+    return text_boxes_by_page
+
+
+def _text_box_depth(p: CT_P) -> int:
+    """The number of text boxes `p` is nested in, 0 for a paragraph that is not in a text box."""
+    return int(_TEXT_BOX_DEPTH_XPATH(p))
+
+
+# NOTE(tanishqbaweja): `$depth` is the number of text boxes the paragraph is nested in, so a text
+# box at that depth is anchored in the paragraph itself, not in one of its text boxes.
+#
+# `_TEXT_BOXES` finds the text boxes whose paragraphs are partitioned on their own. It skips a text
+# box in an inline shape, whose runs are part of the paragraph text, and the VML copy of a text box
+# in `mc:Fallback`: Word writes a text box as a DrawingML shape in `mc:AlternateContent/mc:Choice`
+# and again as a VML shape in `mc:Fallback`, for readers that can't read DrawingML.
+#
+# `_PARAGRAPH_TEXT_XPATH` leaves out an inline shape in a run of a child paragraph of a text box at
+# that depth. The box paragraph emits the shape's runs. Inline shapes in tables and hyperlinks
+# that the box traversal skips still contribute to the anchor text. So do inline shapes in a
+# fallback-only box whose paragraphs are not emitted.
+_TEXT_BOX_NAMESPACES = {
+    **nsmap,
+    "mc": "http://schemas.openxmlformats.org/markup-compatibility/2006",
+}
+_MC = "{" + _TEXT_BOX_NAMESPACES["mc"] + "}"
+_CHOICE_HAS_TEXT_BOX = etree.XPath(
+    "boolean(.//w:txbxContent[not(ancestor::mc:Fallback)])", namespaces=_TEXT_BOX_NAMESPACES
+)
+
+
+def _in_selected_box_branch(context: Any) -> bool:
+    """Select the first box-bearing choice once per AlternateContent in this XPath evaluation."""
+    for branch in context.context_node.iterancestors(_MC + "Choice", _MC + "Fallback"):
+        alternate = branch.getparent()
+        cache = context.eval_context
+        if alternate not in cache:
+            cache[alternate] = next(
+                (
+                    choice
+                    for choice in alternate.iterchildren(_MC + "Choice")
+                    if _CHOICE_HAS_TEXT_BOX(choice)
+                ),
+                None,
+            )
+        selected = cache[alternate]
+        if selected is not None and branch is not selected:
+            return False
+    return True
+
+
+_BOX_XPATH_EXTENSIONS = {(None, "in-selected-box-branch"): _in_selected_box_branch}
+_NUMBERING_XPATH = etree.XPath(
+    ".//w:numPr[*][in-selected-box-branch()]", namespaces=nsmap, extensions=_BOX_XPATH_EXTENSIONS
+)
+_BOXES_IN_RUN = (
+    ".//w:txbxContent[count(ancestor::w:txbxContent) = $depth]"
+    "[not(ancestor::wp:inline | ancestor::mc:Fallback)][in-selected-box-branch()]"
+)
+_INLINE_SHAPES = "descendant::wp:inline[ancestor::w:drawing]"
+# A run without a separately emitted box keeps the original first-inline rule. Only a run
+# sharing text with a recovered box needs to exclude alternate copies and box-owned inline text.
+_PARAGRAPH_TEXT_XPATH = etree.XPath(
+    "w:r | w:hyperlink"
+    f" | w:r[not({_BOXES_IN_RUN})]/{_INLINE_SHAPES}[1]//w:r"
+    f" | w:r[{_BOXES_IN_RUN}]/{_INLINE_SHAPES}[in-selected-box-branch()]"
+    "[not(ancestor::w:r/parent::w:p/parent::w:txbxContent"
+    "[count(ancestor::w:txbxContent) = $depth]"
+    "[not(ancestor::mc:Fallback)])]"
+    "[1]//w:r",
+    namespaces=_TEXT_BOX_NAMESPACES,
+    extensions=_BOX_XPATH_EXTENSIONS,
+)
+_TEXT_BOXES = f"w:r/{_BOXES_IN_RUN}"
+_TEXT_BOXES_XPATH = etree.XPath(
+    _TEXT_BOXES, namespaces=_TEXT_BOX_NAMESPACES, extensions=_BOX_XPATH_EXTENSIONS
+)
+_TEXT_BOXES_AND_PAGE_BREAKS_XPATH = etree.XPath(
+    f"{_TEXT_BOXES} | w:r/w:lastRenderedPageBreak | w:hyperlink/w:r/w:lastRenderedPageBreak"
+    "[not(preceding-sibling::w:lastRenderedPageBreak)]"
+    "[not(../preceding-sibling::w:r/w:lastRenderedPageBreak)]",
+    namespaces=_TEXT_BOX_NAMESPACES,
+    extensions=_BOX_XPATH_EXTENSIONS,
+)
+_TEXT_BOX_DEPTH_XPATH = etree.XPath("count(ancestor::w:txbxContent)", namespaces=nsmap)
+
+
+class _ListLabels:
+    """Renders the label Word displays for an auto-numbered paragraph, e.g. "1." or "a)".
+
+    Word stores the numbering definition in `numbering.xml` (bound to a paragraph by `w:numPr`,
+    directly or through its style chain) and computes each label at render time. This object
+    resolves that definition and keeps the running counters, so `.label()` must be called once per
+    numbered paragraph, in document order. It never raises; a paragraph whose numbering cannot be
+    resolved gets no label.
+    """
+
+    def __init__(self, document: Document):
+        try:
+            self._numbering = document.part.numbering_part.element
+        except Exception:
+            self._numbering = None
+        self._nums: dict[str, Any] = {}
+        self._abstracts: dict[str, Any] = {}
+        if self._numbering is not None:
+            for num in self._numbering.findall(qn("w:num")):
+                self._nums.setdefault(num.get(qn("w:numId")), num)
+            for abstract in self._numbering.findall(qn("w:abstractNum")):
+                self._abstracts.setdefault(abstract.get(qn("w:abstractNumId")), abstract)
+        self._levels: dict[tuple[str, int], Any | None] = {}
+        self._styles: dict[str | None, Any] = {}
+        self._counters: dict[str, list[int | None]] = {}
+        self._restarted: set[tuple[str, int]] = set()
+        self._style_num_prs: dict[str | None, tuple[str | None, int | None, str | None]] = {}
+
+    def with_new_counters(self) -> _ListLabels:
+        """A renderer for a separately numbered part of the document, such as a text box.
+
+        It shares the numbering definitions and the style lookups of this one, but every list in it
+        starts anew, and labeling its paragraphs leaves the counters of this one unchanged.
+        """
+        list_labels = copy.copy(self)
+        list_labels._counters = {}
+        list_labels._restarted = set()
+        return list_labels
+
+    def style_of(self, paragraph: Paragraph) -> Any:
+        """The style of `paragraph`, looked up once per style-id.
+
+        Finding the default style of a paragraph with no explicit style scans every style in the
+        document, so the result is kept.
+        """
+        style_ids = paragraph._p.xpath("./w:pPr/w:pStyle/@w:val")
+        key = style_ids[0] if style_ids else None
+        if key not in self._styles:
+            self._styles[key] = paragraph.style
+        return self._styles[key]
+
+    def has_style_numbering(self, paragraph: Paragraph) -> bool:
+        """True when `paragraph` gets its numbering from its style chain rather than directly."""
+        try:
+            return self._style_num_pr(paragraph)[0] not in (None, "0")
+        except Exception:
+            return False
+
+    def label(self, paragraph: Paragraph) -> str:
+        """The label for `paragraph`, advancing the list counters; "" when it has none.
+
+        An empty paragraph that only holds a section break is not numbered by Word, so it has no
+        label and does not advance the counters.
+        """
+        if self._numbering is None or self._is_section_break_mark(paragraph):
+            return ""
+        try:
+            return self._render_label(paragraph)
+        except Exception:
+            logging.warning("Could not resolve list numbering for a paragraph", exc_info=True)
+            return ""
+
+    @staticmethod
+    def _is_section_break_mark(paragraph: Paragraph) -> bool:
+        """True for an empty paragraph that only holds a section break; Word does not number it.
+
+        A paragraph that also holds any text, even inside a content control, or a drawing, object,
+        field, break or tab is not empty.
+        """
+        return bool(paragraph._p.xpath("./w:pPr/w:sectPr")) and not paragraph._p.xpath(
+            _CONTENT_XPATH
+        )
+
+    def _render_label(self, paragraph: Paragraph) -> str:
+        num_id, ilvl, style_id = self._resolve_num_pr(paragraph)
+        if num_id in (None, "0"):
+            return ""
+        num = self._nums.get(num_id)
+        if num is None:
+            return ""
+        abstract_id = self._val(num, "w:abstractNumId")
+        abstract = self._abstracts.get(abstract_id)
+        if abstract is None:
+            return ""
+
+        if ilvl is None:
+            linked = (
+                self._xpath(abstract, f'./w:lvl[w:pStyle/@w:val="{style_id}"]/@w:ilvl')
+                if style_id is not None
+                else []
+            )
+            ilvl = int(linked[0]) if linked else 0
+        if not 0 <= ilvl <= _MAX_LIST_LEVEL:
+            return ""
+        lvl = self._level(num, abstract, ilvl)
+        if lvl is None:
+            return ""
+
+        counters = self._counters.setdefault(abstract_id, [None] * (_MAX_LIST_LEVEL + 1))
+        has_override = bool(num.xpath(f'./w:lvlOverride[@w:ilvl="{ilvl}"]/w:startOverride'))
+        if has_override and (num_id, ilvl) not in self._restarted:
+            self._restarted.add((num_id, ilvl))
+            counters[ilvl] = self._level_start(num, lvl, ilvl)
+        elif counters[ilvl] is None:
+            counters[ilvl] = self._level_start(num, lvl, ilvl)
+        else:
+            counters[ilvl] += 1
+        for deeper in range(ilvl + 1, _MAX_LIST_LEVEL + 1):
+            deeper_lvl = self._level(num, abstract, deeper)
+            restart = None if deeper_lvl is None else self._val(deeper_lvl, "w:lvlRestart")
+            if restart is None or (restart != "0" and ilvl < int(restart)):
+                counters[deeper] = None
+
+        if self._val(lvl, "w:numFmt") in ("bullet", "none"):
+            return ""
+
+        def render_placeholder(match: re.Match[str]) -> str:
+            level = int(match.group(1)) - 1
+            if level > ilvl:
+                return ""
+            referenced = self._level(num, abstract, level)
+            if referenced is None:
+                return ""
+            count = counters[level]
+            return self._format_number(
+                self._level_start(num, referenced, level) if count is None else count,
+                self._val(referenced, "w:numFmt") or "decimal",
+            )
+
+        try:
+            return re.sub(r"%(\d)", render_placeholder, self._val(lvl, "w:lvlText") or "").strip()
+        except _UnrenderableLabel:
+            return ""
+
+    def _resolve_num_pr(self, paragraph: Paragraph) -> tuple[str | None, int | None, str | None]:
+        """The `(numId, ilvl, style_id)` in effect for `paragraph`, `None` for any not specified.
+
+        The paragraph's own `w:numPr` takes precedence over that of its style chain. `style_id` is
+        the style that supplied the `numId`.
+        """
+        own_num_id, own_ilvl = self._num_pr_values(paragraph._p.xpath("./w:pPr/w:numPr"))
+        style_num_id, style_ilvl, style_id = self._style_num_pr(paragraph)
+        num_id = own_num_id if own_num_id is not None else style_num_id
+        ilvl = own_ilvl if own_ilvl is not None else style_ilvl
+        return num_id, ilvl, style_id if own_num_id is None else None
+
+    def _style_num_pr(self, paragraph: Paragraph) -> tuple[str | None, int | None, str | None]:
+        """The `(numId, ilvl, style_id)` the paragraph's style chain (`basedOn`) provides.
+
+        This depends only on the paragraph's style-id, so it is resolved once per style-id. See
+        `_DocxPartitioner._style_name()` for why `Paragraph.style` is worth avoiding.
+        """
+        paragraph_style_id = paragraph._p.style
+        if paragraph_style_id not in self._style_num_prs:
+            self._style_num_prs[paragraph_style_id] = self._resolve_style_num_pr(paragraph)
+        return self._style_num_prs[paragraph_style_id]
+
+    def _resolve_style_num_pr(
+        self, paragraph: Paragraph
+    ) -> tuple[str | None, int | None, str | None]:
+        num_id: str | None = None
+        ilvl: int | None = None
+        style_id: str | None = None
+        style = self.style_of(paragraph)
+        seen: set[str] = set()
+        while style is not None and style.style_id not in seen:
+            seen.add(style.style_id)
+            style_num_id, style_ilvl = self._num_pr_values(style.element.xpath("./w:pPr/w:numPr"))
+            if num_id is None and style_num_id is not None:
+                num_id, style_id = style_num_id, style.style_id
+            if ilvl is None:
+                ilvl = style_ilvl
+            style = getattr(style, "base_style", None)
+        return num_id, ilvl, style_id
+
+    def _num_pr_values(self, num_prs: list[Any]) -> tuple[str | None, int | None]:
+        """The `(numId, ilvl)` of the first `w:numPr` in `num_prs`, `None` for any absent."""
+        if not num_prs:
+            return None, None
+        ilvl = self._val(num_prs[0], "w:ilvl")
+        return self._val(num_prs[0], "w:numId"), None if ilvl is None else int(float(ilvl))
+
+    @staticmethod
+    def _val(element: Any, child_tag: str) -> str | None:
+        """The `w:val` attribute of the `child_tag` child of `element`, None when absent."""
+        child = element.find(qn(child_tag))
+        return None if child is None else child.get(qn("w:val"))
+
+    def _level(self, num: Any, abstract: Any, ilvl: int) -> Any | None:
+        """The `w:lvl` definition in effect for `ilvl` of `num`, None when undefined."""
+        key = (num.get(qn("w:numId")), ilvl)
+        if key not in self._levels:
+            found = num.xpath(f'./w:lvlOverride[@w:ilvl="{ilvl}"]/w:lvl') or self._xpath(
+                abstract, f'./w:lvl[@w:ilvl="{ilvl}"]'
+            )
+            self._levels[key] = found[0] if found else None
+        return self._levels[key]
+
+    @staticmethod
+    def _xpath(element: Any, expression: str) -> list[Any]:
+        """Evaluate `expression` on `element`, which may be a plain lxml element."""
+        return etree.XPath(expression, namespaces=nsmap)(element)
+
+    def _level_start(self, num: Any, lvl: Any, ilvl: int) -> int:
+        """The value level `ilvl` of `num` starts, or restarts, at."""
+        override = num.xpath(f'./w:lvlOverride[@w:ilvl="{ilvl}"]/w:startOverride/@w:val')
+        return int(override[0]) if override else self._start(lvl)
+
+    def _start(self, lvl: Any) -> int:
+        start = self._val(lvl, "w:start")
+        return 1 if start is None else int(start)
+
+    @staticmethod
+    def _format_number(value: int, num_fmt: str) -> str:
+        """`value` rendered in the Word number format `num_fmt`.
+
+        Raises `_UnrenderableLabel` for a format or value this cannot render as Word does.
+        """
+        if not 0 <= value <= _MAX_LIST_NUMBER:
+            raise _UnrenderableLabel
+        if num_fmt == "decimal":
+            return str(value)
+        if num_fmt == "decimalZero":
+            return f"{value:02d}"
+        if num_fmt in ("lowerLetter", "upperLetter") and value > 0:
+            letters = chr(ord("a") + (value - 1) % 26) * ((value - 1) // 26 + 1)
+            return letters if num_fmt == "lowerLetter" else letters.upper()
+        if num_fmt in ("lowerRoman", "upperRoman") and 0 < value < 4000:
+            roman = ""
+            for numeral, size in _ROMAN_NUMERALS:
+                count, value = divmod(value, size)
+                roman += numeral * count
+            return roman.lower() if num_fmt == "lowerRoman" else roman
+        if num_fmt == "ordinal":
+            suffix = (
+                "th"
+                if 10 <= value % 100 <= 20
+                else {1: "st", 2: "nd", 3: "rd"}.get(value % 10, "th")
+            )
+            return f"{value}{suffix}"
+        if num_fmt == "decimalEnclosedCircle":
+            return chr(0x2460 + value - 1) if 1 <= value <= 20 else str(value)
+        raise _UnrenderableLabel
+
+
+class _UnrenderableLabel(Exception):
+    """A list label whose number format or value cannot be rendered the way Word does."""
+
+
+_MAX_LIST_LEVEL = 8
+_MAX_LIST_NUMBER = 32767
+
+_ROMAN_NUMERALS = (
+    ("M", 1000),
+    ("CM", 900),
+    ("D", 500),
+    ("CD", 400),
+    ("C", 100),
+    ("XC", 90),
+    ("L", 50),
+    ("XL", 40),
+    ("X", 10),
+    ("IX", 9),
+    ("V", 5),
+    ("IV", 4),
+    ("I", 1),
+)
+
+
+class _NullPicturePartitioner:
+    """Does not parse the provided paragraph for pictures and generates zero `Image` elements."""
+
+    @classmethod
+    def iter_elements(cls, paragraph: Paragraph, opts: DocxPartitionerOptions) -> Iterator[Image]:
+        """No-op picture partitioner."""
+        return
+        yield

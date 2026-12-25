@@ -21,7 +21,7 @@ If you're using an **AI coding agent**: point it at [`CATALOG.json`](./CATALOG.j
 - **59 organized categories** across 10 everyday domains - messaging, payments, CRM/ERP, auth, databases, SaaS, UI, DevOps, AI, and business ops
 - **955 checked GitHub repos** - every repo audited for its real license, language, stars, and status ([`CATALOG.md`](./CATALOG.md))
 - **589 local packages** copied with their original `LICENSE` and `ATTRIBUTION.md` ([`THIRD_PARTY_LICENSES.md`](./THIRD_PARTY_LICENSES.md))
-- **4,815+ searchable self-hosted apps** offline via `python awesome-indexes/scripts/search_apps.py <word>`
+- **5,739+ searchable self-hosted apps** offline via `python awesome-indexes/scripts/search_apps.py <word>`
 - **Drop-in database schemas** for CRM, ERP, HR & India payroll, WMS, India GST POS, billing, project management, LMS, helpdesk, and booking
 - **Ready Docker Compose & config files** - Mailpit, PostgreSQL + Valkey + ClickHouse, SeaweedFS, Paperless-ngx, Umami, Ollama, Caddyfile, multi-stage Dockerfiles, and GitHub Actions workflows
 - **Working payment & webhook verifiers** - tested TypeScript HMAC helpers for Meta/WhatsApp, Razorpay, and Stripe
@@ -36,7 +36,7 @@ If you're using an **AI coding agent**: point it at [`CATALOG.json`](./CATALOG.j
 You don't need to install anything just to browse. For the helper scripts, you only need Python 3.10+.
 
 ```bash
-# Search 4,815+ self-hosted apps offline
+# Search 5,739+ self-hosted apps offline
 python awesome-indexes/scripts/search_apps.py invoice --license MIT
 
 # Check that all links, licenses, and catalog entries are healthy
@@ -54,14 +54,14 @@ python scripts/validate_repo.py
 | :-- | :-- | --: |
 | **[Messaging & Social Platforms](./messaging/README.md)** | [discord](./messaging/discord/README.md), [email](./messaging/email/README.md), [facebook](./messaging/facebook/README.md), [instagram](./messaging/instagram/README.md), [meta](./messaging/meta/README.md), [sms-telephony](./messaging/sms-telephony/README.md), [telegram](./messaging/telegram/README.md), [whatsapp](./messaging/whatsapp/README.md) | 37 |
 | **[Commerce & Business Apps](./commerce/README.md)** | [crm](./commerce/crm/README.md), [ecommerce](./commerce/ecommerce/README.md), [erp](./commerce/erp/README.md), [hr-and-payroll](./commerce/hr-and-payroll/README.md), [inventory-and-wms](./commerce/inventory-and-wms/README.md), [payment-gateways](./commerce/payment-gateways/README.md), [pos-and-billing](./commerce/pos-and-billing/README.md) | 47 |
-| **[Business Operations](./business-operations/README.md)** | [analytics](./business-operations/analytics/README.md), [booking](./business-operations/booking/README.md), [document-management](./business-operations/document-management/README.md), [helpdesk](./business-operations/helpdesk/README.md), [lms](./business-operations/lms/README.md), [marketing-and-social](./business-operations/marketing-and-social/README.md), [pdf-and-esignature](./business-operations/pdf-and-esignature/README.md), [project-management](./business-operations/project-management/README.md) | 10 |
-| **[Identity & Security](./identity-and-security/README.md)** | [authentication](./identity-and-security/authentication/README.md), [security](./identity-and-security/security/README.md) | 39 |
-| **[Data & Backend](./data-and-backend/README.md)** | [apis](./data-and-backend/apis/README.md), [architecture-patterns](./data-and-backend/architecture-patterns/README.md), [backend](./data-and-backend/backend/README.md), [data-pipelines](./data-and-backend/data-pipelines/README.md), [databases](./data-and-backend/databases/README.md), [documentation](./data-and-backend/documentation/README.md), [integrations](./data-and-backend/integrations/README.md), [realtime-and-platform](./data-and-backend/realtime-and-platform/README.md), [search-and-vector](./data-and-backend/search-and-vector/README.md), [webhooks](./data-and-backend/webhooks/README.md) | 131 |
-| **[SaaS & Billing](./saas-and-billing/README.md)** | [billing](./saas-and-billing/billing/README.md), [ledgers-and-accounting](./saas-and-billing/ledgers-and-accounting/README.md), [saas](./saas-and-billing/saas/README.md) | 21 |
+| **[Business Operations](./business-operations/README.md)** | [analytics](./business-operations/analytics/README.md), [booking](./business-operations/booking/README.md), [document-management](./business-operations/document-management/README.md), [helpdesk](./business-operations/helpdesk/README.md), [lms](./business-operations/lms/README.md), [marketing-and-social](./business-operations/marketing-and-social/README.md), [pdf-and-esignature](./business-operations/pdf-and-esignature/README.md), [project-management](./business-operations/project-management/README.md) | 11 |
+| **[Identity & Security](./identity-and-security/README.md)** | [authentication](./identity-and-security/authentication/README.md), [security](./identity-and-security/security/README.md) | 41 |
+| **[Data & Backend](./data-and-backend/README.md)** | [apis](./data-and-backend/apis/README.md), [architecture-patterns](./data-and-backend/architecture-patterns/README.md), [backend](./data-and-backend/backend/README.md), [data-pipelines](./data-and-backend/data-pipelines/README.md), [databases](./data-and-backend/databases/README.md), [documentation](./data-and-backend/documentation/README.md), [integrations](./data-and-backend/integrations/README.md), [realtime-and-platform](./data-and-backend/realtime-and-platform/README.md), [search-and-vector](./data-and-backend/search-and-vector/README.md), [webhooks](./data-and-backend/webhooks/README.md) | 140 |
+| **[SaaS & Billing](./saas-and-billing/README.md)** | [billing](./saas-and-billing/billing/README.md), [ledgers-and-accounting](./saas-and-billing/ledgers-and-accounting/README.md), [saas](./saas-and-billing/saas/README.md) | 22 |
 | **[Frontend & Mobile](./frontend-and-mobile/README.md)** | [admin-dashboards](./frontend-and-mobile/admin-dashboards/README.md), [desktop-apps](./frontend-and-mobile/desktop-apps/README.md), [frontend](./frontend-and-mobile/frontend/README.md), [mobile-apps](./frontend-and-mobile/mobile-apps/README.md), [motion-and-visuals](./frontend-and-mobile/motion-and-visuals/README.md), [svg-icons](./frontend-and-mobile/svg-icons/README.md), [ui-components](./frontend-and-mobile/ui-components/README.md) | 115 |
 | **[DevOps & Automation](./devops-and-automation/README.md)** | [automation](./devops-and-automation/automation/README.md), [code-quality](./devops-and-automation/code-quality/README.md), [deployment](./devops-and-automation/deployment/README.md), [monitoring](./devops-and-automation/monitoring/README.md), [testing](./devops-and-automation/testing/README.md) | 91 |
-| **[AI, Voice & Chatbots](./ai-and-agents/README.md)** | [ai-agents](./ai-and-agents/ai-agents/README.md), [browser-agents](./ai-and-agents/browser-agents/README.md), [chatbots](./ai-and-agents/chatbots/README.md), [coding-agents](./ai-and-agents/coding-agents/README.md), [mcp](./ai-and-agents/mcp/README.md), [memory-and-evals](./ai-and-agents/memory-and-evals/README.md), [speech-models](./ai-and-agents/speech-models/README.md), [voice-agents](./ai-and-agents/voice-agents/README.md) | 109 |
-| **[Awesome Indexes](./awesome-indexes/README.md)** | Offline search over 4,815+ self-hosted apps | 2 |
+| **[AI, Voice & Chatbots](./ai-and-agents/README.md)** | [ai-agents](./ai-and-agents/ai-agents/README.md), [browser-agents](./ai-and-agents/browser-agents/README.md), [chatbots](./ai-and-agents/chatbots/README.md), [coding-agents](./ai-and-agents/coding-agents/README.md), [mcp](./ai-and-agents/mcp/README.md), [memory-and-evals](./ai-and-agents/memory-and-evals/README.md), [speech-models](./ai-and-agents/speech-models/README.md), [voice-agents](./ai-and-agents/voice-agents/README.md) | 114 |
+| **[Awesome Indexes](./awesome-indexes/README.md)** | Offline search over 5,739+ self-hosted apps | 2 |
 
 ## Folder structure
 
@@ -111,7 +111,7 @@ Local copies are selections of upstream code. They have not been built or securi
 
 | Domain | Folders | Good for |
 | :-- | :-- | :-- |
-| **Awesome Indexes** | [`awesome-indexes/`](./awesome-indexes/README.md) | Finding open-source tools across 4,815+ apps |
+| **Awesome Indexes** | [`awesome-indexes/`](./awesome-indexes/README.md) | Finding open-source tools across 5,739+ apps |
 | **Messaging & Social** | [`messaging/`](./messaging/whatsapp/README.md) | WhatsApp, Meta, Facebook, Instagram, Telegram, Discord, Email, SMS |
 | **Commerce & Business** | [`commerce/`](./commerce/payment-gateways/README.md) | Stripe, Razorpay, E-commerce, CRM, ERP, HR & Payroll, WMS, India GST POS |
 | **Business Operations** | [`business-operations/`](./business-operations/project-management/README.md) | Project management, LMS, docs, PDF & e-sign, helpdesk, marketing, analytics, booking |

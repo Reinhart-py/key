@@ -1,0 +1,144 @@
+{
+ "projects": [
+  {
+   "slug": "paperless-ngx/paperless-ngx",
+   "verdict": "reference",
+   "build": [
+    "split scanned PDF by barcode",
+    "auto tag documents with machine learning",
+    "learn document type from past filing",
+    "read archive number from barcode",
+    "document inbox processing"
+   ],
+   "does": "Django and Celery document archive. Incoming files pass through plugins that read barcodes and split batches, then a local scikit-learn model trained on your own filing suggests tags, sender, type and storage path.",
+   "best": [
+    {
+     "what": "Split a scanned batch by barcodes",
+     "file": "src/documents/barcodes.py",
+     "symbol": "BarcodePlugin",
+     "why": "Handles separator sheets, archive-number codes and tag codes, each with its own keep-or-drop page rule. Never splits on an archive-number or tag code on page one, which would loop forever. Password-protected or broken PDFs are logged and still imported, and each part is queued as a new document with the original's settings.",
+     "where": "upstream",
+     "line": 88,
+     "sha": "1965f35d70899bfe21f256463d4a222ac278edde"
+    },
+    {
+     "what": "Self-training document classifier",
+     "file": "src/documents/classifier.py",
+     "symbol": "DocumentClassifier",
+     "why": "Skips training when neither documents nor labels changed, loads text in chunks to save memory, balances rare senders and types, and gives no answer below a confidence limit. The saved model is signed and checked before unpickling, and is retrained when the format or scikit-learn version changes.",
+     "where": "upstream",
+     "line": 115,
+     "sha": "1965f35d70899bfe21f256463d4a222ac278edde"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Python",
+    "Django",
+    "Celery",
+    "pikepdf",
+    "pdf2image",
+    "zxing-cpp",
+    "scikit-learn",
+    "tantivy"
+   ],
+   "change": "GPL: run it as a service and use its REST API, or rebuild the ideas. src/documents/file_moves.py is also worth studying: it renames files only after the database commit and moves them back if the update fails.",
+   "risks": "Tag predictions ignore the confidence limit and the class balancing used for the other fields. Training reads every non-inbox document each time it runs. In splitting, the original is deleted only after all parts are queued, so a failure midway leaves the original plus some parts and can create duplicates. An unreadable barcode scan is only logged, so a batch can be stored unsplit.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "src/documents/barcodes.py",
+    "src/documents/classifier.py",
+    "src/documents/file_moves.py"
+   ]
+  },
+  {
+   "slug": "sismics/docs",
+   "verdict": "reference",
+   "build": [
+    "document approval workflow",
+    "full text search with permissions",
+    "search result highlighting with Lucene",
+    "temporary access during approval step"
+   ],
+   "does": "Java document manager (Teedy) with a REST API. Lucene finds matching documents and files, then one SQL query applies permissions, tags and dates. Approval routes move a document from one person or group to the next.",
+   "best": [
+    {
+     "what": "Approval step handling",
+     "file": "docs-web/src/main/java/com/sismics/docs/rest/resource/RouteResource.java",
+     "symbol": "validate",
+     "why": "Checks that the caller is the person or group the step is assigned to, allows only the outcomes that fit the step type, runs the actions attached to that outcome, then moves temporary read access from the old step's owner to the next one and emails them.",
+     "where": "upstream",
+     "line": 135,
+     "sha": "3e2a968b698e2addc1cd56dc0f52e33d861cb4c4"
+    },
+    {
+     "what": "Permission-aware full text search",
+     "file": "docs-core/src/main/java/com/sismics/docs/core/util/indexing/LuceneIndexingHandler.java",
+     "symbol": "findByCriteria",
+     "why": "Takes matching IDs and highlights from Lucene but lets SQL decide access, including access inherited through a tag. Permission changes therefore need no reindexing. On a damaged index it deletes the folder and queues a full rebuild.",
+     "where": "upstream",
+     "line": 238,
+     "sha": "3e2a968b698e2addc1cd56dc0f52e33d861cb4c4"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Java",
+    "Lucene",
+    "PDFBox",
+    "Hibernate/JPA",
+    "SQL database"
+   ],
+   "change": "GPL: run it as a service, or rebuild the flow. Do not reuse its file encryption; use AES-GCM with a new random nonce for every file.",
+   "risks": "Encryption is weak: EncryptionUtil derives the key from a salt written in the source and stores no per-file IV, so all files of one user appear to share the same AES-CTR key stream, with no tamper check. Extracted text is saved unencrypted in the database and index. Rejecting an approval step still moves the document on to the next step; the only built-in actions add a tag, remove a tag or process files, so none can stop it. Two people validating at once are not guarded against, as the update does not check that the step is still open. Search loads every match and passes all IDs to SQL. Index write errors are only logged.",
+   "readme_gap": "The README lists 256-bit AES encryption of stored files. The files are encrypted, but with a fixed salt and no per-file IV, and the extracted text is stored in plain form.",
+   "missing": [],
+   "read": [
+    "docs-core/src/main/java/com/sismics/docs/core/util/indexing/LuceneIndexingHandler.java",
+    "docs-core/src/main/java/com/sismics/docs/core/util/EncryptionUtil.java",
+    "docs-core/src/main/java/com/sismics/docs/core/util/PdfUtil.java",
+    "docs-core/src/main/java/com/sismics/docs/core/util/RoutingUtil.java",
+    "docs-core/src/main/java/com/sismics/docs/core/dao/RouteStepDao.java",
+    "docs-core/src/main/java/com/sismics/docs/core/listener/async/FileProcessingAsyncListener.java",
+    "docs-core/src/main/java/com/sismics/docs/core/model/context/AppContext.java",
+    "docs-web/src/main/java/com/sismics/docs/rest/resource/RouteResource.java",
+    "README.md"
+   ]
+  }
+ ],
+ "picks": [
+  {
+   "category": "business-operations/document-management",
+   "task": "Split a scanned batch into separate documents",
+   "start": "paperless-ngx/paperless-ngx",
+   "file": "src/documents/barcodes.py",
+   "why": "Reads separator, archive-number and tag barcodes and avoids endless re-splitting. No equivalent was found in the sismics/docs code read.",
+   "otherwise": "If each file is already one document, skip this step."
+  },
+  {
+   "category": "business-operations/document-management",
+   "task": "File documents automatically from past examples",
+   "start": "paperless-ngx/paperless-ngx",
+   "file": "src/documents/classifier.py",
+   "why": "Learns from your own archive on your server and leaves uncertain documents alone.",
+   "otherwise": "With only a few documents, use fixed keyword rules instead."
+  },
+  {
+   "category": "business-operations/document-management",
+   "task": "Send a document through approval steps",
+   "start": "sismics/docs",
+   "file": "docs-web/src/main/java/com/sismics/docs/rest/resource/RouteResource.java",
+   "why": "Has assigned steps, approve or reject outcomes, and access that moves with the step.",
+   "otherwise": "If approval must stop on rejection or handle simultaneous clicks, add those checks yourself."
+  },
+  {
+   "category": "business-operations/document-management",
+   "task": "Search file contents while respecting permissions",
+   "start": "sismics/docs",
+   "file": "docs-core/src/main/java/com/sismics/docs/core/util/indexing/LuceneIndexingHandler.java",
+   "why": "Keeps access rules in SQL, so sharing changes work without reindexing.",
+   "otherwise": "For large archives, put permissions in the index too, as this passes every matching ID to SQL."
+  }
+ ]
+}

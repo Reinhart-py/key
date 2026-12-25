@@ -5,6 +5,6 @@
 - **Pinned Commit**: `719cd42b933c76b24c88fcbe2c0cd68e72de91e7`
 - **License**: `Apache-2.0`
 - **Fetched On**: 2026-12-25
-- **Included**: 66 unmodified files (8 core source folder(s)). This is a selection, not the full project: get everything at the pinned commit above.
+- **Included**: 73 unmodified files (8 core source folder(s); plus core files chosen by reading the code). This is a selection, not the full project: get everything at the pinned commit above.
 
 All files in this directory come from the upstream repository above and remain subject to its original license (preserved here).

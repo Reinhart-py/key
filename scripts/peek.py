@@ -92,6 +92,11 @@ def main():
         for e in d["projects"]:
             for x in check_entry(e, P): bad += 1; print(f"{e.get('slug')}: {x}")
         have = {str(e.get("slug")).lower() for e in d["projects"]}
+        want = CACHE / "assign" / (Path(a[1]).stem + ".txt")  # reading assignment, if there is one
+        if want.exists():
+            w = {l.split(" | ")[0].lower() for l in want.read_text(encoding="utf-8").splitlines() if " | " in l}
+            for x in sorted(w - have): bad += 1; print("assigned project not covered:", x)
+            for x in sorted(have - w): bad += 1; print("project belongs to another assignment (shared helper script?), remove it:", x)
         for t in d.get("picks", []):
             e = next((e for e in d["projects"] if str(e.get("slug")).lower() == str(t.get("start", "")).lower()), None)
             if not e: bad += 1; print("pick starts from a project not in this file:", t.get("start"))

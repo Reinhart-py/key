@@ -1,0 +1,343 @@
+{
+ "projects": [
+  {
+   "slug": "slackapi/bolt-js",
+   "verdict": "reuse",
+   "build": [
+    "Slack bot in TypeScript",
+    "Slack AI assistant thread",
+    "check Slack webhook signatures",
+    "slash commands and buttons"
+   ],
+   "does": "Official Slack framework for Node. It checks requests, answers Slack in time and sends each event to your handlers.",
+   "best": [
+    {
+     "what": "Slack signature check",
+     "file": "src/receivers/verify-request.ts",
+     "symbol": "verifySlackRequest",
+     "why": "Small function that checks age and HMAC with a safe compare, and is easy to copy into any server.",
+     "where": "local",
+     "line": 26
+    },
+    {
+     "what": "Event routing",
+     "file": "src/App.ts",
+     "symbol": "processEvent",
+     "why": "Finds the right workspace token, builds say, respond and ack helpers, and runs middleware and listeners.",
+     "where": "local",
+     "line": 897
+    },
+    {
+     "what": "AI assistant threads",
+     "file": "src/Assistant.ts",
+     "symbol": "Assistant",
+     "why": "Separate handlers for thread start, context change and user message, with status and suggested prompts.",
+     "where": "local",
+     "line": 97
+    },
+    {
+     "what": "Answer deadline tracking",
+     "file": "src/receivers/HTTPResponseAck.ts",
+     "symbol": "HTTPResponseAck",
+     "why": "Stops double answers and warns when a handler does not answer Slack in about 3 seconds.",
+     "where": "local",
+     "line": 21
+    }
+   ],
+   "copy_with": [
+    "src/receivers/HTTPModuleFunctions.ts",
+    "src/receivers/HTTPReceiver.ts",
+    "src/conversation-store.ts"
+   ],
+   "deps": [
+    "@slack/bolt",
+    "@slack/web-api",
+    "tsscmp for the signature check"
+   ],
+   "change": "Install @slack/bolt for a bot. Copy only verify-request.ts if you already have a server; pass it the raw request body.",
+   "risks": "Signature check rejects old times but not future ones. The built-in conversation store is memory only and clears an expired entry only when it is read. Slack resends events, so add your own duplicate check.",
+   "readme_gap": "",
+   "missing": [
+    "test/unit"
+   ],
+   "read": [
+    "src/receivers/verify-request.ts",
+    "src/receivers/HTTPReceiver.ts",
+    "src/receivers/HTTPResponseAck.ts",
+    "src/App.ts",
+    "src/Assistant.ts",
+    "src/conversation-store.ts"
+   ]
+  },
+  {
+   "slug": "botpress/botpress",
+   "verdict": "adapt",
+   "build": [
+    "fit long prompts into a token limit",
+    "run AI-written code in a sandbox",
+    "LLM agent that calls tools by writing code"
+   ],
+   "does": "Bot platform code. The useful part is llmz, a TypeScript agent library where the model writes code that calls your tools.",
+   "best": [
+    {
+     "what": "Prompt trimming by priority",
+     "file": "packages/llmz/src/truncator.ts",
+     "symbol": "truncateWrappedContent",
+     "why": "Only marked parts are cut, from the top, bottom or middle, with a minimum size for each part.",
+     "where": "local",
+     "line": 160
+    },
+    {
+     "what": "Sandbox for generated code",
+     "file": "packages/llmz/src/vm/drivers/quickjs.ts",
+     "symbol": "QuickJSDriver",
+     "why": "Runs code in QuickJS WebAssembly with a 128 MB limit, a timeout, cancel support and bridged tools.",
+     "where": "local",
+     "line": 37
+    },
+    {
+     "what": "Runner that picks the sandbox",
+     "file": "packages/llmz/src/vm/index.ts",
+     "symbol": "runAsyncFunction",
+     "why": "Compiles the code, loads the sandbox and maps errors back to source lines.",
+     "where": "local",
+     "line": 35
+    }
+   ],
+   "copy_with": [
+    "packages/llmz/src/utils.ts",
+    "packages/llmz/src/vm",
+    "packages/llmz/src/compiler",
+    "packages/llmz/src/quickjs-variant.ts"
+   ],
+   "deps": [
+    "llmz npm package",
+    "quickjs-emscripten-core",
+    "A tokenizer",
+    "source-map-js"
+   ],
+   "change": "Install llmz for the full agent. The truncator can be copied alone if you supply a tokenizer with count and splitAndSlice.",
+   "risks": "If QuickJS fails to load, the runner prints a warning and runs the code in Node with no sandbox. Change that to stop with an error. The truncator compares a weighted size with an unweighted one, so flex values may not give the order you expect.",
+   "readme_gap": "",
+   "missing": [
+    "packages/llmz/src",
+    "packages/zai/src",
+    "packages/cognitive/src",
+    "packages/sdk/src"
+   ],
+   "read": [
+    "packages/llmz/src/truncator.ts",
+    "packages/llmz/src/vm/index.ts",
+    "packages/llmz/src/vm/drivers/quickjs.ts"
+   ]
+  },
+  {
+   "slug": "chatwoot/chatwoot",
+   "verdict": "adapt",
+   "build": [
+    "shared inbox for WhatsApp and web chat",
+    "ignore duplicate WhatsApp webhooks",
+    "share chats fairly between agents",
+    "greeting and out-of-office replies"
+   ],
+   "does": "Customer support inbox in Ruby on Rails and Vue that joins WhatsApp, web chat, email and social channels.",
+   "best": [
+    {
+     "what": "WhatsApp message intake",
+     "file": "app/services/whatsapp/incoming_message_base_service.rb",
+     "symbol": "Whatsapp::IncomingMessageBaseService",
+     "why": "Handles duplicates, status updates, media, replies and reopening of the right conversation.",
+     "where": "local",
+     "line": 4
+    },
+    {
+     "what": "Safe chat assignment",
+     "file": "app/services/auto_assignment/assignment_service.rb",
+     "symbol": "claim_and_assign",
+     "why": "Locks the row and skips locked ones, so two workers cannot assign the same chat.",
+     "where": "local",
+     "line": 109
+    },
+    {
+     "what": "Greeting and out-of-office rules",
+     "file": "app/services/message_templates/hook_execution_service.rb",
+     "symbol": "MessageTemplates::HookExecutionService",
+     "why": "Good list of when not to auto-reply, such as during a live chat or after a call.",
+     "where": "local",
+     "line": 1
+    },
+    {
+     "what": "Reply time limits by channel",
+     "file": "app/services/conversations/message_window_service.rb",
+     "symbol": "Conversations::MessageWindowService",
+     "why": "One place for the 24 hour, 48 hour and 7 day reply limits.",
+     "where": "local",
+     "line": 1
+    }
+   ],
+   "copy_with": [
+    "app/services/whatsapp/message_dedup_lock.rb",
+    "app/services/whatsapp/incoming_message_service_helpers.rb",
+    "app/jobs/webhooks/whatsapp_events_job.rb",
+    "app/services/auto_assignment/round_robin_selector.rb",
+    "app/services/message_templates/template"
+   ],
+   "deps": [
+    "Ruby on Rails",
+    "PostgreSQL",
+    "Redis",
+    "Sidekiq"
+   ],
+   "change": "Host it and use its API, or rewrite these rules for your stack. Keep the idea of one lock per contact plus one duplicate check per message. Remove the prepend_mod_with lines.",
+   "risks": "The duplicate lock lasts a day. In the code read it is released in only one case, so another error after locking can lose the message. Do not copy the enterprise folder; it has another licence.",
+   "readme_gap": "",
+   "missing": [
+    "app/services/whatsapp",
+    "app/services/auto_assignment",
+    "app/services/conversations",
+    "app/services/automation_rules",
+    "app/jobs",
+    "app/models",
+    "app/builders",
+    "app/listeners",
+    "app/controllers"
+   ],
+   "read": [
+    "app/services/whatsapp/incoming_message_base_service.rb",
+    "app/services/whatsapp/message_dedup_lock.rb",
+    "app/jobs/webhooks/whatsapp_events_job.rb",
+    "app/services/auto_assignment/assignment_service.rb",
+    "app/services/auto_assignment/inbox_round_robin_service.rb",
+    "app/services/automation_rules/conditions_filter_service.rb",
+    "app/services/message_templates/hook_execution_service.rb",
+    "app/services/conversations/message_window_service.rb"
+   ]
+  },
+  {
+   "slug": "RasaHQ/rasa",
+   "verdict": "adapt",
+   "build": [
+    "bot that collects form answers",
+    "check each answer and ask again",
+    "handle one chat message at a time per user"
+   ],
+   "does": "Python framework for chatbots with trained intents, rules, forms and many chat channels. The local copy has only two example bots.",
+   "best": [
+    {
+     "what": "Form that asks for missing answers",
+     "file": "rasa/core/actions/forms.py",
+     "symbol": "request_next_slot",
+     "why": "Finds the next empty field, asks for it and lets a custom check stop the form early.",
+     "where": "local",
+     "line": 432
+    },
+    {
+     "what": "Turn order for one conversation",
+     "file": "rasa/core/lock_store.py",
+     "symbol": "LockStore",
+     "why": "Tickets keep messages from one user in order and expire, so a crash does not block the chat forever.",
+     "where": "local",
+     "line": 40
+    },
+    {
+     "what": "Answer checks for a booking form",
+     "file": "examples/formbot/actions/actions.py",
+     "symbol": "ValidateRestaurantForm",
+     "why": "Simple pattern: return the value to accept it, or None to ask again.",
+     "where": "local",
+     "line": 8
+    }
+   ],
+   "copy_with": [
+    "rasa/core/lock.py",
+    "examples/formbot/domain.yml",
+    "examples/formbot/data/rules.yml"
+   ],
+   "deps": [
+    "rasa and rasa_sdk packages",
+    "Redis for locks across servers"
+   ],
+   "change": "Use the package for a full bot. For a small bot, copy only the ideas: an ordered field list, one check per field, and a ticket lock.",
+   "risks": "The base lock store reads and then saves the lock in two steps, so two servers can clash. Waiting messages check again only once a second. The outdoor seating check matches any word containing 'in' or 'out'.",
+   "readme_gap": "",
+   "missing": [
+    "rasa/core",
+    "rasa/shared",
+    "rasa/nlu",
+    "rasa/engine"
+   ],
+   "read": [
+    "rasa/core/actions/forms.py",
+    "rasa/core/lock_store.py",
+    "rasa/core/lock.py",
+    "examples/formbot/actions/actions.py"
+   ]
+  },
+  {
+   "slug": "baptisteArno/typebot.io",
+   "verdict": "reference",
+   "build": [
+    "chat flow that continues after each answer",
+    "design a no-code chatbot builder"
+   ],
+   "does": "Visual chatbot builder with an engine that runs saved flows for web chat and other channels.",
+   "best": [
+    {
+     "what": "Flow engine step",
+     "file": "packages/bot-engine/src/continueBotFlow.ts",
+     "symbol": "continueBotFlow",
+     "why": "Takes the saved state and one reply, checks the answer, saves it, and walks on to the next question or asks again.",
+     "where": "upstream",
+     "line": 66,
+     "sha": "99cc7dddec0ac3b0b39257f0cd048d1e8e9558fe"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Typebot server",
+    "PostgreSQL or MySQL"
+   ],
+   "change": "FSL licence: do not copy code or build a competing service from it. Host it separately and call its chat API, or use the idea of one saved state per session.",
+   "risks": "Its licence limits competing use for a time. Read it before hosting it for customers.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "packages/bot-engine/src/continueBotFlow.ts"
+   ]
+  }
+ ],
+ "picks": [
+  {
+   "category": "ai-and-agents/chatbots",
+   "task": "Build a Slack bot",
+   "start": "slackapi/bolt-js",
+   "file": "src/App.ts",
+   "why": "Handles signatures, tokens and deadlines for you.",
+   "otherwise": "Use chatwoot/chatwoot when people must answer from a shared inbox."
+  },
+  {
+   "category": "ai-and-agents/chatbots",
+   "task": "WhatsApp support inbox with several agents",
+   "start": "chatwoot/chatwoot",
+   "file": "app/services/whatsapp/incoming_message_base_service.rb",
+   "why": "Covers duplicates, media and conversation reuse.",
+   "otherwise": "Use RasaHQ/rasa when a bot, not a person, must collect the answers."
+  },
+  {
+   "category": "ai-and-agents/chatbots",
+   "task": "Bot that fills in a form by asking questions",
+   "start": "RasaHQ/rasa",
+   "file": "rasa/core/actions/forms.py",
+   "why": "Clear next-empty-field loop with a check for each answer.",
+   "otherwise": "Host baptisteArno/typebot.io when non-coders must edit the questions."
+  },
+  {
+   "category": "ai-and-agents/chatbots",
+   "task": "LLM agent that writes code to call tools",
+   "start": "botpress/botpress",
+   "file": "packages/llmz/src/vm/drivers/quickjs.ts",
+   "why": "Has a real sandbox with memory and time limits.",
+   "otherwise": "Use slackapi/bolt-js Assistant when you only need a chat window for an LLM in Slack."
+  }
+ ]
+}

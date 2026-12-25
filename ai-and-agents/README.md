@@ -4,7 +4,7 @@ Department index. Each category README has a selection guide, architecture notes
 
 | Category | What it covers | Repos | With local code |
 | :-- | :-- | --: | --: |
-| [AI Agents, LLM Frameworks, MCP & Local Serving](./ai-agents/README.md) | LLM agent frameworks, official MCP reference servers, local inference (Ollama, vLLM, llama.cpp), and visual AI builders (Dify, Flowise, Langflow). | 35 | 24 |
+| [AI Agents, LLM Frameworks, MCP & Local Serving](./ai-agents/README.md) | LLM agent frameworks, official MCP reference servers, local inference (Ollama, vLLM, llama.cpp), and visual AI builders (Dify, Flowise, Langflow). | 35 | 29 |
 | [Browser & Computer-Use Agents](./browser-agents/README.md) | Agents that drive browsers and desktops. | 5 | 4 |
 | [Chatbots & Customer Support Platforms](./chatbots/README.md) | Conversational bot builders (Botpress, Typebot, Rasa) and omnichannel live support (Chatwoot) with vendored Rasa examples. | 5 | 4 |
 | [Coding Agents](./coding-agents/README.md) | Terminal, IDE and autonomous software-engineering agents. | 9 | 9 |

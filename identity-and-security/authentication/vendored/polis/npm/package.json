@@ -1,0 +1,106 @@
+{
+  "name": "@boxyhq/saml-jackson",
+  "version": "0.0.0",
+  "description": "Polis library",
+  "keywords": [
+    "SAML 2.0"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ory/polis.git"
+  },
+  "license": "Apache 2.0",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "files": [
+    "dist",
+    "migration"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "db:migration:generate:postgres": "cross-env ts-node --transpile-only ../node_modules/typeorm/cli.js migration:generate -d typeorm.ts  migration/postgres/pg_${MIGRATION_NAME}",
+    "db:migration:generate:cockroachdb": "cross-env DB_TYPE=cockroachdb DB_URL=postgresql://root@localhost:26257/postgres?sslmode=disable ts-node --transpile-only ../node_modules/typeorm/cli.js migration:generate -d typeorm.ts  migration/cockroachdb/pg_${MIGRATION_NAME}",
+    "db:migration:generate:mysql": "cross-env DB_TYPE=mysql DB_URL=mysql://root:mysql@localhost:3307/mysql ts-node --transpile-only ../node_modules/typeorm/cli.js migration:generate -d typeorm.ts migration/mysql/ms_${MIGRATION_NAME}",
+    "db:migration:generate:planetscale": "cross-env DB_ENGINE=planetscale DB_URL=mysql://root:mysql@localhost:3307/mysql ts-node --transpile-only ../node_modules/typeorm/cli.js migration:generate -d typeorm.ts migration/planetscale/ms_${MIGRATION_NAME}",
+    "db:migration:generate:mariadb": "cross-env DB_TYPE=mariadb DB_URL=mariadb://root@localhost:3306/mysql ts-node --transpile-only ../node_modules/typeorm/cli.js migration:generate -d typeorm.ts migration/mariadb/md_${MIGRATION_NAME}",
+    "db:migration:generate:mongo": "migrate-mongo create ${MIGRATION_NAME}",
+    "db:migration:generate:mssql": "cross-env DB_TYPE=mssql DB_URL='sqlserver://localhost:1433;database=master;username=sa;password=123ABabc!' ts-node --transpile-only ../node_modules/typeorm/cli.js migration:generate -d typeorm.ts migration/mssql/mss_${MIGRATION_NAME}",
+    "db:migration:generate:sqlite": "cross-env DB_TYPE=sqlite DB_URL='file:///tmp/migration-sqlite.db' ts-node --transpile-only ../node_modules/typeorm/cli.js migration:generate -d typeorm.ts migration/sqlite/sqlite_${MIGRATION_NAME}",
+    "db:migration:run:postgres": "cross-env ts-node --transpile-only ../node_modules/typeorm/cli.js migration:run -d typeorm.ts",
+    "db:migration:run:cockroachdb": "cross-env DB_TYPE=cockroachdb DB_URL=postgresql://root@localhost:26257/postgres?sslmode=disable ts-node --transpile-only ../node_modules/typeorm/cli.js migration:run -d typeorm.ts",
+    "db:migration:run:mysql": "cross-env DB_TYPE=mysql DB_URL=mysql://root:mysql@localhost:3307/mysql ts-node --transpile-only ../node_modules/typeorm/cli.js migration:run -d typeorm.ts",
+    "db:migration:run:planetscale": "cross-env DB_ENGINE=planetscale DB_URL=${PLANETSCALE_URL} ts-node --transpile-only ../node_modules/typeorm/cli.js migration:run -d typeorm.ts",
+    "db:migration:run:mariadb": "cross-env DB_TYPE=mariadb DB_URL=mariadb://root@localhost:3306/mysql ts-node --transpile-only ../node_modules/typeorm/cli.js migration:run -d typeorm.ts",
+    "db:migration:run:mongo": "cross-env DB_URL='mongodb://localhost:27017/jackson' migrate-mongo up",
+    "db:migration:revert:mongo": "cross-env DB_URL='mongodb://localhost:27017/jackson migrate-mongo down",
+    "db:migration:run:mssql": "cross-env DB_TYPE=mssql DB_URL='sqlserver://localhost:1433;database=master;username=sa;password=123ABabc!' ts-node --transpile-only ../node_modules/typeorm/cli.js migration:run -d typeorm.ts",
+    "db:migration:run:sqlite": "cross-env DB_TYPE=sqlite DB_URL='file:///tmp/migration-sqlite.db' ts-node --transpile-only ../node_modules/typeorm/cli.js migration:run -d typeorm.ts",
+    "prepublishOnly": "npm run build",
+    "test": "cross-env POLIS_NO_ANALYTICS=1 tap --timeout=300 --allow-incomplete-coverage --allow-empty-coverage --bail test/**/*.test.ts",
+    "sort": "npx sort-package-json"
+  },
+  "tap": {
+    "coverage-map": "map.js"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "3.1079.0",
+    "@aws-sdk/credential-providers": "3.1079.0",
+    "@aws-sdk/util-dynamodb": "3.996.5",
+    "@boxyhq/error-code-mnemonic": "0.1.1",
+    "@boxyhq/metrics": "0.2.15",
+    "@boxyhq/saml20": "1.16.0",
+    "@googleapis/admin": "31.0.0",
+    "axios": "1.18.1",
+    "encoding": "0.1.13",
+    "ipaddr.js": "2.4.0",
+    "jose": "6.2.3",
+    "lodash": "4.18.1",
+    "mixpanel": "0.22.0",
+    "mongodb": "7.4.0",
+    "mssql": "12.7.0",
+    "mysql2": "3.22.5",
+    "node-forge": "1.4.0",
+    "openid-client": "6.8.4",
+    "pg": "8.22.0",
+    "redis": "4.7.1",
+    "reflect-metadata": "0.2.2",
+    "ripemd160": "2.0.3",
+    "better-sqlite3": "12.11.1",
+    "typeorm": "0.3.31"
+  },
+  "devDependencies": {
+    "@faker-js/faker": "10.5.0",
+    "@types/lodash": "4.17.24",
+    "@types/node": "24.13.2",
+    "@types/sinon": "21.0.1",
+    "cross-env": "10.1.0",
+    "migrate-mongo": "14.0.7",
+    "nock": "14.0.16",
+    "sinon": "22.0.0",
+    "tap": "21.7.4",
+    "ts-node": "10.9.2",
+    "tsconfig-paths": "4.2.0",
+    "typescript": "5.9.3"
+  },
+  "engines": {
+    "node": ">=16",
+    "npm": ">=8"
+  },
+  "overrides": {
+    "tap": {
+      "tar": "7.5.19",
+      "glob": "13.0.6"
+    },
+    "typeorm": {
+      "mongodb": "7.4.0",
+      "mssql": "12.7.0",
+      "glob": "13.0.6"
+    },
+    "uuid": "14.0.1",
+    "picomatch": "4.0.5",
+    "minimatch": "10.2.5",
+    "brace-expansion": "5.0.7",
+    "tar": "7.5.19",
+    "protobufjs": "7.6.5"
+  }
+}

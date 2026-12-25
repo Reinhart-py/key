@@ -1,0 +1,608 @@
+{
+ "projects": [
+  {
+   "slug": "aaif-goose/goose",
+   "verdict": "adapt",
+   "build": [
+    "flag dangerous shell commands from an AI agent",
+    "log where agent commands send data",
+    "decide when to compact a long chat"
+   ],
+   "does": "Rust agent with desktop and command line apps. The parts read check tool calls for dangerous commands and network destinations, and decide when a conversation should be shortened.",
+   "best": [
+    {
+     "what": "List of dangerous command patterns",
+     "file": "crates/goose/src/security/patterns.rs",
+     "symbol": "THREAT_PATTERNS",
+     "why": "Named regular expressions with a risk level and category, covering disk wiping, downloads piped to a shell, data theft and more. It is a data table, so it is easy to move to another language.",
+     "where": "local",
+     "line": 47
+    },
+    {
+     "what": "Find network destinations in a command",
+     "file": "crates/goose/src/security/egress_inspector.rs",
+     "symbol": "extract_destinations",
+     "why": "Pulls hosts from URLs, git, S3, Google storage, scp, ssh, docker, netcat and package publishing. A companion function guesses whether data goes out or comes in.",
+     "where": "local",
+     "line": 49
+    },
+    {
+     "what": "Batching rule for summarising old tool calls",
+     "file": "crates/goose/src/context_mgmt/mod.rs",
+     "symbol": "tool_ids_to_summarize",
+     "why": "Leaves the latest tool calls alone and acts only once a full batch is waiting, with a cutoff that grows with the model's context size, so history is not rewritten at every step.",
+     "where": "local",
+     "line": 239
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Rust",
+    "regex",
+    "rmcp"
+   ],
+   "change": "patterns.rs needs only regex. For egress, copy extract_destinations and detect_direction and add your own allow or block decision.",
+   "risks": "The egress inspector only logs: it always returns Allow. Patterns match text, so quoting tricks or scripts written to a file get past them; use a sandbox as well. The web tool list is fixed by name. Summarising tool calls is off unless a setting turns it on. The main compaction logic sits in a separate crate that was not read.",
+   "readme_gap": "",
+   "missing": [
+    "crates/goose/src/security",
+    "crates/goose/src/context_mgmt/mod.rs",
+    "crates/goose/src/permission/permission_inspector.rs",
+    "crates/goose/src/agents/platform_extensions/developer",
+    "crates/goose/src/agents/extension_manager"
+   ],
+   "read": [
+    "crates/goose/src/security/patterns.rs",
+    "crates/goose/src/security/egress_inspector.rs",
+    "crates/goose/src/context_mgmt/mod.rs"
+   ]
+  },
+  {
+   "slug": "Aider-AI/aider",
+   "verdict": "adapt",
+   "build": [
+    "give an AI a map of a large codebase",
+    "apply search and replace blocks from a chat reply",
+    "pair programming in the terminal"
+   ],
+   "does": "Python terminal assistant. It ranks code symbols to build a small map of the repository for the model, and applies edits written as search and replace blocks.",
+   "best": [
+    {
+     "what": "Repository map within a token budget",
+     "file": "aider/repomap.py",
+     "symbol": "RepoMap",
+     "why": "Links files by which symbols they define and use, ranks them with PageRank weighted toward files in the chat and names the user mentioned, then searches for the number of symbols that fits the token limit within about 15%.",
+     "where": "local",
+     "line": 42
+    },
+    {
+     "what": "Forgiving search and replace",
+     "file": "aider/coders/editblock_coder.py",
+     "symbol": "replace_most_similar_chunk",
+     "why": "Tries exact lines, then the same block with a uniform indentation shift, then blocks shortened with '...', where each piece must match exactly once.",
+     "where": "local",
+     "line": 157
+    },
+    {
+     "what": "Error text that helps the model retry",
+     "file": "aider/coders/editblock_coder.py",
+     "symbol": "apply_edits",
+     "why": "Shows the closest real lines, says when the new text is already there, and tells the model which blocks worked so it resends only the failed ones.",
+     "where": "local",
+     "line": 41
+    }
+   ],
+   "copy_with": [
+    "aider/queries",
+    "aider/special.py",
+    "aider/waiting.py"
+   ],
+   "deps": [
+    "Python",
+    "networkx",
+    "grep-ast",
+    "tree-sitter",
+    "pygments",
+    "diskcache"
+   ],
+   "change": "The replace functions are plain Python and lift out easily. RepoMap expects an io object and a model with a token counter; pass small stand-ins and copy the queries folder.",
+   "risks": "In get_ranked_tags the square root of the reference count is taken again for each file that defines the name, so later files get too little weight. Edits are written as they succeed, so a failed batch leaves files half changed unless you do a dry run first. If a block does not match its file, it is tried on every other file in the chat. The fuzzy matching code sits after a return and never runs.",
+   "readme_gap": "",
+   "missing": [
+    "aider/coders/base_coder.py",
+    "aider/coders/editblock_coder.py",
+    "aider/coders/search_replace.py",
+    "aider/coders/udiff_coder.py",
+    "aider/coders/patch_coder.py",
+    "aider/coders/wholefile_coder.py"
+   ],
+   "read": [
+    "aider/repomap.py",
+    "aider/coders/editblock_coder.py"
+   ]
+  },
+  {
+   "slug": "anomalyco/opencode",
+   "verdict": "adapt",
+   "build": [
+    "find-and-replace edit tool for an AI agent",
+    "edit files with Windows line endings safely",
+    "snapshot a project outside its git folder"
+   ],
+   "does": "TypeScript coding agent built on the Effect library. The parts read are its edit tool, which matches text the model wrote against the real file, and its project snapshots.",
+   "best": [
+    {
+     "what": "Edit matching that keeps line endings",
+     "file": "packages/core/src/tool/plugin/edit.ts",
+     "symbol": "matchView",
+     "why": "Tries exact text, then curly quotes and dashes as plain ones, then trailing spaces ignored. Matches on a view with plain line endings and maps positions back, so CRLF and mixed files keep their bytes outside the change.",
+     "where": "local",
+     "line": 182
+    },
+    {
+     "what": "Helpful message when an edit misses",
+     "file": "packages/core/src/tool/plugin/edit.ts",
+     "symbol": "missHint",
+     "why": "Says if the new text is already there, or shows up to 12 of the closest real lines with numbers. Only shown when reading that file is already allowed, so a failed edit cannot leak content.",
+     "where": "local",
+     "line": 221
+    },
+    {
+     "what": "Snapshots in a separate git store",
+     "file": "packages/core/src/snapshot.ts",
+     "symbol": "Snapshot",
+     "why": "Keeps snapshots in the app's data folder, not the user's repository, skips untracked files over 2 MB, refuses to snapshot the home folder or disk root, and blocks restore paths outside the project.",
+     "where": "local",
+     "line": 19
+    }
+   ],
+   "copy_with": [
+    "packages/core/src/git.ts",
+    "packages/core/src/file-mutation.ts"
+   ],
+   "deps": [
+    "TypeScript",
+    "effect",
+    "git"
+   ],
+   "change": "The matching functions in edit.ts are plain string code: copy them and call them from your own tool. The snapshot service depends on Effect and git.ts, so rewrite it from its rules.",
+   "risks": "The edit must match exactly one place unless replaceAll is set, so models need enough context. Indentation differences are not forgiven. Line matching compares every line of the file, which is slow on very large files. Snapshots are off for projects without git.",
+   "readme_gap": "",
+   "missing": [
+    "packages/core/src/tool/plugin/edit.ts",
+    "packages/core/src/tool/plugin/patch.ts",
+    "packages/core/src/tool/plugin/shell.ts",
+    "packages/core/src/snapshot.ts",
+    "packages/core/src/git.ts",
+    "packages/core/src/file-mutation.ts",
+    "packages/core/src/permission.ts",
+    "packages/core/src/session/compaction.ts",
+    "packages/core/src/shell.ts"
+   ],
+   "read": [
+    "packages/core/src/tool/plugin/edit.ts",
+    "packages/core/src/snapshot.ts"
+   ]
+  },
+  {
+   "slug": "cline/cline",
+   "verdict": "adapt",
+   "build": [
+    "undo file changes made by an AI agent",
+    "checkpoint a git workspace before each agent turn",
+    "coding agent for VS Code and the terminal"
+   ],
+   "does": "TypeScript coding agent shipped as a VS Code extension, command line and SDK. The part read saves the workspace with git before each user turn so changes can be rolled back.",
+   "best": [
+    {
+     "what": "Workspace checkpoints with git",
+     "file": "sdk/packages/core/src/hooks/checkpoint-hooks.ts",
+     "symbol": "createCheckpointHooks",
+     "why": "Saves tracked and untracked files as a stash-shaped commit without touching the working tree or the user's index, and stores it under a private ref so it stays out of git stash list. A resumed run does not overwrite the snapshot taken before it.",
+     "where": "local",
+     "line": 497
+    },
+    {
+     "what": "Fast snapshot of untracked files",
+     "file": "sdk/packages/core/src/hooks/checkpoint-hooks.ts",
+     "symbol": "createUntrackedParentCommit",
+     "why": "Keeps a separate git index between turns so unchanged files are not hashed again, passes paths through a file to avoid command-length limits, removes entries for deleted files, and rebuilds once if the index is damaged.",
+     "where": "local",
+     "line": 249
+    }
+   ],
+   "copy_with": [
+    "sdk/packages/core/src/session/user-run-messages.ts"
+   ],
+   "deps": [
+    "git",
+    "Node.js",
+    "@cline/shared"
+   ],
+   "change": "Copy the git functions and replace the hook wrapper, logger, data folder and message counter with yours. The restore step is in another file that was not read.",
+   "risks": "Works only in a git repository. If the snapshot fails it falls back to the HEAD commit, which does not contain uncommitted work. Every new untracked file that is not ignored is stored in the repository's git objects, large ones included. Scratch folders are removed after 14 days.",
+   "readme_gap": "",
+   "missing": [
+    "sdk/packages/core/src/hooks/checkpoint-hooks.ts",
+    "sdk/packages/core/src/session/user-run-messages.ts",
+    "sdk/packages/core/src/extensions/context",
+    "sdk/packages/core/src/extensions/tools/executors/apply-patch.ts",
+    "sdk/packages/core/src/extensions/tools/executors/apply-patch-parser.ts",
+    "sdk/packages/core/src/runtime/orchestration",
+    "apps/vscode/src/services/mcp/McpHub.ts"
+   ],
+   "read": [
+    "sdk/packages/core/src/hooks/checkpoint-hooks.ts"
+   ]
+  },
+  {
+   "slug": "continuedev/continue",
+   "verdict": "adapt",
+   "build": [
+    "re-index only changed files in a codebase",
+    "merge AI code that says existing code here",
+    "find text to replace in a file"
+   ],
+   "does": "TypeScript coding assistant for editors. The parts read track which files need indexing per branch, merge shortened model output into a file using its syntax tree, and locate text to replace.",
+   "best": [
+    {
+     "what": "Incremental index bookkeeping",
+     "file": "core/indexing/refreshIndex.ts",
+     "symbol": "getComputeDeleteAddRemove",
+     "why": "Compares file times first and hashes only what changed, then sorts files into compute, delete, add tag and remove tag. Content already indexed on another branch is tagged instead of computed again.",
+     "where": "local",
+     "line": 395
+    },
+    {
+     "what": "Merge code with skipped sections",
+     "file": "core/edit/lazy/deterministic.ts",
+     "symbol": "deterministicApplyLazyEdit",
+     "why": "Uses the syntax tree to fill 'existing code' comments with the original code, without a second model call. Gives up when no match is found or over 30% of the diff is removals, so you can fall back to a model.",
+     "where": "local",
+     "line": 129
+    },
+    {
+     "what": "Text search in steps",
+     "file": "core/edit/searchAndReplace/findSearchMatch.ts",
+     "symbol": "findSearchMatch",
+     "why": "One small file without imports that reports which method matched: exact, trimmed, ignoring case, or ignoring all whitespace.",
+     "where": "local",
+     "line": 324
+    }
+   ],
+   "copy_with": [
+    "core/indexing/utils.ts",
+    "core/indexing/types.ts",
+    "core/diff/myers.ts",
+    "core/edit/lazy/findInAst.ts",
+    "core/util/treeSitter.ts"
+   ],
+   "deps": [
+    "TypeScript",
+    "sqlite and sqlite3",
+    "p-limit",
+    "web-tree-sitter",
+    "fastest-levenshtein"
+   ],
+   "change": "For indexing, supply your own file list, reader and database path. For edits, drop the ignore-case and ignore-whitespace steps in findSearchMatch or ask the user when they are used.",
+   "risks": "findSearchMatch takes the first match and can match with the wrong case or with all spaces removed, which may change the wrong code. The lazy merge has an option to handle only full rewrites, which its comment calls a slow reintroduction, so treat it as not fully trusted. Files over 5 MB are not indexed.",
+   "readme_gap": "",
+   "missing": [
+    "core/edit/lazy",
+    "core/edit/searchAndReplace",
+    "core/util/treeSitter.ts",
+    "core/context/mcp",
+    "core/autocomplete/CompletionProvider.ts",
+    "core/autocomplete/filtering"
+   ],
+   "read": [
+    "core/indexing/refreshIndex.ts",
+    "core/edit/lazy/deterministic.ts",
+    "core/edit/searchAndReplace/findSearchMatch.ts"
+   ]
+  },
+  {
+   "slug": "google-gemini/gemini-cli",
+   "verdict": "adapt",
+   "build": [
+    "stop an AI agent stuck in a loop",
+    "allow, ask or deny rules for agent tools",
+    "terminal agent for Gemini models"
+   ],
+   "does": "TypeScript terminal agent for Gemini. The parts read detect when the model repeats itself and decide whether each tool call runs, asks the user or is refused.",
+   "best": [
+    {
+     "what": "Loop detection in three layers",
+     "file": "packages/core/src/services/loopDetectionService.ts",
+     "symbol": "LoopDetectionService",
+     "why": "Catches the same tool calls repeating in cycles of 1 to 5, and repeated text while it streams, skipping code blocks and lists that share a prefix. After 30 turns it also asks a model, and checks more or less often depending on its confidence.",
+     "where": "local",
+     "line": 133
+    },
+    {
+     "what": "Rules for tool permission",
+     "file": "packages/core/src/policy/policy-engine.ts",
+     "symbol": "PolicyEngine",
+     "why": "Sorted rules match on tool, MCP server, arguments, mode and subagent. With no user present the default is deny. Redirects and command substitution turn a prefix-based allow back into a question, and argument patterns must use a regex engine that cannot hang.",
+     "where": "local",
+     "line": 302
+    }
+   ],
+   "copy_with": [
+    "packages/core/src/policy/types.ts",
+    "packages/core/src/utils/shell-utils.ts"
+   ],
+   "deps": [
+    "TypeScript",
+    "Node.js",
+    "tree-sitter shell parser for the policy engine"
+   ],
+   "change": "Take checkToolCallLoop and the text-chunk functions; they need only node:crypto. The model check and logging are tied to Gemini classes, so pass in your own. Read the policy engine for its rules and rebuild a smaller one.",
+   "risks": "Tool calls are compared by exact JSON, so one changed argument hides a loop, and a poll repeated 5 times counts as one. In YOLO mode dangerous or unparseable commands keep their allow decision. isTrustedFolder returns true if no check is supplied. The policy file is 1,447 lines and only its first part was read.",
+   "readme_gap": "",
+   "missing": [
+    "packages/core/src/services/loopDetectionService.ts",
+    "packages/core/src/policy",
+    "packages/core/src/utils/shell-utils.ts",
+    "packages/core/src/sandbox",
+    "packages/core/src/scheduler",
+    "packages/core/src/context/chatCompressionService.ts",
+    "packages/core/src/context/toolOutputMaskingService.ts"
+   ],
+   "read": [
+    "packages/core/src/services/loopDetectionService.ts",
+    "packages/core/src/policy/policy-engine.ts"
+   ]
+  },
+  {
+   "slug": "openai/codex",
+   "verdict": "adapt",
+   "build": [
+    "apply patches written by an AI model",
+    "block network access for commands on Linux",
+    "spot dangerous shell commands behind wrappers"
+   ],
+   "does": "Rust coding agent for the terminal. The parts read apply model-written patches, limit system calls for sandboxed commands on Linux, and recognise risky commands.",
+   "best": [
+    {
+     "what": "Find patch lines despite small differences",
+     "file": "codex-rs/apply-patch/src/seek_sequence.rs",
+     "symbol": "seek_sequence",
+     "why": "Tries exact lines, then ignores trailing spaces, then all outer spaces, then fancy dashes and quotes. Can start from the end of the file. About 110 lines with no dependencies.",
+     "where": "local",
+     "line": 12
+    },
+    {
+     "what": "Turn patch chunks into replacements",
+     "file": "codex-rs/apply-patch/src/file_update.rs",
+     "symbol": "compute_replacements",
+     "why": "Works forward through the file so repeated code matches in order, leaves context lines untouched to keep their exact bytes, and fails with the missing text instead of guessing.",
+     "where": "local",
+     "line": 60
+    },
+    {
+     "what": "Network block with seccomp",
+     "file": "codex-rs/linux-sandbox/src/seccomp.rs",
+     "symbol": "install_network_seccomp_filter_on_current_thread",
+     "why": "Blocks sockets except local Unix ones, plus process tracing, io_uring and the x32 call numbers that would get around a simple filter. Comments explain each choice.",
+     "where": "local",
+     "line": 101
+    },
+    {
+     "what": "Dangerous command check through wrappers",
+     "file": "codex-rs/shell-command/src/command_safety/is_dangerous_command.rs",
+     "symbol": "dangerous_command_match",
+     "why": "Looks inside sudo, env, trap and shell -c scripts to a set depth, and treats deeper nesting as dangerous.",
+     "where": "local",
+     "line": 38
+    }
+   ],
+   "copy_with": [
+    "codex-rs/apply-patch/src/parser.rs",
+    "codex-rs/apply-patch/src/text_file.rs",
+    "codex-rs/shell-command/src/bash.rs"
+   ],
+   "deps": [
+    "Rust",
+    "seccompiler and libc for the sandbox",
+    "similar",
+    "tree-sitter for shell parsing"
+   ],
+   "change": "seek_sequence.rs lifts out alone and is short enough to port. compute_replacements needs the chunk and Replacement types. The seccomp file uses codex policy types; replace them with your own on/off settings.",
+   "risks": "The seccomp filter does not limit files; that is done by bubblewrap in other files. On POSIX the command check matches little beyond rm with force, so it is not a full safety list. The loosest patch match ignores indentation, which can hit the wrong place in Python or YAML. Files are updated one by one; whether a multi-file patch rolls back was not checked.",
+   "readme_gap": "",
+   "missing": [
+    "codex-rs/apply-patch",
+    "codex-rs/linux-sandbox",
+    "codex-rs/sandboxing/src/seatbelt.rs",
+    "codex-rs/shell-command/src",
+    "codex-rs/execpolicy",
+    "codex-rs/core/src/exec_policy.rs",
+    "codex-rs/core/src/tools/orchestrator.rs",
+    "codex-rs/core/src/compact.rs",
+    "codex-rs/core/src/unified_exec"
+   ],
+   "read": [
+    "codex-rs/apply-patch/src/seek_sequence.rs",
+    "codex-rs/apply-patch/src/file_update.rs",
+    "codex-rs/linux-sandbox/src/seccomp.rs",
+    "codex-rs/shell-command/src/command_safety/is_dangerous_command.rs"
+   ]
+  },
+  {
+   "slug": "OpenHands/OpenHands",
+   "verdict": "adapt",
+   "build": [
+    "web screen for several coding agents",
+    "reverse proxy for a local agent server with WebSockets",
+    "let an agent point the UI at a file or tab"
+   ],
+   "does": "TypeScript web and desktop app, called Agent Canvas, that starts conversations with coding agents running on separate servers. This repository holds the screens, API clients and launch scripts, not the agent loop.",
+   "best": [
+    {
+     "what": "HTTP and WebSocket proxy for local backends",
+     "file": "scripts/proxy-utils.mjs",
+     "symbol": "createProxyHandlers",
+     "why": "Handles early failures on both HTTP and WebSocket, ignores harmless socket resets, counts open requests, and opens a new connection per plain-HTTP request because reused ones caused random 502s when the backend was closing.",
+     "where": "local",
+     "line": 324
+    },
+    {
+     "what": "Rewrite JSON replies safely in a proxy",
+     "file": "scripts/proxy-utils.mjs",
+     "symbol": "rewriteJsonResponse",
+     "why": "Changes a JSON body only up to a size limit. Larger, compressed or non-JSON replies stream through unchanged instead of being cut.",
+     "where": "local",
+     "line": 237
+    },
+    {
+     "what": "Tool that lets the agent drive the UI",
+     "file": "tools/canvas_ui_tool.py",
+     "symbol": "CanvasUITool",
+     "why": "The server only acknowledges the call and the browser acts on it from the event stream, so the agent can open a file, tab or preview without the server knowing about the screen. The file calls itself the legacy version; the idea is what to take.",
+     "where": "local",
+     "line": 117
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Node.js 24+",
+    "httpxy",
+    "openhands-sdk for the Python tool"
+   ],
+   "change": "proxy-utils.mjs needs only httpxy, so copy that file alone. For an agent loop, look at the OpenHands SDK package that the Python tool imports, or another project in this category.",
+   "risks": "The proxy adds no login or allow-list; put your own in front of it. Its diagnostics default to SIGUSR1, a Unix signal. The Python tool file is kept for old conversations only.",
+   "readme_gap": "The catalog treats this as the agent itself. The code here is the control screen; the agent and its tools come from the separate openhands.sdk package.",
+   "missing": [
+    "scripts/proxy-utils.mjs",
+    "scripts/ingress.mjs",
+    "src/api",
+    "src/hooks"
+   ],
+   "read": [
+    "README.md",
+    "tools/canvas_ui_tool.py",
+    "scripts/proxy-utils.mjs"
+   ]
+  },
+  {
+   "slug": "SWE-agent/SWE-agent",
+   "verdict": "adapt",
+   "build": [
+    "shorten old tool output in agent history",
+    "reject an AI edit that breaks syntax",
+    "parse tool calls from different model formats"
+   ],
+   "does": "Python research agent that fixes GitHub issues in a container. History processors shorten what the model sees, and small command-line tools do the editing.",
+   "best": [
+    {
+     "what": "Hide old command output",
+     "file": "sweagent/agent/history_processors.py",
+     "symbol": "LastNObservations",
+     "why": "Replaces older outputs with a line count, always keeps the first message with the task, and lets tags force output to stay or go. The polling setting changes history only every few steps so prompt caching still helps.",
+     "where": "local",
+     "line": 85
+    },
+    {
+     "what": "Drop outdated file views",
+     "file": "sweagent/agent/history_processors.py",
+     "symbol": "ClosedWindowHistoryProcessor",
+     "why": "When the same file was shown several times, keeps only the latest view and shortens the rest.",
+     "where": "local",
+     "line": 215
+    },
+    {
+     "what": "Edit tool that undoes bad edits",
+     "file": "tools/windowed_edit_replace/bin/edit",
+     "symbol": "_LINT_ERROR_TEMPLATE",
+     "why": "Checks the file with flake8 before and after. If the edit added errors it is undone, and the model sees the error, the attempted result and the original side by side.",
+     "where": "upstream",
+     "line": 58,
+     "sha": "3ea751c087f32b16e039a2233dd6eefecef325d5"
+    },
+    {
+     "what": "Parsers for model replies",
+     "file": "sweagent/tools/parsing.py",
+     "symbol": "FunctionCallingParser",
+     "why": "One of about ten parsers with the same call shape, covering function calls, XML, JSON and code blocks, so models without tool support can still be used.",
+     "where": "local",
+     "line": 371
+    }
+   ],
+   "copy_with": [
+    "sweagent/types.py",
+    "tools/windowed/lib/windowed_file.py",
+    "tools/windowed/lib/flake8_utils.py"
+   ],
+   "deps": [
+    "Python",
+    "pydantic",
+    "flake8 for the edit tool"
+   ],
+   "change": "Copy the history classes and match the message_type and tags fields to your own messages. For the edit tool take the two library files too, and swap flake8 for your language's checker.",
+   "risks": "The edit tool declares replace_all as type=bool, so any non-empty text, even False, turns it on. With replace_all it reports all lint errors, old ones included, so a file that already had errors rejects every edit. ClosedWindowHistoryProcessor skips a message with numbered lines but no file header, which drops it from history. The project's README says mini-swe-agent has replaced it.",
+   "readme_gap": "",
+   "missing": [
+    "tools/windowed_edit_replace/bin/edit",
+    "tools/windowed/lib/windowed_file.py",
+    "tools/windowed/lib/flake8_utils.py"
+   ],
+   "read": [
+    "sweagent/agent/history_processors.py",
+    "tools/windowed_edit_replace/bin/edit",
+    "sweagent/tools/parsing.py",
+    "README.md"
+   ]
+  }
+ ],
+ "picks": [
+  {
+   "category": "ai-and-agents/coding-agents",
+   "task": "Edit tool that applies find-and-replace from a model",
+   "start": "anomalyco/opencode",
+   "file": "packages/core/src/tool/plugin/edit.ts",
+   "why": "Refuses unclear matches, keeps line endings and gives the model a useful hint on a miss.",
+   "otherwise": "Use editblock_coder.py in Aider-AI/aider for Python or for models without tool calls."
+  },
+  {
+   "category": "ai-and-agents/coding-agents",
+   "task": "Apply multi-line patches written by a model",
+   "start": "openai/codex",
+   "file": "codex-rs/apply-patch/src/seek_sequence.rs",
+   "why": "Short, no dependencies, and gets looser only when stricter matching fails.",
+   "otherwise": "Use deterministic.ts in continuedev/continue when the model leaves out unchanged code."
+  },
+  {
+   "category": "ai-and-agents/coding-agents",
+   "task": "Give an AI agent an overview of a large repository",
+   "start": "Aider-AI/aider",
+   "file": "aider/repomap.py",
+   "why": "Ranks symbols by use and fits the result to a token budget.",
+   "otherwise": "Use refreshIndex.ts in continuedev/continue as the base for a search index that updates per branch."
+  },
+  {
+   "category": "ai-and-agents/coding-agents",
+   "task": "Undo changes made by a coding agent",
+   "start": "cline/cline",
+   "file": "sdk/packages/core/src/hooks/checkpoint-hooks.ts",
+   "why": "Saves untracked files too, without touching the user's index or stash list.",
+   "otherwise": "Follow snapshot.ts in anomalyco/opencode to keep snapshots outside the user's repository."
+  },
+  {
+   "category": "ai-and-agents/coding-agents",
+   "task": "Stop an agent that repeats itself",
+   "start": "google-gemini/gemini-cli",
+   "file": "packages/core/src/services/loopDetectionService.ts",
+   "why": "Finds repeating tool cycles and repeated text without a model call.",
+   "otherwise": "Use history_processors.py in SWE-agent/SWE-agent if the real problem is too much old output in context."
+  },
+  {
+   "category": "ai-and-agents/coding-agents",
+   "task": "Run agent commands on Linux without network access",
+   "start": "openai/codex",
+   "file": "codex-rs/linux-sandbox/src/seccomp.rs",
+   "why": "Enforced by the kernel and covers common ways around a simple socket block.",
+   "otherwise": "Add the pattern list in aaif-goose/goose for warnings; it is not a sandbox."
+  }
+ ]
+}

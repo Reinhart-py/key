@@ -4,6 +4,10 @@
 
 Agile issue trackers, roadmaps, sprints, and Gantt planning systems (OpenProject, Plane) plus a core PM PostgreSQL schema.
 
+<!-- best:start -->
+**Building something? Read [BEST-PARTS.md](./BEST-PARTS.md) first.** It names the exact file and function to reuse from each project, based on reading the code.
+<!-- best:end -->
+
 ## What This Category Contains
 
 - [`schemas/pm-core.sql`](./schemas/pm-core.sql) - Projects, Sprints, Issues, and Time Logs PostgreSQL schema

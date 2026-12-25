@@ -27,8 +27,9 @@ def main():
         if l: meta, path = l.split("\t", 1); have[path] = meta.split()[2 if ref else 1]
     by = {p["dest"]: {} for p in P}
     for path, sha in have.items():
-        d = "/".join(path.split("/")[:4])
-        if d in by: by[d][path[len(d) + 1:]] = sha
+        for n in (4, 3):  # awesome-indexes has no category level, so its packages are one folder shallower
+            d = "/".join(path.split("/")[:n])
+            if d in by: by[d][path[len(d) + 1:]] = sha; break
     for p in P:
         g = by[p["dest"]]; e = []
         for f, sha in p["blobs"].items():

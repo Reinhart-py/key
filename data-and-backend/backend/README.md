@@ -4,6 +4,10 @@
 
 Production backend frameworks across Python (FastAPI, DRF), TypeScript (Hono, NestJS, Express), PHP (Laravel), and Java (Spring Boot).
 
+<!-- best:start -->
+**Building something? Read [BEST-PARTS.md](./BEST-PARTS.md) first.** It names the exact file and function to reuse from each project, based on reading the code.
+<!-- best:end -->
+
 ## What This Category Contains
 
 - [`examples/fastapi-starter/main.py`](./examples/fastapi-starter/main.py) - FastAPI starter with lifespan, Pydantic v2, and RFC 9457 Problem Details
@@ -62,7 +66,7 @@ uvicorn main:app --app-dir data-and-backend/backend/examples/fastapi-starter --r
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | [nestjs/nest](https://github.com/nestjs/nest) | TypeScript, Node.js. Dependency injection, modules, guards, interceptors, REST, GraphQL, WebSockets, and microservice transports. | `MIT` | 77.4k | [`vendored/nest`](vendored/nest/) | **In this repo** |
 | [fastify/fastify](https://github.com/fastify/fastify) | Node.js. Schema-based validation, plugin encapsulation, hooks, logging, HTTP/2, and TypeScript support. | `MIT` | 37.6k | [`vendored/fastify`](vendored/fastify/) | **In this repo** |
-| [honojs/hono](https://github.com/honojs/hono) | TypeScript, multi-runtime: Cloudflare Workers, Bun, Deno, and Node.js. Routers, middleware, validation, and typed RPC client. | `MIT` | 33.6k | [`examples/hono-examples`](examples/hono-examples/) | **In this repo** |
+| [honojs/hono](https://github.com/honojs/hono) | TypeScript, multi-runtime: Cloudflare Workers, Bun, Deno, and Node.js. Routers, middleware, validation, and typed RPC client. | `MIT` | 33.6k | [`vendored/hono`](vendored/hono/) | **In this repo** |
 | [fastapi/fastapi](https://github.com/fastapi/fastapi) | Python async framework. Pydantic validation, dependency injection, OpenAPI generation, WebSockets, and background tasks. | `MIT` | 105.6k | [`vendored/fastapi`](vendored/fastapi/) | **In this repo** |
 | [django/django](https://github.com/django/django) | Python. ORM, migrations, authentication, admin, forms, security middleware, and a mature ecosystem including DRF. | `BSD-3-Clause` | 90.2k | [`vendored/django`](vendored/django/) | **In this repo** |
 | [laravel/laravel](https://github.com/laravel/laravel) | PHP. Eloquent ORM, queues, events, broadcasting, scheduler, validation, Sanctum, and Blade. | `No licence file` | 85.6k | - | Link only (licence) |

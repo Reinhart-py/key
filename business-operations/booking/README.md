@@ -4,6 +4,10 @@
 
 Appointment scheduling schema (providers, availability rules, conflict-indexed slots) and Easy!Appointments reference. See also [Cal.com](../../saas-and-billing/saas/README.md).
 
+<!-- best:start -->
+**Building something? Read [BEST-PARTS.md](./BEST-PARTS.md) first.** It names the exact file and function to reuse from each project, based on reading the code.
+<!-- best:end -->
+
 ## What This Category Contains
 
 - [`schemas/booking-core.sql`](./schemas/booking-core.sql) - Providers, services, availability rules, and appointments PostgreSQL schema

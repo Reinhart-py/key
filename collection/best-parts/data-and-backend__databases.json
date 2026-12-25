@@ -1,0 +1,2333 @@
+{
+ "projects": [
+  {
+   "slug": "drizzle-team/drizzle-orm",
+   "verdict": "reuse",
+   "build": [
+    "build parameterised SQL from nested fragments in TypeScript",
+    "run Drizzle migrations at startup",
+    "cache select queries and invalidate by table"
+   ],
+   "does": "TypeScript query builder and light ORM. A tagged template collects SQL chunks that are flattened into text plus numbered parameters; a small migrator applies generated SQL files.",
+   "best": [
+    {
+     "what": "Nested SQL template",
+     "file": "drizzle-orm/src/sql/sql.ts",
+     "symbol": "buildQueryFromSourceParams",
+     "why": "Flattens nested fragments while one shared counter numbers the placeholders, so composed pieces never clash. Escapes identifiers, expands arrays to lists and encodes each value through its column type.",
+     "where": "local",
+     "line": 139
+    },
+    {
+     "what": "Query cache hook",
+     "file": "drizzle-orm/src/pg-core/session.ts",
+     "symbol": "queryWithCache",
+     "why": "Keys selects by tag or by a hash of SQL and parameters, and tells the cache which tables an insert, update or delete touched. Wraps driver errors with the query and its parameters.",
+     "where": "local",
+     "line": 64
+    },
+    {
+     "what": "Startup migrator",
+     "file": "drizzle-orm/src/pg-core/dialect.ts",
+     "symbol": "migrate",
+     "why": "Applies all pending migrations in one transaction, so a failure leaves nothing half done. Good for a single instance; read the risks before using it with several.",
+     "where": "local",
+     "line": 73
+    }
+   ],
+   "copy_with": [
+    "drizzle-orm/src/migrator.ts"
+   ],
+   "deps": [
+    "drizzle-orm npm package",
+    "a Postgres driver such as pg or postgres"
+   ],
+   "change": "Install the drizzle-orm package rather than copying; the files import each other through a ~/ alias. If several instances start together, wrap migrate in your own advisory lock.",
+   "risks": "The migrator takes no lock, never compares the stored hash (edited files go unnoticed), and only applies files dated after the last applied one, so an older migration merged later is skipped silently. CREATE INDEX CONCURRENTLY cannot run inside its transaction. queryWithCache runs the write and the invalidation in parallel, so a reader can refill the cache with old rows. sql.raw bypasses escaping. DrizzleQueryError is given the query parameters, so logs may hold personal data. drizzle-kit was not read.",
+   "readme_gap": "",
+   "missing": [
+    "drizzle-orm/src/sql/sql.ts"
+   ],
+   "read": [
+    "drizzle-orm/src/sql/sql.ts",
+    "drizzle-orm/src/pg-core/dialect.ts",
+    "drizzle-orm/src/pg-core/session.ts",
+    "drizzle-orm/src/migrator.ts"
+   ]
+  },
+  {
+   "slug": "golang-migrate/migrate",
+   "verdict": "reuse",
+   "build": [
+    "run SQL migrations from Go",
+    "embed migrations in a Go binary",
+    "stop two app instances migrating at once",
+    "Postgres advisory lock"
+   ],
+   "does": "Migration engine split into source drivers (files, embed.FS) and database drivers. It takes a database lock, marks the target version dirty, runs the SQL, then marks it clean; a dirty version blocks further runs until someone forces it.",
+   "best": [
+    {
+     "what": "Migration run loop with dirty flag",
+     "file": "migrate.go",
+     "symbol": "runMigrations",
+     "why": "Writes the version as dirty before the SQL and clean after, so a crash or failure is seen on the next run. Checks the GracefulStop channel between migrations.",
+     "where": "local",
+     "line": 723
+    },
+    {
+     "what": "Postgres driver with advisory lock",
+     "file": "database/pgx/v5/pgx.go",
+     "symbol": "Lock",
+     "why": "Holds pg_advisory_lock on one dedicated connection, so lock and unlock hit the same session. The driver also checks for its version table before creating it, so read-only users can read the version, and turns a Postgres error position into line and column.",
+     "where": "local",
+     "line": 221
+    },
+    {
+     "what": "Advisory lock id from names",
+     "file": "database/util.go",
+     "symbol": "GenerateAdvisoryLockId",
+     "why": "Hashes database, schema and table into one stable number, so separate apps in one server do not block each other.",
+     "where": "local",
+     "line": 13
+    },
+    {
+     "what": "Migrations from embed.FS",
+     "file": "source/iofs/iofs.go",
+     "symbol": "PartialDriver",
+     "why": "Reads any io/fs file system and rejects two files with the same version and direction.",
+     "where": "local",
+     "line": 41
+    }
+   ],
+   "copy_with": [
+    "migrate.go",
+    "migration.go",
+    "database/driver.go",
+    "database/util.go",
+    "source/driver.go",
+    "source/migration.go",
+    "source/parse.go"
+   ],
+   "deps": [
+    "github.com/jackc/pgx/v5 (or another database driver)"
+   ],
+   "change": "Import github.com/golang-migrate/migrate/v4 with only the drivers you need and use source/iofs with go:embed. Treat ErrNoChange as success. Put BEGIN/COMMIT inside each migration file if you want it atomic.",
+   "risks": "The engine does not wrap a migration in a transaction, so a failed file can be half applied. On lock timeout the goroutine calling Lock keeps waiting and may take the lock later. A code comment admits unlock can deadlock. x-multi-statement splits on every semicolon, which breaks function bodies and strings. Opening by URL keeps the leading slash in the database name while WithInstance asks the server for it, so the two ways look like they produce different lock ids for the same database. Drop removes every table in the current schema.",
+   "readme_gap": "",
+   "missing": [
+    "database/pgx/v5/pgx.go",
+    "database/postgres/postgres.go",
+    "database/multistmt/parse.go",
+    "source/iofs/iofs.go"
+   ],
+   "read": [
+    "migrate.go",
+    "migration.go",
+    "database/util.go",
+    "database/pgx/v5/pgx.go",
+    "database/multistmt/parse.go",
+    "source/iofs/iofs.go",
+    "README.md",
+    "FAQ.md"
+   ]
+  },
+  {
+   "slug": "kysely-org/kysely",
+   "verdict": "reuse",
+   "build": [
+    "run TypeScript migrations safely from several instances",
+    "cancel a database query with AbortSignal",
+    "handle empty IN lists in SQL"
+   ],
+   "does": "Type-safe SQL query builder for TypeScript with its own migration runner, abortable queries and plugins that rewrite the query tree.",
+   "best": [
+    {
+     "what": "Migration runner",
+     "file": "src/migration/migrator.ts",
+     "symbol": "Migrator",
+     "why": "Holds a database lock on one connection, uses a transaction only where the database supports DDL in one, refuses to run when an applied migration is missing or out of order, and returns a status for each migration including the ones not reached.",
+     "where": "local",
+     "line": 65
+    },
+    {
+     "what": "Migration lock for Postgres",
+     "file": "src/dialect/postgres/postgres-adapter.ts",
+     "symbol": "acquireMigrationLock",
+     "why": "Advisory lock with a fixed id and a one hour lock_timeout, so a waiting instance does not hang for ever.",
+     "where": "local",
+     "line": 18
+    },
+    {
+     "what": "Abortable wait",
+     "file": "src/util/abort.ts",
+     "symbol": "waitOrAbort",
+     "why": "Races any promise against an AbortSignal and always removes the listener, so long-lived signals do not leak. Adds when it was aborted to the error.",
+     "where": "local",
+     "line": 124
+    },
+    {
+     "what": "Empty IN lists",
+     "file": "src/plugin/handle-empty-in-lists/handle-empty-in-lists.ts",
+     "symbol": "replaceWithNoncontingentExpression",
+     "why": "Turns 'in ()' into a false condition and 'not in ()' into a true one, instead of a syntax error from the database.",
+     "where": "local",
+     "line": 44
+    }
+   ],
+   "copy_with": [
+    "src/util/deferred.ts",
+    "src/util/object-utils.ts"
+   ],
+   "deps": [
+    "kysely npm package",
+    "a database driver such as pg"
+   ],
+   "change": "Use the npm package. To lift only waitOrAbort, take src/util/abort.ts with deferred.ts and getMessage from object-utils.ts, and drop the dialect parts.",
+   "risks": "Migrations have no checksums, so edited files go unnoticed. Migrating down skips a migration without a down function and leaves its row in place. By default an abort only stops waiting; the query keeps running in the database unless you choose the cancel or kill strategy.",
+   "readme_gap": "",
+   "missing": [
+    "src/migration/migrator.ts",
+    "src/dialect/postgres/postgres-adapter.ts",
+    "src/plugin/handle-empty-in-lists"
+   ],
+   "read": [
+    "src/migration/migrator.ts",
+    "src/dialect/postgres/postgres-adapter.ts",
+    "src/util/abort.ts",
+    "src/plugin/handle-empty-in-lists/handle-empty-in-lists.ts"
+   ]
+  },
+  {
+   "slug": "pocketbase/pocketbase",
+   "verdict": "reuse",
+   "build": [
+    "turn a user filter string into safe SQL",
+    "paginated search API in Go",
+    "small cron scheduler in Go",
+    "SQLite retry on database is locked",
+    "fixed-window rate limiter per IP"
+   ],
+   "does": "Go backend on SQLite. The tools packages stand alone: a filter language parser that builds parameterised WHERE clauses, a search/paging provider, a cron ticker and an HTTP router. The core and apis packages hold records, auth, realtime and settings.",
+   "best": [
+    {
+     "what": "Filter language to parameterised SQL",
+     "file": "tools/search/filter.go",
+     "symbol": "BuildExprWithLimit",
+     "why": "Every literal becomes a bound parameter and every field goes through a resolver you control. Caps the number of expressions, caches up to 500 parsed filters, escapes LIKE wildcards, and uses IS NOT so != also matches NULL rows. For multi-value relations it adds a NOT EXISTS check so 'all match' and 'any match' differ.",
+     "where": "local",
+     "line": 51
+    },
+    {
+     "what": "Search, sort and page provider",
+     "file": "tools/search/provider.go",
+     "symbol": "Exec",
+     "why": "Limits filter length, sort count and sort name length, clamps page size, runs the count and the page query at the same time, and lets callers skip the count.",
+     "where": "local",
+     "line": 230
+    },
+    {
+     "what": "Cron expression parser",
+     "file": "tools/cron/schedule.go",
+     "symbol": "NewSchedule",
+     "why": "Dependency-free parser for lists, ranges, steps and @daily style macros with bounds checks on every part.",
+     "where": "local",
+     "line": 94
+    },
+    {
+     "what": "SQLite lock retry",
+     "file": "core/db_retry.go",
+     "symbol": "baseLockRetry",
+     "why": "Retries up to a set count with growing waits (100 ms to 1 s) only when the error text says the database or table is locked.",
+     "where": "local",
+     "line": 43
+    }
+   ],
+   "copy_with": [
+    "tools/search",
+    "tools/cron",
+    "tools/security",
+    "tools/store",
+    "tools/list",
+    "tools/inflector",
+    "tools/routine",
+    "tools/dbutils"
+   ],
+   "deps": [
+    "github.com/pocketbase/dbx",
+    "github.com/ganigeorgiev/fexpr",
+    "github.com/spf13/cast",
+    "modernc.org/sqlite"
+   ],
+   "change": "Import the module and use tools/search and tools/cron directly. Give NewSimpleFieldResolver an explicit field list: an empty list allows every field. The SQL uses SQLite forms (IS with values, JSON_EXTRACT), so rewrite those parts for Postgres. Open SQLite with the same pragmas as core/db_connect.go, busy_timeout first.",
+   "risks": "Cron.Stop holds the write lock while sending on an unbuffered channel; if the ticker goroutine is at that moment waiting for the read lock in runDue, both block. Cron needs day-of-month and day-of-week to both match (standard cron uses either) and rejects 7 for Sunday. filter.go imports encoding/json/v2, so it needs a Go toolchain that ships it. The rate limiter is in memory and fixed-window, so bursts across a window edge pass. The retry sleeps without watching the context.",
+   "readme_gap": "",
+   "missing": [
+    "core/db_retry.go",
+    "core/db_connect.go",
+    "core/db_tx.go",
+    "apis/middlewares_rate_limit.go",
+    "tools/store/store.go",
+    "tools/list/list.go",
+    "tools/inflector",
+    "tools/routine/routine.go",
+    "tools/dbutils",
+    "tools/hook"
+   ],
+   "read": [
+    "tools/search/filter.go",
+    "tools/search/provider.go",
+    "tools/search/simple_field_resolver.go",
+    "tools/cron/cron.go",
+    "tools/cron/schedule.go",
+    "tools/security/jwt.go",
+    "tools/security/random_by_regex.go",
+    "core/db_retry.go",
+    "core/db_connect.go",
+    "core/db_tx.go",
+    "core/view.go",
+    "apis/middlewares_rate_limit.go"
+   ]
+  },
+  {
+   "slug": "prometheus-community/postgres_exporter",
+   "verdict": "reuse",
+   "build": [
+    "Postgres metrics for Prometheus",
+    "remove passwords from connection errors",
+    "scrape many databases with one exporter",
+    "slow query statistics as metrics"
+   ],
+   "does": "Go program that queries Postgres system views and serves the results as Prometheus metrics. The local copy has the command, config and older exporter packages; the current collectors live in the collector folder, which is absent.",
+   "best": [
+    {
+     "what": "Hide secrets in database errors",
+     "file": "config/redact.go",
+     "symbol": "RedactError",
+     "why": "Removes the whole connection string and any piece of it, such as a password quoted by the driver, in plain, URL-escaped and quoted forms. Works even when the string is malformed, and keeps the original error reachable for errors.Is.",
+     "where": "local",
+     "line": 45
+    },
+    {
+     "what": "Collector runner",
+     "file": "collector/collector.go",
+     "symbol": "execute",
+     "why": "Buffers each collector's metrics and publishes them only if it succeeded, so a half-failed query never shows partial numbers. Reports duration and success for every collector.",
+     "where": "local",
+     "line": 416
+    },
+    {
+     "what": "Query statistics per Postgres version",
+     "file": "collector/pg_stat_statements.go",
+     "symbol": "pgStatStatementsQuery_PG17",
+     "why": "Separate SQL for versions before 13, 13 to 16 and 17 up, where columns were renamed. Skips the cheapest tenth of queries, limits the row count and drops duplicate label sets that would fail a scrape.",
+     "where": "local",
+     "line": 169
+    },
+    {
+     "what": "Connection string for logs",
+     "file": "config/dsn.go",
+     "symbol": "GetConnectionString",
+     "why": "Parses URL and key=value forms, prints only an allow list of parameters in logs, and builds the right form for Unix sockets.",
+     "where": "local",
+     "line": 72
+    }
+   ],
+   "copy_with": [
+    "config/redact.go",
+    "config/dsn.go"
+   ],
+   "deps": [
+    "github.com/prometheus/client_golang",
+    "github.com/lib/pq",
+    "github.com/blang/semver/v4"
+   ],
+   "change": "Run the released exporter with a user that has the pg_monitor role. In your own Go service copy config/redact.go with config/dsn.go for safe error logs.",
+   "risks": "The probe address takes any target from the request and connects to it, so keep it off public networks. A comment there says it has no timeout of its own. Query text as a label can hold private data and creates many series; it is optional.",
+   "readme_gap": "",
+   "missing": [
+    "collector/collector.go",
+    "collector/instance.go",
+    "collector/runtime.go",
+    "collector/pg_stat_statements.go",
+    "collector/pg_replication_slots.go",
+    "collector/pg_stat_user_tables.go",
+    "collector/pg_locks.go"
+   ],
+   "read": [
+    "config/redact.go",
+    "config/dsn.go",
+    "cmd/postgres_exporter/probe.go",
+    "collector/collector.go",
+    "collector/pg_stat_statements.go",
+    "collector/runtime.go"
+   ]
+  },
+  {
+   "slug": "sqlalchemy/alembic",
+   "verdict": "reuse",
+   "build": [
+    "generate database migrations from SQLAlchemy models",
+    "alter a column in SQLite",
+    "handle branched migration history",
+    "run CREATE INDEX CONCURRENTLY in a migration"
+   ],
+   "does": "Python migration tool for SQLAlchemy. It keeps revisions as a graph, compares models with the live database to write migrations, and runs them with the right transaction handling per database.",
+   "best": [
+    {
+     "what": "SQLite table rebuild",
+     "file": "alembic/operations/batch.py",
+     "symbol": "ApplyBatchImpl",
+     "why": "Does ALTERs SQLite cannot: builds a temporary table, copies rows with INSERT FROM SELECT, drops the old one, renames, then recreates indexes. Carries over named constraints and self-referencing foreign keys, warns when an unnamed CHECK would be lost, and drops the temporary table if the copy fails.",
+     "where": "local",
+     "line": 226
+    },
+    {
+     "what": "Revision graph",
+     "file": "alembic/script/revision.py",
+     "symbol": "RevisionMap",
+     "why": "Supports branches, merges, labels and cross-branch dependencies, and detects cycles by intersecting what is reachable from the heads with what is reachable from the bases.",
+     "where": "local",
+     "line": 121
+    },
+    {
+     "what": "Index and constraint diff",
+     "file": "alembic/autogenerate/compare/constraints.py",
+     "symbol": "_compare_indexes_and_uniques",
+     "why": "Compares by signature, and deals with databases that report one unique constraint as both a constraint and an index, which otherwise produces endless false diffs.",
+     "where": "local",
+     "line": 51
+    },
+    {
+     "what": "Autocommit section",
+     "file": "alembic/runtime/migration.py",
+     "symbol": "autocommit_block",
+     "why": "Commits the open transaction, switches the connection to AUTOCOMMIT for statements such as CREATE INDEX CONCURRENTLY, then restores the isolation level and opens a new transaction.",
+     "where": "local",
+     "line": 274
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "SQLAlchemy",
+    "Mako"
+   ],
+   "change": "pip install alembic. Nothing needs lifting out; write env.py and revisions. Use batch_alter_table for SQLite and name your constraints.",
+   "risks": "No migration lock was seen in the code read, so two deploys can migrate at once: take your own advisory lock in env.py. autocommit_block commits earlier work, so a later failure leaves a half-applied revision. Temporary table names are cut to 50 characters, so very long names could collide. Postgres default comparison runs a query against the live database.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "alembic/operations/batch.py",
+    "alembic/script/revision.py",
+    "alembic/runtime/migration.py",
+    "alembic/autogenerate/compare/constraints.py",
+    "alembic/ddl/postgresql.py"
+   ]
+  },
+  {
+   "slug": "sqlalchemy/sqlalchemy",
+   "verdict": "reuse",
+   "build": [
+    "pool database connections in Python",
+    "add a soft delete filter to every ORM query",
+    "cache ORM query results in Redis or memory",
+    "order inserts and deletes by foreign key",
+    "keep old versions of rows"
+   ],
+   "does": "Python SQL toolkit and ORM. The local copy keeps the examples and event system; the engine, pool, ORM and compiler are upstream only.",
+   "best": [
+    {
+     "what": "Global query filter",
+     "file": "examples/extending_query/filter_public.py",
+     "symbol": "_add_filtering_criteria",
+     "why": "Adds a WHERE rule to every ORM SELECT, including joins, through with_loader_criteria. Skips column refreshes and relationship loads because the option already travels with them, and allows an explicit opt-out. Right base for soft delete or tenant filters.",
+     "where": "local",
+     "line": 32
+    },
+    {
+     "what": "Connection pool",
+     "file": "lib/sqlalchemy/pool/impl.py",
+     "symbol": "QueuePool",
+     "why": "Bounded pool with overflow and wait timeout. Reserves the overflow slot before connecting and gives it back if connecting fails, so errors do not leak capacity.",
+     "where": "local",
+     "line": 44
+    },
+    {
+     "what": "Flush ordering",
+     "file": "lib/sqlalchemy/orm/unitofwork.py",
+     "symbol": "UOWTransaction",
+     "why": "Sorts saves and deletes by dependency. When tables depend on each other in a cycle it breaks only those steps into per-row actions and re-sorts.",
+     "where": "local",
+     "line": 156
+    },
+    {
+     "what": "Query result cache",
+     "file": "examples/dogpile_caching/caching_query.py",
+     "symbol": "ORMCache",
+     "why": "Hooks ORM execution, builds the cache key from the compiled-statement key plus parameters, and merges frozen results back into the session without another query.",
+     "where": "local",
+     "line": 31
+    }
+   ],
+   "copy_with": [
+    "examples/dogpile_caching/environment.py"
+   ],
+   "deps": [
+    "greenlet for async use",
+    "dogpile.cache for the cache example"
+   ],
+   "change": "pip install sqlalchemy; copy only the example recipes and swap in your own mixin and column. topological.py in lib/sqlalchemy/util is small enough to reuse as an idea for any dependency sort.",
+   "risks": "The local copy cannot be imported: only exc.py, event and a few top-level files are present under lib. The filter example does not cover raw SQL or Core statements, so it is not a security boundary by itself. The cache example has no automatic invalidation. pool_pre_ping is off unless you turn it on.",
+   "readme_gap": "",
+   "missing": [
+    "lib/sqlalchemy/pool",
+    "lib/sqlalchemy/orm/unitofwork.py",
+    "lib/sqlalchemy/util/topological.py",
+    "lib/sqlalchemy/engine",
+    "lib/sqlalchemy/orm",
+    "lib/sqlalchemy/sql",
+    "test/engine/test_pool.py"
+   ],
+   "read": [
+    "examples/extending_query/filter_public.py",
+    "examples/dogpile_caching/caching_query.py",
+    "examples/versioned_rows/versioned_map.py",
+    "lib/sqlalchemy/pool/impl.py",
+    "lib/sqlalchemy/pool/base.py",
+    "lib/sqlalchemy/util/topological.py",
+    "lib/sqlalchemy/orm/unitofwork.py"
+   ]
+  },
+  {
+   "slug": "sqlite/sqlite",
+   "verdict": "reuse",
+   "build": [
+    "copy a live SQLite database to another machine",
+    "online backup of a SQLite file",
+    "diff two SQLite databases into SQL",
+    "sync only changed database pages over ssh"
+   ],
+   "does": "The SQLite library and its tools. The local copy holds the tool folder, docs and build scripts, not the library source. The most liftable parts are standalone C tools that use only the public SQLite API.",
+   "best": [
+    {
+     "what": "Page-level sync of a live database",
+     "file": "tool/sqlite3_rsync.c",
+     "symbol": "replicaSide",
+     "why": "Compares hashes of page ranges first and only splits ranges that differ, so little is sent when little changed. Writes the replica in one transaction, keeps WAL mode, negotiates a protocol version and reports a page size mismatch instead of corrupting the copy.",
+     "where": "local",
+     "line": 2819
+    },
+    {
+     "what": "Incremental online backup",
+     "file": "src/backup.c",
+     "symbol": "sqlite3_backup_step",
+     "why": "Copies a few pages per call so readers and writers can continue, returns busy when the source is being written, copes with different page sizes, and changes the schema version at the end so other connections reload the copy.",
+     "where": "local",
+     "line": 158
+    },
+    {
+     "what": "Database diff tool",
+     "file": "tool/sqldiff.c",
+     "symbol": "diff_one_table",
+     "why": "Emits INSERT, UPDATE and DELETE statements that turn one file into the other, pairing rows by primary key and handling added columns. The same file can also write a binary changeset.",
+     "where": "local",
+     "line": 488
+    }
+   ],
+   "copy_with": [
+    "tool/sqldiff.c"
+   ],
+   "deps": [
+    "SQLite amalgamation (sqlite3.c, sqlite3.h) built with the dbpage virtual table for the rsync tool"
+   ],
+   "change": "Use the released amalgamation for the library and call sqlite3_backup_init, step and finish from your language binding. Fetch tool/sqlite3_rsync.c and build it against that amalgamation; it must be installed on both ends.",
+   "risks": "The local copy has no src folder, so the library cannot be built from it. The rsync tool needs the same page size on both sides and replaces the replica's content, so it is one-way only. Copying a live database file with plain file tools is still unsafe.",
+   "readme_gap": "",
+   "missing": [
+    "tool/sqlite3_rsync.c",
+    "src/backup.c",
+    "src/wal.c",
+    "src/json.c",
+    "ext/recover",
+    "ext/session/sqlite3session.c",
+    "ext/expert/sqlite3expert.c"
+   ],
+   "read": [
+    "tool/sqldiff.c",
+    "tool/sqlite3_rsync.c",
+    "src/backup.c"
+   ]
+  },
+  {
+   "slug": "supabase/supabase",
+   "verdict": "reuse",
+   "build": [
+    "self-host Supabase with Docker Compose",
+    "send a webhook from a Postgres trigger",
+    "verify old and new Supabase JWTs in an edge function router",
+    "quote SQL identifiers and values safely in TypeScript",
+    "find missing indexes and open row level security"
+   ],
+   "does": "Postgres backend platform. The local copy is the self-hosting Docker setup, including the edge function router and the database webhook SQL. The Studio packages with SQL helpers and database checks are upstream only.",
+   "best": [
+    {
+     "what": "Edge function router",
+     "file": "docker/volumes/functions/main/index.ts",
+     "symbol": "isValidHybridJWT",
+     "why": "Picks the check from the token's algorithm: HS256 goes only to the shared secret, ES256 and RS256 only to the public key set, anything else is refused. The router also retries up to 3 times when a worker retired before it got the request, and returns typed error codes without internal details.",
+     "where": "local",
+     "line": 305
+    },
+    {
+     "what": "Typed SQL quoting",
+     "file": "packages/pg-meta/src/pg-format/index.ts",
+     "symbol": "safeSql",
+     "why": "A branded string type means only quoted or approved fragments can go into a query; plain strings fail type checking. ident quotes reserved words and embedded quotes, literal handles backslashes, arrays, JSON and infinities.",
+     "where": "local",
+     "line": 376
+    },
+    {
+     "what": "Database checks",
+     "file": "packages/pg-meta/src/sql/studio/advisor/lints.ts",
+     "symbol": "getLintsSQL",
+     "why": "28 named SQL checks, among them foreign keys without an index, tables without a primary key, row level security switched off or always true, and exposed security definer functions.",
+     "where": "local",
+     "line": 27
+    },
+    {
+     "what": "Webhook trigger",
+     "file": "docker/volumes/db/webhooks.sql",
+     "symbol": "http_request",
+     "why": "Sends old and new row, operation and table name through pg_net, so the request does not hold up the write, and logs the request id. SECURITY DEFINER with a fixed search_path.",
+     "where": "local",
+     "line": 28
+    }
+   ],
+   "copy_with": [
+    "docker/docker-compose.yml",
+    "docker/volumes",
+    "docker/setup.sh"
+   ],
+   "deps": [
+    "Docker Compose",
+    "pg_net extension for webhooks",
+    "jose and Supabase Edge Runtime for the router"
+   ],
+   "change": "For self-hosting use the docker folder as a whole and replace every example secret first. The webhook SQL can be lifted alone if pg_net is installed: change the schema and role names. The SQL quoting file needs its reserved word list.",
+   "risks": "The router checks tokens only when VERIFY_JWT is exactly 'true'. It passes all its environment variables, including any secrets set there, to every function, and checks no audience or issuer. The webhook has a 1 second default timeout, no retry and no signature in the code read. The type safety of safeSql is only at compile time: rawSql and acceptUntrustedSql are plain casts. Several checks assume Supabase's own schemas and roles.",
+   "readme_gap": "",
+   "missing": [
+    "packages/pg-meta/src/pg-format",
+    "packages/pg-meta/src/sql/studio/advisor/lints.ts"
+   ],
+   "read": [
+    "docker/volumes/functions/main/index.ts",
+    "docker/volumes/db/webhooks.sql",
+    "packages/pg-meta/src/pg-format/index.ts",
+    "packages/pg-meta/src/sql/studio/advisor/lints.ts"
+   ]
+  },
+  {
+   "slug": "appwrite/appwrite",
+   "verdict": "adapt",
+   "build": [
+    "verify an OIDC ID token in PHP",
+    "cache JWKS keys and survive key rotation",
+    "fan out realtime events by role and query",
+    "stop a redelivered queue message from sending twice"
+   ],
+   "does": "Self-hosted backend in PHP on Swoole. The parts read verify ID tokens from login providers, route realtime events to websocket subscribers, and de-duplicate queue redeliveries.",
+   "best": [
+    {
+     "what": "ID token verification",
+     "file": "src/Appwrite/Auth/OIDC/IdTokenVerifier.php",
+     "symbol": "verify",
+     "why": "Fixes the algorithm to RS256 rather than trusting the token, requires kid, exp and sub, allows 60 seconds of clock skew, rejects a future iat, checks issuer and audience, and compares a raw or SHA-256 nonce with hash_equals.",
+     "where": "local",
+     "line": 45
+    },
+    {
+     "what": "JWKS cache",
+     "file": "src/Appwrite/Auth/OIDC/Jwks.php",
+     "symbol": "getKey",
+     "why": "Caches keys for 6 hours, and an unknown kid triggers at most one refetch per URL per 60 seconds, so key rotation works but random kids cannot flood the provider. Builds the PEM from modulus and exponent itself.",
+     "where": "local",
+     "line": 39
+    },
+    {
+     "what": "Realtime subscriber lookup",
+     "file": "src/Appwrite/Messaging/Adapter/Realtime.php",
+     "symbol": "getSubscribers",
+     "why": "Finds connections by project, role and channel, then delivers only if the subscription's compiled query matches the payload. convertChannels rewrites 'account' to the caller's own id and drops other account channels.",
+     "where": "local",
+     "line": 694
+    },
+    {
+     "what": "Redelivery guard",
+     "file": "src/Appwrite/Event/Redelivery.php",
+     "symbol": "Redelivery",
+     "why": "Remembers which targets of an event were already handled for 7 days, and makes the caller decide what to assume when the cache is down.",
+     "where": "local",
+     "line": 25
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "PHP",
+    "utopia-php libraries (cache, client, database)",
+    "ahc/jwt for the token verifier",
+    "Swoole and Redis for app/realtime.php"
+   ],
+   "change": "The two OIDC classes are the easiest to lift: swap Appwrite's Exception and Document and the Utopia cache and HTTP client for yours. For websockets read app/realtime.php (local) for the server loop and the adapter for routing.",
+   "risks": "Most of src/Appwrite is not in the local copy; app/ is. Only RSA signing keys are accepted, so ES256 providers fail. Realtime subscriptions live in the memory of one process, with Redis pub/sub between processes. Redelivery needs an eventId in the payload. The repo also contains Rust crates that were not read.",
+   "readme_gap": "",
+   "missing": [
+    "src/Appwrite/Auth/OIDC",
+    "src/Appwrite/Messaging/Adapter/Realtime.php",
+    "src/Appwrite/Event/Redelivery.php",
+    "tests/unit/Auth/OIDC/IdTokenVerifierTest.php",
+    "tests/unit/Event/RedeliveryTest.php"
+   ],
+   "read": [
+    "app/realtime.php",
+    "src/Appwrite/Auth/OIDC/Jwks.php",
+    "src/Appwrite/Auth/OIDC/IdTokenVerifier.php",
+    "src/Appwrite/Messaging/Adapter/Realtime.php",
+    "src/Appwrite/Event/Redelivery.php"
+   ]
+  },
+  {
+   "slug": "ClickHouse/ClickHouse",
+   "verdict": "adapt",
+   "build": [
+    "compress timestamps and counters",
+    "limit bytes per second for reads or uploads",
+    "analytics database for events"
+   ],
+   "does": "Column-store analytics database server in C++. Its codecs and shared helpers sit in separate files, but they still use the project's own exception, metrics and memory types.",
+   "best": [
+    {
+     "what": "Double-delta codec for steady integer series",
+     "file": "src/Compression/CompressionCodecDoubleDelta.cpp",
+     "symbol": "compressDataForType",
+     "why": "Stores one bit per value when the step stays the same and longer prefixed codes when it does not. Does the maths on unsigned types so overflow wraps safely, handles the smallest signed value, and the decoder checks output space before each write. The bit layout is written out in comments with examples.",
+     "where": "local",
+     "line": 283
+    },
+    {
+     "what": "Bandwidth throttle with a parent",
+     "file": "src/Common/Throttler.cpp",
+     "symbol": "throttle",
+     "why": "Lets a caller overdraw its budget and then sleeps for exactly the debt, outside the lock. A throttle can have a parent, so per-query and server-wide limits both apply, and the wait can be capped.",
+     "where": "local",
+     "line": 65
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "a ClickHouse server for the database itself"
+   ],
+   "change": "Run the server for analytics. To reuse the codec, port the two functions and a bit reader and writer to your own project and drop the codec registration around them.",
+   "risks": "Double delta suits steady sequences; random values grow because each needs a prefix. The throttle sleeps the calling thread, so it does not fit async code.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "src/Compression/CompressionCodecDoubleDelta.cpp",
+    "src/Common/Throttler.cpp"
+   ]
+  },
+  {
+   "slug": "debezium/debezium",
+   "verdict": "adapt",
+   "build": [
+    "stream database changes to Kafka",
+    "transactional outbox pattern",
+    "snapshot a table while changes keep flowing",
+    "keep a replication slot moving on a quiet database"
+   ],
+   "does": "Java change data capture: connectors read a database's log and emit one event per row change. The local copy has document, heartbeat and schema naming helpers, not the connectors, snapshot code or event pipeline.",
+   "best": [
+    {
+     "what": "Snapshot while streaming",
+     "file": "debezium-connector-common/src/main/java/io/debezium/pipeline/source/snapshot/incremental/AbstractIncrementalSnapshotChangeEventSource.java",
+     "symbol": "readChunk",
+     "why": "Reads a table in key order in chunks between two marker rows written to the log. Rows that also changed in the log during that window are dropped from the chunk, so old values never overwrite new ones. It can pause, resume and continue after a restart.",
+     "where": "local",
+     "line": 123
+    },
+    {
+     "what": "Outbox event router",
+     "file": "debezium-connect-plugins/src/main/java/io/debezium/transforms/outbox/EventRouterDelegate.java",
+     "symbol": "apply",
+     "why": "Turns inserts into an outbox table into messages routed by a column, with the event id as a header for removing duplicates. Ignores deletes, so rows can be removed after writing, and keeps the text payload if JSON parsing fails.",
+     "where": "local",
+     "line": 96
+    },
+    {
+     "what": "Bounded event queue",
+     "file": "debezium-connector-common/src/main/java/io/debezium/connector/base/ChangeEventQueue.java",
+     "symbol": "doEnqueue",
+     "why": "Blocks the reader when either the record count or the total bytes reach a limit, so a few huge rows cannot fill memory.",
+     "where": "local",
+     "line": 225
+    },
+    {
+     "what": "Heartbeat with a query",
+     "file": "debezium-connector-common/src/main/java/io/debezium/heartbeat/DatabaseHeartbeatImpl.java",
+     "symbol": "forcedBeat",
+     "why": "Runs a small statement on each beat, which gives a quiet database new log entries to confirm. A failed query is logged and does not stop the stream.",
+     "where": "local",
+     "line": 54
+    }
+   ],
+   "copy_with": [
+    "debezium-connector-common/src/main/java/io/debezium/heartbeat"
+   ],
+   "deps": [
+    "Kafka Connect, or the Debezium embedded engine or server",
+    "Java"
+   ],
+   "change": "Run the released connector and set it up with configuration, including the outbox router. Copy only the outbox table shape and the marker-row method if you build your own reader.",
+   "risks": "If a chunk query fails, the incremental snapshot logs it, skips the rest of that table and goes on, so watch its notifications for gaps. Incremental snapshots need a primary or chosen key and, by default, write access to a signal table. Events can repeat after a restart, so consumers must handle duplicates.",
+   "readme_gap": "",
+   "missing": [
+    "debezium-connector-postgres/src/main",
+    "debezium-connector-mysql/src/main",
+    "debezium-connector-common/src/main/java/io/debezium/pipeline",
+    "debezium-connector-common/src/main/java/io/debezium/connector/base",
+    "debezium-connector-common/src/main/java/io/debezium/relational",
+    "debezium-connect-plugins/src/main/java/io/debezium/transforms/outbox",
+    "debezium-embedded/src/main"
+   ],
+   "read": [
+    "debezium-connector-common/src/main/java/io/debezium/pipeline/source/snapshot/incremental/AbstractIncrementalSnapshotChangeEventSource.java",
+    "debezium-connector-common/src/main/java/io/debezium/pipeline/source/snapshot/incremental/SignalBasedIncrementalSnapshotChangeEventSource.java",
+    "debezium-connector-common/src/main/java/io/debezium/connector/base/ChangeEventQueue.java",
+    "debezium-connector-common/src/main/java/io/debezium/heartbeat/DatabaseHeartbeatImpl.java",
+    "debezium-connector-common/src/main/java/io/debezium/schema/SchemaNameAdjuster.java",
+    "debezium-connect-plugins/src/main/java/io/debezium/transforms/outbox/EventRouterDelegate.java"
+   ]
+  },
+  {
+   "slug": "duckdb/duckdb",
+   "verdict": "adapt",
+   "build": [
+    "detect CSV delimiter and quotes",
+    "query CSV and Parquet files with SQL",
+    "in-process analytics database"
+   ],
+   "does": "In-process analytical SQL database in C++ that reads CSV, Parquet and its own file format. Its CSV reader works out the file's format by trying many candidates.",
+   "best": [
+    {
+     "what": "CSV format detection",
+     "file": "src/execution/operator/csv_scanner/sniffer/dialect_detection.cpp",
+     "symbol": "AnalyzeDialectCandidate",
+     "why": "Runs every mix of delimiter, quote, escape and comment character over a sample and scores them by how many rows agree on the column count. Copes with junk lines before the header, comment lines, short rows and a trailing delimiter, and prefers formats that really saw quotes.",
+     "where": "local",
+     "line": 232
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "DuckDB library or a language binding"
+   ],
+   "change": "Add DuckDB as a library and call its CSV reader or sniffer from SQL. Port only the scoring rules if you need detection in another language; the C++ depends on its scanner and buffer classes.",
+   "risks": "The scoring is a heuristic, so a single-column or very short file can be read wrongly; set the delimiter yourself when you know it. Only a sample is checked, so later rows can still fail.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "src/execution/operator/csv_scanner/sniffer/dialect_detection.cpp"
+   ]
+  },
+  {
+   "slug": "firebase/firebase-js-sdk",
+   "verdict": "adapt",
+   "build": [
+    "exponential backoff for a long-lived connection",
+    "serial async queue with retry in the browser",
+    "refresh an auth token before it expires",
+    "move a signed-in user between browser storages"
+   ],
+   "does": "Client SDK for Firebase services. The parts read are the plumbing under Firestore and Auth: backoff, a serial task queue, storage selection and token refresh.",
+   "best": [
+    {
+     "what": "Connection backoff",
+     "file": "packages/firestore/src/remote/backoff.ts",
+     "symbol": "ExponentialBackoff",
+     "why": "First attempt is immediate, delays are jittered up to 60 seconds, time already spent since the last attempt is subtracted, and resetToMax jumps to the longest delay when the server says it is overloaded.",
+     "where": "local",
+     "line": 21
+    },
+    {
+     "what": "Serial async queue",
+     "file": "packages/firestore/src/util/async_queue_impl.ts",
+     "symbol": "AsyncQueueImpl",
+     "why": "Runs tasks strictly one after another, stops for good after an unexpected failure, retries IndexedDB transaction errors with backoff and skips the wait when the tab becomes visible again.",
+     "where": "local",
+     "line": 30
+    },
+    {
+     "what": "Auth storage choice",
+     "file": "packages/auth/src/core/persistence/persistence_user_manager.ts",
+     "symbol": "PersistenceUserManager",
+     "why": "Looks for the user in several storages, moves it to the preferred one that works, and treats a storage that timed out as unreadable, not empty, so the user is not signed out by mistake.",
+     "where": "local",
+     "line": 44
+    },
+    {
+     "what": "Token refresh timer",
+     "file": "packages/auth/src/core/user/proactive_refresh.ts",
+     "symbol": "ProactiveRefresh",
+     "why": "Refreshes 5 minutes before expiry, backs off from 30 seconds to 16 minutes, retries only network, quota, 429 and 5xx errors, and uses a run id so an old timer cannot fire after stop and start.",
+     "where": "local",
+     "line": 31
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "firebase npm package for normal use"
+   ],
+   "change": "Use the firebase package for Firebase itself. To reuse the pieces, start with backoff.ts: replace its AsyncQueue timer with setTimeout and drop the logger.",
+   "risks": "The local copy has only auth entry points and a demo, none of these files. In shutdown mode, work added to AsyncQueueImpl never settles, so do not await it. The classes depend on SDK-internal types.",
+   "readme_gap": "",
+   "missing": [
+    "packages/firestore/src/remote/backoff.ts",
+    "packages/firestore/src/util/async_queue_impl.ts",
+    "packages/firestore/src/util/async_queue.ts",
+    "packages/auth/src/core/persistence/persistence_user_manager.ts",
+    "packages/auth/src/core/user/proactive_refresh.ts"
+   ],
+   "read": [
+    "packages/firestore/src/remote/backoff.ts",
+    "packages/firestore/src/util/async_queue_impl.ts",
+    "packages/auth/src/core/persistence/persistence_user_manager.ts",
+    "packages/auth/src/core/user/proactive_refresh.ts"
+   ]
+  },
+  {
+   "slug": "flyway/flyway",
+   "verdict": "adapt",
+   "build": [
+    "run versioned SQL migrations in Java",
+    "split a SQL script into statements",
+    "stop two deploys migrating at once with a Postgres advisory lock",
+    "checksum migration files to detect edits"
+   ],
+   "does": "Java migration engine. It resolves versioned and repeatable scripts, takes a lock on the history table, applies pending migrations one at a time (or as one group), and records version, checksum, time and success for each.",
+   "best": [
+    {
+     "what": "Migration loop",
+     "file": "flyway-core/src/main/java/org/flywaydb/core/internal/command/DbMigrate.java",
+     "symbol": "migrateGroup",
+     "why": "Re-reads the pending list under the lock before every migration, so a second instance that waited sees what the first one applied. Refuses to continue after a failed row, flags out-of-order versions, and on databases without transactional DDL writes a failed row instead of claiming a rollback.",
+     "where": "local",
+     "line": 70
+    },
+    {
+     "what": "SQL script splitter",
+     "file": "flyway-core/src/main/java/org/flywaydb/core/internal/parser/Parser.java",
+     "symbol": "getNextStatement",
+     "why": "Ends a statement only when a delimiter appears at bracket depth 0 and block depth 0, handles delimiter changes, keeps line and column for errors, and works out per statement whether it can run inside a transaction or be batched.",
+     "where": "local",
+     "line": 146
+    },
+    {
+     "what": "Postgres migration lock",
+     "file": "flyway-database/flyway-database-postgresql/src/main/java/org/flywaydb/database/postgresql/PostgreSQLAdvisoryLockTemplate.java",
+     "symbol": "PostgreSQLAdvisoryLockTemplate",
+     "why": "Polls pg_try_advisory_lock with a configurable retry count instead of blocking, offers a transaction-scoped lock as the alternative, and logs rather than throws an unlock failure when the migration itself already failed, so the real error is not hidden.",
+     "where": "local",
+     "line": 37
+    },
+    {
+     "what": "File checksum",
+     "file": "flyway-core/src/main/java/org/flywaydb/core/internal/resolver/ChecksumCalculator.java",
+     "symbol": "calculate",
+     "why": "CRC32 over lines without their endings and without the BOM, so a CRLF/LF change in git does not look like an edited migration.",
+     "where": "local",
+     "line": 41
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Java, JDBC driver for your database"
+   ],
+   "change": "Use the flyway-core dependency plus the database module rather than copying: these classes lean on Configuration, Database, Connection and the plugin register. For another language, copy the design: lock, refresh pending list, apply one, record, repeat.",
+   "risks": "The local copy is mainly documentation, Docker scripts and build files, not the engine. CRC32 detects accidents, not tampering. With group on and a database that lacks transactional DDL, the code itself only logs that behaviour is undefined. No tests were found in the upstream file list searched.",
+   "readme_gap": "",
+   "missing": [
+    "flyway-core/src/main/java/org/flywaydb/core/internal/command",
+    "flyway-core/src/main/java/org/flywaydb/core/internal/parser",
+    "flyway-core/src/main/java/org/flywaydb/core/internal/resolver/ChecksumCalculator.java",
+    "flyway-core/src/main/java/org/flywaydb/core/internal/schemahistory",
+    "flyway-core/src/main/java/org/flywaydb/core/internal/sqlscript",
+    "flyway-database/flyway-database-postgresql/src/main/java/org/flywaydb/database/postgresql/PostgreSQLAdvisoryLockTemplate.java",
+    "flyway-database/flyway-database-postgresql/src/main/java/org/flywaydb/database/postgresql/PostgreSQLParser.java"
+   ],
+   "read": [
+    "flyway-core/src/main/java/org/flywaydb/core/internal/command/DbMigrate.java",
+    "flyway-core/src/main/java/org/flywaydb/core/internal/parser/Parser.java",
+    "flyway-core/src/main/java/org/flywaydb/core/internal/resolver/ChecksumCalculator.java",
+    "flyway-database/flyway-database-postgresql/src/main/java/org/flywaydb/database/postgresql/PostgreSQLAdvisoryLockTemplate.java",
+    "README.md"
+   ]
+  },
+  {
+   "slug": "neondatabase/neon",
+   "verdict": "adapt",
+   "build": [
+    "decode the Postgres WAL stream in Rust",
+    "async rate limiter with fair queueing in Rust",
+    "initialise an async value once and allow resetting it",
+    "find which storage file covers a key at a point in time"
+   ],
+   "does": "Rust storage engine that splits Postgres storage from compute. Page servers keep history as layer files indexed by key and log position; safekeepers store WAL. Several small async utilities stand alone well.",
+   "best": [
+    {
+     "what": "Fair leaky-bucket limiter",
+     "file": "libs/utils/src/leaky_bucket.rs",
+     "symbol": "RateLimiter",
+     "why": "Stores one timestamp instead of a token counter, so no refill task. Waiters queue through a Notify so a big request is not starved, and a drop guard wakes the next one if a caller is cancelled. Has paused-clock tests.",
+     "where": "local",
+     "line": 133
+    },
+    {
+     "what": "Resettable async once-cell",
+     "file": "libs/utils/src/sync/heavier_once_cell.rs",
+     "symbol": "OnceCell",
+     "why": "One task initialises while others wait; if it fails or is cancelled the next waiter takes over. The value can be taken out and initialised again, which the usual once-cell does not allow.",
+     "where": "local",
+     "line": 15
+    },
+    {
+     "what": "WAL stream decoder",
+     "file": "libs/postgres_ffi/src/waldecoder_handler.rs",
+     "symbol": "WalStreamDecoderHandler",
+     "why": "Rebuilds WAL records from arbitrary byte chunks: checks page headers and continuation lengths, joins records across pages, verifies CRC32C, and skips padding after a segment switch.",
+     "where": "local",
+     "line": 21
+    },
+    {
+     "what": "Time-travel layer index",
+     "file": "pageserver/src/tenant/layer_map/historic_layer_coverage.rs",
+     "symbol": "HistoricLayerCoverage",
+     "why": "Keeps a persistent tree version per log position, so finding the file for a key at any past moment is two ordered lookups. Out-of-order inserts must go through the buffered wrapper that rebuilds.",
+     "where": "local",
+     "line": 62
+    }
+   ],
+   "copy_with": [
+    "libs/postgres_ffi/src/lib.rs",
+    "libs/postgres_ffi/src/xlog_utils.rs"
+   ],
+   "deps": [
+    "tokio",
+    "tokio-util",
+    "tracing",
+    "crc32c"
+   ],
+   "change": "Take leaky_bucket.rs and heavier_once_cell.rs as single files; drop the ElapsedAccum helper from the latter. The WAL decoder needs the postgres_ffi crate, whose types are generated from Postgres headers for each major version.",
+   "risks": "The local copy has libs/postgres_ffi, pageserver_api and vm_monitor but not the page server, safekeeper, proxy or utils. libs/utils/src/backoff.rs has no jitter and its first retry waits zero seconds, so do not copy that one for shared services. HistoricLayerCoverage panics on an out-of-order insert.",
+   "readme_gap": "",
+   "missing": [
+    "libs/utils/src/leaky_bucket.rs",
+    "libs/utils/src/sync",
+    "pageserver/src/tenant/layer_map.rs",
+    "pageserver/src/tenant/layer_map",
+    "proxy/src/rate_limiter",
+    "proxy/src/scram",
+    "safekeeper/src/safekeeper.rs"
+   ],
+   "read": [
+    "libs/utils/src/leaky_bucket.rs",
+    "libs/utils/src/sync/heavier_once_cell.rs",
+    "libs/utils/src/backoff.rs",
+    "libs/postgres_ffi/src/waldecoder_handler.rs",
+    "pageserver/src/tenant/layer_map.rs",
+    "pageserver/src/tenant/layer_map/historic_layer_coverage.rs"
+   ]
+  },
+  {
+   "slug": "nhost/nhost",
+   "verdict": "adapt",
+   "build": [
+    "roll a Postgres schema back when an older release is deployed",
+    "refresh a login session once across browser tabs",
+    "keep different JWT types from being used for each other"
+   ],
+   "does": "Backend platform around Postgres and GraphQL, mostly Go services plus a TypeScript client. The parts read are a migration wrapper over golang-migrate, the auth service's token checks and the client's session refresh.",
+   "best": [
+    {
+     "what": "Migrations that can go down",
+     "file": "internal/lib/pgmigrate/catalog.go",
+     "symbol": "reconcile",
+     "why": "Stores each migration's up and down SQL with SHA-256 hashes in the database, so an older release can undo migrations it does not ship. Refuses when an applied migration differs from the local file, and archives rather than deletes unapplied ones that changed.",
+     "where": "local",
+     "line": 194
+    },
+    {
+     "what": "Locked, preflighted run",
+     "file": "internal/lib/pgmigrate/pgmigrate.go",
+     "symbol": "migrateUnderLock",
+     "why": "Works under an advisory lock and reads every migration body on the path to the target before running the first one. The clean-up around it uses its own 5 second timeout even if the caller cancelled, rolls back, unlocks and runs DISCARD ALL before the connection returns to the pool.",
+     "where": "local",
+     "line": 213
+    },
+    {
+     "what": "Session refresh across tabs",
+     "file": "packages/nhost-js/src/session/refreshSession.ts",
+     "symbol": "_refreshSession",
+     "why": "Checks under a shared browser lock, then takes the exclusive lock and checks again, so tabs do not spend the same refresh token twice. If the refresh fails while the old token is still valid, it keeps using the old session.",
+     "where": "local",
+     "line": 75
+    },
+    {
+     "what": "Token purpose check",
+     "file": "services/auth/go/controller/jwt.go",
+     "symbol": "Validate",
+     "why": "Pins the signing algorithm, issuer and expiry, then checks the typ header and audience against the expected purpose, so an OAuth2 or provider-state token cannot pass as a session.",
+     "where": "local",
+     "line": 472
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Go, golang-migrate v4, a *sql.DB with at least 2 connections (pgmigrate)",
+    "navigator.locks in the browser (refreshSession)"
+   ],
+   "change": "pgmigrate is the cleanest piece: take the whole folder and check its internal imports. For refreshSession.ts supply your own storage and refresh call.",
+   "risks": "The local copy holds only email templates and configs, none of this. Without navigator.locks the refresh falls back to no locking at all. Tokens without an aud claim are accepted on purpose for older tokens. The advisory lock waits with no limit of its own, so pass a context with a timeout. Down SQL is required for every migration.",
+   "readme_gap": "",
+   "missing": [
+    "internal/lib/pgmigrate",
+    "packages/nhost-js/src/session",
+    "services/auth/go/controller/jwt.go"
+   ],
+   "read": [
+    "internal/lib/pgmigrate/pgmigrate.go",
+    "internal/lib/pgmigrate/catalog.go",
+    "packages/nhost-js/src/session/refreshSession.ts",
+    "services/auth/go/controller/jwt.go",
+    "services/storage/controller/get_file_with_presigned_url.go"
+   ]
+  },
+  {
+   "slug": "patroni/patroni",
+   "verdict": "adapt",
+   "build": [
+    "automatic Postgres failover",
+    "change synchronous replication quorum safely",
+    "keep a Linux watchdog alive so a stuck leader reboots",
+    "retry with an overall deadline in Python"
+   ],
+   "does": "Python agent beside each Postgres node. It keeps a leader key in etcd, Consul, ZooKeeper or Kubernetes, decides who may promote by comparing WAL position and timeline over a REST API, and reboots a stuck primary through a watchdog device.",
+   "best": [
+    {
+     "what": "Quorum transition planner",
+     "file": "patroni/quorum.py",
+     "symbol": "QuorumStateResolver",
+     "why": "Yields the ordered steps for changing synchronous_standby_names and the shared /sync record so voters and sync nodes always overlap. Resumes from half-finished states and pauses when a stricter setting has not been confirmed by standbys. Pure logic, no I/O.",
+     "where": "local",
+     "line": 68
+    },
+    {
+     "what": "Leader eligibility check",
+     "file": "patroni/ha.py",
+     "symbol": "_is_healthiest_node",
+     "why": "Refuses promotion if lagging, on an old timeline, or any peer still reports itself primary. Ignores a peer that is ahead only on a diverged timeline, counts quorum votes, and applies site and priority tie-breaks.",
+     "where": "local",
+     "line": 1530
+    },
+    {
+     "what": "Hardware watchdog wrapper",
+     "file": "patroni/watchdog/linux.py",
+     "symbol": "LinuxWatchdogDevice",
+     "why": "Talks to /dev/watchdog with raw ioctls and no library: sets and reads back the timeout and writes the magic V before closing so a clean stop does not reboot the host.",
+     "where": "local",
+     "line": 124
+    },
+    {
+     "what": "Retry with deadline",
+     "file": "patroni/utils.py",
+     "symbol": "Retry",
+     "why": "Exponential delay plus jitter bounded by a total deadline on the monotonic clock. Gives up before sleeping past the deadline, and an exception can carry its own sleeptime.",
+     "where": "local",
+     "line": 683
+    }
+   ],
+   "copy_with": [
+    "patroni/collections.py",
+    "patroni/exceptions.py",
+    "patroni/watchdog/base.py"
+   ],
+   "deps": [
+    "PostgreSQL",
+    "etcd, Consul, ZooKeeper or Kubernetes",
+    "psycopg",
+    "urllib3"
+   ],
+   "change": "Run Patroni as a service for real failover. To lift parts: quorum.py needs only CaseInsensitiveSet and PatroniException; linux.py needs WatchdogBase and WatchdogError from base.py; Retry needs PatroniException.",
+   "risks": "The local copy lacks ha.py, the dcs backends and the postgresql package, so it cannot run. ha.py is about 3,000 lines and tied to the rest. The planner uses assert for some invariants, which python -O removes. No tests in the local copy.",
+   "readme_gap": "",
+   "missing": [
+    "patroni/ha.py",
+    "patroni/dcs",
+    "patroni/postgresql",
+    "patroni/collections.py",
+    "patroni/exceptions.py",
+    "tests/test_quorum.py",
+    "tests/test_ha.py"
+   ],
+   "read": [
+    "patroni/quorum.py",
+    "patroni/utils.py",
+    "patroni/watchdog/base.py",
+    "patroni/watchdog/linux.py",
+    "patroni/ha.py"
+   ]
+  },
+  {
+   "slug": "pgadmin-org/pgadmin4",
+   "verdict": "adapt",
+   "build": [
+    "let an AI agent query Postgres read-only",
+    "block multi-statement SQL injection from an LLM",
+    "compact chat history to a token budget",
+    "compare two Postgres schemas"
+   ],
+   "does": "Flask and React admin tool for Postgres. The most reusable code is upstream: its AI assistant runs model-written SQL inside a read-only transaction and forces the single-statement wire protocol.",
+   "best": [
+    {
+     "what": "Read-only SQL runner for LLMs",
+     "file": "web/pgadmin/llm/tools/database.py",
+     "symbol": "_execute_readonly_query",
+     "why": "Opens BEGIN TRANSACTION READ ONLY, sends the query as a prepared statement so the server itself rejects a second statement such as a smuggled COMMIT, and always rolls back. The comments explain why parsing the SQL in Python is not enough.",
+     "where": "local",
+     "line": 224
+    },
+    {
+     "what": "Statement pre-filter",
+     "file": "web/pgadmin/llm/tools/database.py",
+     "symbol": "_validate_readonly_query",
+     "why": "Rejects empty input, more than one statement, or a first keyword outside SELECT, WITH, EXPLAIN, SHOW, VALUES, TABLE, looking past comments and opening brackets. Labelled as a fast filter, not the security boundary.",
+     "where": "local",
+     "line": 209
+    },
+    {
+     "what": "Session hardening",
+     "file": "web/pgadmin/llm/tools/database.py",
+     "symbol": "_connect_readonly",
+     "why": "Sets psycopg prepare_threshold to 0, because prepare=True is ignored when the threshold is None, and names the session so these queries are visible in pg_stat_activity.",
+     "where": "local",
+     "line": 119
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "psycopg 3",
+    "sqlparse",
+    "Flask (for the rest of pgAdmin)"
+   ],
+   "change": "Replace get_driver and the connection manager with your own psycopg connection, keeping the three safeguards together. Also connect as a role with only SELECT rights and set statement_timeout.",
+   "risks": "The local copy holds config, packaging, Helm and a few SQL templates, not the features. A read-only transaction does not stop slow queries or reading sensitive tables, and no statement timeout is set in the code read. The row cap is only added to text starting with SELECT that lacks the word LIMIT anywhere, so WITH queries are fetched in full before trimming; wrapping a query that ends in a semicolon would be a syntax error. Schema diff builds DDL through per-node view classes and a module-level counter, so it is not liftable.",
+   "readme_gap": "",
+   "missing": [
+    "web/pgadmin/llm/tools/database.py",
+    "web/pgadmin/llm/compaction.py",
+    "web/pgadmin/llm/chat.py"
+   ],
+   "read": [
+    "web/pgadmin/llm/tools/database.py",
+    "web/pgadmin/tools/schema_diff/directory_compare.py",
+    "web/pgadmin/llm/compaction.py",
+    "web/setup.py",
+    "pkg/prune_site_packages.py"
+   ]
+  },
+  {
+   "slug": "pgbackrest/pgbackrest",
+   "verdict": "adapt",
+   "build": [
+    "back up Postgres with point-in-time restore",
+    "archive WAL to several repositories",
+    "block-level incremental backup",
+    "back up from a standby safely"
+   ],
+   "does": "C tool that backs up Postgres clusters and archives WAL to local or object storage. Work is spread over worker processes with an async protocol. The local copy has the storage, database, protocol and info layers, not the backup, restore and archive commands.",
+   "best": [
+    {
+     "what": "Backup start checks and standby wait",
+     "file": "src/db/db.c",
+     "symbol": "dbReplayWait",
+     "why": "Waits for the standby to replay past the backup start point, resets the timer while progress is made, forces a checkpoint, then checks the timeline still matches the primary. dbBackupStart in the same file switches the function name and arguments for Postgres 15 and later.",
+     "where": "local",
+     "line": 536
+    },
+    {
+     "what": "WAL push to several repositories",
+     "file": "src/command/archive/push/file.c",
+     "symbol": "archivePushFile",
+     "why": "Checks the WAL header against the expected system id, stores the SHA-1 in the file name, skips a segment that is already there with the same hash, and refuses to overwrite one with a different hash. Reads the source once for all repositories and records errors per repository.",
+     "where": "local",
+     "line": 139
+    },
+    {
+     "what": "Block incremental filter",
+     "file": "src/command/backup/blockIncr.c",
+     "symbol": "blockIncrProcess",
+     "why": "Hashes fixed-size blocks, stores only changed ones grouped into larger compressed units, and writes a map that points unchanged blocks at older backups.",
+     "where": "local",
+     "line": 75
+    },
+    {
+     "what": "Parallel worker loop",
+     "file": "src/protocol/parallel.c",
+     "symbol": "protocolParallelProcess",
+     "why": "Waits on all workers with select, turns a worker error into a failed job instead of stopping everything, and asks a callback for the next job per worker.",
+     "where": "local",
+     "line": 93
+    }
+   ],
+   "copy_with": [
+    "src/db",
+    "src/protocol",
+    "src/storage",
+    "src/postgres"
+   ],
+   "deps": [
+    "PostgreSQL server",
+    "libpq",
+    "OpenSSL",
+    "libxml2",
+    "a C compiler and meson"
+   ],
+   "change": "Install and configure the tool; do not lift the C. It relies on its own memory contexts, exceptions and logging macros. Port the checks from dbBackupStart, dbReplayWait and archivePushFile if you write your own backup job.",
+   "risks": "The local copy cannot be built: src/common and most of src/command are absent. The parallel loop uses select, which limits file descriptor numbers. SQL is built by string formatting with internal values only.",
+   "readme_gap": "",
+   "missing": [
+    "src/command/archive/push",
+    "src/command/archive/get",
+    "src/command/backup",
+    "src/command/restore",
+    "src/common",
+    "src/storage/s3"
+   ],
+   "read": [
+    "src/db/db.c",
+    "src/protocol/parallel.c",
+    "src/command/lock.c",
+    "src/command/archive/push/file.c",
+    "src/command/backup/blockIncr.c",
+    "README.md"
+   ]
+  },
+  {
+   "slug": "pgbouncer/pgbouncer",
+   "verdict": "adapt",
+   "build": [
+    "pool Postgres connections",
+    "prepared statements through a transaction pooler",
+    "SCRAM-SHA-256 server login",
+    "when to open a new database connection"
+   ],
+   "does": "Single-process, event-driven Postgres proxy in C. Clients borrow server connections per session, transaction or statement. It speaks the wire protocol, including SCRAM login, TLS and named prepared statements.",
+   "best": [
+    {
+     "what": "Prepared statements across pooled connections",
+     "file": "src/prepare.c",
+     "symbol": "ensure_statement_is_prepared_on_server",
+     "why": "Gives each distinct query one server-side name, sends a hidden Parse when this server connection has not seen it and marks the reply to be skipped. Keeps a per-connection LRU and closes the oldest.",
+     "where": "local",
+     "line": 277
+    },
+    {
+     "what": "Safe return of a connection to the pool",
+     "file": "src/objects.c",
+     "symbol": "release_server",
+     "why": "Closes the connection instead of reusing it when replies are still outstanding, its lifetime is over or a close was requested; holds it back while a cancel request is in flight; runs the reset query when needed.",
+     "where": "local",
+     "line": 1213
+    },
+    {
+     "what": "Rules for opening a new connection",
+     "file": "src/objects.c",
+     "symbol": "launch_new_connection",
+     "why": "One login at a time per pool, a wait after failed logins, a reserve pool after a delay, extra room for cancel requests, and eviction of idle connections before database or user limits block.",
+     "where": "local",
+     "line": 891
+    },
+    {
+     "what": "SCRAM server side",
+     "file": "src/scram.c",
+     "symbol": "build_server_first_message",
+     "why": "Gives unknown users a stable fake salt so logins do not reveal which names exist, and caches derived keys so each login does not repeat the slow hash.",
+     "where": "local",
+     "line": 913
+    }
+   ],
+   "copy_with": [
+    "include",
+    "src/sbuf.c",
+    "src/pktbuf.c",
+    "src/proto.c",
+    "src/varcache.c",
+    "src/server.c",
+    "src/client.c"
+   ],
+   "deps": [
+    "libevent",
+    "OpenSSL (TLS)",
+    "c-ares (optional DNS)"
+   ],
+   "change": "Run it as a service in front of Postgres. To reuse the ideas in your own pooler, port release_server and the prepared statement mapping; the C depends on its own socket and list types.",
+   "risks": "The local copy cannot be built: the libusual library under lib is a submodule and is absent, and scram.c includes common/scram-common.h. The fake SCRAM salt secret is random per process, so a restart changes it for unknown users only. Only one connection per pool is opened at a time, which slows warm-up. The changelog lists a fixed double free in prepared statement handling, so use a current release.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "src/objects.c",
+    "src/prepare.c",
+    "src/scram.c",
+    "src/sbuf.c",
+    "NEWS.md"
+   ]
+  },
+  {
+   "slug": "postgres/postgres",
+   "verdict": "adapt",
+   "build": [
+    "escape shell arguments on Windows and Unix",
+    "quote SQL identifiers safely in C",
+    "run queries over several connections in parallel",
+    "SCRAM password verification",
+    "typed hash table in C"
+   ],
+   "does": "The PostgreSQL server source. The local copy holds only front-end helper code, a few contrib modules and headers. Those helpers are self-contained enough to learn from or port; the server itself is meant to be run, not copied.",
+   "best": [
+    {
+     "what": "Shell and connection string quoting",
+     "file": "src/fe_utils/string_utils.c",
+     "symbol": "appendShellStringNoError",
+     "why": "Handles both layers on Windows (caret escapes for cmd.exe, doubled backslashes before quotes), and rejects newlines, which cannot be quoted there. The same file quotes identifiers and breaks invalid multibyte characters so they cannot hide a quote.",
+     "where": "local",
+     "line": 582
+    },
+    {
+     "what": "Parallel query slots",
+     "file": "src/fe_utils/parallel_slot.c",
+     "symbol": "ParallelSlotsGetIdle",
+     "why": "Reuses an idle connection to the right database, opens one if a slot is free, else waits on all sockets. Supports cancel and checks the select() descriptor limit.",
+     "where": "local",
+     "line": 339
+    },
+    {
+     "what": "SCRAM server exchange",
+     "file": "src/backend/libpq/auth-scram.c",
+     "symbol": "scram_exchange",
+     "why": "Runs the full proof check even for users that do not exist, to hide timing differences, and checks message length and nonce first. scram_verify_plain_password in the same file checks a plain password with a constant-time compare.",
+     "where": "local",
+     "line": 109
+    }
+   ],
+   "copy_with": [
+    "src/include"
+   ],
+   "deps": [
+    "libpq"
+   ],
+   "change": "Port rather than link: these files use PQExpBuffer, pg_log and palloc. In application code use libpq's own PQescapeIdentifier and PQescapeLiteral for SQL, and copy only the Windows shell quoting.",
+   "risks": "The local copy lacks the server, libpq and src/common, so nothing here builds alone. Connection slots exit the whole process when a descriptor is too large for select().",
+   "readme_gap": "",
+   "missing": [
+    "src/backend/libpq/auth-scram.c",
+    "src/common/scram-common.c",
+    "src/common/saslprep.c",
+    "src/common/hmac.c",
+    "src/include/lib/simplehash.h",
+    "src/common/pg_lzcompress.c"
+   ],
+   "read": [
+    "src/fe_utils/string_utils.c",
+    "src/fe_utils/parallel_slot.c",
+    "src/backend/libpq/auth-scram.c"
+   ]
+  },
+  {
+   "slug": "prisma/prisma",
+   "verdict": "adapt",
+   "build": [
+    "diff two database schemas",
+    "order schema changes by dependency",
+    "make a migration step safe to run again",
+    "stable JSON string for cache keys"
+   ],
+   "does": "TypeScript ORM. The upstream code read is the new TypeScript-only layout: it diffs schema trees, orders the changes and applies them to Postgres with checks around every step.",
+   "best": [
+    {
+     "what": "Schema tree diff",
+     "file": "packages/1-framework/1-core/framework-components/src/control/schema-diff.ts",
+     "symbol": "diffSchemas",
+     "why": "Compares any two trees of nodes that offer an id, a kind, isEqualTo and children, and reports missing, extra and changed items with their path. Rejects duplicate siblings instead of matching the wrong pair.",
+     "where": "local",
+     "line": 168
+    },
+    {
+     "what": "Change ordering",
+     "file": "packages/1-framework/1-core/framework-components/src/control/order-issues-by-dependencies.ts",
+     "symbol": "orderIssuesByDependencies",
+     "why": "Creates things after what they depend on and drops them before it, breaks ties by path so the output is the same every time, and names the nodes when there is a cycle.",
+     "where": "local",
+     "line": 69
+    },
+    {
+     "what": "Checked Postgres runner",
+     "file": "packages/3-targets/postgres/1-target/src/core/migrations/runner.ts",
+     "symbol": "applyPlan",
+     "why": "Skips a step whose postcheck already holds, otherwise runs precheck, change and postcheck. The caller wraps everything in one transaction and lock and compares the resulting schema with the expected one before commit.",
+     "where": "local",
+     "line": 256
+    },
+    {
+     "what": "Canonical stringify",
+     "file": "packages/1-framework/0-foundation/utils/src/canonical-stringify.ts",
+     "symbol": "canonicalStringify",
+     "why": "Sorts keys and keeps undefined, NaN, -0, bigint, dates and bytes distinct, and throws on cycles, functions and class instances instead of dropping them silently.",
+     "where": "local",
+     "line": 46
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "TypeScript; small helpers from @internal/utils",
+    "a Postgres driver for the runner"
+   ],
+   "change": "canonical-stringify.ts and the diff plus ordering pair can be lifted with a few helpers (ifDefined, InvariantError). You must write the nodes that describe your schema. Treat the runner as a design to copy: it is tied to Prisma's contracts.",
+   "risks": "The local copy holds only example apps. These packages are internal, so expect them to change. Because the runner uses one transaction, statements such as CREATE INDEX CONCURRENTLY cannot run through the path read. The ordering step scans its ready list each time, which is slow for very large schemas.",
+   "readme_gap": "",
+   "missing": [
+    "packages/1-framework/1-core/framework-components/src/control/schema-diff.ts",
+    "packages/1-framework/1-core/framework-components/src/control/order-issues-by-dependencies.ts",
+    "packages/1-framework/0-foundation/utils/src/canonical-stringify.ts",
+    "packages/3-targets/postgres/1-target/src/core/migrations/runner.ts"
+   ],
+   "read": [
+    "packages/1-framework/1-core/framework-components/src/control/schema-diff.ts",
+    "packages/1-framework/1-core/framework-components/src/control/order-issues-by-dependencies.ts",
+    "packages/1-framework/0-foundation/utils/src/canonical-stringify.ts",
+    "packages/3-targets/postgres/1-target/src/core/migrations/runner.ts"
+   ]
+  },
+  {
+   "slug": "rustfs/rustfs",
+   "verdict": "adapt",
+   "build": [
+    "find the real client IP behind trusted proxies in Rust",
+    "evaluate S3/IAM JSON policies",
+    "sign or presign S3 requests with AWS SigV4",
+    "fair in-process read/write object locks"
+   ],
+   "does": "S3-compatible object storage server in Rust. The parts read are standalone crates around it: proxy header validation, an IAM policy evaluator, a SigV4 signer and an in-process lock table. The storage engine itself was not read.",
+   "best": [
+    {
+     "what": "Trusted proxy chain check",
+     "file": "crates/trusted-proxies/src/proxy/chain.rs",
+     "symbol": "analyze_hop_by_hop",
+     "why": "Walks the forwarded chain from the right and takes the first address that is not a trusted proxy as the client, so a spoofed left-most X-Forwarded-For entry is ignored. analyze_chain also caps the number of hops and rejects invalid addresses.",
+     "where": "local",
+     "line": 162
+    },
+    {
+     "what": "SigV4 signer",
+     "file": "crates/signer/src/request_signature_v4.rs",
+     "symbol": "try_sign_v4",
+     "why": "Trims and comma-joins repeated headers for the canonical request and returns typed errors for a missing host or bad header value instead of panicking. The file has tests against AWS examples and a test that secrets are not logged. try_pre_sign_v4 does presigned URLs.",
+     "where": "upstream",
+     "line": 682,
+     "sha": "8d2f88e354d2b1bce21334bd66cbed44a600d598"
+    },
+    {
+     "what": "IAM policy evaluator",
+     "file": "crates/policy/src/policy/policy.rs",
+     "symbol": "is_allowed",
+     "why": "Evaluates Deny statements first, then the owner bypass, then Allow, and defaults to false, so an owner is still stopped by an explicit Deny. Handles conditions, NotAction, NotResource and policy variables, with many tests in the same file.",
+     "where": "local",
+     "line": 69
+    },
+    {
+     "what": "Object read/write lock",
+     "file": "crates/lock/src/fast_lock/shard.rs",
+     "symbol": "LockShard",
+     "why": "Atomic fast path, then a queued slow path with a time budget. A drop guard removes readers whose task was cancelled while waiting, and tests cover writer starvation and aborted waiters.",
+     "where": "local",
+     "line": 89
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Rust; each crate's own Cargo.toml lists its dependencies"
+   ],
+   "change": "Take one crate at a time from upstream and replace its workspace dependencies. Prefer the try_ functions in the signer; sign_v4 and pre_sign_v4 are older variants that do not return errors. Validate headers through ProxyValidator in crates/trusted-proxies/src/proxy/validator.rs, which ignores them unless the socket peer is trusted.",
+   "risks": "The local copy holds only examples and benches, none of these crates. The signer sorts query parameters by key only, so repeated keys may be signed in the wrong order. ProxyValidator reports 0.0.0.0 when the peer address is missing. LockShard protects one process, not a cluster.",
+   "readme_gap": "",
+   "missing": [
+    "crates/trusted-proxies",
+    "crates/signer",
+    "crates/policy",
+    "crates/lock"
+   ],
+   "read": [
+    "crates/trusted-proxies/src/proxy/chain.rs",
+    "crates/trusted-proxies/src/proxy/validator.rs",
+    "crates/policy/src/policy/policy.rs",
+    "crates/signer/src/request_signature_v4.rs",
+    "crates/lock/src/fast_lock/shard.rs"
+   ]
+  },
+  {
+   "slug": "sqlc-dev/sqlc",
+   "verdict": "adapt",
+   "build": [
+    "generate typed code from SQL queries",
+    "find the output columns of a SQL query",
+    "expand SELECT star into columns",
+    "check SQL against a schema at build time"
+   ],
+   "does": "Command line tool in Go that reads a schema and SQL queries, works out parameter and result types, and writes typed Go code. The local copy has the compiler package and many examples, not the parsers, catalog or code generators it calls.",
+   "best": [
+    {
+     "what": "Result columns of a query",
+     "file": "internal/compiler/output_columns.go",
+     "symbol": "outputColumns",
+     "why": "Resolves tables, subqueries, lateral joins, set-returning functions and RETURNING lists to typed columns, and errors on unknown or ambiguous names.",
+     "where": "local",
+     "line": 55
+    },
+    {
+     "what": "Parameter types from context",
+     "file": "internal/compiler/resolve.go",
+     "symbol": "resolveCatalogRefs",
+     "why": "Gives each placeholder the type and null rule of the column it is compared with or written to, using the scope it appears in, and names it after that column.",
+     "where": "local",
+     "line": 24
+    },
+    {
+     "what": "Star expansion",
+     "file": "internal/compiler/expand.go",
+     "symbol": "expandStmt",
+     "why": "Replaces * with real column names in the query text, quoting reserved or mixed-case names and prefixing duplicates with the table, so a later schema change does not shift results.",
+     "where": "local",
+     "line": 113
+    }
+   ],
+   "copy_with": [
+    "internal/compiler"
+   ],
+   "deps": [
+    "the sqlc program"
+   ],
+   "change": "Install sqlc and run it in your build; commit the generated code. The compiler package is under internal, so other Go modules cannot import it.",
+   "risks": "The local compiler package cannot build alone. Comments say type inference fails on complex expressions, where a parameter becomes 'any' unless you add a cast. The identifier quoting does not escape a quote inside a name. It handles fixed queries only, not ones built at run time.",
+   "readme_gap": "",
+   "missing": [
+    "internal/sql",
+    "internal/engine/postgresql",
+    "internal/engine/sqlite",
+    "internal/engine/dolphin",
+    "internal/codegen/golang",
+    "internal/source",
+    "internal/metadata",
+    "internal/analyzer",
+    "cmd/sqlc"
+   ],
+   "read": [
+    "internal/compiler/output_columns.go",
+    "internal/compiler/resolve.go",
+    "internal/compiler/expand.go",
+    "internal/compiler/parse.go",
+    "internal/compiler/find_params.go"
+   ]
+  },
+  {
+   "slug": "tursodatabase/libsql",
+   "verdict": "adapt",
+   "build": [
+    "embedded SQLite replica synced from a server",
+    "push local WAL frames to a remote",
+    "crash-safe metadata file",
+    "replicate SQLite over the network"
+   ],
+   "does": "A SQLite fork with a Rust client and an HTTP/gRPC server. The client can keep a local replica by pulling WAL frames, or write locally and push frames later. The local copy has the client and top-level server files, not the replication crate or the C source.",
+   "best": [
+    {
+     "what": "Offline sync loop",
+     "file": "libsql/src/sync.rs",
+     "symbol": "try_pull",
+     "why": "Applies WAL frames one by one and moves its saved position only on a commit frame, so an interrupted pull never records half a transaction. Handles the server moving to a new log generation.",
+     "where": "local",
+     "line": 955
+    },
+    {
+     "what": "Crash-safe metadata file",
+     "file": "libsql/src/sync.rs",
+     "symbol": "atomic_write",
+     "why": "Writes to a temp file, flushes it to disk and renames it over the old one. The metadata it stores carries a CRC and version that are checked on load.",
+     "where": "local",
+     "line": 781
+    },
+    {
+     "what": "Replica state machine",
+     "file": "libsql-replication/src/replicator.rs",
+     "symbol": "try_replicate_step",
+     "why": "Moves between handshake, frames and snapshot states, falls back to a snapshot when the log no longer reaches back far enough, and rolls back the injector on error.",
+     "where": "local",
+     "line": 253
+    }
+   ],
+   "copy_with": [
+    "libsql/src",
+    "libsql/Cargo.toml"
+   ],
+   "deps": [
+    "tokio",
+    "hyper",
+    "serde",
+    "crc32fast",
+    "libsql-sys"
+   ],
+   "change": "Add the libsql crate and use its replica or offline sync builder. Copy only atomic_write and the frame position logic if you build your own sync.",
+   "risks": "sync_offline hides network errors and returns success with no frames, so callers cannot tell offline from up to date. try_pull reports one synced frame whatever the real number. Network failures are not retried, only 5xx replies on push. Page size is fixed at 4096. A conflict returns an error with no merge. A code comment says the checkpoint between generations is not crash-proof, and atomic_write does not flush the folder.",
+   "readme_gap": "",
+   "missing": [
+    "libsql-replication/src",
+    "libsql-server/src/replication",
+    "libsql-server/src/hrana",
+    "libsql/src/replication",
+    "bottomless/src/replicator.rs"
+   ],
+   "read": [
+    "libsql/src/sync.rs",
+    "libsql-replication/src/replicator.rs",
+    "libsql-replication/src/injector/sqlite_injector/mod.rs",
+    "README.md"
+   ]
+  },
+  {
+   "slug": "typeorm/typeorm",
+   "verdict": "adapt",
+   "build": [
+    "order inserts and deletes by foreign key",
+    "run class-based migrations with a transaction mode per migration",
+    "find a dependency cycle in a graph"
+   ],
+   "does": "Decorator-based ORM for TypeScript. The parts read decide the order in which entities are written, run migration classes, and provide a small dependency graph helper.",
+   "best": [
+    {
+     "what": "Insert and delete ordering",
+     "file": "packages/typeorm/src/persistence/SubjectTopologicalSorter.ts",
+     "symbol": "SubjectTopologicalSorter",
+     "why": "Sorts by required foreign keys first and optional ones second, so rows with mandatory parents always follow them. Deletes junction rows first and reverses the order for inserts.",
+     "where": "local",
+     "line": 9
+    },
+    {
+     "what": "Migration runner",
+     "file": "packages/typeorm/src/migration/MigrationExecutor.ts",
+     "symbol": "MigrationExecutor",
+     "why": "Offers all, each or no transaction, lets one migration opt out, and refuses up front if an override conflicts with 'all'. Fake mode records a migration without running it.",
+     "where": "local",
+     "line": 14
+    },
+    {
+     "what": "Dependency graph",
+     "file": "packages/typeorm/src/util/DepGraph.ts",
+     "symbol": "DepGraph",
+     "why": "Depth-first ordering that reports the full path of a cycle (a -> b -> a), which is more useful than a bare 'cyclic dependency' error.",
+     "where": "local",
+     "line": 49
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "typeorm npm package",
+    "a database driver"
+   ],
+   "change": "Use the npm package for the ORM. DepGraph.ts can be lifted alone: replace TypeORMError with Error. The sorter needs TypeORM's entity metadata, so copy the two-pass idea.",
+   "risks": "MigrationExecutor.ts contains no lock and no checksum, so two instances can run the same migration and edited files go unnoticed. The sorter throws on a cycle of required foreign keys, and also on a cycle of optional ones between different tables. DepGraph is typed as any throughout. Most of the ORM, including the first two files, is not in the local copy.",
+   "readme_gap": "",
+   "missing": [
+    "packages/typeorm/src/persistence/SubjectTopologicalSorter.ts",
+    "packages/typeorm/src/migration/MigrationExecutor.ts"
+   ],
+   "read": [
+    "packages/typeorm/src/persistence/SubjectTopologicalSorter.ts",
+    "packages/typeorm/src/migration/MigrationExecutor.ts",
+    "packages/typeorm/src/util/DepGraph.ts",
+    "packages/typeorm/src/util/OrmUtils.ts"
+   ]
+  },
+  {
+   "slug": "valkey-io/valkey",
+   "verdict": "adapt",
+   "build": [
+    "cache-friendly hash table in C",
+    "sandbox user Lua scripts",
+    "approximate LRU eviction",
+    "expire keys without blocking"
+   ],
+   "does": "In-memory data store in C, a fork of Redis under a BSD licence. The local copy has the Lua engine module, sample modules, utilities and docs, but none of the core src C files.",
+   "best": [
+    {
+     "what": "Hash table with safe scanning during resize",
+     "file": "src/hashtable.c",
+     "symbol": "hashtableScanDefrag",
+     "why": "Buckets fill one 64-byte cache line with a one-byte tag per entry, checked with SIMD. Resizes step by step across two tables, and its scan cursor still visits every entry that stays present while the table grows or shrinks.",
+     "where": "local",
+     "line": 1594
+    },
+    {
+     "what": "Lua sandbox",
+     "file": "src/modules/lua/script_lua.c",
+     "symbol": "luaSetTableProtectionRecursively",
+     "why": "Makes globals, library tables and their metatables read-only and removes globals that are not on an allow list. The same file stops long scripts from a count hook in a way pcall cannot swallow.",
+     "where": "local",
+     "line": 1641
+    },
+    {
+     "what": "Time-boxed expiry cycle",
+     "file": "src/expire.c",
+     "symbol": "activeExpireCycleJob",
+     "why": "Samples keys with a time limit, continues while many samples are expired, and remembers where it stopped so every database gets its turn.",
+     "where": "local",
+     "line": 206
+    },
+    {
+     "what": "Sampled eviction pool",
+     "file": "src/evict.c",
+     "symbol": "evictionPoolPopulate",
+     "why": "Keeps the best eviction candidates from several small random samples, which approximates LRU, LFU or nearest expiry without an ordered list.",
+     "where": "local",
+     "line": 115
+    }
+   ],
+   "copy_with": [
+    "src/modules/lua"
+   ],
+   "deps": [
+    "patched Lua 5.1 from the project's deps folder (for the sandbox)"
+   ],
+   "change": "Run it as a service for caching. To lift the hash table, take src/hashtable.c and .h with siphash.c, mt19937-64.c, monotonic.c and the allocator and assert shims, then set the hash seed at start.",
+   "risks": "The local copy has no server source. The hash table is not thread safe and its seed starts at zero, so untrusted keys can be made to collide until you set one. The Lua sandbox needs a Lua build with a read-only table call that stock Lua lacks.",
+   "readme_gap": "",
+   "missing": [
+    "src/hashtable.c",
+    "src/hashtable.h",
+    "src/siphash.c",
+    "src/mt19937-64.c",
+    "src/mt19937-64.h",
+    "src/monotonic.c",
+    "src/monotonic.h",
+    "src/evict.c",
+    "src/expire.c",
+    "src/rax.c",
+    "src/unit/test_hashtable.cpp"
+   ],
+   "read": [
+    "src/hashtable.c",
+    "src/evict.c",
+    "src/expire.c",
+    "src/modules/lua/script_lua.c",
+    "src/modules/helloblock.c"
+   ]
+  },
+  {
+   "slug": "vitessio/vitess",
+   "verdict": "adapt",
+   "build": [
+    "generate ALTER TABLE from two schemas",
+    "hold requests during a database failover",
+    "shard MySQL",
+    "compare MySQL schemas in Go"
+   ],
+   "does": "Sharding and connection layer for MySQL, written in Go. The local copy holds example setups, Docker files and one small network package; the server, SQL parser and schema tools are absent.",
+   "best": [
+    {
+     "what": "Schema diff to ALTER TABLE",
+     "file": "go/vt/schemadiff/table.go",
+     "symbol": "TableDiff",
+     "why": "Compares two CREATE TABLE statements and builds one ALTER for columns, keys, constraints, partitions and options. Finds the fewest column moves, can treat a drop plus add in the same place as a rename, and splits off changes MySQL cannot combine.",
+     "where": "local",
+     "line": 1139
+    },
+    {
+     "what": "Request buffer for failover",
+     "file": "go/vt/vtgate/buffer/shard_buffer.go",
+     "symbol": "waitForFailoverEnd",
+     "why": "Holds requests when the primary goes away and releases them once a new one is ready. The normal path takes no lock, the queue is bounded and drops the oldest first, waits have a time limit, and it will not start again right after a recent failover.",
+     "where": "local",
+     "line": 157
+    },
+    {
+     "what": "Deadline on every read and write",
+     "file": "go/netutil/conn.go",
+     "symbol": "ConnWithTimeouts",
+     "why": "Wraps a connection so each read and write gets a fresh deadline, which catches a stalled peer without limiting the whole session.",
+     "where": "local",
+     "line": 24
+    }
+   ],
+   "copy_with": [
+    "go/netutil/conn.go"
+   ],
+   "deps": [
+    "vitess.io/vitess (Go module)",
+    "github.com/yudai/golcs"
+   ],
+   "change": "Import vitess.io/vitess/go/vt/schemadiff for schema comparison. Run Vitess itself only when one MySQL server is no longer enough. Port the buffer's states and rules to your own proxy; it depends on Vitess health events.",
+   "risks": "The module is large and brings many dependencies. Rename detection is a guess and is off unless you choose it; without it a rename becomes drop and add, which loses data. ConnWithTimeouts panics if you call SetDeadline on it.",
+   "readme_gap": "",
+   "missing": [
+    "go/vt/schemadiff",
+    "go/vt/sqlparser",
+    "go/vt/vtgate/buffer",
+    "go/vt/vtgate/vindexes",
+    "go/mysql/capabilities"
+   ],
+   "read": [
+    "go/netutil/conn.go",
+    "go/vt/schemadiff/table.go",
+    "go/vt/vtgate/buffer/shard_buffer.go"
+   ]
+  },
+  {
+   "slug": "convex/convex-backend",
+   "verdict": "reference",
+   "build": [
+    "detect write conflicts with read sets",
+    "keep optimistic updates correct when server data arrives",
+    "push query results to clients when data changes"
+   ],
+   "does": "Reactive database with a TypeScript client. The server commits transactions through one committer that checks read sets for conflicts; the client keeps query results live over a websocket and replays optimistic updates on top.",
+   "best": [
+    {
+     "what": "Optimistic update replay",
+     "file": "npm-packages/convex/src/browser/sync/optimistic_updates_impl.ts",
+     "symbol": "ingestQueryResultsFromServer",
+     "why": "Starts again from fresh server results, drops the mutations the server has confirmed and replays the rest on top, so local guesses never pile up on stale data. Returns only the queries whose result changed.",
+     "where": "upstream",
+     "line": 172,
+     "sha": "0d9c81f39f7a694daddbd7cbdcac35b0dbe40395"
+    },
+    {
+     "what": "Read-set conflict check",
+     "file": "crates/database/src/committer.rs",
+     "symbol": "commit_has_conflict",
+     "why": "Compares what a transaction read with both the committed write log and writes still being persisted, which a version check against committed data alone would miss.",
+     "where": "upstream",
+     "line": 1130,
+     "sha": "0d9c81f39f7a694daddbd7cbdcac35b0dbe40395"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Convex backend or cloud service",
+    "convex npm client"
+   ],
+   "change": "FSL licence: do not copy. Use the convex npm client with a Convex deployment as a dependency, or write your own from the idea: rebuild from server state, then replay unconfirmed mutations.",
+   "risks": "The repo is FSL-1.1; whether the npm-packages folder has its own licence was not checked. A single committer orders all writes in the code read. Nothing here works without the Convex server.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "crates/database/src/committer.rs",
+    "crates/database/src/subscription.rs",
+    "npm-packages/convex/src/browser/sync/web_socket_manager.ts",
+    "npm-packages/convex/src/browser/sync/optimistic_updates_impl.ts"
+   ]
+  },
+  {
+   "slug": "Deuxfleurs/garage",
+   "verdict": "reference",
+   "build": [
+    "self-hosted S3 storage across sites",
+    "quorum reads and writes",
+    "assign data to nodes with minimal movement",
+    "replicated object store"
+   ],
+   "does": "S3-compatible object store in Rust that spreads replicas over nodes in different zones. It has no leader: requests go to several nodes and finish when a quorum answers.",
+   "best": [
+    {
+     "what": "Quorum calls",
+     "file": "src/rpc/rpc_helper.rs",
+     "symbol": "try_write_many_sets_inner",
+     "why": "Sends a write to every node, returns once each layout version has its quorum, and lets the slower requests finish in the background. Stops early when too many failed. The read path in the same file asks only as many nodes as needed, nearest first, and replaces failures.",
+     "where": "upstream",
+     "line": 464,
+     "sha": "d6ae3c216bbf584c617bd2afc8e48a3abf173b71"
+    },
+    {
+     "what": "Data placement",
+     "file": "src/rpc/layout/version.rs",
+     "symbol": "calculate_partition_assignment",
+     "why": "Computes placement as a flow problem: largest usable capacity first, then the least data moved from the previous layout, while keeping replicas in enough zones.",
+     "where": "upstream",
+     "line": 314,
+     "sha": "d6ae3c216bbf584c617bd2afc8e48a3abf173b71"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "a running Garage cluster",
+    "any S3 client"
+   ],
+   "change": "Run it as a service and talk to it with a normal S3 client. Its AGPL licence rules out copying code into a closed product; use these files to understand the design.",
+   "risks": "AGPL-3.0. A failed quorum write drops its remaining requests, so some nodes may already hold the data. A comment notes that slow reads do not trigger an extra request to another node.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "src/rpc/rpc_helper.rs",
+    "src/rpc/layout/version.rs"
+   ]
+  },
+  {
+   "slug": "liquibase/liquibase",
+   "verdict": "reference",
+   "build": [
+    "lock a database during migrations with a lock table",
+    "version checksums so the algorithm can change",
+    "portable migration lock without advisory locks"
+   ],
+   "does": "Java changelog migration tool. The code read covers its table-based lock and its checksums: a single lock row is claimed with an UPDATE and the affected row count decides who won.",
+   "best": [
+    {
+     "what": "Lock-table mutex",
+     "file": "liquibase-standard/src/main/java/liquibase/lockservice/StandardLockService.java",
+     "symbol": "acquireLock",
+     "why": "Works on any SQL database: creates and seeds the lock table with up to 10 randomly delayed retries when instances race, treats 0 updated rows as \"someone else won\" and more than 1 as corruption, and handles SQL Server NOCOUNT hiding the row count. waitForLock reports who holds the lock and since when.",
+     "where": "upstream",
+     "line": 262,
+     "sha": "977f2075679bbf9b89dc07f309a067f504118fd6"
+    },
+    {
+     "what": "Versioned checksum",
+     "file": "liquibase-standard/src/main/java/liquibase/change/CheckSum.java",
+     "symbol": "CheckSum",
+     "why": "Stores the algorithm version in front of the hash (version:hash), so old rows can be recognised after the hashing rules change. Normalises line endings and Unicode form before hashing.",
+     "where": "upstream",
+     "line": 30,
+     "sha": "977f2075679bbf9b89dc07f309a067f504118fd6"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Java, JDBC driver"
+   ],
+   "change": "FSL licence: do not copy. Run it as a tool or dependency if the licence suits you, or write your own from the idea: UPDATE the lock row and trust only the row count.",
+   "risks": "The lock is a plain row with no expiry in the code read, so a killed process leaves it locked until someone releases it. Checksums use MD5. The CRLF-normalising stream returns a second CR or LF recursively and only overrides single-byte read().",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "liquibase-standard/src/main/java/liquibase/lockservice/StandardLockService.java",
+    "liquibase-standard/src/main/java/liquibase/change/CheckSum.java",
+    "liquibase-standard/src/main/java/liquibase/util/StandardSqlParser.java"
+   ]
+  },
+  {
+   "slug": "MariaDB/server",
+   "verdict": "reference",
+   "build": [
+    "vector search inside a SQL database",
+    "nearest neighbour index stored in tables",
+    "MySQL-compatible database server"
+   ],
+   "does": "MySQL-compatible SQL server in C and C++. It has a built-in vector index: a layered neighbour graph (HNSW) kept in an ordinary table and cached in memory.",
+   "best": [
+    {
+     "what": "Vector graph search",
+     "file": "sql/vector_mhnsw.cc",
+     "symbol": "search_layer",
+     "why": "Walks the graph through deleted rows but leaves them out of results, checks eight neighbours at once against a filter of visited nodes, and widens its stop limit slightly so it does not give up in a poor local area. Skips full distance work when a partial distance is already too large.",
+     "where": "upstream",
+     "line": 394,
+     "sha": "d38f9793b941160ef7b32c26fc8de3ad2c280b55"
+    },
+    {
+     "what": "Neighbour choice",
+     "file": "sql/vector_mhnsw.cc",
+     "symbol": "select_neighbors",
+     "why": "Keeps a link only if the candidate is closer to the new node than to links already kept, then fills free slots with the rejected ones, so the graph stays connected and spread out.",
+     "where": "upstream",
+     "line": 1170,
+     "sha": "d38f9793b941160ef7b32c26fc8de3ad2c280b55"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "a MariaDB server and a client library"
+   ],
+   "change": "Run MariaDB as a service and create a vector index in SQL. Do not copy the source into a closed product: it is GPL-2.0.",
+   "risks": "GPL-2.0. Several constants are tuned by hand and marked as heuristics. Results are approximate; a larger search setting trades speed for accuracy.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "sql/vector_mhnsw.cc"
+   ]
+  },
+  {
+   "slug": "mongodb/mongo",
+   "verdict": "reference",
+   "build": [
+    "rate limiter with a bounded wait queue",
+    "reject or delay requests under load",
+    "document database"
+   ],
+   "does": "Document database server in C++. Its admission code limits request rates with a token bucket that can hold a set number of callers in a queue.",
+   "best": [
+    {
+     "what": "Token bucket with a bounded queue",
+     "file": "src/mongo/db/admission/rate_limiter.cpp",
+     "symbol": "acquireToken",
+     "why": "Borrows a future token, tells the caller how long to wait, and rejects at once when the queue is full. A cancelled or dropped wait gives its token and queue slot back, and the wait is shortened by time already spent elsewhere.",
+     "where": "upstream",
+     "line": 242,
+     "sha": "88e3a2078193f78e4a55bd47d3032497b3df78e2"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "a MongoDB server and a driver"
+   ],
+   "change": "Run MongoDB as a service through a driver. Its licence is SSPL, so rebuild the limiter idea in your own code and do not copy it.",
+   "risks": "SSPL-1.0 puts conditions on offering MongoDB as a service. The limiter works inside one process only.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "src/mongo/db/admission/rate_limiter.cpp"
+   ]
+  },
+  {
+   "slug": "mysql/mysql-server",
+   "verdict": "reference",
+   "build": [
+    "apply replicated transactions in parallel",
+    "find which transactions depend on each other",
+    "relational database server"
+   ],
+   "does": "MySQL server source in C++. For replication it labels each transaction with the last earlier one it depends on, so a replica knows which can run at the same time.",
+   "best": [
+    {
+     "what": "Dependencies from changed rows",
+     "file": "sql/rpl_trx_tracking.cc",
+     "symbol": "Writeset_trx_dependency_tracker::get_dependency",
+     "why": "Remembers the last transaction to touch each row hash and picks the newest conflict as the parent. Falls back to commit order for schema changes, foreign keys, missing keys, non-row logging or an oversized transaction, and clears its bounded history safely.",
+     "where": "upstream",
+     "line": 227,
+     "sha": "4573da3722ad8cb3395b032b06f990226dd2db4d"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "a MySQL server and a client library"
+   ],
+   "change": "Run MySQL as a service. The source is GPL-2.0 or a paid Oracle licence, so reuse the idea in your own code, for example to run queued jobs in parallel when they touch different rows.",
+   "risks": "GPL-2.0. Two rows whose hashes collide only cost parallelism, but a row set that misses a key would let conflicting work run together.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "sql/rpl_trx_tracking.cc"
+   ]
+  },
+  {
+   "slug": "percona/percona-xtrabackup",
+   "verdict": "reference",
+   "build": [
+    "back up a running MySQL server",
+    "stream a backup to S3",
+    "retry many uploads without blocking",
+    "hot physical backup"
+   ],
+   "does": "Backup tool in C++ that copies InnoDB files from a running MySQL server along with the redo log. A companion program streams the backup to S3, Swift, Azure or Google storage.",
+   "best": [
+    {
+     "what": "Retry of parallel uploads",
+     "file": "storage/innobase/xtrabackup/src/xbcloud/http.cc",
+     "symbol": "schedule_retry",
+     "why": "Waits with a timer on the event loop so one failing upload does not stall the others, and keeps the failed request's slot so load does not rise during an outage. The callback in the same file re-signs the request before each retry, since old signatures expire.",
+     "where": "upstream",
+     "line": 342,
+     "sha": "9b916f74d16580c239a14016ae5cd00f53e84d7d"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "the xtrabackup and xbcloud programs matching your MySQL version"
+   ],
+   "change": "Install the programs and call them from a script. The code is GPL-2.0, so do not copy it into a closed product.",
+   "risks": "GPL-2.0. An option turns off TLS certificate checks; leave it off in production. The program must match the MySQL server version, so check support before you upgrade MySQL.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "storage/innobase/xtrabackup/src/xbcloud/http.cc"
+   ]
+  },
+  {
+   "slug": "redis/redis",
+   "verdict": "reference",
+   "build": [
+    "expire millions of items cheaply",
+    "timer index by due time",
+    "in-memory cache and queue server"
+   ],
+   "does": "In-memory data store in C. Newer versions add an expiry index for fields inside hashes, so expired fields can be found without sampling.",
+   "best": [
+    {
+     "what": "Expiry index",
+     "file": "src/ebuckets.c",
+     "symbol": "ebExpire",
+     "why": "Groups items by due time and visits only groups that are due. Small sets stay a plain list inside the items; larger ones switch to a radix tree of 16-item segments. The callback may drop an item or give it a new time.",
+     "where": "upstream",
+     "line": 24,
+     "sha": "dfc81be58dcf18a7d9558c19f718589077d23587"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "a Redis server and a client library"
+   ],
+   "change": "Run Redis as a separate service and use a client library. Do not copy its source. If you need code you can copy, Valkey keeps the BSD licence.",
+   "risks": "Offered under RSALv2, SSPLv1 or AGPLv3 at your choice; each limits what you may host or keep closed. Items must reserve space for the index's own metadata.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "src/ebuckets.c",
+    "src/hyperloglog.c"
+   ]
+  }
+ ],
+ "picks": [
+  {
+   "category": "data-and-backend/databases",
+   "task": "Run schema migrations from a Go service",
+   "start": "golang-migrate/migrate",
+   "file": "migrate.go",
+   "why": "Marks a failed version so it is not skipped, and its database drivers lock so two instances do not migrate together.",
+   "otherwise": "For MySQL where you keep only the wanted schema, use vitessio/vitess schemadiff to generate the ALTER."
+  },
+  {
+   "category": "data-and-backend/databases",
+   "task": "Let users filter, sort and page a list safely",
+   "start": "pocketbase/pocketbase",
+   "file": "tools/search/filter.go",
+   "why": "Turns a filter string into bound parameters and allowed fields only.",
+   "otherwise": "For fixed queries, write SQL and generate typed code with sqlc-dev/sqlc."
+  },
+  {
+   "category": "data-and-backend/databases",
+   "task": "Get typed code from SQL queries",
+   "start": "sqlc-dev/sqlc",
+   "file": "internal/compiler/output_columns.go",
+   "why": "Checks queries against the schema at build time and works out result types.",
+   "otherwise": "Use pocketbase/pocketbase tools/search when the filter is only known at run time."
+  },
+  {
+   "category": "data-and-backend/databases",
+   "task": "Handle more Postgres clients than connections",
+   "start": "pgbouncer/pgbouncer",
+   "file": "src/objects.c",
+   "why": "Shares few server connections among many clients and returns only clean ones to the pool.",
+   "otherwise": "For MySQL with sharding, look at vitessio/vitess."
+  },
+  {
+   "category": "data-and-backend/databases",
+   "task": "Back up a database with point-in-time restore",
+   "start": "pgbackrest/pgbackrest",
+   "file": "src/db/db.c",
+   "why": "Checks timeline, standby position and log archiving before it trusts a Postgres backup.",
+   "otherwise": "Use percona/percona-xtrabackup for MySQL and sqlite/sqlite backup or rsync tools for SQLite."
+  },
+  {
+   "category": "data-and-backend/databases",
+   "task": "Copy or sync a SQLite file that is in use",
+   "start": "sqlite/sqlite",
+   "file": "tool/sqlite3_rsync.c",
+   "why": "Sends only changed pages and applies them in one transaction.",
+   "otherwise": "Use tursodatabase/libsql when devices need a local replica of a remote server."
+  },
+  {
+   "category": "data-and-backend/databases",
+   "task": "Send database changes to other services",
+   "start": "debezium/debezium",
+   "file": "debezium-connect-plugins/src/main/java/io/debezium/transforms/outbox/EventRouterDelegate.java",
+   "why": "Publishes events written in the same transaction as the data, so neither is lost alone.",
+   "otherwise": "For a small Postgres app without Kafka, poll an outbox table yourself."
+  },
+  {
+   "category": "data-and-backend/databases",
+   "task": "Cache data in memory",
+   "start": "valkey-io/valkey",
+   "file": "src/evict.c",
+   "why": "BSD-licensed server with expiry and eviction built in.",
+   "otherwise": "redis/redis has newer field-level expiry but a stricter licence."
+  },
+  {
+   "category": "data-and-backend/databases",
+   "task": "Run database migrations from a TypeScript app with several instances",
+   "start": "kysely-org/kysely",
+   "file": "src/migration/migrator.ts",
+   "why": "Takes a database lock and refuses missing or out-of-order migrations. The Drizzle and TypeORM migrators read here take no lock.",
+   "otherwise": "flyway/flyway for Java. sqlalchemy/alembic for Python, but add your own advisory lock: none was seen in its code. nhost/nhost for Go, or when an older release must be able to roll the schema back."
+  },
+  {
+   "category": "data-and-backend/databases",
+   "task": "Compare two schemas and order the changes",
+   "start": "prisma/prisma",
+   "file": "packages/1-framework/1-core/framework-components/src/control/schema-diff.ts",
+   "why": "Works on any tree of nodes and pairs with a separate dependency sort, so it can be used without the ORM.",
+   "otherwise": "sqlalchemy/alembic in Python, where autogenerate already knows SQLAlchemy models."
+  },
+  {
+   "category": "data-and-backend/databases",
+   "task": "Build SQL strings safely in TypeScript",
+   "start": "drizzle-team/drizzle-orm",
+   "file": "drizzle-orm/src/sql/sql.ts",
+   "why": "Values become numbered parameters, even through nested fragments, instead of being quoted into the text.",
+   "otherwise": "supabase/supabase (pg-format) when parameters are impossible, such as DDL or SQL shown to a user. kysely-org/kysely for a full query builder."
+  },
+  {
+   "category": "data-and-backend/databases",
+   "task": "Keep Postgres available when the primary fails",
+   "start": "patroni/patroni",
+   "file": "patroni/ha.py",
+   "why": "The only project in this group that handles leader election and failover for ordinary Postgres.",
+   "otherwise": "neondatabase/neon if you want storage separated from compute; it is a whole platform, not an add-on."
+  },
+  {
+   "category": "data-and-backend/databases",
+   "task": "Add a tenant or soft-delete filter to every query",
+   "start": "sqlalchemy/sqlalchemy",
+   "file": "examples/extending_query/filter_public.py",
+   "why": "A short example that applies the filter in one place, including joins. It covers ORM selects only, not raw SQL or Core statements.",
+   "otherwise": "supabase/supabase if the rule should live in Postgres as row level security; its checks find tables where that is off."
+  },
+  {
+   "category": "data-and-backend/databases",
+   "task": "Let an AI agent query Postgres",
+   "start": "pgadmin-org/pgadmin4",
+   "file": "web/pgadmin/llm/tools/database.py",
+   "why": "Runs the model's SQL in a read-only transaction as a prepared statement, so the server rejects a smuggled second statement, then rolls back. Add your own statement timeout.",
+   "otherwise": "supabase/supabase (lints.ts) for fixed health and security checks without a model writing SQL."
+  },
+  {
+   "category": "data-and-backend/databases",
+   "task": "Self-host a full backend with auth, storage and functions",
+   "start": "supabase/supabase",
+   "file": "docker/volumes/functions/main/index.ts",
+   "why": "The complete Docker setup is in the local copy, with set-up and update scripts, on plain Postgres.",
+   "otherwise": "appwrite/appwrite if you prefer its PHP code base; most of its source is upstream only."
+  },
+  {
+   "category": "data-and-backend/databases",
+   "task": "Keep a browser client signed in and connected",
+   "start": "firebase/firebase-js-sdk",
+   "file": "packages/firestore/src/remote/backoff.ts",
+   "why": "Small, separate classes for reconnect backoff, token refresh and storage choice.",
+   "otherwise": "nhost/nhost (refreshSession.ts) when several tabs share one refresh token. convex/convex-backend as a reference for optimistic updates."
+  }
+ ]
+}

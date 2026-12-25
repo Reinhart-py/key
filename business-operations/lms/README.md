@@ -4,6 +4,10 @@
 
 Course platforms (Moodle, Canvas LMS, Open edX, Frappe Learning) and a reusable LMS enrollment & progress schema.
 
+<!-- best:start -->
+**Building something? Read [BEST-PARTS.md](./BEST-PARTS.md) first.** It names the exact file and function to reuse from each project, based on reading the code.
+<!-- best:end -->
+
 ## What This Category Contains
 
 - [`schemas/lms-core.sql`](./schemas/lms-core.sql) - Courses, Modules, Lessons, Enrollments, and Progress schema

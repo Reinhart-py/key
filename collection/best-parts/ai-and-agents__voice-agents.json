@@ -1,0 +1,996 @@
+{
+ "projects": [
+  {
+   "slug": "ictinnovations/asterisk-ai-voice-agent",
+   "verdict": "reuse",
+   "build": [
+    "connect Asterisk to an AI voice agent",
+    "AudioSocket server in Python",
+    "Asterisk chan_websocket client",
+    "split LLM text into sentences for speech"
+   ],
+   "does": "Small Python service that takes calls from Asterisk over AudioSocket or chan_websocket, transcribes the caller, streams an LLM reply and speaks it sentence by sentence, stopping when the caller talks.",
+   "best": [
+    {
+     "what": "Two Asterisk media transports behind one interface",
+     "file": "asterisk_ai_voice_agent/transport.py",
+     "symbol": "WebSocketTransport",
+     "why": "Handles who controls playback timing. AudioSocket is paced one 20 ms frame at a time against a deadline; chan_websocket is sent up to 2 seconds ahead and flushed on interruption. Both return only when the caller has heard the audio.",
+     "where": "local",
+     "line": 136
+    },
+    {
+     "what": "Speech for one turn without gaps",
+     "file": "asterisk_ai_voice_agent/agent.py",
+     "symbol": "_TurnSpeaker",
+     "why": "Synthesises the next sentence while the current one plays, holds a bounded lead, and tracks which sentences reached the caller so the chat history records what was heard.",
+     "where": "local",
+     "line": 159
+    },
+    {
+     "what": "Sentence splitter for streamed text",
+     "file": "asterisk_ai_voice_agent/agent.py",
+     "symbol": "next_chunk",
+     "why": "Skips abbreviations, initials, decimals and list numbers, knows Urdu and Hindi full stops, and cuts at a comma only once a sentence passes 120 characters.",
+     "where": "local",
+     "line": 101
+    },
+    {
+     "what": "AudioSocket frame codec",
+     "file": "asterisk_ai_voice_agent/audiosocket.py",
+     "symbol": "Frame",
+     "why": "Reads and writes the 3-byte header format in about 70 lines with only the standard library.",
+     "where": "local",
+     "line": 43
+    }
+   ],
+   "copy_with": [
+    "asterisk_ai_voice_agent/llm.py",
+    "asterisk_ai_voice_agent/stt.py",
+    "asterisk_ai_voice_agent/tts.py",
+    "asterisk_ai_voice_agent/tools.py",
+    "config.example.yaml",
+    "personas.example.yaml"
+   ],
+   "deps": [
+    "Asterisk 18+ with AudioSocket, or 20.18+/22.8+ for chan_websocket",
+    "websockets",
+    "httpx",
+    "anthropic",
+    "openai",
+    "piper-tts",
+    "webrtcvad-wheels",
+    "numpy",
+    "pyyaml"
+   ],
+   "change": "transport.py plus audiosocket.py lift out alone. Set your personas and keys, raise max_concurrent_calls (default 2), and set the chan_websocket control format to json. Keep the servers on localhost or add authentication.",
+   "risks": "The register endpoint has no authentication and reads the request in one read, so a split body fails. Registered call IDs that never connect are never removed. Extra calls wait silently for a free slot instead of being refused. The final transcript is posted without the webhook auth header that tool calls use. Tool calls make the caller wait up to 15 seconds with no filler. Tests exist upstream but not locally.",
+   "readme_gap": "The catalog mentions companion FreeSWITCH ESL support; the README only links a separate repository for it, and there is no FreeSWITCH code in the files here.",
+   "missing": [
+    "tests"
+   ],
+   "read": [
+    "asterisk_ai_voice_agent/audiosocket.py",
+    "asterisk_ai_voice_agent/transport.py",
+    "asterisk_ai_voice_agent/agent.py",
+    "requirements.txt",
+    "README.md"
+   ]
+  },
+  {
+   "slug": "livekit/agents",
+   "verdict": "reuse",
+   "build": [
+    "real-time voice agent in Python",
+    "fail over between text-to-speech providers",
+    "decide when a caller has finished speaking",
+    "navigate a phone menu with an AI agent",
+    "supervise worker processes per call"
+   ],
+   "does": "Python framework that runs one agent job per call and joins speech-to-text, LLM and text-to-speech with turn-taking. The parts read cover adaptive end-of-turn delay, TTS failover, phone-menu loop detection and a process supervisor.",
+   "best": [
+    {
+     "what": "TTS failover with background recovery",
+     "file": "livekit-agents/livekit/agents/tts/fallback_adapter.py",
+     "symbol": "FallbackAdapter",
+     "why": "Tries voices in order and resamples when rates differ. If a voice fails after audio was heard it stops instead of repeating the sentence with another voice. Failed providers are re-checked in the background with doubling, jittered delays, and an optional sticky mode keeps the voice that last worked.",
+     "where": "local",
+     "line": 75
+    },
+    {
+     "what": "End-of-turn delay that learns the caller's pauses",
+     "file": "livekit-agents/livekit/agents/voice/endpointing.py",
+     "symbol": "DynamicEndpointing",
+     "why": "Keeps a smoothed average of mid-turn pauses, clamped between a minimum and maximum. Ignores pauses that span an agent turn, backchannels, and pauses longer than the maximum, and learns from a caller who cuts in right after the agent starts.",
+     "where": "local",
+     "line": 49
+    },
+    {
+     "what": "Supervisor for one process per job",
+     "file": "livekit-agents/livekit/agents/ipc/supervised_proc.py",
+     "symbol": "SupervisedProc",
+     "why": "Pings the child and kills it when it stops answering, watches memory, asks for a stack dump before killing, and settles its shutdown futures when the channel closes so closing never waits for an answer that cannot come.",
+     "where": "local",
+     "line": 95
+    },
+    {
+     "what": "Loop detector for phone menus",
+     "file": "livekit-agents/livekit/agents/voice/ivr/ivr_activity.py",
+     "symbol": "TfidfLoopDetector",
+     "why": "Compares each new transcript with the last 20 using TF-IDF in plain numpy and reports a loop after 3 similar lines in a row, so an agent notices that a menu is repeating.",
+     "where": "local",
+     "line": 93
+    }
+   ],
+   "copy_with": [
+    "livekit-agents/livekit/agents/utils/aio",
+    "livekit-agents/livekit/agents/ipc/channel.py",
+    "livekit-agents/livekit/agents/ipc/proto.py"
+   ],
+   "deps": [
+    "livekit-agents package",
+    "livekit rtc SDK",
+    "numpy",
+    "a LiveKit server for real calls",
+    "provider plugins for STT, LLM and TTS"
+   ],
+   "change": "Install the package rather than copying; the pieces depend on its event and audio types. TfidfLoopDetector is the exception: it needs only re and numpy and lifts out alone. DynamicEndpointing needs the ExpFilter helper as well.",
+   "risks": "When every TTS is marked down the adapter retries all of them in order, which can add a long silence. The main session files are very large (agent_activity.py is about 295 KB), so patching a fork is costly. IVR silence handling is a fixed 5 second debounce by default. On Windows the supervisor uses terminate and sends no stack-dump signal in the kill step.",
+   "readme_gap": "",
+   "missing": [
+    "livekit-agents/livekit/agents/voice/endpointing.py",
+    "livekit-agents/livekit/agents/voice/turn.py",
+    "livekit-agents/livekit/agents/voice/ivr/ivr_activity.py",
+    "livekit-agents/livekit/agents/voice/amd",
+    "livekit-agents/livekit/agents/voice/agent_session.py",
+    "livekit-agents/livekit/agents/voice/audio_recognition.py",
+    "livekit-agents/livekit/agents/tts/fallback_adapter.py",
+    "livekit-agents/livekit/agents/ipc",
+    "livekit-agents/livekit/agents/utils/aio"
+   ],
+   "read": [
+    "livekit-agents/livekit/agents/voice/endpointing.py",
+    "livekit-agents/livekit/agents/tts/fallback_adapter.py",
+    "livekit-agents/livekit/agents/ipc/supervised_proc.py",
+    "livekit-agents/livekit/agents/voice/ivr/ivr_activity.py",
+    "README.md"
+   ]
+  },
+  {
+   "slug": "pipecat-ai/pipecat",
+   "verdict": "reuse",
+   "build": [
+    "connect Twilio Media Streams to an AI agent",
+    "detect end of turn from audio",
+    "switch AI provider when one fails",
+    "voice pipeline in Python"
+   ],
+   "does": "Python pipeline framework where audio, text and control move as frames through processors. The parts read translate Twilio's media WebSocket to frames, run a local audio model to judge whether the speaker finished, and switch between services on errors.",
+   "best": [
+    {
+     "what": "Twilio Media Streams adapter",
+     "file": "src/pipecat/serializers/twilio.py",
+     "symbol": "TwilioFrameSerializer",
+     "why": "Converts mu-law to and from the pipeline's sample rate, sends Twilio's clear event on interruption so queued speech stops, reads keypad digits, and hangs up once through the REST API, treating code 20404 as already ended. Rejects half-filled credentials and region without edge at start-up.",
+     "where": "local",
+     "line": 58
+    },
+    {
+     "what": "End-of-turn check on audio",
+     "file": "src/pipecat/audio/turn/smart_turn/base_smart_turn.py",
+     "symbol": "BaseSmartTurn",
+     "why": "Keeps a little audio from before speech began, trims the idle buffer, converts to float once per turn, runs the model on its own single thread so the event loop is not blocked, and falls back to a silence limit.",
+     "where": "local",
+     "line": 52
+    },
+    {
+     "what": "Provider failover inside a live pipeline",
+     "file": "src/pipecat/pipeline/service_switcher.py",
+     "symbol": "ServiceSwitcherStrategyFailover",
+     "why": "Moves to the next usable service only when the active one reports it can no longer work, so a small error does not cause a switch. Going back to the first service is left to your code through an event.",
+     "where": "local",
+     "line": 180
+    }
+   ],
+   "copy_with": [
+    "src/pipecat/serializers/base_serializer.py",
+    "src/pipecat/audio/turn/base_turn_analyzer.py",
+    "src/pipecat/audio/turn/smart_turn/local_smart_turn_v3.py",
+    "src/pipecat/pipeline/parallel_pipeline.py"
+   ],
+   "deps": [
+    "pipecat-ai package",
+    "numpy",
+    "aiohttp for Twilio hang-up",
+    "an ONNX runtime for the bundled turn model"
+   ],
+   "change": "Install pipecat-ai and import these classes. To use the Twilio logic elsewhere, copy the serialize and deserialize message shapes and supply your own resampler and frame types.",
+   "risks": "Hang-up is attempted once and only logged on failure, so a failed REST call can leave a paid call open. The Twilio serializer does not verify who opened the WebSocket. Twilio mark events are not handled in this file, so it does not tell you when audio finished playing. The bundled turn model is an 8.7 MB file.",
+   "readme_gap": "",
+   "missing": [
+    "src/pipecat/serializers",
+    "src/pipecat/audio/turn/base_turn_analyzer.py",
+    "src/pipecat/audio/turn/smart_turn/base_smart_turn.py",
+    "src/pipecat/audio/turn/smart_turn/local_smart_turn_v3.py",
+    "src/pipecat/audio/vad/vad_analyzer.py",
+    "src/pipecat/turns",
+    "src/pipecat/pipeline/service_switcher.py",
+    "src/pipecat/pipeline/parallel_pipeline.py",
+    "src/pipecat/extensions/voicemail/voicemail_detector.py",
+    "src/pipecat/extensions/ivr/ivr_navigator.py",
+    "src/pipecat/processors/frame_processor.py",
+    "pyproject.toml"
+   ],
+   "read": [
+    "src/pipecat/serializers/twilio.py",
+    "src/pipecat/audio/turn/smart_turn/base_smart_turn.py",
+    "src/pipecat/pipeline/service_switcher.py"
+   ]
+  },
+  {
+   "slug": "bolna-ai/bolna",
+   "verdict": "adapt",
+   "build": [
+    "handle barge-in on phone calls",
+    "measure voice agent response latency",
+    "fall back to another LLM mid-call",
+    "detect voicemail with an LLM"
+   ],
+   "does": "Python phone-agent platform. The local copy has the LLM clients, voices and small managers: turn state and interruption timing, LLM failover, and a voicemail check that asks a model about early transcripts.",
+   "best": [
+    {
+     "what": "Turn and interruption state",
+     "file": "bolna/agent_manager/interruption_manager.py",
+     "symbol": "InterruptionManager",
+     "why": "Tags each reply with a sequence ID and answers send, wait or block for every audio chunk, so audio from a cancelled reply is dropped while a pause only delays it. Records interruptions, talk time and caller-to-agent latency using the provider's own speech end time.",
+     "where": "local",
+     "line": 8
+    },
+    {
+     "what": "LLM failover for a live call",
+     "file": "bolna/llms/fallback_llm.py",
+     "symbol": "FallbackLLM",
+     "why": "Re-runs a turn only if nothing was output yet. A passing fault that failed within 1.5 seconds gets one retry on the same model, otherwise the next model serves the rest of the call. Model-specific settings are not carried over to the fallback.",
+     "where": "local",
+     "line": 78
+    },
+    {
+     "what": "Voicemail check on transcripts",
+     "file": "bolna/agent_manager/voicemail_handler.py",
+     "symbol": "VoicemailHandler",
+     "why": "Runs in the background, one check at a time, only in the first 30 seconds, and limits checks on partial transcripts by time and word count so it does not call the LLM on every word.",
+     "where": "local",
+     "line": 19
+    }
+   ],
+   "copy_with": [
+    "bolna/constants.py",
+    "bolna/enums.py",
+    "bolna/prompts.py"
+   ],
+   "deps": [
+    "openai",
+    "httpx",
+    "google-genai",
+    "a telephony provider such as Twilio or Plivo"
+   ],
+   "change": "InterruptionManager needs only a logger; swap configure_logger and copy it. FallbackLLM expects clients with generate_stream, fail_fast, invalidate_response_chain and close, plus next_built from the upstream helpers folder. VoicemailHandler reaches into the TaskManager object, so pass callbacks instead.",
+   "risks": "The class that connects these parts, task_manager.py, is about 628 KB upstream and is not in the local copy. An interruption threshold of 0 words turns interruption off rather than making it instant. Phrases in accidental_interruption_phrases trigger an interruption despite the name. Voicemail detection hangs up; the code read leaves no message.",
+   "readme_gap": "",
+   "missing": [
+    "bolna/helpers/fallbacks.py",
+    "bolna/llms/first_chunk_deadline.py",
+    "bolna/helpers/logger_config.py",
+    "bolna/helpers/mark_event_meta_data.py",
+    "bolna/input_handlers",
+    "bolna/output_handlers",
+    "bolna/transcriber"
+   ],
+   "read": [
+    "bolna/agent_manager/interruption_manager.py",
+    "bolna/llms/fallback_llm.py",
+    "bolna/agent_manager/voicemail_handler.py"
+   ]
+  },
+  {
+   "slug": "dograh-hq/dograh",
+   "verdict": "adapt",
+   "build": [
+    "outbound calling campaign with concurrency limits",
+    "limit simultaneous calls per customer with Redis",
+    "pause a campaign when calls keep failing",
+    "self-hosted voice agent platform"
+   ],
+   "does": "Python API and Next.js builder around pipecat. The campaign code claims contacts from a queue, takes a call slot and a rate token in Redis, dials through a provider, and pauses when pipelines fail too often.",
+   "best": [
+    {
+     "what": "Redis call slots and rate limit",
+     "file": "api/services/call_concurrency/rate_limiter.py",
+     "symbol": "RateLimiter",
+     "why": "One Lua script checks the customer limit and the campaign limit together and takes both or neither. Slots from crashed workers expire after 20 minutes, and a fleet-wide count is kept for autoscaling without scanning keys.",
+     "where": "local",
+     "line": 25
+    },
+    {
+     "what": "Batch dialler that never double-dials",
+     "file": "api/services/campaign/campaign_call_dispatcher.py",
+     "symbol": "CampaignCallDispatcher",
+     "why": "Claims only as many contacts as there are free slots, and returns claims only for setups that have really stopped. A setup that might still reach the provider keeps its claim for later recovery, and waiting for capacity does not use up a contact attempt.",
+     "where": "local",
+     "line": 51
+    },
+    {
+     "what": "Failure-rate breaker per campaign",
+     "file": "api/services/campaign/circuit_breaker.py",
+     "symbol": "CircuitBreaker",
+     "why": "Sliding window in Redis keyed by run ID, so a repeated result cannot count twice. Provider errors 401, 402 and 403 pause the campaign at once, and the last 20 failures are kept to explain the pause.",
+     "where": "local",
+     "line": 79
+    }
+   ],
+   "copy_with": [
+    "api/services/call_concurrency/service.py"
+   ],
+   "deps": [
+    "redis",
+    "PostgreSQL",
+    "pipecat-ai",
+    "loguru",
+    "a telephony provider"
+   ],
+   "change": "RateLimiter needs only a Redis URL and lifts out nearly as is. The dispatcher and breaker call the project's db_client and quota code, so keep their order of steps and replace those calls.",
+   "risks": "Slots go stale after a fixed 20 minutes, so a longer call stops counting against the limit. The breaker allows calls when Redis fails, while the rate limiter refuses them. Times come from each app server's clock, not Redis, so clock drift between servers skews the windows.",
+   "readme_gap": "",
+   "missing": [
+    "api/services/call_concurrency",
+    "api/services/campaign",
+    "api/services/telephony/base.py",
+    "api/services/telephony/call_transfer_manager.py",
+    "api/services/telephony/providers/twilio",
+    "api/tests/test_call_concurrency.py",
+    "api/tests/test_campaign_call_dispatcher.py",
+    "api/tests/test_circuit_breaker_redis.py",
+    "api/requirements.txt"
+   ],
+   "read": [
+    "api/services/campaign/circuit_breaker.py",
+    "api/services/campaign/campaign_call_dispatcher.py",
+    "api/services/call_concurrency/rate_limiter.py"
+   ]
+  },
+  {
+   "slug": "jambonz/jambonz-api-server",
+   "verdict": "adapt",
+   "build": [
+    "block webhooks to private network addresses",
+    "stream call recordings to S3",
+    "REST API to manage SIP carriers and phone numbers",
+    "bearer auth with JWT or API key"
+   ],
+   "does": "Express and MySQL admin API for the jambonz phone platform: accounts, carriers, numbers, applications and speech keys, plus a WebSocket that stores recordings. It does not process calls itself.",
+   "best": [
+    {
+     "what": "Guard against private destinations",
+     "file": "lib/utils/egress-guard.js",
+     "symbol": "checkHostOrUrl",
+     "why": "Blocks private, loopback, link-local, carrier-NAT and reserved ranges for IPv4 and IPv6 plus known metadata names, checks every address a name resolves to, and accepts URLs, host:port, bare hosts and SIP addresses. Unresolvable names are refused.",
+     "where": "local",
+     "line": 105
+    },
+    {
+     "what": "Upload an endless stream to S3",
+     "file": "lib/record/s3-multipart-upload-stream.js",
+     "symbol": "S3MultipartUploadStream",
+     "why": "A normal writable stream that starts the upload on first data, sends 5 MB parts, waits for each so memory stays small, and completes at the end, so length need not be known.",
+     "where": "local",
+     "line": 9
+    }
+   ],
+   "copy_with": [
+    "lib/record/utils.js",
+    "lib/record/encoder.js",
+    "lib/record/upload.js"
+   ],
+   "deps": [
+    "Node.js 24.22.1+",
+    "@aws-sdk/client-s3 for uploads",
+    "MySQL and Redis for the full server"
+   ],
+   "change": "egress-guard.js uses only Node built-ins; set JAMBONES_BLOCK_PRIVATE_EGRESS=1 or change isEnabled, because it is off by default. Re-check the address when you connect. For the S3 stream, add an abort step on failure.",
+   "risks": "The guard runs when a value is saved, so a name that later resolves elsewhere passes; the file says so itself. The S3 stream never aborts a failed upload, leaving paid parts behind, and an empty recording fails because no upload was started. upload.js closes the socket when no uploader exists but then still builds the pipeline. Login tokens are accepted if the Redis logout check errors, and API keys are looked up as plain text.",
+   "readme_gap": "The catalog describes SIP, WebRTC and call verbs. This repository only manages settings; the code read contains no call or media handling.",
+   "missing": [
+    "lib/routes/api/utils.js",
+    "lib/routes/api/voip-carriers.js",
+    "lib/swagger/swagger.yaml",
+    "test/tenant-isolation.js"
+   ],
+   "read": [
+    "lib/utils/egress-guard.js",
+    "lib/record/s3-multipart-upload-stream.js",
+    "lib/record/upload.js",
+    "lib/auth/index.js",
+    "package.json"
+   ]
+  },
+  {
+   "slug": "rasonyang/ai-native-callcenter",
+   "verdict": "adapt",
+   "build": [
+    "predictive dialler pacing",
+    "convert phone audio G.711 to PCM in Go",
+    "resample audio for speech models in Go",
+    "call centre agent status states"
+   ],
+   "does": "Go call centre on FreeSWITCH with AI and human agents. The dialler works out how many calls it can ring from each campaign's answer rate; a separate media package converts and resamples phone audio.",
+   "best": [
+    {
+     "what": "Answer-rate pacing with overflow control",
+     "file": "internal/campaign/capacity.go",
+     "symbol": "CapacityStats",
+     "why": "Plans with the upper end of a Wilson interval over the last 200 rung calls and assumes everyone answers until there are 50 samples. Too many answered calls without a bot tighten or stop over-dialling, and it stays stopped until the rate is clearly lower.",
+     "where": "local",
+     "line": 211
+    },
+    {
+     "what": "One check for every dialling limit",
+     "file": "internal/dialer/admit.go",
+     "symbol": "limit",
+     "why": "Checks campaign concurrency, total ringing, lines per number, provider quota, and expected answers against free bots minus a reserve for inbound calls, and names the limit that blocked the call.",
+     "where": "local",
+     "line": 332
+    },
+    {
+     "what": "Streaming downsampler",
+     "file": "internal/media/resample.go",
+     "symbol": "Downsampler",
+     "why": "Low-pass filters before dropping samples, and carries filter history and phase between chunks so odd-sized provider chunks join without clicks. Reuses its buffer to avoid allocations.",
+     "where": "local",
+     "line": 61
+    },
+    {
+     "what": "G.711 mu-law and A-law codec",
+     "file": "internal/media/g711.go",
+     "symbol": "Transcode",
+     "why": "Table lookups for both laws, direct conversion between them, the correct silence byte for each, and safe handling of the lowest 16-bit sample.",
+     "where": "local",
+     "line": 127
+    }
+   ],
+   "copy_with": [
+    "internal/media/format.go",
+    "internal/media/pool.go",
+    "internal/campaign/outcome.go"
+   ],
+   "deps": [
+    "Go",
+    "github.com/google/uuid for capacity.go",
+    "FreeSWITCH and PostgreSQL for the whole product"
+   ],
+   "change": "Copy internal/media as it is. For pacing, take capacity.go with your own outcome names, then rewrite limit against your counters. You must also feed ring results only after the ring timeout, as its comments explain, or the rate is biased.",
+   "risks": "CapacityStats is not safe for concurrent use; the dialler's single loop owns it. Only whole-number rate changes are supported. The dialler assumes one running copy because its in-flight counts are in memory. The local copy has media, config and simulators but not the dialler or call code. The code has no legal dialling-rule guarantee you can rely on without your own review.",
+   "readme_gap": "",
+   "missing": [
+    "internal/dialer",
+    "internal/campaign",
+    "internal/agents/state.go",
+    "internal/aicall/backchannel.go",
+    "internal/aicall/handover.go",
+    "internal/aicall/playback_marks.go",
+    "internal/aicall/session.go",
+    "go.mod"
+   ],
+   "read": [
+    "internal/dialer/admit.go",
+    "internal/campaign/capacity.go",
+    "internal/media/resample.go",
+    "internal/media/g711.go",
+    "internal/agents/state.go"
+   ]
+  },
+  {
+   "slug": "3cx/agentic-call-control",
+   "verdict": "reference",
+   "build": [
+    "connect a 3CX phone system to a realtime AI model",
+    "transfer a call after the AI announces it",
+    "convert MCP tool schemas for OpenAI, Gemini and Qwen"
+   ],
+   "does": "TypeScript examples that bridge calls from the 3CX call control SDK to OpenAI, Gemini, xAI or Qwen realtime models, with tools for transfer, voicemail and hang-up.",
+   "best": [
+    {
+     "what": "Realtime bridge with announced call actions",
+     "file": "examples/openai-realtime/src/providers/openai-realtime.ts",
+     "symbol": "createOpenAiRealtimeBridge",
+     "why": "Runs all tool calls, then has the model say the transfer line, and acts only after working out how much audio is still playing. Ignores interruptions while a tool call is streaming, and holds back a little audio before starting playback.",
+     "where": "upstream",
+     "line": 41,
+     "sha": "0085d89cd6e8e8f901dfb59e2b6e4f219e25defb"
+    },
+    {
+     "what": "Tool schema converter per provider",
+     "file": "packages/mcp/src/tool-schema.ts",
+     "symbol": "normalizeToolDefinitions",
+     "why": "Keeps only the schema fields each provider accepts, expands local references first, makes names safe with a map back to the original, and throws if two tools end up with the same name.",
+     "where": "upstream",
+     "line": 198,
+     "sha": "0085d89cd6e8e8f901dfb59e2b6e4f219e25defb"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "@3cx/call-control-sdk",
+    "ws",
+    "@modelcontextprotocol/sdk",
+    "a 3CX system with call control access"
+   ],
+   "change": "No licence file was found, so ask 3CX before copying. Use it as a guide to the SDK and write your own bridge.",
+   "risks": "When the model's WebSocket closes, the code only logs it: no reconnect and no hang-up or fallback for the caller. Four near-identical examples must be fixed separately. No tests were seen in the file list.",
+   "readme_gap": "The catalog calls this the official API and SDK. It holds only examples and two helper packages; the SDK is a separate package.",
+   "missing": [],
+   "read": [
+    "README.md",
+    "examples/openai-realtime/src/callcontrol/call-store.ts",
+    "examples/openai-realtime/src/providers/openai-realtime.ts",
+    "packages/mcp/src/tool-schema.ts"
+   ]
+  },
+  {
+   "slug": "asterisk/asterisk",
+   "verdict": "reference",
+   "build": [
+    "detect an answering machine",
+    "stream call audio over WebSocket",
+    "open-source PBX"
+   ],
+   "does": "C phone system. The parts read are the answering machine detector and the WebSocket audio channel that lets an outside program send and receive call audio.",
+   "best": [
+    {
+     "what": "Answering machine detection",
+     "file": "apps/app_amd.c",
+     "symbol": "isAnsweringMachine",
+     "why": "Plain timing rules on silence and word counts with a reason for each result: long opening silence, long greeting or too many words mean machine; a short greeting then silence means human. Also limited by real time when audio stalls.",
+     "where": "upstream",
+     "line": 181,
+     "sha": "476ebebf870db7174ca4cc9e1c66abb19323c7b9"
+    },
+    {
+     "what": "WebSocket audio channel",
+     "file": "channels/chan_websocket.c",
+     "symbol": "dequeue_frame",
+     "why": "Asterisk paces playback itself, tells you to stop at 900 queued frames and when to resume, and returns marks in order with the audio so you know what has been played. Markers do not use up an audio slot.",
+     "where": "upstream",
+     "line": 474,
+     "sha": "476ebebf870db7174ca4cc9e1c66abb19323c7b9"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Asterisk"
+   ],
+   "change": "GPL code: run Asterisk separately and connect through its WebSocket channel, AudioSocket or REST interface. The detection rules are simple enough to write again in your own words.",
+   "risks": "Detection defaults are guesses to tune: 2 words at most, 1.5 second greeting, 5 seconds in total, so a person with a long greeting is marked as a machine. Early exits in the detector leave the channel format changed or unset only in failure cases; read before relying on it.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "apps/app_amd.c",
+    "channels/chan_websocket.c"
+   ]
+  },
+  {
+   "slug": "fusionpbx/fusionpbx",
+   "verdict": "reference",
+   "build": [
+    "control FreeSWITCH from PHP",
+    "web admin for a multi-tenant phone system"
+   ],
+   "does": "PHP web interface that manages FreeSWITCH. Its event socket class sends commands to the switch and reads replies and events.",
+   "best": [
+    {
+     "what": "FreeSWITCH event socket client in PHP",
+     "file": "resources/classes/event_socket.php",
+     "symbol": "event_socket",
+     "why": "Parses headers and length-prefixed bodies. The newer bounded read never waits past its deadline, and adding a filter waits for its own confirmation while skipping unrelated events that arrive in between.",
+     "where": "upstream",
+     "line": 51,
+     "sha": "36e495c3c5bd23c3fb20e4ca0b1f4384c9f24af8"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "PHP",
+    "FreeSWITCH event socket"
+   ],
+   "change": "No licence file was found, so treat it as reading material and run it as a separate product if its terms suit you.",
+   "risks": "The older read_event loops without an overall limit when no data comes, so request can hang. Bodies are read with fgets in 1,024-byte steps. While add_filter waits, unrelated events are thrown away. Commands are sent as given, so callers must clean any user text.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "resources/classes/event_socket.php"
+   ]
+  },
+  {
+   "slug": "kamailio/kamailio",
+   "verdict": "reference",
+   "build": [
+    "load balance SIP servers",
+    "mark a backend up or down after failed checks",
+    "limit floods by IP address"
+   ],
+   "does": "C SIP proxy. The dispatcher module spreads calls over groups of servers and tracks their health; the pike module counts requests per IP address in a tree.",
+   "best": [
+    {
+     "what": "Health states with separate thresholds",
+     "file": "src/modules/dispatcher/dispatch.c",
+     "symbol": "ds_update_state",
+     "why": "A server goes down only after several missed replies and comes back only after several good ones, keeps probing while down, and fires an event only when it truly changes between up and down.",
+     "where": "upstream",
+     "line": 4693,
+     "sha": "5a4dd3eecb440243f6bda50b5520383b671a2179"
+    },
+    {
+     "what": "Choice of 17 balancing methods",
+     "file": "src/modules/dispatcher/dispatch.c",
+     "symbol": "ds_manage_routes",
+     "why": "Hashes on call ID, user or any value, plus round robin, weights, live call count and latency. Only a call-starting INVITE counts toward load.",
+     "where": "upstream",
+     "line": 3339,
+     "sha": "5a4dd3eecb440243f6bda50b5520383b671a2179"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Kamailio"
+   ],
+   "change": "GPL code: run Kamailio in front of your SIP servers and set it up with its dispatcher module. The two-threshold health idea is easy to write yourself.",
+   "risks": "A set shares one lock and in-memory counters. In pike's split_node a child tests the current leaf counter but subtracts from the previous one, which looks like a slip, though it was not tested.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "src/modules/dispatcher/dispatch.c",
+    "src/modules/pike/ip_tree.c"
+   ]
+  },
+  {
+   "slug": "loreste/siprec",
+   "verdict": "reference",
+   "build": [
+    "SIPREC call recording server",
+    "parse SIPREC recording metadata"
+   ],
+   "does": "Go server that receives recorded calls over SIPREC. The parser takes the metadata XML out of a multipart SIP body, checks it, and builds a multipart answer.",
+   "best": [
+    {
+     "what": "SIPREC metadata reader and checker",
+     "file": "pkg/siprec/parser.go",
+     "symbol": "ValidateSiprecMessageWithOptions",
+     "why": "Separates errors from warnings so imperfect recorders can still connect. Checks states, reasons that fit each state, duplicate participants and references to missing ones, and can allow a message with no participants.",
+     "where": "upstream",
+     "line": 342,
+     "sha": "c9c3dff5245fe074bbf98e8feff1b627893c1207"
+    },
+    {
+     "what": "Multipart answer",
+     "file": "pkg/siprec/parser.go",
+     "symbol": "CreateMultipartResponse",
+     "why": "Sends the session description and metadata as two parts with the content headers and line endings SIP expects, using a random boundary.",
+     "where": "upstream",
+     "line": 183,
+     "sha": "c9c3dff5245fe074bbf98e8feff1b627893c1207"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Go",
+    "github.com/google/uuid",
+    "a phone system or border controller that sends SIPREC"
+   ],
+   "change": "GPL code: run it as its own service. If you write your own, use it as a checklist of what to validate.",
+   "risks": "The SIP server file is about 237 KB and one RTP function runs for roughly a thousand lines, which makes changes hard. The state and reason lists are the project's own strict table, so a valid recorder using other words may be refused.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "pkg/siprec/parser.go",
+    "pkg/siprec/session.go",
+    "pkg/media/rtp.go"
+   ]
+  },
+  {
+   "slug": "signalwire/freeswitch",
+   "verdict": "reference",
+   "build": [
+    "call queue with agent tiers",
+    "ring strategies for a call centre",
+    "software phone switch"
+   ],
+   "does": "C telephone switch. Its call centre module keeps agents, tiers and waiting callers in a database and matches them with a choice of ring strategies.",
+   "best": [
+    {
+     "what": "Matching waiting callers to agents",
+     "file": "src/mod/applications/mod_callcenter/mod_callcenter.c",
+     "symbol": "agents_callback",
+     "why": "Moves to the next agent tier only after its wait time, or at once if no one is logged in. Checks wrap-up, ready time and break status, then reserves the agent and the caller with conditional updates and re-reads them so two servers cannot take the same caller.",
+     "where": "upstream",
+     "line": 2275,
+     "sha": "9287df922479550445538256d0e2428740b586f0"
+    },
+    {
+     "what": "Ring strategies",
+     "file": "src/mod/applications/mod_callcenter/mod_callcenter.c",
+     "symbol": "members_callback",
+     "why": "Shows the exact ordering for longest idle, least talk time, fewest calls, round robin, top down, ring all and progressive ringing, and adjusts callers already waiting when the strategy changes.",
+     "where": "upstream",
+     "line": 2471,
+     "sha": "9287df922479550445538256d0e2428740b586f0"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "FreeSWITCH",
+    "a database, SQLite by default"
+   ],
+   "change": "Run FreeSWITCH as a service and control it through the event socket. The MPL licence covers its files, so read the queue rules and write your own instead of copying.",
+   "risks": "Top-down order is stored on the caller's channel, and the code comments warn it does not work across several servers. An agent on another server is skipped, not rung.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "src/mod/applications/mod_callcenter/mod_callcenter.c"
+   ]
+  },
+  {
+   "slug": "sipwise/rtpengine",
+   "verdict": "reference",
+   "build": [
+    "relay call audio between WebRTC and SIP",
+    "make UDP commands safe to resend"
+   ],
+   "does": "C media relay controlled by a SIP proxy over a small command protocol. The parts read are the command entry point and the cache that makes repeated commands harmless.",
+   "best": [
+    {
+     "what": "Duplicate-safe command cache",
+     "file": "daemon/cookie_cache.c",
+     "symbol": "cookie_cache_lookup",
+     "why": "A resent command gets the saved reply, and if the first copy is still running the second waits for it instead of running twice. Two tables swap every 30 seconds, so old entries go without a sweep.",
+     "where": "upstream",
+     "line": 53,
+     "sha": "cf749c44724b3e7f0006d69709052cc85d74e6a9"
+    },
+    {
+     "what": "Command entry point",
+     "file": "daemon/control_ng.c",
+     "symbol": "control_ng_process",
+     "why": "Checks the request ID before use, answers repeats from the cache, and accepts the same commands in bencode or JSON through one parser interface.",
+     "where": "upstream",
+     "line": 938,
+     "sha": "cf749c44724b3e7f0006d69709052cc85d74e6a9"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "rtpengine daemon",
+    "a SIP proxy such as Kamailio"
+   ],
+   "change": "GPL code: run it as a separate service and send it commands. Rebuild the duplicate cache in your own language from the description.",
+   "risks": "The request ID is the only key in the cache lookup, not the sender's address, so clients must use unique IDs. The functions read contain no authentication, so keep the control port private.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "daemon/control_ng.c",
+    "daemon/cookie_cache.c"
+   ]
+  },
+  {
+   "slug": "TEN-framework/ten-framework",
+   "verdict": "reference",
+   "build": [
+    "decide if a caller finished speaking from text",
+    "end-of-turn detection with a small language model",
+    "handle wait or hold on in voice chat"
+   ],
+   "does": "Framework of connected extensions for real-time agents. The turn detection extension sends the running transcript to a small model that answers finished, unfinished or wait, and holds the turn until it is complete.",
+   "best": [
+    {
+     "what": "Text turn detector with a wait answer",
+     "file": "ai_agents/agents/ten_packages/extension/ten_turn_detection/turn_detector.py",
+     "symbol": "TurnDetector",
+     "why": "Asks for a single token so the answer is quick, removes punctuation first so the transcriber's guess does not decide, cancels an older check when new speech arrives, and keeps listening on any timeout or error.",
+     "where": "upstream",
+     "line": 26,
+     "sha": "44c24670c7ae51754b1e6ae4bf37d5b7fd9fcecf"
+    },
+    {
+     "what": "Turn buffer with a forced reply timer",
+     "file": "ai_agents/agents/ten_packages/extension/ten_turn_detection/extension.py",
+     "symbol": "TENTurnDetectorExtension",
+     "why": "Joins final transcripts until the turn ends, interrupts the agent once at the start of a turn, drops the text when the caller asked to wait, and replies anyway after a set delay if the model never says finished.",
+     "where": "upstream",
+     "line": 19,
+     "sha": "44c24670c7ae51754b1e6ae4bf37d5b7fd9fcecf"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "ten_runtime",
+    "openai",
+    "httpx with HTTP/2",
+    "a hosted turn detection model"
+   ],
+   "change": "Do not copy: the licence adds conditions to Apache 2.0, including no use that competes with Agora and no hosting on end-user devices. Follow the three-answer design in your own code, or run the framework within those terms.",
+   "risks": "Input and output token counts are swapped when passed to the usage hook. The model call waits up to 5 seconds. Any answer that is not unfinished or wait counts as finished, so a chatty general model would end every turn.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "ai_agents/agents/ten_packages/extension/ten_turn_detection/turn_detector.py",
+    "ai_agents/agents/ten_packages/extension/ten_turn_detection/extension.py",
+    "LICENSE"
+   ]
+  },
+  {
+   "slug": "vocodedev/vocode-core",
+   "verdict": "reference",
+   "build": [
+    "interrupt an AI voice while it speaks",
+    "ignore uh-huh while the bot is talking",
+    "record only what the caller heard",
+    "hang up after silence"
+   ],
+   "does": "Python voice conversation loop made of queue workers for transcripts, agent replies, synthesis and output. Every queued item can be interrupted, and the transcript is cut to the seconds that were played.",
+   "best": [
+    {
+     "what": "Interruptible conversation loop",
+     "file": "vocode/streaming/streaming_conversation.py",
+     "symbol": "StreamingConversation",
+     "why": "Its broadcast_interrupt drains every pending event under a lock, stops the output device and cancels the agent, synthesis and action workers together. Also asks if the caller is still there, then ends the call after a set number of tries.",
+     "where": "local",
+     "line": 112
+    },
+    {
+     "what": "Backchannel filter",
+     "file": "vocode/streaming/streaming_conversation.py",
+     "symbol": "is_transcription_backchannel",
+     "why": "While the bot speaks, phrases of three words or fewer and known fillers do not interrupt it, but are kept and added to the transcript later marked as backchannels. A setting turns this off.",
+     "where": "local",
+     "line": 177
+    },
+    {
+     "what": "Speech result that knows how much was spoken",
+     "file": "vocode/streaming/synthesizer/base_synthesizer.py",
+     "symbol": "SynthesisResult",
+     "why": "Pairs the audio stream with a function that maps seconds played to text, so an interrupted reply is stored as what was heard.",
+     "where": "local",
+     "line": 67
+    }
+   ],
+   "copy_with": [
+    "vocode/streaming/models"
+   ],
+   "deps": [
+    "python asyncio",
+    "sentry-sdk",
+    "nltk",
+    "loguru",
+    "speech and LLM provider SDKs"
+   ],
+   "change": "Use it to design your own loop; for new work start from pipecat or livekit. If you do fork it, add the upstream agent, transcriber, output_device and utils folders first, because the local files import them.",
+   "risks": "wait_for_filler_audio_to_finish calls Event.set() where it means is_set(), so it always returns early and marks the event as set. The spoken-text estimate divides bytes by sample rate, which counts 16-bit audio as twice its real length and cuts the text too short. The three-word rule means a caller saying 'stop' or 'no wait' is ignored at low sensitivity. Sentry calls are mixed into the core loop. Tests are upstream only.",
+   "readme_gap": "",
+   "missing": [
+    "vocode/streaming/utils",
+    "vocode/streaming/output_device",
+    "vocode/streaming/telephony",
+    "vocode/streaming/agent",
+    "vocode/streaming/action",
+    "vocode/streaming/transcriber",
+    "tests/streaming",
+    "pyproject.toml"
+   ],
+   "read": [
+    "vocode/streaming/streaming_conversation.py",
+    "vocode/streaming/synthesizer/base_synthesizer.py"
+   ]
+  },
+  {
+   "slug": "whobot-ai/awesome-voice-agents",
+   "verdict": "reference",
+   "build": [
+    "find voice AI tools",
+    "compare turn detection and speech projects"
+   ],
+   "does": "One long list in English and Chinese that links voice agent frameworks, speech models, turn detection and learning material. It has no code.",
+   "best": [
+    {
+     "what": "Categorised project list",
+     "file": "README.md",
+     "why": "Has separate sections for voice activity detection, turn detection, speech-to-text, text-to-speech and speech-to-speech models, which helps when you need one part rather than a whole framework.",
+     "where": "upstream",
+     "sha": "601f36bb2c6cb8fec4b14dc90fe17e7e96f2f859"
+    }
+   ],
+   "copy_with": [],
+   "deps": [],
+   "change": "Use it to find candidates, then check each project's code and licence.",
+   "risks": "Descriptions are the list author's words and were not checked here.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "README.md"
+   ]
+  },
+  {
+   "slug": "vicidial/vicidial",
+   "verdict": "skip",
+   "build": [
+    "predictive dialler for Asterisk"
+   ],
+   "does": "A small web page repository: a short Chinese README, an index page and three stylesheets. There is no dialler code in it.",
+   "best": [],
+   "copy_with": [],
+   "deps": [],
+   "change": "",
+   "risks": "Nothing to reuse: the whole repository is six files with no program code. For dialler pacing read rasonyang/ai-native-callcenter instead.",
+   "readme_gap": "The README describes VICIDIAL as call centre software, but this repository does not contain it.",
+   "missing": [],
+   "read": [
+    "README.md"
+   ]
+  }
+ ],
+ "picks": [
+  {
+   "category": "ai-and-agents/voice-agents",
+   "task": "Connect Asterisk phone calls to an AI agent",
+   "start": "ictinnovations/asterisk-ai-voice-agent",
+   "file": "asterisk_ai_voice_agent/transport.py",
+   "why": "Small, and handles pacing and interruption for both of Asterisk's audio connections.",
+   "otherwise": "Use pipecat-ai/pipecat when calls come from Twilio or another cloud provider."
+  },
+  {
+   "category": "ai-and-agents/voice-agents",
+   "task": "Connect Twilio phone audio to a voice AI pipeline",
+   "start": "pipecat-ai/pipecat",
+   "file": "src/pipecat/serializers/twilio.py",
+   "why": "Covers audio conversion, stopping queued speech, keypad digits and hang-up in one class.",
+   "otherwise": "Use livekit/agents if you already run a LiveKit server."
+  },
+  {
+   "category": "ai-and-agents/voice-agents",
+   "task": "Keep speaking when a text-to-speech provider fails",
+   "start": "livekit/agents",
+   "file": "livekit-agents/livekit/agents/tts/fallback_adapter.py",
+   "why": "Never repeats a half-heard sentence and tests failed providers in the background.",
+   "otherwise": "For language model failures use the FallbackLLM class in bolna-ai/bolna."
+  },
+  {
+   "category": "ai-and-agents/voice-agents",
+   "task": "Decide when a caller has finished speaking",
+   "start": "pipecat-ai/pipecat",
+   "file": "src/pipecat/audio/turn/smart_turn/base_smart_turn.py",
+   "why": "Judges the audio itself with a local model and falls back to a silence limit.",
+   "otherwise": "Use DynamicEndpointing in livekit/agents to adapt the wait to each caller without a model."
+  },
+  {
+   "category": "ai-and-agents/voice-agents",
+   "task": "Run outbound call campaigns within concurrency limits",
+   "start": "dograh-hq/dograh",
+   "file": "api/services/call_concurrency/rate_limiter.py",
+   "why": "Checks customer and campaign limits together in Redis and frees slots after crashes.",
+   "otherwise": "Use rasonyang/ai-native-callcenter if one dialler process is enough and you want no Redis."
+  },
+  {
+   "category": "ai-and-agents/voice-agents",
+   "task": "Predictive dialling that avoids calls nobody can take",
+   "start": "rasonyang/ai-native-callcenter",
+   "file": "internal/campaign/capacity.go",
+   "why": "Sets the pace from recent answer rates with a safety margin and stops when overflow rises.",
+   "otherwise": "Read the queue rules in signalwire/freeswitch when you mainly route inbound callers to people."
+  },
+  {
+   "category": "ai-and-agents/voice-agents",
+   "task": "Convert and resample phone audio in Go",
+   "start": "rasonyang/ai-native-callcenter",
+   "file": "internal/media/g711.go",
+   "why": "Standard-library code for both phone codecs, with a streaming downsampler beside it.",
+   "otherwise": "Run sipwise/rtpengine as a service when you must relay or convert whole call streams."
+  }
+ ]
+}

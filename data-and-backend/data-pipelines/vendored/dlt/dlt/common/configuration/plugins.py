@@ -1,0 +1,257 @@
+import functools
+import os
+import warnings
+from typing import (
+    TYPE_CHECKING,
+    Any,
+    Callable,
+    ClassVar,
+    Dict,
+    Iterable,
+    List,
+    Literal,
+    Mapping,
+    Optional,
+    Protocol,
+    Sequence,
+    Set,
+    Type,
+    Union,
+)
+import pluggy
+import argparse
+import importlib.metadata
+
+from dlt.common.configuration.specs.base_configuration import ContainerInjectableContext
+from dlt.common.configuration.specs.pluggable_run_context import RunContextBase
+from dlt.common.known_env import DLT_DISABLE_PLUGINS
+
+if TYPE_CHECKING:
+    from dlt.common.configuration.providers.provider import ConfigProvider
+
+hookspec = pluggy.HookspecMarker("dlt")
+hookimpl = pluggy.HookimplMarker("dlt")
+
+
+TCliCommandCompose = Literal["replace", "extend", "additive"]
+"""How a CLI command merges with other plugins' commands of the same `(parent, command)`."""
+
+
+class PluginContext(ContainerInjectableContext):
+    global_affinity: ClassVar[bool] = True
+
+    manager: pluggy.PluginManager
+    plugin_modules: List[str]
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.manager = pluggy.PluginManager("dlt")
+        self.plugin_modules = []
+
+        # take hookspecs from self
+        from dlt.common.configuration import plugins
+
+        self.manager.add_hookspecs(plugins)
+
+        # NOTE: internal implementations (__plugins__.py) are declared as entrypoints in pyproject.toml
+        self.plugin_modules = load_setuptools_entrypoints(self.manager)
+
+
+def manager() -> pluggy.PluginManager:
+    """Returns current plugin context"""
+    from .container import Container
+
+    return Container()[PluginContext].manager
+
+
+def load_setuptools_entrypoints(m: pluggy.PluginManager) -> List[str]:
+    """Loads entry points in group `dlt` and instantiates them to initialize plugins.
+
+    Returns a list of names of top level modules/packages from detected entry points.
+    """
+
+    plugin_modules: List[str] = []
+
+    if os.environ.get(DLT_DISABLE_PLUGINS, "False").lower() == "false":
+        distributions = importlib.metadata.distributions()
+    else:
+        # always plug itself
+        distributions = iter([importlib.metadata.distribution("dlt")])
+
+    for dist in distributions:
+        # filter by group on entry_points which is cheaper than looking into dist metadata
+        for ep in dist.entry_points:
+            if ep.group != "dlt":
+                continue
+            if m.get_plugin(ep.name) or m.is_blocked(ep.name):
+                continue
+            try:
+                plugin = ep.load()
+            except Exception as e:
+                # only resolve dist name on failure to keep the happy path fast
+                # (`Distribution.name` is 3.10+; fall back to `metadata['Name']` on 3.9)
+                package_name = getattr(dist, "name", None) or dist.metadata["Name"] or "?"
+                warnings.warn(
+                    f"Plugin {ep.name} from {package_name} failed to load: {e}",
+                    stacklevel=1,
+                )
+                continue
+            m.register(plugin, name=ep.name)
+            m._plugin_distinfo.append((plugin, pluggy._manager.DistFacade(dist)))
+            # a plugin may declare hooks of its own, like the workspace hooks of dlt
+            if _declares_new_hookspecs(m, plugin):
+                m.add_hookspecs(plugin)
+            top_module = ep.module.split(".")[0]
+            if top_module not in plugin_modules:
+                plugin_modules.append(top_module)
+
+    return plugin_modules
+
+
+def _declares_new_hookspecs(m: pluggy.PluginManager, plugin: Any) -> bool:
+    marker = f"{m.project_name}_spec"
+    names = [name for name in dir(plugin) if hasattr(getattr(plugin, name, None), marker)]
+    # a module that imports the hookspecs of another plugin declares none of its own
+    return bool(names) and all(
+        getattr(m.hook, name, None) is None or getattr(m.hook, name).spec is None for name in names
+    )
+
+
+@hookspec(firstresult=True)
+def plug_run_context(
+    run_dir: Optional[str], runtime_kwargs: Optional[Dict[str, Any]]
+) -> Optional[RunContextBase]:
+    """Spec for plugin hook that returns current run context.
+
+    Args:
+        run_dir (str): An initial run directory of the context
+        runtime_kwargs: Any additional arguments passed to the context via PluggableRunContext.reload
+
+    Returns:
+        SupportsRunContext: A run context implementing SupportsRunContext protocol
+    """
+
+
+class SupportsCliCommand(Protocol):
+    """Protocol for defining one dlt cli command."""
+
+    command: str
+    """name of the command"""
+    help_string: str
+    """the help string for argparse"""
+    description: Optional[str]
+    """the more detailed description for argparse, may include markdown for the docs"""
+    docs_url: Optional[str]
+    """the default docs url to be printed in case of an exception"""
+
+    parent: Optional[str] = None
+    """When set, this command is registered as a subcommand under the top-level `parent` command"""
+    compose: TCliCommandCompose = "replace"
+    """How this command merges when multiple plugins register the same `(parent, command)`.
+
+    - `replace` (default): first registered wins; rest dropped.
+    - `extend`: first plugin's `configure_parser` runs; ALL plugins' `execute` fire in order.
+    - `additive`: additional subparsers may be added to top level command
+    """
+    profile_options: Optional[Mapping[str, Any]] = None
+    """Profile options that the `dlthub` CLI host reads from the command. With `None`, the command
+    takes `--profile`."""
+
+    def configure_parser(self, parser: argparse.ArgumentParser) -> None:
+        """Configures the parser for the given argument."""
+        ...
+
+    def execute(self, args: argparse.Namespace) -> None:
+        """Executes the command with the given arguments"""
+        ...
+
+
+_TCommandDefFunc = Callable[[str], Optional[Type[SupportsCliCommand]]]
+
+
+def only_host(hosts: Union[str, Iterable[str]]) -> Callable[[_TCommandDefFunc], _TCommandDefFunc]:
+    """Emits cli command only if one if `hosts` was requested via plugin hook."""
+    allowed = frozenset({hosts} if isinstance(hosts, str) else hosts)
+
+    def decorator(fn: _TCommandDefFunc) -> _TCommandDefFunc:
+        @functools.wraps(fn)
+        def wrapper(host: str) -> Optional[Type[SupportsCliCommand]]:
+            if host not in allowed:
+                return None
+            return fn(host)
+
+        return wrapper
+
+    return decorator
+
+
+@hookspec()
+def plug_cli(host: str) -> Optional[Type[SupportsCliCommand]]:
+    """Spec for plugin hook that returns a CLI command class for a given CLI host.
+
+    Args:
+        host: Name of the CLI host requesting commands (e.g. `"dlt"`, `"dlthub"`).
+            Plugins return their command class only if they contribute to this host;
+
+    Returns:
+        Optional[Type[SupportsCliCommand]]: Command class to register, or `None` when
+        the plugin does not contribute to the requested host.
+    """
+
+
+class SupportsAgentLoop(Protocol):
+    """Protocol for an agent loop implementation returned by the plug_agent_loop hook"""
+
+    LOOP_TYPE: ClassVar[str]
+    """loop type string this class answers to"""
+
+    def init(self, agent_spec: Any) -> None:
+        """Prepares the loop from the agent declaration"""
+        ...
+
+    async def run(
+        self,
+        instructions: Optional[str] = None,
+        inputs: Optional[Dict[str, Any]] = None,
+        model: Optional[str] = None,
+        limits: Optional[Any] = None,
+        run_args: Optional[Dict[str, Any]] = None,
+    ) -> Dict[str, Any]:
+        """Builds the native agent from the runtime arguments and runs it to completion"""
+        ...
+
+    @property
+    def native(self) -> Any:
+        """The underlying framework object, e.g. a Pydantic AI Agent"""
+        ...
+
+    @property
+    def trace(self) -> Any:
+        """Trace of the completed run"""
+        ...
+
+
+@hookspec()
+def plug_agent_loop(loop_type: str) -> Optional[Type[SupportsAgentLoop]]:
+    """Spec for plugin hook that returns an agent loop class for a given loop type.
+
+    Args:
+        loop_type: Loop type requested by the launcher, e.g. `"pydantic-ai"`.
+
+    Returns:
+        Optional[Type[SupportsAgentLoop]]: Loop class to instantiate, or `None` when the
+        plugin does not implement the requested loop.
+    """
+
+
+@hookspec()
+def plug_config_providers() -> Optional[Sequence["ConfigProvider"]]:
+    """Spec for plugin hook that contributes config providers to the run context.
+
+    A run context calls it when it adds its extra providers, in every process that uses dlt.
+    Providers that need settings must resolve them from the initial providers: environment
+    variables and toml files.
+
+    Returns:
+        Optional[Sequence[ConfigProvider]]: Providers to add, or `None` to add none.
+    """

@@ -1,0 +1,273 @@
+import { readFile } from "fs/promises";
+import { applyEdits, modify, parse, printParseErrorCode, type ParseError } from "jsonc-parser";
+import { writeChecked, type CheckedPath } from "../utils/checked-path.js";
+
+export { writeTomlStdioServer } from "./toml-editor.js";
+
+export async function readJsonConfig(filePath: string): Promise<Record<string, unknown>> {
+  let raw: string;
+  try {
+    raw = await readFile(filePath, "utf-8");
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return {};
+    throw error;
+  }
+  return parseJsonConfig(raw);
+}
+
+/** Parses JSON or JSONC config text. Blank text is an empty config; invalid text throws. */
+export function parseJsonConfig(raw: string): Record<string, unknown> {
+  raw = raw.trim();
+  if (!raw) return {};
+
+  const errors: ParseError[] = [];
+  const config = parse(raw, errors, { allowTrailingComma: true });
+  if (errors.length > 0) {
+    const firstError = errors[0];
+    throw new SyntaxError(
+      `Invalid JSON config at offset ${firstError.offset}: ${printParseErrorCode(firstError.error)}`
+    );
+  }
+  return config as Record<string, unknown>;
+}
+
+export function mergeServerEntry(
+  existing: Record<string, unknown>,
+  configKey: string,
+  serverName: string,
+  entry: Record<string, unknown>
+): { config: Record<string, unknown>; alreadyExists: boolean } {
+  const section = (existing[configKey] as Record<string, unknown> | undefined) ?? {};
+  const alreadyExists = serverName in section;
+
+  return {
+    config: {
+      ...existing,
+      [configKey]: {
+        ...section,
+        [serverName]: entry,
+      },
+    },
+    alreadyExists,
+  };
+}
+
+export function removeServerEntry(
+  existing: Record<string, unknown>,
+  configKey: string,
+  serverName: string
+): { config: Record<string, unknown>; removed: boolean } {
+  const section = existing[configKey];
+  if (!section || typeof section !== "object" || Array.isArray(section)) {
+    return { config: existing, removed: false };
+  }
+
+  const current = section as Record<string, unknown>;
+  if (!(serverName in current)) {
+    return { config: existing, removed: false };
+  }
+
+  const rest = Object.fromEntries(Object.entries(current).filter(([key]) => key !== serverName));
+  const next = { ...existing };
+
+  if (Object.keys(rest).length === 0) {
+    delete next[configKey];
+  } else {
+    next[configKey] = rest;
+  }
+
+  return { config: next, removed: true };
+}
+
+export async function writeJsonConfig(
+  filePath: CheckedPath<"write">,
+  config: Record<string, unknown>
+): Promise<void> {
+  await writeChecked(filePath, JSON.stringify(config, null, 2) + "\n");
+}
+
+/**
+ * Sets one value in an existing JSON config by path, keeping the file's
+ * comments, key order and trailing commas.
+ *
+ * Agent configs such as `.vscode/mcp.json` and `.cursor/mcp.json` are JSONC and
+ * users keep notes in them; `readJsonConfig` accepts those files, so writing
+ * them back through `JSON.stringify` silently discarded that content. The object
+ * that gains or loses the entry is reprinted with two-space indentation, which
+ * is the granularity JSONC allows; `value` of `undefined` removes the entry.
+ *
+ * Returns false when the file cannot be edited in place (missing, empty, or not
+ * parseable as JSONC), so the caller falls back to rewriting it whole.
+ */
+export async function patchJsonConfig(
+  filePath: CheckedPath<"write">,
+  path: string[],
+  value: unknown
+): Promise<boolean> {
+  let raw: string;
+  try {
+    raw = await readFile(filePath, "utf-8");
+  } catch {
+    return false;
+  }
+  if (!raw.trim()) return false;
+
+  const errors: ParseError[] = [];
+  parse(raw, errors, { allowTrailingComma: true });
+  if (errors.length > 0) return false;
+
+  const edits = modify(raw, path, value, {
+    formattingOptions: {
+      insertSpaces: true,
+      tabSize: 2,
+      // Keep one line-ending style in the file instead of mixing CRLF and LF.
+      eol: raw.includes("\r\n") ? "\r\n" : "\n",
+    },
+  });
+  const updated = applyEdits(raw, edits);
+
+  // `modify` parses without `allowTrailingComma`, so an edit near a trailing
+  // comma can leave one behind. Only write an edit that still parses.
+  const verifyErrors: ParseError[] = [];
+  parse(updated, verifyErrors, { allowTrailingComma: true });
+  if (verifyErrors.length > 0) return false;
+
+  if (updated !== raw) {
+    await writeChecked(filePath, updated);
+  }
+  return true;
+}
+
+export async function readTomlServerExists(filePath: string, serverName: string): Promise<boolean> {
+  try {
+    const raw = await readFile(filePath, "utf-8");
+    return raw.includes(`[mcp_servers.${serverName}]`);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Extracts an existing per-server entry from an in-memory JSON config
+ * (e.g., the object returned by `readJsonConfig`). Returns `undefined`
+ * when the section, server, or entry shape is missing.
+ */
+export function getJsonServerEntry(
+  config: Record<string, unknown>,
+  configKey: string,
+  serverName: string
+): Record<string, unknown> | undefined {
+  const section = config[configKey];
+  if (!section || typeof section !== "object") return undefined;
+  const entry = (section as Record<string, unknown>)[serverName];
+  return entry && typeof entry === "object" ? (entry as Record<string, unknown>) : undefined;
+}
+
+export function buildTomlServerBlock(serverName: string, entry: Record<string, unknown>): string {
+  const lines: string[] = [`[mcp_servers.${serverName}]`];
+  const headers = entry.headers as Record<string, string> | undefined;
+
+  for (const [key, value] of Object.entries(entry)) {
+    if (key === "headers") continue;
+    lines.push(`${key} = ${JSON.stringify(value)}`);
+  }
+
+  if (headers && Object.keys(headers).length > 0) {
+    lines.push("");
+    lines.push(`[mcp_servers.${serverName}.http_headers]`);
+    for (const [key, value] of Object.entries(headers)) {
+      lines.push(`${key} = ${JSON.stringify(value)}`);
+    }
+  }
+
+  return lines.join("\n") + "\n";
+}
+
+export async function appendTomlServer(
+  filePath: CheckedPath<"write">,
+  serverName: string,
+  entry: Record<string, unknown>
+): Promise<{ alreadyExists: boolean }> {
+  const block = buildTomlServerBlock(serverName, entry);
+
+  let existing = "";
+  try {
+    existing = await readFile(filePath, "utf-8");
+  } catch {}
+
+  const sectionHeader = `[mcp_servers.${serverName}]`;
+  const alreadyExists = existing.includes(sectionHeader);
+
+  if (alreadyExists) {
+    const subPrefix = `[mcp_servers.${serverName}.`;
+    const startIdx = existing.indexOf(sectionHeader);
+    const rest = existing.slice(startIdx + sectionHeader.length);
+
+    let endOffset = rest.length;
+    const re = /^\[/gm;
+    let m;
+    while ((m = re.exec(rest)) !== null) {
+      const lineEnd = rest.indexOf("\n", m.index);
+      const line = rest.slice(m.index, lineEnd === -1 ? undefined : lineEnd);
+      if (!line.startsWith(subPrefix)) {
+        endOffset = m.index;
+        break;
+      }
+    }
+
+    const rawBefore = existing.slice(0, startIdx).replace(/\n+$/, "");
+    const rawAfter = existing
+      .slice(startIdx + sectionHeader.length + endOffset)
+      .replace(/^\n+/, "");
+    const before = rawBefore.length > 0 ? rawBefore + "\n\n" : "";
+    const after = rawAfter.length > 0 ? "\n" + rawAfter : "";
+    const content = before + block + after;
+    await writeChecked(filePath, content);
+  } else {
+    const separator =
+      existing.length > 0 && !existing.endsWith("\n") ? "\n\n" : existing.length > 0 ? "\n" : "";
+    await writeChecked(filePath, existing + separator + block);
+  }
+
+  return { alreadyExists };
+}
+
+export async function removeTomlServer(
+  filePath: CheckedPath<"write">,
+  serverName: string
+): Promise<{ removed: boolean }> {
+  let existing = "";
+  try {
+    existing = await readFile(filePath, "utf-8");
+  } catch {
+    return { removed: false };
+  }
+
+  const sectionHeader = `[mcp_servers.${serverName}]`;
+  const startIdx = existing.indexOf(sectionHeader);
+  if (startIdx === -1) {
+    return { removed: false };
+  }
+
+  const subPrefix = `[mcp_servers.${serverName}.`;
+  const rest = existing.slice(startIdx + sectionHeader.length);
+
+  let endOffset = rest.length;
+  const re = /^\[/gm;
+  let match: RegExpExecArray | null;
+  while ((match = re.exec(rest)) !== null) {
+    const lineEnd = rest.indexOf("\n", match.index);
+    const line = rest.slice(match.index, lineEnd === -1 ? undefined : lineEnd);
+    if (!line.startsWith(subPrefix)) {
+      endOffset = match.index;
+      break;
+    }
+  }
+
+  const rawBefore = existing.slice(0, startIdx).replace(/\n+$/, "");
+  const rawAfter = existing.slice(startIdx + sectionHeader.length + endOffset).replace(/^\n+/, "");
+  const content = [rawBefore, rawAfter].filter(Boolean).join("\n\n");
+
+  await writeChecked(filePath, content.length > 0 ? `${content}\n` : "");
+  return { removed: true };
+}

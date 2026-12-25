@@ -1,0 +1,758 @@
+{
+ "projects": [
+  {
+   "slug": "django/django",
+   "verdict": "reuse",
+   "build": [
+    "Python web app with database, login and admin",
+    "hash and upgrade passwords safely",
+    "sign cookies and expiring links",
+    "CSRF protection for forms"
+   ],
+   "does": "Django: ORM, migrations, auth, admin, forms and templates. The local copy only has templates, URL routing and shortcuts; the ORM, auth, middleware and core are upstream.",
+   "best": [
+    {
+     "what": "Password check that upgrades old hashes",
+     "file": "django/contrib/auth/hashers.py",
+     "symbol": "verify_password",
+     "why": "Reports when a stored hash is outdated so it can be replaced at login, and does dummy work for unusable accounts to hide timing differences.",
+     "where": "local",
+     "line": 39
+    },
+    {
+     "what": "Signed and expiring values",
+     "file": "django/core/signing.py",
+     "symbol": "TimestampSigner",
+     "why": "Compares in constant time, supports old keys during rotation, separates uses by salt, and signs the compression flag before unpacking.",
+     "where": "local",
+     "line": 295
+    },
+    {
+     "what": "CSRF middleware",
+     "file": "django/middleware/csrf.py",
+     "symbol": "CsrfViewMiddleware",
+     "why": "Checks the Origin header, falls back to a strict Referer check on HTTPS, then compares the token.",
+     "where": "local",
+     "line": 165
+    },
+    {
+     "what": "Nested URL routing",
+     "file": "django/urls/resolvers.py",
+     "symbol": "URLResolver",
+     "why": "Resolves included URL files, keeps every pattern it tried for a useful 404 page, and can build URLs back from names.",
+     "where": "local",
+     "line": 504
+    }
+   ],
+   "copy_with": [
+    "django/shortcuts.py",
+    "django/urls",
+    "django/template"
+   ],
+   "deps": [
+    "Django",
+    "asgiref"
+   ],
+   "change": "Install Django for a full web app. signing.py is the easiest part to copy: pass keys in and replace django.conf settings and the crypto helpers.",
+   "risks": "Copied modules read global Django settings. dumps uses a shared default salt, so set your own per use. The CSRF middleware is not async capable. The built-in tasks package only ships immediate and dummy backends, so background work needs another package.",
+   "readme_gap": "",
+   "missing": [
+    "django/core/signing.py",
+    "django/contrib/auth",
+    "django/middleware",
+    "django/db",
+    "django/core/cache",
+    "django/utils/crypto.py",
+    "django/tasks",
+    "django/http",
+    "django/forms"
+   ],
+   "read": [
+    "django/core/signing.py",
+    "django/contrib/auth/hashers.py",
+    "django/middleware/csrf.py",
+    "django/urls/resolvers.py",
+    "django/shortcuts.py",
+    "django/template/base.py"
+   ]
+  },
+  {
+   "slug": "encode/django-rest-framework",
+   "verdict": "reuse",
+   "build": [
+    "REST API over Django models",
+    "cursor pagination for large tables",
+    "rate limit API users",
+    "object permissions in an API"
+   ],
+   "does": "Django REST Framework: serializers, viewsets, authentication, permissions, throttling and pagination for JSON APIs over Django models.",
+   "best": [
+    {
+     "what": "Cursor pagination",
+     "file": "rest_framework/pagination.py",
+     "symbol": "CursorPagination",
+     "why": "Pages by a position in the ordering instead of a row offset, copes with rows that share the same value, works both ways and fetches one extra row instead of counting.",
+     "where": "local",
+     "line": 518
+    },
+    {
+     "what": "Permission checks that hide objects",
+     "file": "rest_framework/permissions.py",
+     "symbol": "DjangoObjectPermissions",
+     "why": "Maps methods to Django permissions and returns 404 instead of 403 when the user may not even read the object.",
+     "where": "local",
+     "line": 257
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Django",
+    "djangorestframework"
+   ],
+   "change": "Install it in a Django project. Set NUM_PROXIES when behind a proxy, and set a shared cache for throttling.",
+   "risks": "Throttling reads the history from cache and writes it back in two steps, so parallel requests can slip past the limit. Without NUM_PROXIES the throttle key uses the whole X-Forwarded-For header, which clients can change. Model permissions let any signed-in user read by default. Nested writes need your own create and update.",
+   "readme_gap": "",
+   "missing": [
+    "rest_framework"
+   ],
+   "read": [
+    "rest_framework/throttling.py",
+    "rest_framework/permissions.py",
+    "rest_framework/pagination.py",
+    "rest_framework/serializers.py"
+   ]
+  },
+  {
+   "slug": "expressjs/express",
+   "verdict": "reuse",
+   "build": [
+    "small HTTP API or web server in Node",
+    "send cacheable JSON responses",
+    "read client IP behind a proxy"
+   ],
+   "does": "Express 5, the minimal Node web framework. Routing now lives in the separate router package; this repo holds the app object plus request and response helpers.",
+   "best": [
+    {
+     "what": "Response sending",
+     "file": "lib/response.js",
+     "symbol": "res.send",
+     "why": "Sets type, length and ETag, answers 304 when the client copy is fresh, and gets the odd rules for HEAD, 204, 205 and 304 right.",
+     "where": "local",
+     "line": 118
+    },
+    {
+     "what": "Proxy trust setting",
+     "file": "lib/utils.js",
+     "symbol": "compileTrust",
+     "why": "Accepts a hop count, a list of addresses or a function, and turns it into one check used for client IP and protocol.",
+     "where": "local",
+     "line": 194
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "express 5",
+    "router 2",
+    "Node 18 or newer"
+   ],
+   "change": "Install it. Add your own validation, rate limiting and security headers, as these are not built in.",
+   "risks": "The extended query parser is set to allow prototype keys. trust proxy set to true trusts every hop, so clients can fake their IP. jsonp responses are still supported and run as script.",
+   "readme_gap": "",
+   "missing": [
+    "lib"
+   ],
+   "read": [
+    "lib/response.js",
+    "lib/utils.js",
+    "lib/application.js",
+    "package.json"
+   ]
+  },
+  {
+   "slug": "fastapi/fastapi",
+   "verdict": "reuse",
+   "build": [
+    "build a typed JSON API in Python",
+    "stream server-sent events",
+    "turn Python objects into JSON-safe data",
+    "run blocking context managers from async code",
+    "limit request body size"
+   ],
+   "does": "The FastAPI framework on Starlette and Pydantic. The local copy has the helper modules but not routing, dependency solving or OpenAPI, which are upstream.",
+   "best": [
+    {
+     "what": "Dependency solver",
+     "file": "fastapi/dependencies/utils.py",
+     "symbol": "solve_dependencies",
+     "why": "Resolves nested dependencies with per-request caching, test overrides, generator cleanup and separate function, request and lifespan scopes, and collects all validation errors.",
+     "where": "local",
+     "line": 742
+    },
+    {
+     "what": "SSE event model and formatter",
+     "file": "fastapi/sse.py",
+     "symbol": "format_sse_event",
+     "why": "Splits data on every legal line ending, rejects newlines and nulls in ids, and is small enough to lift into any ASGI app.",
+     "where": "local",
+     "line": 165
+    },
+    {
+     "what": "JSON-safe encoder",
+     "file": "fastapi/encoders.py",
+     "symbol": "jsonable_encoder",
+     "why": "Handles Pydantic models, dataclasses, enums, paths, sets and generators, and drops SQLAlchemy's internal fields.",
+     "where": "local",
+     "line": 129
+    },
+    {
+     "what": "Blocking context manager in a thread pool",
+     "file": "fastapi/concurrency.py",
+     "symbol": "contextmanager_in_threadpool",
+     "why": "Runs __exit__ with its own limiter and shielded from cancellation, which avoids a deadlock when a database pool is exhausted.",
+     "where": "local",
+     "line": 33
+    }
+   ],
+   "copy_with": [
+    "fastapi/_body_limit.py",
+    "fastapi/exceptions.py",
+    "fastapi/exception_handlers.py",
+    "fastapi/datastructures.py"
+   ],
+   "deps": [
+    "starlette",
+    "pydantic 2",
+    "anyio"
+   ],
+   "change": "Install the package for an API. Copy only sse.py, or the thread pool helper from concurrency.py, into a plain Starlette project.",
+   "risks": "_body_limit.py reads private Starlette names, so it depends on the Starlette version. ExceptionGroup needs Python 3.11 or a backport. jsonable_encoder walks and rebuilds the whole object, which costs time on large responses. pydantic.v1 models raise an error.",
+   "readme_gap": "",
+   "missing": [
+    "fastapi/routing.py",
+    "fastapi/dependencies",
+    "fastapi/applications.py",
+    "fastapi/openapi",
+    "fastapi/security",
+    "fastapi/_compat"
+   ],
+   "read": [
+    "fastapi/sse.py",
+    "fastapi/_body_limit.py",
+    "fastapi/concurrency.py",
+    "fastapi/encoders.py",
+    "fastapi/dependencies/utils.py"
+   ]
+  },
+  {
+   "slug": "fastify/fastify",
+   "verdict": "reuse",
+   "build": [
+    "JSON API in Node with schema validation",
+    "split a Node app into isolated plugins",
+    "parse request bodies with size limits",
+    "run async hooks around a request"
+   ],
+   "does": "A Node web framework with JSON Schema validation, compiled response serializers, plugins with their own scope, and lifecycle hooks. The local copy has the full lib folder.",
+   "best": [
+    {
+     "what": "Plugin scoping",
+     "file": "lib/plugin-override.js",
+     "symbol": "override",
+     "why": "Each plugin gets a child instance made with Object.create and copied hooks, parsers and schemas, so its changes do not leak to its siblings.",
+     "where": "local",
+     "line": 28
+    },
+    {
+     "what": "Body parsing with limits",
+     "file": "lib/content-type-parser.js",
+     "symbol": "rawBody",
+     "why": "Stops at the byte limit even when Content-Length lies, counts compressed bytes too, merges tiny chunks to save memory, and blocks prototype poisoning in JSON.",
+     "where": "local",
+     "line": 271
+    },
+    {
+     "what": "Validation flow",
+     "file": "lib/validation.js",
+     "symbol": "validateParam",
+     "why": "Works with sync, async, Ajv and other validators through one function, picks the body schema by content type, and lowercases header schemas.",
+     "where": "local",
+     "line": 370
+    },
+    {
+     "what": "Hook runner",
+     "file": "lib/hooks.js",
+     "symbol": "hookRunnerGenerator",
+     "why": "Runs callback and promise hooks through the same loop and turns an empty rejection into a real error.",
+     "where": "local",
+     "line": 234
+    }
+   ],
+   "copy_with": [
+    "lib/error-handler.js",
+    "lib/route.js",
+    "lib/reply.js",
+    "lib/symbols.js",
+    "lib/errors.js"
+   ],
+   "deps": [
+    "avvio",
+    "find-my-way",
+    "@fastify/ajv-compiler",
+    "fast-json-stringify",
+    "secure-json-parse",
+    "pino"
+   ],
+   "change": "Install fastify for an API. If you only need one idea, copy the shape of plugin-override.js or rawBody and replace the internal symbols.",
+   "risks": "Files share private symbols, so copying one file alone fails. The default 500 response sends error.message to the client. If a hook both calls its callback and returns a promise, it moves on twice. Header schemas with outside references only log a security warning.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "lib/plugin-override.js",
+    "lib/hooks.js",
+    "lib/validation.js",
+    "lib/content-type-parser.js",
+    "lib/error-handler.js",
+    "lib/route.js"
+   ]
+  },
+  {
+   "slug": "gofiber/fiber",
+   "verdict": "reuse",
+   "build": [
+    "fast HTTP API in Go",
+    "make POST requests safe to retry",
+    "block proxy requests to private addresses",
+    "HTTP client with retries and cookies in Go"
+   ],
+   "does": "An Express-style Go web framework on fasthttp with many middleware packages. The local copy has the HTTP client and helpers, not the router, app or middleware.",
+   "best": [
+    {
+     "what": "Idempotency key middleware",
+     "file": "middleware/idempotency/idempotency.go",
+     "symbol": "maybeWriteCachedResponse",
+     "why": "Checks the store, locks, then checks again. Can scope keys per user and rejects a key reused with another body or route. Leaves cookies out of replays.",
+     "where": "local",
+     "line": 169
+    },
+    {
+     "what": "SSRF guard for outgoing connections",
+     "file": "middleware/proxy/ssrf.go",
+     "symbol": "dialValidatedIPs",
+     "why": "Resolves the host, refuses it if any address is private, then connects to the checked IP itself, so a DNS change between check and connect does not help.",
+     "where": "local",
+     "line": 322
+    },
+    {
+     "what": "Rate limiter shell",
+     "file": "middleware/limiter/limiter.go",
+     "symbol": "keyedMutex",
+     "why": "Shares 64 locks across all keys instead of one lock per client, and can skip counting failed or successful requests.",
+     "where": "local",
+     "line": 38
+    },
+    {
+     "what": "HTTP client call core",
+     "file": "client/core.go",
+     "symbol": "execFunc",
+     "why": "Copies the request first, retries with backoff but never resends a used-up stream, and returns on cancel while cleaning up in the background.",
+     "where": "local",
+     "line": 60
+    }
+   ],
+   "copy_with": [
+    "client/hooks.go",
+    "client/cookiejar.go",
+    "client/client.go"
+   ],
+   "deps": [
+    "github.com/gofiber/fiber/v3",
+    "github.com/valyala/fasthttp",
+    "github.com/gofiber/utils/v2"
+   ],
+   "change": "Import fiber v3. To use the idempotency or SSRF code elsewhere, rewrite the same steps on net/http, because the files import fiber internal packages.",
+   "risks": "Idempotency keeps data and locks in memory by default, so several servers need shared storage and a shared lock. KeyScope and Fingerprint are off by default, so two users sending the same key can share a reply. Default keys must be exactly 36 characters. Streams over 1 MB or of unknown length are not stored.",
+   "readme_gap": "",
+   "missing": [
+    "app.go",
+    "router.go",
+    "path.go",
+    "ctx.go",
+    "middleware/idempotency",
+    "middleware/proxy",
+    "middleware/limiter",
+    "middleware/csrf",
+    "internal"
+   ],
+   "read": [
+    "middleware/idempotency/idempotency.go",
+    "middleware/idempotency/config.go",
+    "middleware/limiter/limiter.go",
+    "middleware/proxy/ssrf.go",
+    "client/core.go",
+    "client/client.go",
+    "client/hooks.go",
+    "clientip.go"
+   ]
+  },
+  {
+   "slug": "honojs/hono",
+   "verdict": "reuse",
+   "build": [
+    "API that runs on Workers, Deno, Bun and Node",
+    "sign and verify JWTs with Web Crypto",
+    "CSRF protection without tokens",
+    "combine auth rules in middleware"
+   ],
+   "does": "A small web framework built on standard Request and Response objects. The local copy is the examples folder and holds only README files, so all code is upstream.",
+   "best": [
+    {
+     "what": "JWT sign and verify",
+     "file": "src/utils/jwt/jwt.ts",
+     "symbol": "verifyWithJwks",
+     "why": "The algorithm must be given by the caller and match the header. Key sets refuse shared-secret algorithms and need an allow list. Checks times, issuer and audience, and has a large test file.",
+     "where": "local",
+     "line": 216
+    },
+    {
+     "what": "Compiled route matcher",
+     "file": "src/router/reg-exp-router/router.ts",
+     "symbol": "buildAllMatchers",
+     "why": "Turns all routes for a method into one regular expression, with a plain lookup table for fixed paths.",
+     "where": "local",
+     "line": 94
+    },
+    {
+     "what": "Router that picks a router",
+     "file": "src/router/smart-router/router.ts",
+     "symbol": "SmartRouter",
+     "why": "Tries the fast router first, falls back when a path pattern is not supported, then replaces itself so later requests pay nothing.",
+     "where": "local",
+     "line": 4
+    },
+    {
+     "what": "And, or, except for middleware",
+     "file": "src/middleware/combine/index.ts",
+     "symbol": "some",
+     "why": "Lets you write rules such as API key or signed-in user by combining existing middleware.",
+     "where": "local",
+     "line": 38
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "hono"
+   ],
+   "change": "Install hono. The JWT file and its neighbours in src/utils/jwt can be copied into another Web Crypto project with little change.",
+   "risks": "The JWKS file is fetched on every verify call with no cache in that function. Expiry is only checked when the token has an exp claim. The CSRF check only covers form-style content types. The validator returns an empty object when the content type is wrong, so make required fields strict.",
+   "readme_gap": "The local examples have no code, only README files.",
+   "missing": [
+    "src/utils/jwt",
+    "src/utils/encode.ts",
+    "src/router",
+    "src/middleware/jwt",
+    "src/middleware/jwk",
+    "src/middleware/csrf",
+    "src/middleware/combine",
+    "src/validator",
+    "src/hono-base.ts",
+    "src/compose.ts",
+    "src/context.ts",
+    "src/request.ts"
+   ],
+   "read": [
+    "src/utils/jwt/jwt.ts",
+    "src/router/reg-exp-router/router.ts",
+    "src/router/smart-router/router.ts",
+    "src/middleware/combine/index.ts",
+    "src/middleware/csrf/index.ts",
+    "src/validator/validator.ts"
+   ]
+  },
+  {
+   "slug": "nestjs/nest",
+   "verdict": "reuse",
+   "build": [
+    "structure a large TypeScript backend with modules",
+    "stream server-sent events from Node",
+    "serve message queue handlers and HTTP in one app",
+    "validate input with any Standard Schema library"
+   ],
+   "does": "The NestJS framework: modules, dependency injection, HTTP routing and message transports. The local copy only has part of packages/microservices and samples; the injector and router are upstream.",
+   "best": [
+    {
+     "what": "SSE response stream",
+     "file": "packages/core/router/sse-stream.ts",
+     "symbol": "SseStream",
+     "why": "Delays headers until the first message so errors can still set a status, strips newlines from event names and ids, turns off proxy buffering, handles HTTP/2 and respects backpressure.",
+     "where": "local",
+     "line": 106
+    },
+    {
+     "what": "Message handler registration",
+     "file": "packages/microservices/listeners-controller.ts",
+     "symbol": "registerPatternHandlers",
+     "why": "Uses one shared handler when the dependency tree is static and builds a request-scoped one otherwise. Several event handlers on one pattern all run even if one fails.",
+     "where": "local",
+     "line": 73
+    },
+    {
+     "what": "Library-neutral validation pipe",
+     "file": "packages/common/pipes/standard-schema-validation.pipe.ts",
+     "symbol": "StandardSchemaValidationPipe",
+     "why": "Works with any validator that follows Standard Schema, strips prototype keys first and caps the total length of error messages.",
+     "where": "local",
+     "line": 77
+    },
+    {
+     "what": "Web streams to Node response",
+     "file": "packages/core/router/streaming-body.ts",
+     "symbol": "openStreamingBody",
+     "why": "Accepts a Response, ReadableStream or async iterable, cancels the source on early close and drops hop-by-hop headers.",
+     "where": "local",
+     "line": 95
+    }
+   ],
+   "copy_with": [
+    "packages/microservices/listener-metadata-explorer.ts",
+    "packages/microservices/microservices-module.ts"
+   ],
+   "deps": [
+    "@nestjs/common",
+    "@nestjs/core",
+    "rxjs",
+    "reflect-metadata"
+   ],
+   "change": "Install the packages for a backend. To copy one part, sse-stream.ts is the easiest: replace the few helpers imported from @nestjs/common/internal.",
+   "risks": "Listener code is tied to the injector and to RxJS, so it does not lift out alone. The validation pipe skips a parameter that has no schema, so a missing schema passes unchecked. A request-scoped handler builds a new instance per message.",
+   "readme_gap": "",
+   "missing": [
+    "packages/core/injector",
+    "packages/core/router",
+    "packages/core/scanner.ts",
+    "packages/core/nest-application.ts",
+    "packages/common",
+    "packages/microservices/server",
+    "packages/microservices/client"
+   ],
+   "read": [
+    "packages/microservices/listeners-controller.ts",
+    "packages/core/router/sse-stream.ts",
+    "packages/core/router/streaming-body.ts",
+    "packages/common/pipes/standard-schema-validation.pipe.ts"
+   ]
+  },
+  {
+   "slug": "oven-sh/bun",
+   "verdict": "reuse",
+   "build": [
+    "run TypeScript servers without a build step",
+    "run a fetch-style server on AWS Lambda",
+    "match gitignore rules in Rust",
+    "CommonJS and ES module interop helpers"
+   ],
+   "does": "A JavaScript runtime, package manager, bundler and test runner written in native code. The local copy holds a lint tool in Rust, bundle helper code and docs snippets, not the runtime.",
+   "best": [
+    {
+     "what": "AWS Lambda custom runtime",
+     "file": "packages/bun-lambda/runtime.ts",
+     "symbol": "formatResponse",
+     "why": "Turns Lambda events into standard Request objects and Response back into the Lambda shape, including cookies and base64 bodies, and tags logs with the request id.",
+     "where": "local",
+     "line": 234
+    },
+    {
+     "what": "Ignore file matcher",
+     "file": "src/lint/ignore.rs",
+     "symbol": "IgnoreRules",
+     "why": "Indexes simple rules by name, path and extension so most lookups skip pattern matching, and copies the quirks of both the Rust crate and the npm package.",
+     "where": "local",
+     "line": 387
+    },
+    {
+     "what": "Module interop helpers",
+     "file": "src/runtime.js",
+     "symbol": "__toESM",
+     "why": "Small helpers a bundler needs: CommonJS to ES wrapping with a cache, private fields and decorators.",
+     "where": "local",
+     "line": 58
+    }
+   ],
+   "copy_with": [
+    "src/lint/glob.rs"
+   ],
+   "deps": [
+    "bun",
+    "aws4fetch for the Lambda runtime"
+   ],
+   "change": "Install Bun and use its built-in server, SQL and test tools. Copy only the Lambda runtime or the interop helpers. The Rust files need other Bun crates.",
+   "risks": "The Lambda runtime exits the whole process when a call to the Lambda API fails, and decodes base64 request bodies as UTF-8 text, which breaks binary uploads. Bun links LGPL parts of WebKit, which matters if you ship the binary. The Rust lint code uses internal crates such as bun_glob.",
+   "readme_gap": "",
+   "missing": [
+    "packages/bun-lambda",
+    "packages/bun-plugin-yaml",
+    "packages/bun-plugin-svelte/src"
+   ],
+   "read": [
+    "src/runtime.js",
+    "src/lint/ignore.rs",
+    "src/lint/glob.rs",
+    "src/lint/runner.rs",
+    "src/lint/fix.rs",
+    "packages/bun-lambda/runtime.ts",
+    "packages/bun-plugin-yaml/index.ts",
+    "LICENSE.md"
+   ]
+  },
+  {
+   "slug": "spring-projects/spring-boot",
+   "verdict": "reuse",
+   "build": [
+    "Java backend service with little setup",
+    "bind config files to typed objects",
+    "explain startup errors clearly"
+   ],
+   "does": "Spring Boot: auto-configuration, typed external config, embedded servers and production endpoints for Spring applications in Java or Kotlin.",
+   "best": [
+    {
+     "what": "Typed configuration binding",
+     "file": "core/spring-boot/src/main/java/org/springframework/boot/context/properties/bind/Binder.java",
+     "symbol": "bindOrCreate",
+     "why": "Binds any property source to beans, constructor objects, maps or lists, guards against endless recursion, and lets handlers hook in for validation.",
+     "where": "local",
+     "line": 291
+    },
+    {
+     "what": "Readable startup errors",
+     "file": "core/spring-boot/src/main/java/org/springframework/boot/diagnostics/FailureAnalyzers.java",
+     "symbol": "FailureAnalyzers",
+     "why": "Runs a chain of analyzers that turn an exception into a cause and an action. A broken analyzer is only logged. The pattern is easy to copy in any language.",
+     "where": "local",
+     "line": 38
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Java",
+    "Spring Framework"
+   ],
+   "change": "Use it through its starters, not by copying source. Add your own FailureAnalyzer for setup errors your team hits often.",
+   "risks": "Binder depends on many package-private helpers, so it cannot be lifted out alone. FailureAnalyzers is not public; extend it only by registering analyzers.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "core/spring-boot/src/main/java/org/springframework/boot/context/properties/bind/Binder.java",
+    "core/spring-boot/src/main/java/org/springframework/boot/diagnostics/FailureAnalyzers.java"
+   ]
+  },
+  {
+   "slug": "laravel/laravel",
+   "verdict": "reference",
+   "build": [
+    "start a new Laravel application",
+    "configure database queues in Laravel"
+   ],
+   "does": "The starter skeleton for a Laravel 13 app: config files, a User model, three migrations and one welcome page. The framework code itself is in laravel/framework.",
+   "best": [
+    {
+     "what": "Single-file app setup",
+     "file": "bootstrap/app.php",
+     "symbol": "withExceptions",
+     "why": "Routes, middleware, a /up health check and the rule for JSON errors on api paths are all set in one short file.",
+     "where": "upstream",
+     "line": 17,
+     "sha": "a61022aaf79c999f26d5e3054ec5cd59d7cce6a2"
+    },
+    {
+     "what": "Queue configuration",
+     "file": "config/queue.php",
+     "symbol": "failover",
+     "why": "Shows every queue driver side by side, including a failover connection that tries the next driver when one fails.",
+     "where": "upstream",
+     "line": 28,
+     "sha": "a61022aaf79c999f26d5e3054ec5cd59d7cce6a2"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "PHP 8.3",
+    "laravel/framework 13"
+   ],
+   "change": "Do not copy files from here. Run composer create-project laravel/laravel to get a fresh skeleton.",
+   "risks": "This repo has almost no reusable logic. after_commit is false for every queue, so a job sent inside a transaction can run before the data is saved. The tests are only examples. composer.json says MIT but the catalog lists the licence as unconfirmed.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "bootstrap/app.php",
+    "config/queue.php",
+    "app/Models/User.php",
+    "composer.json"
+   ]
+  }
+ ],
+ "picks": [
+  {
+   "category": "data-and-backend/backend",
+   "task": "Build a typed JSON API in Python",
+   "start": "fastapi/fastapi",
+   "file": "fastapi/dependencies/utils.py",
+   "why": "Validation, docs and dependency handling come from type hints.",
+   "otherwise": "encode/django-rest-framework if the data already lives in Django models."
+  },
+  {
+   "category": "data-and-backend/backend",
+   "task": "Build a full web app with login, admin and database in Python",
+   "start": "django/django",
+   "file": "django/contrib/auth/hashers.py",
+   "why": "Accounts, migrations, admin and CSRF protection are built in.",
+   "otherwise": "laravel/laravel as the starting skeleton if the team writes PHP."
+  },
+  {
+   "category": "data-and-backend/backend",
+   "task": "Build a JSON API in Node",
+   "start": "fastify/fastify",
+   "file": "lib/plugin-override.js",
+   "why": "Schema validation, body limits and isolated plugins are part of the core.",
+   "otherwise": "nestjs/nest for a large team that wants fixed structure, or expressjs/express for a tiny server."
+  },
+  {
+   "category": "data-and-backend/backend",
+   "task": "Run an API on edge or serverless hosts",
+   "start": "honojs/hono",
+   "file": "src/utils/jwt/jwt.ts",
+   "why": "Uses only web standards, so the same code runs on Workers, Deno, Bun and Node.",
+   "otherwise": "oven-sh/bun and its Lambda runtime if you want Bun itself on AWS Lambda."
+  },
+  {
+   "category": "data-and-backend/backend",
+   "task": "Make POST requests safe to retry",
+   "start": "gofiber/fiber",
+   "file": "middleware/idempotency/idempotency.go",
+   "why": "Handles locking, replay and key reuse with a different body, with many tests to learn from.",
+   "otherwise": "On other stacks, port the same steps, as no such middleware was seen in the other code read here."
+  },
+  {
+   "category": "data-and-backend/backend",
+   "task": "Stream live updates to a browser",
+   "start": "nestjs/nest",
+   "file": "packages/core/router/sse-stream.ts",
+   "why": "Handles headers, proxies, HTTP/2 and slow clients in one class.",
+   "otherwise": "fastapi/fastapi and its sse.py for Python."
+  },
+  {
+   "category": "data-and-backend/backend",
+   "task": "Page through a large table in an API",
+   "start": "encode/django-rest-framework",
+   "file": "rest_framework/pagination.py",
+   "why": "Cursor paging that copes with equal values and both directions.",
+   "otherwise": "ardalis/CleanArchitecture shows simple page numbers with Link headers."
+  },
+  {
+   "category": "data-and-backend/backend",
+   "task": "Build a Java backend",
+   "start": "spring-projects/spring-boot",
+   "file": "core/spring-boot/src/main/java/org/springframework/boot/context/properties/bind/Binder.java",
+   "why": "Typed config, embedded server and clear startup errors with little setup.",
+   "otherwise": "gofiber/fiber if a small Go service is enough."
+  }
+ ]
+}

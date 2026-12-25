@@ -1,0 +1,162 @@
+package processing
+
+import (
+	"testing"
+
+	"github.com/stretchr/testify/require"
+	"go.uber.org/mock/gomock"
+
+	"github.com/formancehq/ledger/v3/internal/domain"
+	"github.com/formancehq/ledger/v3/internal/proto/commonpb"
+	"github.com/formancehq/ledger/v3/internal/proto/raftcmdpb"
+)
+
+// Mirror ingest stamps a changed transaction with the source v2 log date,
+// regardless of capability markers. No-op metadata changes leave it unstamped.
+func TestMirrorIngestTransactionUpdatedAt(t *testing.T) {
+	t.Parallel()
+
+	sourceDate := &commonpb.Timestamp{Data: 1200000000}
+	txTarget := &commonpb.Target{Target: &commonpb.Target_TransactionId{TransactionId: 5}}
+
+	for _, tc := range []struct {
+		name     string
+		entry    *raftcmdpb.MirrorLogEntry
+		state    *commonpb.TransactionState
+		wantErr  bool
+		wantPut  bool
+		wantDate *commonpb.Timestamp
+	}{
+		{
+			name:     "save",
+			entry:    &raftcmdpb.MirrorLogEntry{Data: &raftcmdpb.MirrorLogEntry_SavedMetadata{SavedMetadata: &raftcmdpb.MirrorSavedMetadata{Target: txTarget, Metadata: map[string]*commonpb.MetadataValue{"k": commonpb.NewStringValue("v")}}}},
+			state:    &commonpb.TransactionState{CreatedByLog: 1},
+			wantPut:  true,
+			wantDate: sourceDate,
+		},
+		{
+			name:    "save of the current value",
+			entry:   &raftcmdpb.MirrorLogEntry{Data: &raftcmdpb.MirrorLogEntry_SavedMetadata{SavedMetadata: &raftcmdpb.MirrorSavedMetadata{Target: txTarget, Metadata: map[string]*commonpb.MetadataValue{"k": commonpb.NewStringValue("v")}}}},
+			state:   &commonpb.TransactionState{CreatedByLog: 1, Metadata: map[string]*commonpb.MetadataValue{"k": commonpb.NewStringValue("v")}},
+			wantPut: true,
+		},
+		{
+			name:     "delete of an existing key",
+			entry:    &raftcmdpb.MirrorLogEntry{Data: &raftcmdpb.MirrorLogEntry_DeletedMetadata{DeletedMetadata: &raftcmdpb.MirrorDeletedMetadata{Target: txTarget, Key: "k"}}},
+			state:    &commonpb.TransactionState{CreatedByLog: 1, Metadata: map[string]*commonpb.MetadataValue{"k": commonpb.NewStringValue("v")}},
+			wantPut:  true,
+			wantDate: sourceDate,
+		},
+		{
+			name:    "delete of an absent key",
+			entry:   &raftcmdpb.MirrorLogEntry{Data: &raftcmdpb.MirrorLogEntry_DeletedMetadata{DeletedMetadata: &raftcmdpb.MirrorDeletedMetadata{Target: txTarget, Key: "other"}}},
+			state:   &commonpb.TransactionState{CreatedByLog: 1, Metadata: map[string]*commonpb.MetadataValue{"k": commonpb.NewStringValue("v")}},
+			wantPut: true,
+		},
+		{
+			name:  "delete on a transaction without metadata",
+			entry: &raftcmdpb.MirrorLogEntry{Data: &raftcmdpb.MirrorLogEntry_DeletedMetadata{DeletedMetadata: &raftcmdpb.MirrorDeletedMetadata{Target: txTarget, Key: "k"}}},
+			state: &commonpb.TransactionState{CreatedByLog: 1},
+		},
+		{
+			name:    "transaction metadata without a source date",
+			entry:   &raftcmdpb.MirrorLogEntry{Data: &raftcmdpb.MirrorLogEntry_SavedMetadata{SavedMetadata: &raftcmdpb.MirrorSavedMetadata{Target: txTarget, Metadata: map[string]*commonpb.MetadataValue{"k": commonpb.NewStringValue("v")}}}},
+			wantErr: true,
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			ctrl := gomock.NewController(t)
+			mockStore := NewMockScope(ctrl)
+			expectDefaultMetadataLimits(mockStore)
+			processor, err := NewRequestProcessor(nil, 0)
+			require.NoError(t, err)
+
+			ledgerKey := domain.LedgerKey{Name: "mirror-ledger"}
+			expectGetLedger(mockStore, ledgerKey, (&commonpb.LedgerInfo{Name: "mirror-ledger", Mode: commonpb.LedgerMode_LEDGER_MODE_MIRROR}).AsReader(), nil).AnyTimes()
+			expectGetBoundaries(mockStore, ledgerKey, (&raftcmdpb.LedgerBoundaries{NextTransactionId: 10, NextLogId: 1, LastMirrorV2LogId: 1}).AsReader(), nil)
+			mockStore.EXPECT().GetDate().Return((&commonpb.Timestamp{Data: 1300000000}).AsReader()).AnyTimes()
+			mockStore.EXPECT().GetNextSequenceID().Return(uint64(1)).AnyTimes()
+			mockStore.EXPECT().IncrementNextSequenceID().Return(uint64(1), nil).AnyTimes()
+
+			txKey := domain.TransactionKey{LedgerName: "mirror-ledger", ID: 5}
+			if tc.state != nil {
+				expectGetTransactionState(mockStore, txKey, tc.state.AsReader(), nil)
+			}
+			var put *commonpb.TransactionState
+			if tc.wantPut {
+				expectPutTransactionState(t, mockStore, txKey, nil, func(_ domain.TransactionKey, st *commonpb.TransactionState) { put = st })
+			}
+			if !tc.wantErr {
+				expectPutBoundaries(t, mockStore, ledgerKey, nil)
+			}
+
+			entry := tc.entry
+			entry.V2LogId = 2
+			if !tc.wantErr {
+				entry.Date = sourceDate
+			}
+			order := &raftcmdpb.Order{Type: &raftcmdpb.Order_LedgerScoped{LedgerScoped: &raftcmdpb.LedgerScopedOrder{
+				Ledger:  "mirror-ledger",
+				Payload: &raftcmdpb.LedgerScopedOrder_MirrorIngest{MirrorIngest: &raftcmdpb.MirrorIngestOrder{Entry: entry}},
+			}}}
+
+			_, processErr := processor.ProcessOrders([]*raftcmdpb.Order{order}, mockFactory(mockStore), noopSink{}, nil)
+			if tc.wantErr {
+				var invalid *domain.ErrInvalidExecutionPlan
+				require.ErrorAs(t, processErr, &invalid)
+
+				return
+			}
+			require.Nil(t, processErr)
+			if tc.wantPut {
+				require.NotNil(t, put)
+				require.Equal(t, tc.wantDate.GetData(), put.GetUpdatedAt().GetData())
+				require.Equal(t, tc.wantDate == nil, put.GetUpdatedAt() == nil)
+			}
+		})
+	}
+}
+
+// Mirror revert stamps the original transaction with the source v2 log date.
+func TestMirrorRevertTransactionUpdatedAt(t *testing.T) {
+	t.Parallel()
+
+	sourceDate := &commonpb.Timestamp{Data: 1200000000}
+	ctrl := gomock.NewController(t)
+	mockStore := NewMockScope(ctrl)
+	expectDefaultMetadataLimits(mockStore)
+	processor, err := NewRequestProcessor(nil, 0)
+	require.NoError(t, err)
+
+	ledgerKey := domain.LedgerKey{Name: "mirror-ledger"}
+	expectGetLedger(mockStore, ledgerKey, (&commonpb.LedgerInfo{Name: "mirror-ledger", Mode: commonpb.LedgerMode_LEDGER_MODE_MIRROR}).AsReader(), nil).AnyTimes()
+	expectGetBoundaries(mockStore, ledgerKey, (&raftcmdpb.LedgerBoundaries{NextTransactionId: 10, NextLogId: 1, LastMirrorV2LogId: 1}).AsReader(), nil)
+	mockStore.EXPECT().GetDate().Return((&commonpb.Timestamp{Data: 1300000000}).AsReader()).AnyTimes()
+	mockStore.EXPECT().GetNextSequenceID().Return(uint64(1)).AnyTimes()
+	mockStore.EXPECT().IncrementNextSequenceID().Return(uint64(1), nil).AnyTimes()
+
+	origKey := domain.TransactionKey{LedgerName: "mirror-ledger", ID: 5}
+	mockStore.EXPECT().PutReverted(origKey, true)
+	expectGetTransactionState(mockStore, origKey, (&commonpb.TransactionState{CreatedByLog: 1}).AsReader(), nil)
+	var orig *commonpb.TransactionState
+	expectPutTransactionState(t, mockStore, origKey, nil, func(_ domain.TransactionKey, st *commonpb.TransactionState) { orig = st })
+	expectPutTransactionState(t, mockStore, domain.TransactionKey{LedgerName: "mirror-ledger", ID: 42}, nil, func(domain.TransactionKey, *commonpb.TransactionState) {})
+	expectPutBoundaries(t, mockStore, ledgerKey, nil)
+
+	order := &raftcmdpb.Order{Type: &raftcmdpb.Order_LedgerScoped{LedgerScoped: &raftcmdpb.LedgerScopedOrder{
+		Ledger: "mirror-ledger",
+		Payload: &raftcmdpb.LedgerScopedOrder_MirrorIngest{MirrorIngest: &raftcmdpb.MirrorIngestOrder{Entry: &raftcmdpb.MirrorLogEntry{
+			V2LogId: 2,
+			Date:    sourceDate,
+			Data: &raftcmdpb.MirrorLogEntry_RevertedTransaction{RevertedTransaction: &raftcmdpb.MirrorRevertedTransaction{
+				RevertedTransactionId: 5,
+				NewTransactionId:      42,
+			}},
+		}}},
+	}}}
+	_, processErr := processor.ProcessOrders([]*raftcmdpb.Order{order}, mockFactory(mockStore), noopSink{}, nil)
+	require.Nil(t, processErr)
+	require.NotNil(t, orig)
+	require.True(t, sourceDate.EqualVT(orig.GetUpdatedAt()))
+}

@@ -4,6 +4,10 @@
 
 Vendored MIT PDF designer/generator (`pdfme`, `PDFKit`), invoice PDF tools, and open-source e-signature platforms (DocuSeal, Documenso, OpenSign, LibreSign).
 
+<!-- best:start -->
+**Building something? Read [BEST-PARTS.md](./BEST-PARTS.md) first.** It names the exact file and function to reuse from each project, based on reading the code.
+<!-- best:end -->
+
 ## What This Category Contains
 
 - [`examples/pdfme/`](./examples/pdfme/) - Vendored `pdfme` schemas, generator, and common packages (`MIT`)

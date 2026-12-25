@@ -1,0 +1,507 @@
+{
+ "projects": [
+  {
+   "slug": "pgvector/pgvector",
+   "verdict": "reuse",
+   "build": [
+    "vector search in Postgres",
+    "HNSW index in Postgres",
+    "filtered vector search returns too few rows",
+    "k-means clustering in C"
+   ],
+   "does": "C extension for Postgres that adds vector types and two index methods, HNSW and IVFFlat. Searches run inside normal SQL, so filters, joins and transactions still apply.",
+   "best": [
+    {
+     "what": "Iterative HNSW scan",
+     "file": "src/hnswscan.c",
+     "symbol": "hnswgettuple",
+     "why": "When a filter removes too many rows it resumes from discarded candidates instead of stopping, up to a tuple and memory limit; strict mode drops out-of-order rows. A page lock keeps vacuum from replacing elements mid-scan.",
+     "where": "local",
+     "line": 197
+    },
+    {
+     "what": "HNSW layer search",
+     "file": "src/hnswutils.c",
+     "symbol": "HnswSearchLayer",
+     "why": "One routine for in-memory builds and on-disk scans, using pairing heaps and a visited set, and avoiding allocation for candidates that will not be kept.",
+     "where": "local",
+     "line": 1062
+    },
+    {
+     "what": "Elkan k-means",
+     "file": "src/ivfkmeans.c",
+     "symbol": "ElkanKmeans",
+     "why": "Uses distance bounds to skip most comparisons, checks memory before allocating, can be interrupted, and keeps the previous centre when a normalised one has zero length.",
+     "where": "local",
+     "line": 224
+    }
+   ],
+   "deps": [
+    "PostgreSQL server and its development headers"
+   ],
+   "change": "Install as an extension, do not lift files out. When a WHERE filter returns too few rows, check hnsw.iterative_scan: the code read defaults to strict_order, older releases need it set by hand, and IVFFlat needs ivfflat.iterative_scan. Tune hnsw.ef_search.",
+   "risks": "Iterative scan can be switched off, and then a selective filter returns fewer rows than LIMIT. K-means fills empty centres with random values (marked TODO) and stores a bound per sample per centre, so many lists need much memory.",
+   "read": [
+    "src/hnswscan.c",
+    "src/hnswutils.c",
+    "src/ivfkmeans.c",
+    "src/hnsw.c"
+   ],
+   "copy_with": [],
+   "readme_gap": "",
+   "missing": []
+  },
+  {
+   "slug": "apache/solr",
+   "verdict": "adapt",
+   "build": [
+    "merge keyword and vector results with RRF in Java",
+    "weighted reciprocal rank fusion",
+    "limit concurrent requests by type",
+    "load shedding circuit breaker in Java"
+   ],
+   "does": "Java search server on Lucene. The parts read fuse several ranked lists with weighted reciprocal rank fusion, limit concurrency per request type with borrowable slots, and trip breakers on CPU, memory or load.",
+   "best": [
+    {
+     "what": "Weighted reciprocal rank fusion",
+     "file": "solr/core/src/java/org/apache/solr/handler/component/combine/ReciprocalRankFusion.java",
+     "symbol": "ReciprocalRankFusion",
+     "why": "Rejects weights for unknown queries and non-finite or non-positive weights, breaks score ties by document id so order is stable, and can explain each score as weight/(k+rank) terms.",
+     "where": "local",
+     "line": 38
+    },
+    {
+     "what": "Concurrency limiter with slot borrowing",
+     "file": "solr/core/src/java/org/apache/solr/servlet/RequestRateLimiter.java",
+     "symbol": "RequestRateLimiter",
+     "why": "Two semaphores plus a reservation count keep a guaranteed share for one request type while idle slots can be lent to others; the reservation is Closeable so slots return in try-with-resources.",
+     "where": "local",
+     "line": 35
+    },
+    {
+     "what": "Circuit breaker registry",
+     "file": "solr/core/src/java/org/apache/solr/util/circuitbreaker/CircuitBreakerRegistry.java",
+     "symbol": "CircuitBreakerRegistry",
+     "why": "Builds breakers per request type from system properties, combines global and per-core ones, and has a warn-only setting for trying thresholds before enforcing them.",
+     "where": "local",
+     "line": 52
+    }
+   ],
+   "copy_with": [
+    "solr/core/src/java/org/apache/solr/core/RateLimiterConfig.java"
+   ],
+   "deps": [
+    "Solr core classes",
+    "SLF4J"
+   ],
+   "change": "RRF: swap ShardDoc for your result type and read k and weights from arguments instead of SolrParams. Rate limiter: supply your own RateLimiterConfig with allowed, guaranteed and wait values.",
+   "risks": "RequestRateLimiter limits concurrent requests, not requests per second, despite its name. combine() writes the fused score onto the input ShardDoc objects. The registry keeps global state in static fields.",
+   "missing": [
+    "solr/core/src/java/org/apache/solr/handler/component/combine/ReciprocalRankFusion.java",
+    "solr/core/src/java/org/apache/solr/servlet/RequestRateLimiter.java",
+    "solr/core/src/java/org/apache/solr/core/RateLimiterConfig.java",
+    "solr/core/src/java/org/apache/solr/util/circuitbreaker"
+   ],
+   "read": [
+    "solr/core/src/java/org/apache/solr/handler/component/combine/ReciprocalRankFusion.java",
+    "solr/core/src/java/org/apache/solr/servlet/RequestRateLimiter.java",
+    "solr/core/src/java/org/apache/solr/util/circuitbreaker/CircuitBreakerRegistry.java"
+   ],
+   "readme_gap": ""
+  },
+  {
+   "slug": "chroma-core/chroma",
+   "verdict": "adapt",
+   "build": [
+    "BM25 sparse vectors in Python",
+    "SQL migrations with checksum",
+    "optimistic transaction over HTTP"
+   ],
+   "does": "Vector store with a Python client and Rust server. The Python parts read turn text into hashed BM25 sparse vectors, apply hash-checked SQL migrations, and build read-then-write transactions on the client.",
+   "best": [
+    {
+     "what": "BM25 sparse encoder",
+     "file": "chromadb/utils/embedding_functions/chroma_bm25_embedding_function.py",
+     "symbol": "ChromaBm25EmbeddingFunction",
+     "why": "Stems, removes stop words and hashes tokens to integer indices, so no vocabulary file is needed; applies term saturation and length scaling, returns sorted indices.",
+     "where": "local",
+     "line": 54
+    },
+    {
+     "what": "Checksummed SQL migrations",
+     "file": "chromadb/db/migrations.py",
+     "symbol": "verify_migration_sequence",
+     "why": "Compares version and file hash of every applied migration with the source before running new ones, so an edited old migration is caught. Has validate-only and apply modes.",
+     "where": "local",
+     "line": 203
+    },
+    {
+     "what": "Client-side optimistic transaction",
+     "file": "chromadb/api/conditional_http.py",
+     "symbol": "ConditionalHttpTransaction",
+     "why": "Pins one read token, records which ids were seen present or absent, rejects reads after buffered writes and duplicate ids, and sends everything as one commit.",
+     "where": "local",
+     "line": 22
+    }
+   ],
+   "copy_with": [
+    "chromadb/utils/embedding_functions/schemas/bm25_tokenizer.py",
+    "chromadb/base_types.py"
+   ],
+   "deps": [
+    "a stemmer and Murmur3 hash used by bm25_tokenizer.py",
+    "SQL database for migrations"
+   ],
+   "change": "BM25: return plain (indices, values) instead of SparseVector and set avg_doc_length from your corpus. Migrations: replace the System/Settings base classes with a connection and a directory.",
+   "risks": "The encoder outputs only term weights; IDF must be applied by the index. Average document length is a fixed 256 unless set. Migrations default to MD5, and the docstring describes names with a dot while the regex needs a dash (00001-users.sqlite.sql). If the database holds more migrations than the source, no error is raised.",
+   "missing": [
+    "chromadb/utils/embedding_functions/chroma_bm25_embedding_function.py",
+    "chromadb/utils/embedding_functions/schemas/bm25_tokenizer.py",
+    "chromadb/db/migrations.py",
+    "chromadb/api/conditional_http.py"
+   ],
+   "read": [
+    "chromadb/utils/embedding_functions/chroma_bm25_embedding_function.py",
+    "chromadb/db/migrations.py",
+    "chromadb/api/conditional_http.py"
+   ],
+   "readme_gap": ""
+  },
+  {
+   "slug": "milvus-io/milvus",
+   "verdict": "adapt",
+   "build": [
+    "retry with backoff and context in Go",
+    "per-key lock in Go",
+    "lock many keys without deadlock"
+   ],
+   "does": "Go and C++ distributed vector database. The reusable parts read are Go helpers: a context-aware retry loop and a lock keyed by any comparable value.",
+   "best": [
+    {
+     "what": "Per-key read/write lock",
+     "file": "pkg/util/lock/key_lock.go",
+     "symbol": "KeyLock",
+     "why": "Reference counts drop unused keys so the map does not grow. TryLockMany takes all keys or none with rollback; LockManyOrdered sorts and de-duplicates first, avoiding deadlock and starvation.",
+     "where": "local",
+     "line": 75
+    },
+    {
+     "what": "Context-aware retry",
+     "file": "pkg/util/retry/retry.go",
+     "symbol": "Do",
+     "why": "Returns early when the deadline is nearer than the next sleep, does not sleep after the last attempt, separates unrecoverable errors, and returns the last real error instead of a bare context error.",
+     "where": "local",
+     "line": 38
+    }
+   ],
+   "copy_with": [
+    "pkg/util/retry/options.go"
+   ],
+   "deps": [
+    "github.com/jolestar/go-commons-pool/v2 (key_lock)",
+    "Milvus mlog, merr and funcutil packages (retry)"
+   ],
+   "change": "Replace mlog with your logger. In retry, drop the merr.InputError branch or map it to your own non-retryable error. In key_lock, the object pool can become a plain allocation.",
+   "risks": "The retry delay doubles with no jitter, so many clients retry together. Attempts set to 0 means retry forever. TryLockMany can never succeed if the caller passes a repeated key. The vector index itself is C++ and was not read.",
+   "missing": [
+    "pkg/util/lock/key_lock.go",
+    "pkg/util/retry"
+   ],
+   "read": [
+    "pkg/util/lock/key_lock.go",
+    "pkg/util/retry/retry.go",
+    "internal/util/function/chain/operator_merge.go"
+   ],
+   "readme_gap": ""
+  },
+  {
+   "slug": "opensearch-project/OpenSearch",
+   "verdict": "adapt",
+   "build": [
+    "async retry with timeout and cancel in Java",
+    "exponential backoff with jitter in Java",
+    "reject requests when CPU is high",
+    "route searches to shards by path",
+    "oversample then rerank search results"
+   ],
+   "does": "Java fork of Elasticsearch. The parts read are a cancellable async retry class, a set of backoff policies, CPU-based request rejection and small search pipeline processors that rewrite requests before they run.",
+   "best": [
+    {
+     "what": "Cancellable async retry",
+     "file": "server/src/main/java/org/opensearch/action/support/RetryableAction.java",
+     "symbol": "RetryableAction",
+     "why": "One atomic flag guarantees the listener fires once even if cancel races a scheduled retry; stops on total elapsed time rather than attempts, and attaches earlier failures as suppressed exceptions.",
+     "where": "local",
+     "line": 59
+    },
+    {
+     "what": "Backoff policies",
+     "file": "server/src/main/java/org/opensearch/action/bulk/BackoffPolicy.java",
+     "symbol": "BackoffPolicy",
+     "why": "Iterators for constant, exponential, full-jitter and equal-jitter delays; equal jitter guarantees a minimum wait and caps the shift at 30 to avoid integer overflow.",
+     "where": "local",
+     "line": 60
+    },
+    {
+     "what": "Routing derived from the query",
+     "file": "modules/search-pipeline-common/src/main/java/org/opensearch/search/pipeline/common/HierarchicalRoutingSearchProcessor.java",
+     "symbol": "HierarchicalRoutingSearchProcessor",
+     "why": "Walks only MUST and FILTER clauses to find path values, since SHOULD and MUST_NOT cannot prove which shard holds the data, then hashes the path anchor into a routing key. Keeps routing the caller set.",
+     "where": "local",
+     "line": 44
+    },
+    {
+     "what": "CPU admission control",
+     "file": "server/src/main/java/org/opensearch/ratelimitting/admissioncontrol/controllers/CpuBasedAdmissionController.java",
+     "symbol": "CpuBasedAdmissionController",
+     "why": "Separate CPU limits for search, indexing, cluster admin and force merge, with a monitor mode that counts rejections without enforcing them.",
+     "where": "local",
+     "line": 28
+    }
+   ],
+   "copy_with": [
+    "server/src/main/java/org/opensearch/action/bulk/BackoffPolicy.java"
+   ],
+   "deps": [
+    "OpenSearch ThreadPool, ActionListener and TimeValue classes",
+    "Log4j"
+   ],
+   "change": "For the retry class, replace ThreadPool with a ScheduledExecutorService and ActionListener with your callback type. The pipeline processors only run inside OpenSearch; write yours as a plugin.",
+   "risks": "The full- and equal-jitter iterators never end, so the caller must impose its own limit. The full-jitter one has no configurable cap: delays double up to Integer.MAX_VALUE ms. A rejection on a named executor is marked TODO in RetryableAction.",
+   "missing": [
+    "server/src/main/java/org/opensearch/action/support/RetryableAction.java",
+    "server/src/main/java/org/opensearch/action/bulk/BackoffPolicy.java",
+    "modules/search-pipeline-common/src/main/java/org/opensearch/search/pipeline/common",
+    "server/src/main/java/org/opensearch/ratelimitting/admissioncontrol"
+   ],
+   "read": [
+    "server/src/main/java/org/opensearch/action/support/RetryableAction.java",
+    "server/src/main/java/org/opensearch/action/bulk/BackoffPolicy.java",
+    "server/src/main/java/org/opensearch/ratelimitting/admissioncontrol/controllers/CpuBasedAdmissionController.java",
+    "modules/search-pipeline-common/src/main/java/org/opensearch/search/pipeline/common/OversampleRequestProcessor.java",
+    "modules/search-pipeline-common/src/main/java/org/opensearch/search/pipeline/common/HierarchicalRoutingSearchProcessor.java"
+   ],
+   "readme_gap": ""
+  },
+  {
+   "slug": "qdrant/qdrant",
+   "verdict": "adapt",
+   "build": [
+    "merge keyword and vector results",
+    "choose index or full scan for filtered vector search",
+    "block unsafe download URLs (SSRF)"
+   ],
+   "does": "Vector database in Rust. The parts read are two small rank-merging functions, the planner that picks between graph search and full scan when a filter is present, and an allowlist for download URLs.",
+   "best": [
+    {
+     "what": "URL allowlist against SSRF",
+     "file": "src/common/snapshot_url_allowlist.rs",
+     "symbol": "SnapshotUrlAllowlist",
+     "why": "Parses both the rule and the URL instead of comparing strings, matches whole path segments, rejects encoded slashes, stops host wildcards from matching IP addresses, and allows nothing when the list is empty.",
+     "where": "local",
+     "line": 15
+    },
+    {
+     "what": "Weighted reciprocal rank fusion",
+     "file": "lib/segment/src/common/reciprocal_rank_fusion.rs",
+     "symbol": "rrf_scoring",
+     "why": "Weights stretch the rank positions, so a 3:1 weight means about three results from one list per one from the other. Short, and has unit tests in the same file.",
+     "where": "local",
+     "line": 54
+    },
+    {
+     "what": "Score-based fusion",
+     "file": "lib/segment/src/common/score_fusion.rs",
+     "symbol": "score_fusion",
+     "why": "Normalises each list by min-max or by three standard deviations before adding weighted scores, and gives equal scores 0.5 rather than dividing by zero.",
+     "where": "local",
+     "line": 53
+    },
+    {
+     "what": "Filtered vector search planner",
+     "file": "lib/segment/src/index/hnsw_index/hnsw/read_view/dispatch.rs",
+     "symbol": "search",
+     "why": "Estimates how many points pass the filter: few means plain scan, many means graph search, and in between it samples ids to decide.",
+     "where": "local",
+     "line": 33
+    }
+   ],
+   "deps": [
+    "serde and url crates (allowlist)",
+    "Qdrant ScoredPoint and segment types (fusion, planner)"
+   ],
+   "change": "Replace ScoredPoint with your own id and score type in the fusion functions. Treat the planner as a design to follow, since it depends on the whole segment crate. For a whole database, run Qdrant as a service.",
+   "risks": "The default RRF constant is 2, not the common 60, so top ranks dominate. Ties are not broken in a stable way. The allowlist never resolves host names, so it does not stop DNS rebinding.",
+   "missing": [
+    "lib/segment/src/common/reciprocal_rank_fusion.rs",
+    "lib/segment/src/common/score_fusion.rs",
+    "lib/segment/src/index/hnsw_index/hnsw/read_view/dispatch.rs"
+   ],
+   "read": [
+    "src/common/snapshot_url_allowlist.rs",
+    "lib/segment/src/common/reciprocal_rank_fusion.rs",
+    "lib/segment/src/common/score_fusion.rs",
+    "lib/segment/src/index/hnsw_index/hnsw/read_view/dispatch.rs"
+   ],
+   "copy_with": [],
+   "readme_gap": ""
+  },
+  {
+   "slug": "weaviate/weaviate",
+   "verdict": "adapt",
+   "build": [
+    "hybrid search score fusion in Go",
+    "cut off weak search results automatically",
+    "check memory before allocating in Go",
+    "HNSW neighbour selection in Go"
+   ],
+   "does": "Go vector database. The parts read merge keyword and vector results by rank or by normalised score, trim a result list at a natural score gap, and refuse work when memory or memory maps run low.",
+   "best": [
+    {
+     "what": "Hybrid result fusion",
+     "file": "usecases/traverser/hybrid/hybrid_fusion.go",
+     "symbol": "FusionRelativeScore",
+     "why": "Scales each list to 0-1, handles lists where all scores are equal, applies weights and records an explanation per hit; ties fall back to the original score and then the id. FusionRanked beside it does RRF.",
+     "where": "local",
+     "line": 93
+    },
+    {
+     "what": "Memory guard",
+     "file": "usecases/memwatch/monitor.go",
+     "symbol": "CheckMappingAndReserve",
+     "why": "Reserves memory maps for a time window using a ring of per-second slots on a monotonic clock, so a burst of requests cannot all pass the same stale count. CheckAlloc beside it guards heap size.",
+     "where": "local",
+     "line": 123
+    },
+    {
+     "what": "Automatic result cut-off",
+     "file": "entities/autocut/autocut.go",
+     "symbol": "Autocut",
+     "why": "Finds the point where normalised scores jump away from a straight line, giving a cut-off without a fixed threshold; short, no imports.",
+     "where": "local",
+     "line": 14
+    },
+    {
+     "what": "HNSW neighbour heuristic",
+     "file": "adapters/repos/db/vector/hnsw/heuristic.go",
+     "symbol": "selectNeighborsHeuristic",
+     "why": "Drops candidates closer to a chosen neighbour than to the query, tolerates vectors deleted meanwhile, and skips the quadratic loop when every candidate is an exact duplicate.",
+     "where": "local",
+     "line": 23
+    }
+   ],
+   "deps": [
+    "Weaviate search.Result and entity packages (fusion)",
+    "Linux /proc for map counting (memwatch)"
+   ],
+   "change": "Autocut copies as is. For fusion, replace search.Result with your own struct holding id, score and original score. For memwatch, pass your own heap reader and debug.SetMemoryLimit.",
+   "risks": "The RRF constant 60 is hard-coded with a TODO, and FusionRanked panics if DocID is nil. FusionRelativeScore checks for empty input only in the first two lists. The lowest hit in each list scores 0. Map counting returns 0 outside Linux.",
+   "missing": [
+    "usecases/traverser/hybrid/hybrid_fusion.go",
+    "entities/autocut",
+    "adapters/repos/db/vector/hnsw/heuristic.go"
+   ],
+   "read": [
+    "usecases/traverser/hybrid/hybrid_fusion.go",
+    "usecases/memwatch/monitor.go",
+    "entities/autocut/autocut.go",
+    "adapters/repos/db/vector/hnsw/heuristic.go"
+   ],
+   "copy_with": [],
+   "readme_gap": ""
+  },
+  {
+   "slug": "elastic/elasticsearch",
+   "verdict": "reference",
+   "build": [
+    "batch writes with backpressure",
+    "limit bytes in flight for bulk indexing",
+    "stop HNSW search early"
+   ],
+   "does": "Java search server. The code read here batches index requests by count, size and time while capping total bytes in flight, and stops vector graph searches once new neighbours become rare.",
+   "best": [
+    {
+     "what": "Bulk writer with backpressure",
+     "file": "server/src/main/java/org/elasticsearch/action/bulk/BulkProcessor2.java",
+     "symbol": "BulkProcessor2",
+     "why": "Counts bytes in flight across all outstanding batches, swaps the batch under a mutex but sends outside it, offers either reject or blocking add with an abort check, and schedules a flush only when data exists.",
+     "where": "upstream",
+     "line": 44,
+     "sha": "2d0e5dd54b42a06ab7b0d36a794a726d5282a50c"
+    },
+    {
+     "what": "Adaptive early exit for HNSW",
+     "file": "server/src/main/java/org/elasticsearch/search/vectors/AdaptiveHnswQueueSaturationCollector.java",
+     "symbol": "AdaptiveHnswQueueSaturationCollector",
+     "why": "Keeps a smoothed discovery rate with a running mean and variance, and stops only after the rate stays under an adaptive threshold for an adaptive number of candidates, so easy queries finish sooner.",
+     "where": "upstream",
+     "line": 31,
+     "sha": "2d0e5dd54b42a06ab7b0d36a794a726d5282a50c"
+    }
+   ],
+   "change": "Do not copy: the licence is AGPL/SSPL/Elastic. Run it as a service through its HTTP API and rewrite the patterns yourself.",
+   "risks": "The in-flight check runs before the new request is added, so the byte cap can be overshot by one request. close() waits up to 30 seconds while holding the add mutex.",
+   "deps": [
+    "Elasticsearch server classes",
+    "Apache Lucene"
+   ],
+   "read": [
+    "server/src/main/java/org/elasticsearch/action/bulk/BulkProcessor2.java",
+    "server/src/main/java/org/elasticsearch/search/vectors/AdaptiveHnswQueueSaturationCollector.java"
+   ],
+   "copy_with": [],
+   "readme_gap": "",
+   "missing": []
+  }
+ ],
+ "picks": [
+  {
+   "category": "data-and-backend/search-and-vector",
+   "task": "Add vector search to an app that already uses Postgres",
+   "start": "pgvector/pgvector",
+   "file": "src/hnswscan.c",
+   "why": "Runs inside normal SQL, so filters, joins and transactions work, and a scan can continue when a filter removes too many rows.",
+   "otherwise": "Choose qdrant/qdrant as a separate service when vectors should not share your main database."
+  },
+  {
+   "category": "data-and-backend/search-and-vector",
+   "task": "Merge keyword and vector results",
+   "start": "weaviate/weaviate",
+   "file": "usecases/traverser/hybrid/hybrid_fusion.go",
+   "why": "Score-based and rank-based fusion sit side by side, with weights and an explanation for each hit.",
+   "otherwise": "Use apache/solr in Java for stable ties and strict weight checks, or qdrant/qdrant in Rust. Both have small standalone fusion classes."
+  },
+  {
+   "category": "data-and-backend/search-and-vector",
+   "task": "Search vectors with a strict filter",
+   "start": "qdrant/qdrant",
+   "file": "lib/segment/src/index/hnsw_index/hnsw/read_view/dispatch.rs",
+   "why": "Clear rule for when to scan and when to use the graph, based on how many points pass the filter.",
+   "otherwise": "In Postgres, use the iterative scan of pgvector/pgvector instead of writing a planner."
+  },
+  {
+   "category": "data-and-backend/search-and-vector",
+   "task": "Add keyword matching to a vector store in Python",
+   "start": "chroma-core/chroma",
+   "file": "chromadb/utils/embedding_functions/chroma_bm25_embedding_function.py",
+   "why": "Makes sparse BM25 term weights without a vocabulary file. Your index must still apply IDF.",
+   "otherwise": "Use opensearch-project/OpenSearch as a service when you need a full text search engine."
+  },
+  {
+   "category": "data-and-backend/search-and-vector",
+   "task": "Decide how many results to show without a fixed score limit",
+   "start": "weaviate/weaviate",
+   "file": "entities/autocut/autocut.go",
+   "why": "Finds where scores fall away, in one short file with no imports.",
+   "otherwise": "No other project read here has a small standalone version."
+  },
+  {
+   "category": "data-and-backend/search-and-vector",
+   "task": "Retry calls to a search server without piling on",
+   "start": "milvus-io/milvus",
+   "file": "pkg/util/retry/retry.go",
+   "why": "Go loop that respects deadlines and keeps the real error. Add jitter, since it has none.",
+   "otherwise": "In Java use the backoff policies in opensearch-project/OpenSearch, which include jitter."
+  }
+ ]
+}

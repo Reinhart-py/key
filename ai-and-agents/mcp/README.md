@@ -4,6 +4,10 @@
 
 Model Context Protocol SDKs, servers, gateways and security tools.
 
+<!-- best:start -->
+**Building something? Read [BEST-PARTS.md](./BEST-PARTS.md) first.** It names the exact file and function to reuse from each project, based on reading the code.
+<!-- best:end -->
+
 ## When to Use What
 
 | You need | Start with | Why |
@@ -52,7 +56,7 @@ Local copies are selections. To run a full project, clone it at the commit in `A
 
 | Project | What it provides | Checked licence | Stars | Local copy | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- |
-| [modelcontextprotocol/servers](https://github.com/modelcontextprotocol/servers) | Reference MCP servers for files, Git, databases, fetch, memory, and other tools, plus protocol examples. | `MIT AND Apache-2.0` | 93.1k | [`examples/mcp-reference-servers`](../ai-agents/examples/mcp-reference-servers/) | **In this repo** |
+| [modelcontextprotocol/servers](https://github.com/modelcontextprotocol/servers) | Reference MCP servers for files, Git, databases, fetch, memory, and other tools, plus protocol examples. | `MIT AND Apache-2.0` | 93.1k | [`vendored/servers`](../ai-agents/vendored/servers/) | **In this repo** |
 
 ### SDKs, frameworks, and reference implementations
 

@@ -1,0 +1,630 @@
+{
+ "projects": [
+  {
+   "slug": "comet-ml/opik",
+   "verdict": "adapt",
+   "build": [
+    "run untrusted Python in Docker",
+    "sandbox for custom eval metrics",
+    "offline replay for an SDK",
+    "LLM evaluation backend"
+   ],
+   "does": "An LLM tracing and evaluation platform. Its Python backend runs user-written scoring code in short-lived Docker containers, and its SDK stores unsent messages locally and replays them later.",
+   "best": [
+    {
+     "what": "Pool of one-use sandbox containers",
+     "file": "apps/opik-python-backend/src/opik_backend/executor_docker.py",
+     "symbol": "DockerExecutor",
+     "why": "Keeps containers warm, turns the network off by default, caps memory and CPU, returns 503 when the pool is empty and 504 on timeout, and never reuses a container.",
+     "where": "local",
+     "line": 131
+    },
+    {
+     "what": "Container hardening options",
+     "file": "apps/opik-python-backend/src/opik_backend/executor_docker.py",
+     "symbol": "sandbox_hardening_options",
+     "why": "Drops all capabilities, makes the root filesystem read-only, uses a noexec temp folder and limits process count.",
+     "where": "local",
+     "line": 38
+    },
+    {
+     "what": "Readable errors for user code",
+     "file": "apps/opik-sandbox-executor-python/scoring_runner.py",
+     "symbol": "user_facing_stacktrace",
+     "why": "Puts the root cause first and hides the runner's own frames, so users see their mistake.",
+     "where": "local",
+     "line": 131
+    },
+    {
+     "what": "Replay of unsent SDK messages",
+     "file": "sdks/python/src/opik/message_processing/replay/replay_manager.py",
+     "symbol": "ReplayManager",
+     "why": "Keeps each message in a local database until delivery and resends when the connection returns.",
+     "where": "local",
+     "line": 20
+    }
+   ],
+   "copy_with": [
+    "apps/opik-python-backend/src/opik_backend/executor.py",
+    "sdks/python/src/opik/message_processing/replay/db_manager.py"
+   ],
+   "deps": [
+    "Docker daemon",
+    "docker",
+    "schedule",
+    "opentelemetry",
+    "uuid6"
+   ],
+   "change": "Point the image name at your own runner image and replace the response types. Pass code through stdin or a file instead of command arguments.",
+   "risks": "Code and data go in as command arguments, so size limits apply and they show in the process list. The image tag defaults to latest. The backend needs access to the Docker socket. Pool filling counts running containers, not free ones. Replay database errors are logged and swallowed.",
+   "readme_gap": "",
+   "missing": [
+    "apps/opik-python-backend/src/opik_backend/executor_docker.py",
+    "apps/opik-python-backend/src/opik_backend/executor.py",
+    "apps/opik-python-backend/tests/unit/test_executor_docker_hardening.py",
+    "sdks/python/src/opik/message_processing/replay/replay_manager.py",
+    "sdks/python/src/opik/message_processing/replay/db_manager.py"
+   ],
+   "read": [
+    "apps/opik-sandbox-executor-python/scoring_runner.py",
+    "apps/opik-python-backend/src/opik_backend/executor_docker.py",
+    "sdks/python/src/opik/message_processing/replay/replay_manager.py"
+   ]
+  },
+  {
+   "slug": "confident-ai/deepeval",
+   "verdict": "adapt",
+   "build": [
+    "LLM as judge score",
+    "detect agent loops",
+    "retry LLM calls with a deadline",
+    "voice agent barge-in",
+    "LLM unit tests"
+   ],
+   "does": "A Python test library for LLM output. Metrics ask a judge model for a score or check a trace with plain rules; a voice package simulates callers, including interruptions.",
+   "best": [
+    {
+     "what": "Judge score weighted by token probability",
+     "file": "deepeval/metrics/g_eval/utils.py",
+     "symbol": "calculate_weighted_summed_score",
+     "why": "Finds the score in the token list, copes with 10 split into two tokens, skips unclear and very unlikely tokens, and falls back to the plain score.",
+     "where": "local",
+     "line": 369
+    },
+    {
+     "what": "Agent loop detector without an LLM",
+     "file": "deepeval/metrics/agent_loop_detection/agent_loop_detection.py",
+     "symbol": "AgentLoopDetectionMetric",
+     "why": "Checks three things: the same tool with the same arguments, a step that repeats its ancestor, and outputs that barely change.",
+     "where": "local",
+     "line": 72
+    },
+    {
+     "what": "Retry with one shared deadline",
+     "file": "deepeval/models/retry_policy.py",
+     "symbol": "create_retry_decorator",
+     "why": "Shrinks each attempt to fit the time left in the outer deadline, and does not retry errors such as exhausted quota.",
+     "where": "local",
+     "line": 630
+    },
+    {
+     "what": "Turn-taking for voice agents",
+     "file": "deepeval/voice/floor_control.py",
+     "symbol": "FloorController",
+     "why": "Handles interruption, grace time, yielding and awkward silence. Time is passed in, so it can be tested without waiting.",
+     "where": "local",
+     "line": 117
+    }
+   ],
+   "copy_with": [
+    "deepeval/models/retry_policy.py"
+   ],
+   "deps": [
+    "tenacity",
+    "an LLM judge for G-Eval; none for loop detection or floor control"
+   ],
+   "change": "floor_control.py and the G-Eval score function lift out almost alone. Loop detection reads deepeval trace objects; map your own spans to that shape.",
+   "risks": "In loop detection one failing check alone still scores 0.6 to 0.8, above the default 0.5 threshold, so raise the threshold. A missing trace scores 0. Timed-out sync calls leave their thread running. b.py, c.py and vapi_capture.py are developer scratch scripts.",
+   "readme_gap": "",
+   "missing": [
+    "deepeval/metrics/g_eval/utils.py",
+    "deepeval/metrics/agent_loop_detection/agent_loop_detection.py",
+    "deepeval/models/retry_policy.py",
+    "tests/test_agent_loop_detection.py",
+    "tests/test_core/test_retry_policy.py",
+    "tests/test_core/test_voice/test_floor_control.py",
+    "tests/test_metrics/test_g_eval_utils.py"
+   ],
+   "read": [
+    "deepeval/voice/floor_control.py",
+    "deepeval/models/retry_policy.py",
+    "deepeval/metrics/agent_loop_detection/agent_loop_detection.py",
+    "deepeval/metrics/g_eval/utils.py",
+    "b.py"
+   ]
+  },
+  {
+   "slug": "hindsightai/hindsight",
+   "verdict": "adapt",
+   "build": [
+    "merge keyword and vector search results",
+    "rank fusion with boosts",
+    "Postgres job queue with fair tenants",
+    "memory recall ranking"
+   ],
+   "does": "A memory server that recalls facts through several searches (semantic, keyword, graph, time), merges the ranked lists, and runs background work from a Postgres task table with worker claims.",
+   "best": [
+    {
+     "what": "Rank fusion for several search lists",
+     "file": "hindsight-api-slim/hindsight_api/engine/search/fusion.py",
+     "symbol": "reciprocal_rank_fusion",
+     "why": "Merges the scores each search arm left out onto one copy of the item and keeps per-arm ranks for debugging.",
+     "where": "local",
+     "line": 49
+    },
+    {
+     "what": "Fusion that keeps every arm's top hit",
+     "file": "hindsight-api-slim/hindsight_api/engine/search/fusion.py",
+     "symbol": "interleave_fusion",
+     "why": "Built for duplicate checks, where plain rank fusion can drop the one near-duplicate that only one arm found.",
+     "where": "local",
+     "line": 132
+    },
+    {
+     "what": "Boosts applied in rank space",
+     "file": "hindsight-api-slim/hindsight_api/engine/search/recall_boost.py",
+     "symbol": "boosted_rrf_score",
+     "why": "Adjusts the rank inside 1/(k+rank) rather than multiplying the score. Its comments record recall@20 falling from 0.97 to 0.40 when score weights swamped k=60.",
+     "where": "local",
+     "line": 127
+    },
+    {
+     "what": "Task claims with reserved and shared slots",
+     "file": "hindsight-api-slim/hindsight_api/engine/db/ops_postgresql.py",
+     "symbol": "_claim_shared_tasks",
+     "why": "Rotates between banks while staying first-in first-out inside each, and rechecks conditions under FOR UPDATE SKIP LOCKED.",
+     "where": "local",
+     "line": 1931
+    }
+   ],
+   "copy_with": [
+    "hindsight-api-slim/hindsight_api/engine/search/types.py",
+    "hindsight-api-slim/hindsight_api/worker/poller.py"
+   ],
+   "deps": [
+    "PostgreSQL for the queue",
+    "none beyond the types module for fusion"
+   ],
+   "change": "Copy fusion.py with the types it uses and rename the four hard-coded search arms. For the queue, rewrite the SQL for your own task table; bank and tenant columns are built in.",
+   "risks": "The poller is about 2,560 lines tied to the async_operations table. On restart a worker recovers only claims under its own id, so ids must be stable. Table names are interpolated into SQL. Claim errors per schema are only logged.",
+   "readme_gap": "",
+   "missing": [
+    "hindsight-api-slim/hindsight_api/engine/search/fusion.py",
+    "hindsight-api-slim/hindsight_api/engine/search/recall_boost.py",
+    "hindsight-api-slim/hindsight_api/engine/search/types.py",
+    "hindsight-api-slim/hindsight_api/engine/db/ops_postgresql.py",
+    "hindsight-api-slim/hindsight_api/engine/db/ops.py",
+    "hindsight-api-slim/hindsight_api/worker/poller.py",
+    "hindsight-api-slim/hindsight_api/worker/exceptions.py",
+    "hindsight-api-slim/tests/test_interleave_fusion.py",
+    "hindsight-api-slim/tests/test_fusion_cap.py",
+    "hindsight-api-slim/tests/test_fusion_merges_arm_signals.py"
+   ],
+   "read": [
+    "hindsight-api-slim/hindsight_api/engine/search/fusion.py",
+    "hindsight-api-slim/hindsight_api/engine/search/recall_boost.py",
+    "hindsight-api-slim/hindsight_api/worker/poller.py",
+    "hindsight-api-slim/hindsight_api/engine/db/ops_postgresql.py",
+    "README.md"
+   ]
+  },
+  {
+   "slug": "langfuse/langfuse",
+   "verdict": "adapt",
+   "build": [
+    "normalise LLM token usage",
+    "calculate LLM cost",
+    "block SSRF in outbound requests",
+    "batch writes to ClickHouse",
+    "LLM tracing backend"
+   ],
+   "does": "Receives LLM traces, turns the token counts of many SDKs into one shape, prices them by tier, and writes them to ClickHouse in batches. It also guards requests to user-supplied model URLs.",
+   "best": [
+    {
+     "what": "Token usage from many SDKs in one shape",
+     "file": "packages/shared/src/server/otel/OtelIngestionProcessor.ts",
+     "symbol": "extractUsageDetails",
+     "why": "Subtracts cached, cache-write and reasoning tokens so nothing is counted twice, and handles Anthropic, Bedrock and Genkit differences plus 5-minute and 1-hour cache writes.",
+     "where": "local",
+     "line": 618
+    },
+    {
+     "what": "Cost with pricing tiers",
+     "file": "packages/shared/src/server/pricing-tiers/calculateModelUsageCosts.ts",
+     "symbol": "calculateModelUsageCosts",
+     "why": "Picks a tier from usage, lets a cost sent by the caller switch off its own estimate, and falls back to the general cache price when a cache-duration price is missing.",
+     "where": "local",
+     "line": 143
+    },
+    {
+     "what": "Check the IP at connection time",
+     "file": "packages/shared/src/server/outbound-url/connection.ts",
+     "symbol": "createSecureOutboundLookup",
+     "why": "Validates the address actually being connected to, which stops a host from changing its DNS answer after the URL check. Respects NO_PROXY.",
+     "where": "local",
+     "line": 112
+    },
+    {
+     "what": "Buffered ClickHouse writer",
+     "file": "worker/src/services/ClickhouseWriter/index.ts",
+     "symbol": "ClickhouseWriter",
+     "why": "Flushes by size or time, splits batches that exceed the string limit, cuts oversized records, and waits for active flushes at shutdown.",
+     "where": "local",
+     "line": 45
+    }
+   ],
+   "copy_with": [
+    "packages/shared/src/server/pricing-tiers/matcher.ts",
+    "packages/shared/src/server/llm/secureLlmFetch.ts"
+   ],
+   "deps": [
+    "undici",
+    "ClickHouse for the writer",
+    "a decimal library for prices"
+   ],
+   "change": "Pull extractUsageDetails out of its 4,558-line class. Replace the environment settings and logger. Do not take files under any ee folder; those are not MIT.",
+   "risks": "The writer keeps rows in memory and drops them after its maximum attempts; a comment marks the dead-letter step as still to do. The last flush at shutdown runs once, so rows re-queued by it are lost. Behind an HTTPS proxy the connect-time IP check does not see the target.",
+   "readme_gap": "",
+   "missing": [
+    "packages/shared/src/server/otel/OtelIngestionProcessor.ts",
+    "packages/shared/src/server/pricing-tiers",
+    "packages/shared/src/server/outbound-url",
+    "packages/shared/src/server/llm/secureLlmFetch.ts",
+    "worker/src/services/ClickhouseWriter/index.ts"
+   ],
+   "read": [
+    "worker/src/services/ClickhouseWriter/index.ts",
+    "packages/shared/src/server/pricing-tiers/matcher.ts",
+    "packages/shared/src/server/pricing-tiers/calculateModelUsageCosts.ts",
+    "packages/shared/src/server/llm/secureLlmFetch.ts",
+    "packages/shared/src/server/outbound-url/connection.ts",
+    "packages/shared/src/server/otel/OtelIngestionProcessor.ts",
+    "LICENSE"
+   ]
+  },
+  {
+   "slug": "mem0ai/mem0",
+   "verdict": "adapt",
+   "build": [
+    "long-term memory for a chat agent",
+    "extract facts from a conversation",
+    "hybrid memory search scoring",
+    "refresh token rotation for an API server"
+   ],
+   "does": "Turns recent messages into short facts with one LLM call, embeds and stores the new ones, and links the people and things they mention. Search takes vector hits and raises their score with keyword and entity matches.",
+   "best": [
+    {
+     "what": "Add pipeline that extracts, dedupes and stores memories",
+     "file": "mem0/memory/main.py",
+     "symbol": "_add_to_vector_store",
+     "why": "Shows the LLM short integer ids instead of UUIDs so it cannot invent ids, embeds in a batch with per-item fallback, drops md5 duplicates, and reports only records the store confirmed. Raises on LLM failure instead of returning an empty result.",
+     "where": "local",
+     "line": 881
+    },
+    {
+     "what": "Fuses vector, BM25 and entity scores",
+     "file": "mem0/utils/scoring.py",
+     "symbol": "score_and_rank",
+     "why": "Gates on the semantic threshold before any boost, divides by the signals that are really active, and can return a score breakdown.",
+     "where": "local",
+     "line": 60
+    },
+    {
+     "what": "Entity boost for search hits",
+     "file": "mem0/memory/main.py",
+     "symbol": "_compute_entity_boosts",
+     "why": "Caps the query at 8 entities, needs 0.5 similarity, and damps entities linked to many memories so a common name does not lift everything.",
+     "where": "local",
+     "line": 1747
+    },
+    {
+     "what": "Single-use refresh tokens",
+     "file": "server/auth.py",
+     "symbol": "consume_refresh_jti",
+     "why": "Marks the token used in one conditional UPDATE, so two parallel refreshes cannot both succeed.",
+     "where": "local",
+     "line": 72
+    }
+   ],
+   "copy_with": [
+    "mem0/utils/entity_extraction.py",
+    "mem0/configs/prompts.py",
+    "mem0/memory/storage.py",
+    "mem0/memory/utils.py"
+   ],
+   "deps": [
+    "an LLM",
+    "an embedding model",
+    "a vector store",
+    "spaCy for entities",
+    "SQLite for history"
+   ],
+   "change": "Replace the factory-built LLM, embedder and vector store with your own clients, and remove the telemetry calls. scoring.py lifts out alone.",
+   "risks": "Keyword-only matches never become candidates; BM25 only boosts vector hits. Memories are only added on this path, so contradictions pile up. Hash dedupe sees only the retrieved memories and the current batch. LLM output that fails to parse is treated as no memories. server/auth.py access tokens last 30 minutes and cannot be revoked.",
+   "readme_gap": "README lists temporal reasoning in the new algorithm; the open-source search path read scores only semantic, BM25 and entity signals. The README itself says its benchmark scores come from the managed platform.",
+   "missing": [
+    "mem0/memory/main.py",
+    "mem0/memory/base.py",
+    "mem0/memory/storage.py",
+    "mem0/memory/utils.py",
+    "mem0/utils/scoring.py",
+    "mem0/utils/entity_extraction.py",
+    "mem0/utils/lemmatization.py",
+    "mem0/utils/spacy_models.py",
+    "mem0/utils/factory.py",
+    "mem0/configs/prompts.py"
+   ],
+   "read": [
+    "server/auth.py",
+    "mem0/memory/main.py",
+    "mem0/utils/scoring.py",
+    "README.md"
+   ]
+  },
+  {
+   "slug": "topoteretes/cognee",
+   "verdict": "adapt",
+   "build": [
+    "re-index only changed parts of a document",
+    "incremental chunking for embeddings",
+    "knowledge graph retrieval",
+    "graph search from vector hits"
+   ],
+   "does": "Builds a knowledge graph and vector index from documents. Search finds nodes and edges by vector, loads the graph around them, and ranks whole node-edge-node triplets. A separate planner works out which stored chunks an edit touched.",
+   "best": [
+    {
+     "what": "Plan which chunks to rebuild after an edit",
+     "file": "cognee/modules/chunking/incremental_chunking.py",
+     "symbol": "compute_incremental_plan",
+     "why": "Standard library only. Anchors the diff on paragraphs, ignores very common ones to avoid slow diffs, narrows to the changed text, then widens to chunk edges so untouched chunks keep their ids and embeddings.",
+     "where": "local",
+     "line": 223
+    },
+    {
+     "what": "Check that no text was lost",
+     "file": "cognee/modules/chunking/incremental_chunking.py",
+     "symbol": "validate_no_loss",
+     "why": "Rebuilds the document from the plan and compares it exactly, so a bad plan fails before data is replaced.",
+     "where": "local",
+     "line": 309
+    },
+    {
+     "what": "Triplet search over a graph",
+     "file": "cognee/modules/retrieval/utils/brute_force_triplet_search.py",
+     "symbol": "brute_force_triplet_search",
+     "why": "Searches several vector collections, then loads only the subgraph around the hits, and gives parts with no vector hit a penalty distance.",
+     "where": "local",
+     "line": 238
+    },
+    {
+     "what": "Triplet ranking with user feedback",
+     "file": "cognee/modules/graph/cognee_graph/CogneeGraph.py",
+     "symbol": "_calculate_query_top_triplet_importances",
+     "why": "Blends feedback only into real cosine distances, so penalty values stay last.",
+     "where": "local",
+     "line": 448
+    }
+   ],
+   "copy_with": [
+    "cognee/modules/graph/cognee_graph/CogneeGraphElements.py",
+    "cognee/modules/retrieval/utils/node_edge_vector_search.py"
+   ],
+   "deps": [
+    "none for incremental chunking",
+    "a graph store and a vector store for triplet search"
+   ],
+   "change": "Take incremental_chunking.py alone and map its chunk type to yours. Triplet search needs its graph engine, vector engine, settings and telemetry replaced.",
+   "risks": "The planner needs stored chunks to tile the old text exactly; overlapping chunks raise an error. Batch search loads the full graph. Its overlap scan compares every change with every chunk.",
+   "readme_gap": "",
+   "missing": [
+    "cognee/modules/chunking/incremental_chunking.py",
+    "cognee/modules/retrieval/utils/brute_force_triplet_search.py",
+    "cognee/modules/graph/cognee_graph/CogneeGraph.py",
+    "cognee/modules/graph/cognee_graph/CogneeGraphElements.py",
+    "cognee/modules/retrieval/utils/node_edge_vector_search.py",
+    "cognee/tests/unit/modules/chunking/test_incremental_chunking.py",
+    "cognee/tests/unit/modules/graph/cognee_graph_test.py",
+    "cognee/tests/unit/modules/retrieval/test_brute_force_triplet_search.py"
+   ],
+   "read": [
+    "cognee/modules/chunking/incremental_chunking.py",
+    "cognee/modules/retrieval/utils/brute_force_triplet_search.py",
+    "cognee/modules/graph/cognee_graph/CogneeGraph.py",
+    "README.md"
+   ]
+  },
+  {
+   "slug": "vibrantlabsai/ragas",
+   "verdict": "adapt",
+   "build": [
+    "safely download a user-supplied URL",
+    "RAG faithfulness score",
+    "run many async LLM jobs",
+    "evaluate a RAG pipeline"
+   ],
+   "does": "Scores RAG answers with LLM prompts, for example by splitting an answer into statements and checking each against the sources. It also has a guarded URL fetcher and a job runner that keeps results in order.",
+   "best": [
+    {
+     "what": "URL fetch guarded against SSRF",
+     "file": "src/ragas/_safe_fetch.py",
+     "symbol": "fetch_url_bytes",
+     "why": "Checks every redirect and the address actually connected to, unwraps IPv4 hidden inside IPv6 forms, handles odd IPv4 spellings, and caps the download size.",
+     "where": "local",
+     "line": 197
+    },
+    {
+     "what": "Faithfulness metric",
+     "file": "src/ragas/metrics/_faithfulness.py",
+     "symbol": "Faithfulness",
+     "why": "Breaks the answer into statements and judges each one, so the score shows how much is supported. Returns NaN when there is nothing to judge.",
+     "where": "local",
+     "line": 134
+    },
+    {
+     "what": "Ordered async job runner",
+     "file": "src/ragas/executor.py",
+     "symbol": "Executor",
+     "why": "Limits how many jobs run at once, returns results in submit order, supports cancelling, and turns a failed job into NaN instead of stopping the batch.",
+     "where": "local",
+     "line": 19
+    }
+   ],
+   "copy_with": [
+    "src/ragas/run_config.py",
+    "src/ragas/async_utils.py"
+   ],
+   "deps": [
+    "requests and urllib3 for the fetcher",
+    "an LLM and langchain-core for metrics",
+    "nest_asyncio"
+   ],
+   "change": "Copy _safe_fetch.py as is; it needs only requests and urllib3. The metrics need the prompt and LLM modules, so for one metric rewrite the prompts against your own client.",
+   "risks": "Through a proxy with a host that does not resolve locally, the fetcher trusts the proxy. Its timeout is per read, not total. Failed jobs become NaN and are only logged. Faithfulness divides by the verdicts returned, not the statements sent. One variant loads a model with trust_remote_code on.",
+   "readme_gap": "",
+   "missing": [
+    "src/ragas/metrics/_faithfulness.py",
+    "src/ragas/metrics/base.py",
+    "src/ragas/prompt",
+    "src/ragas/llms/base.py",
+    "src/ragas/testset",
+    "src/ragas/embeddings/base.py"
+   ],
+   "read": [
+    "src/ragas/_safe_fetch.py",
+    "src/ragas/executor.py",
+    "src/ragas/metrics/_faithfulness.py",
+    "src/ragas/prompt/pydantic_prompt.py"
+   ]
+  },
+  {
+   "slug": "Arize-ai/phoenix",
+   "verdict": "reference",
+   "build": [
+    "rate limiting for LLM calls",
+    "run evaluation experiments in the background",
+    "LLM observability"
+   ],
+   "does": "An LLM tracing and evaluation server. Its evals package finds a safe request rate by reacting to rate-limit errors, and its server runs experiments that replicas claim through the database.",
+   "best": [
+    {
+     "what": "Rate limiter that finds the limit itself",
+     "file": "packages/phoenix-evals/src/phoenix/evals/rate_limiters.py",
+     "symbol": "AdaptiveTokenBucket",
+     "why": "Needs no configured limit: cuts the rate on a 429 and grows it back over time. Ignores errors from requests sent before the cut, so one burst lowers the rate once.",
+     "where": "upstream",
+     "line": 37,
+     "sha": "281badc1ebfa189cfb717fa55d64e00dc230a350"
+    },
+    {
+     "what": "Experiment ownership between replicas",
+     "file": "src/phoenix/server/daemons/experiment_runner.py",
+     "symbol": "_claim_experiment",
+     "why": "One conditional update takes work that is unclaimed, already owned, or stale. Heartbeats with jitter keep the claim, and a replica stops its work when it finds the claim gone.",
+     "where": "upstream",
+     "line": 3264,
+     "sha": "281badc1ebfa189cfb717fa55d64e00dc230a350"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "arize-phoenix-evals package",
+    "a SQL database for the runner"
+   ],
+   "change": "Elastic License 2.0: do not copy. Use the published package within its terms, or write your own from the idea.",
+   "risks": "Async retries hold a lock for the whole retry loop, so they run one at a time. An async wait gives up after 10 seconds and sends anyway. Default retries is 0. Timing uses the wall clock.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "packages/phoenix-evals/src/phoenix/evals/rate_limiters.py",
+    "src/phoenix/server/daemons/experiment_runner.py"
+   ]
+  },
+  {
+   "slug": "letta-ai/letta",
+   "verdict": "skip",
+   "build": [
+    "stateful agent server",
+    "agent with persistent memory"
+   ],
+   "does": "The pinned repository holds a README, licences, policies and an issue workflow. There is no source code in it.",
+   "best": [],
+   "copy_with": [],
+   "deps": [],
+   "change": "Nothing to lift. The README points to letta-ai/letta-code for current source and to the archive branch for the retired API server.",
+   "risks": "Skipped because the code has moved out of this repository. Neither letta-code nor the archive branch was read.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "README.md"
+   ]
+  }
+ ],
+ "picks": [
+  {
+   "category": "ai-and-agents/memory-and-evals",
+   "task": "Give a chat agent long-term memory",
+   "start": "mem0ai/mem0",
+   "file": "mem0/memory/main.py",
+   "why": "The full add path is in one method, with dedupe and guards against invented ids.",
+   "otherwise": "Use topoteretes/cognee when the source is documents and links between facts matter more than chat facts."
+  },
+  {
+   "category": "ai-and-agents/memory-and-evals",
+   "task": "Merge keyword and vector search results",
+   "start": "hindsightai/hindsight",
+   "file": "hindsight-api-slim/hindsight_api/engine/search/fusion.py",
+   "why": "Small rank fusion functions that need no score calibration.",
+   "otherwise": "Use mem0ai/mem0 scoring.py when vector similarity must gate the results and you want one 0 to 1 score."
+  },
+  {
+   "category": "ai-and-agents/memory-and-evals",
+   "task": "Re-index only what changed in a document",
+   "start": "topoteretes/cognee",
+   "file": "cognee/modules/chunking/incremental_chunking.py",
+   "why": "Standard library only, with an exact check that no text was lost.",
+   "otherwise": "If your chunks overlap this will not work; re-chunk the whole document."
+  },
+  {
+   "category": "ai-and-agents/memory-and-evals",
+   "task": "Count tokens and cost across LLM providers",
+   "start": "langfuse/langfuse",
+   "file": "packages/shared/src/server/otel/OtelIngestionProcessor.ts",
+   "why": "Covers the double-counting traps in cached and reasoning tokens for many SDKs.",
+   "otherwise": "None of the other projects read here covers this as widely."
+  },
+  {
+   "category": "ai-and-agents/memory-and-evals",
+   "task": "Score LLM output with a judge model",
+   "start": "confident-ai/deepeval",
+   "file": "deepeval/metrics/g_eval/utils.py",
+   "why": "Token probabilities give a finer score than one integer.",
+   "otherwise": "Use vibrantlabsai/ragas when the question is whether a RAG answer is supported by its sources."
+  },
+  {
+   "category": "ai-and-agents/memory-and-evals",
+   "task": "Run user-written Python safely",
+   "start": "comet-ml/opik",
+   "file": "apps/opik-python-backend/src/opik_backend/executor_docker.py",
+   "why": "One-use containers with no network, dropped capabilities and hard limits.",
+   "otherwise": "None of the other projects read here isolates code this way."
+  },
+  {
+   "category": "ai-and-agents/memory-and-evals",
+   "task": "Fetch a user-supplied URL without SSRF",
+   "start": "vibrantlabsai/ragas",
+   "file": "src/ragas/_safe_fetch.py",
+   "why": "One Python file with two dependencies that checks redirects and the connected address.",
+   "otherwise": "Use langfuse/langfuse connection.ts for Node services."
+  }
+ ]
+}

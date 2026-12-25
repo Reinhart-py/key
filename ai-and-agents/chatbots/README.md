@@ -4,6 +4,10 @@
 
 Conversational bot builders (Botpress, Typebot, Rasa) and omnichannel live support (Chatwoot) with vendored Rasa examples.
 
+<!-- best:start -->
+**Building something? Read [BEST-PARTS.md](./BEST-PARTS.md) first.** It names the exact file and function to reuse from each project, based on reading the code.
+<!-- best:end -->
+
 ## What This Category Contains
 
 - [`examples/rasa-examples/`](./examples/rasa-examples/) - Rasa `concertbot` & `formbot` examples (`Apache-2.0`)
@@ -61,7 +65,7 @@ ls ai-and-agents/chatbots/examples/rasa-examples/examples
 | Project | What it provides | Checked licence | Stars | Local copy | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | [slackapi/bolt-js](https://github.com/slackapi/bolt-js) | Official Slack app framework with events, slash commands, modals, and OAuth. | `MIT` | 3.0k | [`vendored/bolt-js`](vendored/bolt-js/) | **In this repo** |
-| [RasaHQ/rasa](https://github.com/RasaHQ/rasa) | Open-source conversational AI with intents, stories, actions, and channel connectors. | `Apache-2.0` | 21.4k | [`examples/rasa-examples`](examples/rasa-examples/) | **In this repo** |
+| [RasaHQ/rasa](https://github.com/RasaHQ/rasa) | Open-source conversational AI with intents, stories, actions, and channel connectors. | `Apache-2.0` | 21.4k | [`vendored/rasa`](vendored/rasa/) | **In this repo** |
 <!-- collection:end -->
 
 

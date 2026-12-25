@@ -4,6 +4,10 @@
 
 LLM agent frameworks, official MCP reference servers, local inference (Ollama, vLLM, llama.cpp), and visual AI builders (Dify, Flowise, Langflow).
 
+<!-- best:start -->
+**Building something? Read [BEST-PARTS.md](./BEST-PARTS.md) first.** It names the exact file and function to reuse from each project, based on reading the code.
+<!-- best:end -->
+
 ## What This Category Contains
 
 - [`examples/mcp-reference-servers/`](./examples/mcp-reference-servers/) - Official MCP reference servers: `memory`, `filesystem`, `time` (`MIT`/`Apache-2.0`)
@@ -81,7 +85,7 @@ ls ai-and-agents/ai-agents/examples/mcp-reference-servers/src
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | [langchain-ai/langgraph](https://github.com/langchain-ai/langgraph) | Stateful agent graphs, durable execution, checkpointing, human-in-the-loop interrupts, streaming, and multi-agent supervision. Python and TypeScript. | `MIT` | 46.7k | [`vendored/langgraph`](vendored/langgraph/) | **In this repo** |
 | [crewAIInc/crewAI](https://github.com/crewAIInc/crewAI) | Role-based crews, task delegation, hierarchical processes, tools, memory, and sequential or parallel execution. | `MIT` | 62.2k | [`vendored/crewAI`](vendored/crewAI/) | **In this repo** |
-| [microsoft/autogen](https://github.com/microsoft/autogen) | Conversational multi-agent systems, group chat, tool use, code execution, and event-driven agent runtime. | `CC-BY-4.0` | 62.0k | [`vendored/autogen`](vendored/autogen/) | **In this repo**; archived upstream |
+| [microsoft/autogen](https://github.com/microsoft/autogen) | Conversational multi-agent systems, group chat, tool use, code execution, and event-driven agent runtime. | `MIT` | 62.0k | [`vendored/autogen`](vendored/autogen/) | **In this repo**; archived upstream |
 | [microsoft/agent-framework](https://github.com/microsoft/agent-framework) | Python and .NET framework for agents and multi-agent workflows, with orchestration, durability, and enterprise integration. | `MIT` | 486 | [`vendored/agent-framework`](vendored/agent-framework/) | **In this repo** |
 | [openai/openai-agents-python](https://github.com/openai/openai-agents-python) | Lightweight agents, handoffs, guardrails, sessions, tracing, tools, and multi-agent workflows using the Responses API. | `MIT` | 31.5k | [`vendored/openai-agents-python`](vendored/openai-agents-python/) | **In this repo** |
 | [google/adk-python](https://github.com/google/adk-python) | Google’s Agent Development Kit: hierarchical agents, workflow agents, tools, sessions, memory, evaluation, and deployment. | `Apache-2.0` | 22.8k | [`vendored/adk-python`](vendored/adk-python/) | **In this repo** |
@@ -103,7 +107,7 @@ ls ai-and-agents/ai-agents/examples/mcp-reference-servers/src
 | Project | What it provides | Checked licence | Stars | Local copy | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | [a2aproject/A2A](https://github.com/a2aproject/A2A) | Agent2Agent protocol and SDKs for discovery, task exchange, streaming, and interoperability between agent systems. | `Apache-2.0` | 27.1k | [`vendored/A2A`](vendored/A2A/) | **In this repo** |
-| [modelcontextprotocol/servers](https://github.com/modelcontextprotocol/servers) | Reference MCP servers for files, Git, databases, fetch, memory, and other tools, plus protocol examples. | `MIT AND Apache-2.0` | 93.1k | [`examples/mcp-reference-servers`](examples/mcp-reference-servers/) | **In this repo** |
+| [modelcontextprotocol/servers](https://github.com/modelcontextprotocol/servers) | Reference MCP servers for files, Git, databases, fetch, memory, and other tools, plus protocol examples. | `MIT AND Apache-2.0` | 93.1k | [`vendored/servers`](vendored/servers/) | **In this repo** |
 | [opensandbox-group/OpenSandbox](https://github.com/opensandbox-group/OpenSandbox) | Isolated sandboxes for code, commands, files, browsers, and desktops, with APIs and coding-agent examples. | `Apache-2.0` | 18.6k | [`vendored/OpenSandbox`](vendored/OpenSandbox/) | **In this repo** |
 | [kubernetes-sigs/agent-sandbox](https://github.com/kubernetes-sigs/agent-sandbox) | Kubernetes controller for isolated, stateful, singleton agent workloads and reinforcement-learning environments. | `Apache-2.0` | 5.0k | [`vendored/agent-sandbox`](vendored/agent-sandbox/) | **In this repo** |
 | [humanlayer/humanlayer](https://github.com/humanlayer/humanlayer) | Human-in-the-loop approvals for AI agents across email, Slack, and APIs, with audit trails and access controls. | `Apache-2.0` | 13.1k | [`vendored/humanlayer`](vendored/humanlayer/) | **In this repo** |

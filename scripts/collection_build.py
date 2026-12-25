@@ -277,7 +277,7 @@ Check these before you rely on the document's licence notes.
 | Department | Categories | Repos with local code |
 | :-- | :-- | --: |
 {idx}
-| **[Awesome Indexes](./awesome-indexes/README.md)** | Offline search over 4,815+ self-hosted apps | {sum(r['vendored'] for r in repos if r['category'] == 'awesome-indexes')} |
+| **[Awesome Indexes](./awesome-indexes/README.md)** | Offline search over 5,739+ self-hosted apps | {sum(r['vendored'] for r in repos if r['category'] == 'awesome-indexes')} |
 
 ## Folder structure
 

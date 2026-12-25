@@ -1,0 +1,152 @@
+package admission
+
+import (
+	"context"
+	"testing"
+
+	"github.com/stretchr/testify/require"
+	"go.uber.org/mock/gomock"
+
+	internalauth "github.com/formancehq/ledger/v3/internal/adapter/auth"
+	"github.com/formancehq/ledger/v3/internal/infra/capabilities"
+	"github.com/formancehq/ledger/v3/internal/infra/node"
+	"github.com/formancehq/ledger/v3/internal/infra/state"
+	"github.com/formancehq/ledger/v3/internal/pkg/commands"
+	"github.com/formancehq/ledger/v3/internal/pkg/futures"
+	"github.com/formancehq/ledger/v3/internal/proto/commonpb"
+	"github.com/formancehq/ledger/v3/internal/proto/raftcmdpb"
+	"github.com/formancehq/ledger/v3/internal/proto/servicepb"
+	"github.com/formancehq/ledger/v3/internal/query"
+)
+
+func TestProductionAdmissionOmitsRetiredCapabilitiesFromMixedBatch(t *testing.T) {
+	t.Parallel()
+	store := createTestStore(t)
+	capabilityState, err := query.ReadCapabilityState(store)
+	require.NoError(t, err)
+	capabilityState.Activations = []*commonpb.CapabilityActivation{
+		{Id: uint32(capabilities.StrictAccountTypes), Active: true},
+		{Id: uint32(capabilities.RevertReversePostingOrder), Active: true},
+		{Id: uint32(capabilities.TransactionUpdatedAt), Active: true},
+	}
+	batch := store.OpenWriteSession()
+	require.NoError(t, state.SaveCapabilityState(batch, capabilityState))
+	require.NoError(t, batch.Commit())
+
+	proposer := NewMockProposer(gomock.NewController(t))
+	proposer.EXPECT().Propose(gomock.Any(), gomock.Any()).DoAndReturn(func(_ context.Context, proposal *node.Proposal) (*futures.Future[state.ApplyResult], error) {
+		decoded := new(raftcmdpb.Proposal)
+		require.NoError(t, decoded.UnmarshalVT(proposal.Data()))
+		require.Empty(t, decoded.GetRequiredCapabilities())
+		require.Len(t, decoded.GetBatch().GetOrders(), 3)
+		proposal.Resolve(nil, nil)
+		future := futures.New[state.ApplyResult]()
+		future.Resolve(state.ApplyResult{AppliedIndex: 1}, nil)
+
+		return future, nil
+	}).Times(1)
+	admission, _ := createTestAdmissionWithReader(t, store, proposer)
+	revert := func(id uint64) *servicepb.Request {
+		return &servicepb.Request{Type: &servicepb.Request_Apply{Apply: &servicepb.LedgerApplyRequest{
+			Ledger: testLedgerName, Action: &servicepb.LedgerAction{Data: &servicepb.LedgerAction_RevertTransaction{
+				RevertTransaction: &servicepb.RevertTransactionPayload{TransactionId: id},
+			}},
+		}}}
+	}
+	transaction := &servicepb.Request{Type: &servicepb.Request_Apply{Apply: &servicepb.LedgerApplyRequest{
+		Ledger: testLedgerName, Action: &servicepb.LedgerAction{Data: &servicepb.LedgerAction_CreateTransaction{
+			CreateTransaction: &servicepb.CreateTransactionPayload{Postings: []*commonpb.Posting{{
+				Source: "world", Destination: "users:alice", Asset: "USD", Amount: commonpb.NewUint256FromUint64(1),
+			}}},
+		}},
+	}}}
+	_, err = admission.Admit(attributedTestContext(t.Context()), servicepb.UnsignedApplyRequest("", revert(41), revert(42), transaction))
+	require.NoError(t, err)
+}
+
+func TestCapabilityTransitionThroughProductionAdmission(t *testing.T) {
+	t.Parallel()
+	proposer := NewMockProposer(gomock.NewController(t))
+	input := &commonpb.CapabilityActivation{Id: 7, Active: true}
+	proposer.EXPECT().Propose(gomock.Any(), gomock.Any()).DoAndReturn(func(_ context.Context, proposal *node.Proposal) (*futures.Future[state.ApplyResult], error) {
+		decoded := &raftcmdpb.Proposal{}
+		require.NoError(t, decoded.UnmarshalVT(proposal.Data()))
+		require.True(t, input.EqualVT(decoded.GetCapabilityActivation()))
+		require.False(t, proposal.HasBusinessOrders())
+		require.Equal(t, []capabilities.CapabilityID{7}, proposal.ActivePolicyCapabilities())
+		proposal.Resolve(nil, nil)
+		future := futures.New[state.ApplyResult]()
+		future.Resolve(state.ApplyResult{AppliedIndex: 1}, nil)
+
+		return future, nil
+	}).Times(1)
+	admission, _ := createTestAdmissionWithReader(t, createTestStore(t), proposer)
+	ctx := internalauth.WithSystemActor(t.Context(), commands.ComponentClusterPolicy)
+	_, err := admission.AdmitCapabilityTransition(ctx, input)
+	require.NoError(t, err)
+}
+
+func TestCapabilityTransitionRejectsDeactivationBeforeSubmission(t *testing.T) {
+	t.Parallel()
+	proposer := NewMockProposer(gomock.NewController(t))
+	admission, _ := createTestAdmissionWithReader(t, createTestStore(t), proposer)
+	ctx := internalauth.WithSystemActor(t.Context(), commands.ComponentClusterPolicy)
+	_, err := admission.AdmitCapabilityTransition(ctx, &commonpb.CapabilityActivation{Id: 7})
+	require.ErrorContains(t, err, "must activate")
+}
+
+func TestCapabilityActivationDoesNotRetryAfterSubmission(t *testing.T) {
+	t.Parallel()
+	proposer := NewMockProposer(gomock.NewController(t))
+	proposer.EXPECT().Propose(gomock.Any(), gomock.Any()).DoAndReturn(func(_ context.Context, proposal *node.Proposal) (*futures.Future[state.ApplyResult], error) {
+		proposal.Resolve(nil, nil)
+		future := futures.New[state.ApplyResult]()
+		future.Resolve(state.ApplyResult{}, capabilities.ErrActivationPending)
+
+		return future, nil
+	}).Times(1)
+	admission, _ := createTestAdmissionWithReader(t, createTestStore(t), proposer)
+	_, err := admission.Admit(attributedTestContext(t.Context()), businessWrite("activation-submitted"))
+	require.ErrorIs(t, err, capabilities.ErrActivationPending)
+}
+
+func TestProductionAdmissionOmitsRetiredCapabilityFromTransactionMetadata(t *testing.T) {
+	t.Parallel()
+	store := createTestStore(t)
+	capabilityState, err := query.ReadCapabilityState(store)
+	require.NoError(t, err)
+	capabilityState.Activations = []*commonpb.CapabilityActivation{{Id: uint32(capabilities.TransactionUpdatedAt), Active: true}}
+	batch := store.OpenWriteSession()
+	require.NoError(t, state.SaveCapabilityState(batch, capabilityState))
+	require.NoError(t, batch.Commit())
+
+	var marked [][]uint32
+	proposer := NewMockProposer(gomock.NewController(t))
+	proposer.EXPECT().Propose(gomock.Any(), gomock.Any()).DoAndReturn(func(_ context.Context, proposal *node.Proposal) (*futures.Future[state.ApplyResult], error) {
+		decoded := &raftcmdpb.Proposal{}
+		require.NoError(t, decoded.UnmarshalVT(proposal.Data()))
+		marked = append(marked, decoded.GetRequiredCapabilities())
+		proposal.Resolve(nil, nil)
+		future := futures.New[state.ApplyResult]()
+		future.Resolve(state.ApplyResult{AppliedIndex: uint64(len(marked))}, nil)
+
+		return future, nil
+	}).Times(2)
+	admission, _ := createTestAdmissionWithReader(t, store, proposer)
+	for _, action := range []*servicepb.LedgerAction{
+		{Data: &servicepb.LedgerAction_CreateTransaction{CreateTransaction: &servicepb.CreateTransactionPayload{
+			Postings: []*commonpb.Posting{{Source: "world", Destination: "users:alice", Asset: "USD", Amount: commonpb.NewUint256FromUint64(1)}},
+		}}},
+		{Data: &servicepb.LedgerAction_AddMetadata{AddMetadata: &commonpb.SaveMetadataCommand{
+			Target:   &commonpb.Target{Target: &commonpb.Target_TransactionId{TransactionId: 0}},
+			Metadata: map[string]*commonpb.MetadataValue{"k": commonpb.NewStringValue("v")},
+		}}},
+	} {
+		request := servicepb.UnsignedApplyRequest("", &servicepb.Request{Type: &servicepb.Request_Apply{
+			Apply: &servicepb.LedgerApplyRequest{Ledger: testLedgerName, Action: action},
+		}})
+		_, err := admission.Admit(attributedTestContext(t.Context()), request)
+		require.NoError(t, err)
+	}
+	require.Equal(t, [][]uint32{nil, nil}, marked)
+}

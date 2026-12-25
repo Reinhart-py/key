@@ -1,0 +1,2615 @@
+{
+ "projects": [
+  {
+   "slug": "adr/madr",
+   "verdict": "reuse",
+   "build": [
+    "architecture decision record template",
+    "short decision template for small choices",
+    "decision log folder in a repo"
+   ],
+   "does": "Markdown templates for writing down architecture decisions, plus the project's own decisions as examples. There is no program in it.",
+   "best": [
+    {
+     "what": "Full decision template",
+     "file": "template/adr-template.md",
+     "why": "Has status and people in YAML metadata, then drivers, options, the outcome with its reason, consequences, how to confirm the decision is followed, and pros and cons per option. Comments mark which parts are optional.",
+     "where": "local"
+    },
+    {
+     "what": "Shortest template with no hints",
+     "file": "template/adr-template-bare-minimal.md",
+     "why": "Only the headings that are always needed, so small decisions still get written down.",
+     "where": "local"
+    }
+   ],
+   "copy_with": [
+    "template/adr-template-minimal.md",
+    "template/adr-template-bare.md"
+   ],
+   "deps": [],
+   "change": "Copy template/ into docs/decisions, number files 0000-title.md, and delete the optional sections your team will not fill in.",
+   "risks": "docs/decisions/adr-template.md has older wording than template/, so copy from template/. Nothing here checks numbering, links or status changes; that needs another tool.",
+   "readme_gap": "The catalogue text says \"templates and tooling\", but the repo holds templates and docs only.",
+   "missing": [],
+   "read": [
+    "template/adr-template.md",
+    "template/adr-template-bare-minimal.md",
+    "docs/decisions",
+    "README.md"
+   ]
+  },
+  {
+   "slug": "changesets/changesets",
+   "verdict": "reuse",
+   "build": [
+    "work out version bumps in a monorepo",
+    "bump dependents when a range breaks",
+    "publish only packages missing from npm",
+    "find the commit that added a file in a shallow clone",
+    "update package.json dependency ranges"
+   ],
+   "does": "Monorepo release tool. Small Markdown files record the intended bump per package; the code turns them into a release plan, rewrites package.json ranges and changelogs, then publishes what the registry does not have yet.",
+   "best": [
+    {
+     "what": "Release plan solver",
+     "file": "packages/assemble-release-plan/src/index.ts",
+     "symbol": "assembleReleasePlan",
+     "why": "Repeats dependent bumps, fixed groups and linked groups until nothing changes, so the rules can trigger each other. Also handles prerelease mode, leaving prerelease, and snapshot versions based on 0.0.0 so they never satisfy real prerelease ranges.",
+     "where": "local",
+     "line": 123
+    },
+    {
+     "what": "Dependent bump rules",
+     "file": "packages/assemble-release-plan/src/determine-dependents.ts",
+     "symbol": "determineDependents",
+     "why": "Bumps a dependent only when the new version falls outside its range, understands workspace:*, workspace:^ and workspace paths, and gives devDependencies-only users type none so ranges update without a release.",
+     "where": "local",
+     "line": 28
+    },
+    {
+     "what": "Commit lookup in shallow CI clones",
+     "file": "packages/git/src/index.ts",
+     "symbol": "getCommitsThatAddFiles",
+     "why": "Tells a real root commit from a shallow boundary, deepens the clone by 50 and retries only the unresolved paths, and follows renames with one diff per commit instead of the slow git log --follow.",
+     "where": "local",
+     "line": 145
+    },
+    {
+     "what": "Publish plan in dependency order",
+     "file": "packages/cli/src/commands/publish-plan/getPublishPlan.ts",
+     "symbol": "getPublishPlan",
+     "why": "Compares each local version with the registry so a half-finished publish can be rerun, sends the first ever release to latest even in prerelease mode, and groups packages into dependency-ordered chunks with a warning on cycles.",
+     "where": "local",
+     "line": 273
+    }
+   ],
+   "copy_with": [
+    "packages/assemble-release-plan/src",
+    "packages/get-dependents-graph/src",
+    "packages/apply-release-plan/src"
+   ],
+   "deps": [
+    "semver",
+    "@manypkg/get-packages",
+    "git",
+    "npm, pnpm or yarn"
+   ],
+   "change": "Use the published packages: @changesets/assemble-release-plan, @changesets/git and @changesets/cli. Copy the solver only if your packages are not npm packages, and then replace the package.json shapes and range parsing.",
+   "risks": "When it rewrites ranges, getVersionRangeType has no case for a plain '<' range, so that turns into an exact version. The option that forces dependents to update is named ___experimentalUnsafeOptions_WILL_CHANGE_IN_PATCH. A changeset mixing ignored and normal packages throws. Finding commits may run git fetch --deepen, so CI needs remote access.",
+   "readme_gap": "",
+   "missing": [
+    "packages/git/src/index.ts",
+    "packages/apply-release-plan/src",
+    "packages/cli/src/commands/publish-plan",
+    "packages/cli/src/commands/publish",
+    "packages/get-dependents-graph/src"
+   ],
+   "read": [
+    "packages/assemble-release-plan/src/index.ts",
+    "packages/assemble-release-plan/src/determine-dependents.ts",
+    "packages/git/src/index.ts",
+    "packages/apply-release-plan/src/version-package.ts",
+    "packages/cli/src/commands/publish-plan/getPublishPlan.ts",
+    "packages/parse/src/index.ts"
+   ]
+  },
+  {
+   "slug": "code-hike/codehike",
+   "verdict": "reuse",
+   "build": [
+    "animate between two code snippets",
+    "annotate code from comments",
+    "scroll-linked code walkthrough",
+    "turn Markdown sections into typed React props"
+   ],
+   "does": "MDX plugins and React components for code-heavy pages. It reads annotations out of code comments, turns marked headings, code and images into structured props, and gives helpers for token animation and scroll tracking.",
+   "best": [
+    {
+     "what": "Token-by-token code animation",
+     "file": "packages/codehike/src/utils/token-transitions.tsx",
+     "symbol": "calculateTransitions",
+     "why": "Framework-free: snapshot the old tokens, diff them by text against the new ones, then get Web Animations keyframes. Groups neighbouring tokens that move the same way, staggers groups with a capped total time, and fades in new tokens after the moves.",
+     "where": "local",
+     "line": 47
+    },
+    {
+     "what": "Annotations from code comments",
+     "file": "packages/codehike/src/code/extract-annotations.tsx",
+     "symbol": "splitAnnotationsAndCode",
+     "why": "Strips annotation comments from the shown code and returns names, ranges and arguments. Supports regex ranges and nested (start)/(end) pairs using one stack per name, with warnings for unmatched or empty pairs.",
+     "where": "local",
+     "line": 6
+    },
+    {
+     "what": "Markdown to structured sections",
+     "file": "packages/codehike/src/mdx/1.1.remark-list-to-section.ts",
+     "symbol": "listToSection",
+     "why": "Builds a nested tree from headings starting with ! or !! by depth, with single and list items, named code, images and values, so authors write plain Markdown and components get data.",
+     "where": "local",
+     "line": 64
+    },
+    {
+     "what": "Scroll position tracker",
+     "file": "packages/codehike/src/utils/scroller.tsx",
+     "symbol": "Scroller",
+     "why": "Shrinks IntersectionObserver to a thin line at any chosen height, picks the most visible step when leaving one, and rebuilds the observer when the window height changes.",
+     "where": "local",
+     "line": 11
+    }
+   ],
+   "copy_with": [
+    "packages/codehike/src/mdx",
+    "packages/codehike/src/code"
+   ],
+   "deps": [
+    "react",
+    "diff",
+    "@code-hike/lighter",
+    "@mdx-js/mdx for the MDX plugins"
+   ],
+   "change": "Install codehike and import codehike/utils/token-transitions or codehike/utils/selection. The animation file can also be copied alone with the diff package. See apps/web/components/smooth-pre.tsx for how a React component takes the snapshot before an update.",
+   "risks": "Move and fade durations are fixed fractions of 1, so you must scale them yourself, and prefers-reduced-motion is not checked in the animation file. The Scroller effect only depends on window height, so later changes to its other props are ignored. No removal animation: old tokens just vanish.",
+   "readme_gap": "",
+   "missing": [
+    "packages/codehike/src",
+    "packages/codehike/package.json"
+   ],
+   "read": [
+    "packages/codehike/src/utils/token-transitions.tsx",
+    "packages/codehike/src/code/extract-annotations.tsx",
+    "packages/codehike/src/mdx/1.1.remark-list-to-section.ts",
+    "packages/codehike/src/utils/scroller.tsx",
+    "packages/codehike/package.json",
+    "apps/web/components/smooth-pre.tsx"
+   ]
+  },
+  {
+   "slug": "docsifyjs/docsify",
+   "verdict": "reuse",
+   "build": [
+    "docs site from Markdown without a build step",
+    "client-side full-text search over Markdown",
+    "include a file or code fragment inside a Markdown page",
+    "decide whether a link click should be handled by a SPA router"
+   ],
+   "does": "Browser-only docs site: it fetches Markdown, renders it with marked, builds sidebar and routes on the fly. The search plugin fetches every sidebar page, indexes it by heading and stores the index in IndexedDB.",
+   "best": [
+    {
+     "what": "Search index builder",
+     "file": "src/plugins/search/search.js",
+     "symbol": "genIndex",
+     "why": "Makes one record per heading, using the same slug order as the renderer so result links land on the right anchor even after skipped or repeated headings. Strips Markdown, keeps code and table text, and remembers the page title.",
+     "where": "local",
+     "line": 235
+    },
+    {
+     "what": "Search over the index",
+     "file": "src/plugins/search/search.js",
+     "symbol": "search",
+     "why": "Escapes the query for both HTML and regex, ignores accents, scores title 3 and body 2, and returns a marked excerpt. Prepared text is cached in a WeakMap so repeat searches do not redo the escaping.",
+     "where": "local",
+     "line": 47
+    },
+    {
+     "what": "File and fragment includes",
+     "file": "src/core/render/embed.js",
+     "symbol": "prerenderEmbed",
+     "why": "Works on Markdown tokens instead of raw text, so includes work in paragraphs and table cells, keeps insert positions right when several includes expand, and caches per folder because relative paths differ.",
+     "where": "local",
+     "line": 135
+    },
+    {
+     "what": "SPA link-click test",
+     "file": "src/core/router/util.js",
+     "symbol": "isCurrentContextNavigation",
+     "why": "Leaves modified clicks, non-left buttons, download links and target=_blank to the browser; small and free of docsify code.",
+     "where": "local",
+     "line": 73
+    }
+   ],
+   "copy_with": [
+    "src/plugins/search/markdown-to-txt.js",
+    "src/core/render/utils.js",
+    "src/core/router/util.js",
+    "src/core/util/core.js"
+   ],
+   "deps": [
+    "marked 18",
+    "dexie 4 for search storage",
+    "common-tags for includes"
+   ],
+   "change": "For a site, load the published package and configure it. To lift the search, replace window.marked, Docsify.slugify, Docsify.get and router.toURL with your own functions, and pass INDEXES in instead of using the module variable.",
+   "risks": "Search loops over all records with regular expressions, so large sites slow down; there is no stemming or typo tolerance. Records without a title are skipped, and excerpts for several keywords are simply joined together. Include fragment names go into a RegExp unescaped. Includes load one after another. Content appears only after JavaScript runs, which hurts SEO.",
+   "readme_gap": "",
+   "missing": [
+    "test/e2e/search.test.js",
+    "test/integration/embed.test.js"
+   ],
+   "read": [
+    "src/plugins/search/search.js",
+    "src/core/render/embed.js",
+    "src/core/router/util.js",
+    "package.json",
+    "README.md"
+   ]
+  },
+  {
+   "slug": "fuma-nama/fumadocs",
+   "verdict": "reuse",
+   "build": [
+    "build a docs navigation tree from files",
+    "highlight the current heading while scrolling",
+    "split Markdown into searchable sections",
+    "add docs pages to a Next.js app"
+   ],
+   "does": "Documentation framework for React apps. Its core package holds UI-free pieces: page tree, table of contents tracking and search index building.",
+   "best": [
+    {
+     "what": "Page tree builder",
+     "file": "packages/core/src/source/page-tree/builder.ts",
+     "symbol": "createPageTreeBuilder",
+     "why": "Combines files with meta files that can order, exclude, flatten and link items. Ownership priorities keep a page from appearing twice, and it handles index pages, folder groups and locales.",
+     "where": "local",
+     "line": 89
+    },
+    {
+     "what": "Active heading tracker",
+     "file": "packages/core/src/toc.tsx",
+     "symbol": "Observer",
+     "why": "Uses IntersectionObserver, falls back to the nearest heading above when none is visible, and re-renders only the components that subscribe.",
+     "where": "local",
+     "line": 38
+    },
+    {
+     "what": "Markdown to search sections",
+     "file": "packages/core/src/mdx-plugins/remark-structure.ts",
+     "symbol": "remarkStructure",
+     "why": "Collects headings and the text under each one, ready to index.",
+     "where": "local",
+     "line": 108
+    },
+    {
+     "what": "Search documents with breadcrumbs",
+     "file": "packages/core/src/search/server/build-index.ts",
+     "symbol": "buildDocuments",
+     "why": "Turns pages into index records and adds breadcrumbs from the page tree, cached per tree.",
+     "where": "local",
+     "line": 54
+    }
+   ],
+   "copy_with": [
+    "packages/core/src/source",
+    "packages/core/src/toc.tsx",
+    "packages/core/src/mdx-plugins/remark-structure.ts"
+   ],
+   "deps": [
+    "react",
+    "unified/remark"
+   ],
+   "change": "Install fumadocs-core and keep your own UI. If you copy files instead, replace the @/ path alias.",
+   "risks": "toc.tsx uses React's useEffectEvent, so it needs a very recent React 19. The OpenAPI package was not read.",
+   "readme_gap": "",
+   "missing": [
+    "packages/core/src/source/page-tree",
+    "packages/core/src/toc.tsx",
+    "packages/core/src/mdx-plugins/remark-structure.ts",
+    "packages/core/src/search/server"
+   ],
+   "read": [
+    "packages/core/src/source/page-tree/builder.ts",
+    "packages/core/src/toc.tsx",
+    "packages/core/src/mdx-plugins/remark-structure.ts",
+    "packages/core/src/search/server/build-index.ts"
+   ]
+  },
+  {
+   "slug": "googleapis/release-please",
+   "verdict": "reuse",
+   "build": [
+    "open release pull requests automatically",
+    "parse conventional commits",
+    "bump version numbers in any text file",
+    "release many packages from one repo"
+   ],
+   "does": "Reads conventional commits on GitHub, keeps a release pull request up to date with version bumps and changelog, then tags and publishes a GitHub release once it is merged.",
+   "best": [
+    {
+     "what": "Monorepo release flow",
+     "file": "src/manifest.ts",
+     "symbol": "Manifest",
+     "why": "Builds one candidate per path, runs plugins, merges them into one pull request unless told otherwise, stops while an earlier merged release is untagged, and fills missing releases from tags.",
+     "where": "local",
+     "line": 318
+    },
+    {
+     "what": "Conventional commit parser",
+     "file": "src/commit.ts",
+     "symbol": "parseConventionalCommits",
+     "why": "Handles squash commits holding several headers, nested commit blocks, and breaking-change notes with several paragraphs.",
+     "where": "local",
+     "line": 449
+    },
+    {
+     "what": "Version updater for any file",
+     "file": "src/updaters/generic.ts",
+     "symbol": "Generic",
+     "why": "Finds marker comments on a line or around a block and rewrites the version, one part of it, or a date, so any file type can take part.",
+     "where": "local",
+     "line": 77
+    }
+   ],
+   "copy_with": [
+    "src/manifest.ts",
+    "src/commit.ts",
+    "src/updaters"
+   ],
+   "deps": [
+    "@octokit/rest",
+    "@conventional-commits/parser",
+    "GitHub token"
+   ],
+   "change": "Run it as the CLI or GitHub Action. Import the parser or the Generic updater when you only need that part.",
+   "risks": "GitHub only in the code read. Commits that do not parse are skipped with only a debug log. The generic updater turns CRLF line endings into LF and replaces only the first version on each marked line.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "src/manifest.ts",
+    "src/commit.ts",
+    "src/updaters/generic.ts"
+   ]
+  },
+  {
+   "slug": "mdx-js/mdx",
+   "verdict": "reuse",
+   "build": [
+    "compile MDX to JavaScript",
+    "let users override HTML tags with components in Markdown",
+    "render MDX from a database at run time",
+    "show MDX errors in an esbuild build"
+   ],
+   "does": "Compiler built as a unified pipeline: Markdown tree, then HTML tree, then JavaScript tree, then code. It runs plugins at each stage and has thin adapters for esbuild, Rollup, webpack, Node and React/Preact/Vue.",
+   "best": [
+    {
+     "what": "Compiler pipeline",
+     "file": "packages/mdx/lib/core.js",
+     "symbol": "createProcessor",
+     "why": "Shows the exact order that works: parse, unravel, your remark plugins, HTML, your rehype plugins, JSX rewrite, stringify. Plain Markdown mode drops raw HTML instead of passing it through, and removed options fail with a migration link.",
+     "where": "local",
+     "line": 161
+    },
+    {
+     "what": "Component override rewrite",
+     "file": "packages/mdx/lib/plugin/recma-jsx-rewrite.js",
+     "symbol": "recmaJsxRewrite",
+     "why": "Turns generated tags into lookups in props.components with the plain tag as default, tracks scope so locally defined components win, handles member names like <a.b.c>, dashed tags, and adds clear errors for missing components.",
+     "where": "local",
+     "line": 62
+    },
+    {
+     "what": "Paragraph unwrapping",
+     "file": "packages/mdx/lib/plugin/remark-mark-and-unravel.js",
+     "symbol": "remarkMarkAndUnravel",
+     "why": "Removes the paragraph around a lone component, which would otherwise give invalid nesting, and marks JSX the author wrote so a custom h1 affects # headings but not a literal <h1>.",
+     "where": "local",
+     "line": 19
+    },
+    {
+     "what": "esbuild adapter with source positions",
+     "file": "packages/esbuild/lib/index.js",
+     "symbol": "esbuild",
+     "why": "Converts compiler messages into esbuild errors with line, column, length and line text, and inlines the source map.",
+     "where": "local",
+     "line": 54
+    }
+   ],
+   "copy_with": [
+    "packages/mdx/lib",
+    "packages/remark-mdx/lib"
+   ],
+   "deps": [
+    "unified 11",
+    "remark-parse",
+    "remark-rehype",
+    "remark-mdx",
+    "recma-build-jsx",
+    "rehype-recma",
+    "estree-walker",
+    "source-map"
+   ],
+   "change": "Install @mdx-js/mdx and the adapter for your bundler; copy a plugin only to change its behaviour. To run stored MDX, compile on the server with outputFormat function-body and call run in the client.",
+   "risks": "MDX is code: evaluate and run execute whatever is in the document, so never use them on text from untrusted users. evaluate builds a new component each time, so React remounts it; the source itself advises calling MDXContent(props) as a function. No tests in the local copy.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "packages/mdx/lib/core.js",
+    "packages/mdx/lib/plugin/recma-jsx-rewrite.js",
+    "packages/mdx/lib/plugin/remark-mark-and-unravel.js",
+    "packages/mdx/lib/evaluate.js",
+    "packages/esbuild/lib/index.js",
+    "packages/react/lib/index.js",
+    "packages/mdx/package.json"
+   ]
+  },
+  {
+   "slug": "Milkdown/milkdown",
+   "verdict": "reuse",
+   "build": [
+    "add a WYSIWYG Markdown editor",
+    "stream AI text into an editor",
+    "edit Markdown together in real time",
+    "save Markdown without reformatting untouched parts"
+   ],
+   "does": "Plugin-based WYSIWYG Markdown editor built on ProseMirror and remark.",
+   "best": [
+    {
+     "what": "Keep the author's formatting on save",
+     "file": "packages/transformer/src/source/preserve.ts",
+     "symbol": "preserveSource",
+     "why": "Reuses the original text of blocks that did not change and serialises only edited ones, then checks the result and falls back when it does not match.",
+     "where": "local",
+     "line": 82
+    },
+    {
+     "what": "Stream Markdown into the editor",
+     "file": "packages/plugins/plugin-streaming/src/flush.ts",
+     "symbol": "flushBuffer",
+     "why": "Parses the text so far and applies only the difference to the document, with insert rules for code blocks, tables and paragraphs. Half-written Markdown that fails to parse is skipped instead of throwing.",
+     "where": "local",
+     "line": 24
+    },
+    {
+     "what": "Real-time editing",
+     "file": "packages/plugins/plugin-collab/src/collab-service.ts",
+     "symbol": "CollabService",
+     "why": "Connects Yjs, keeps undo history across reconnects, and fills a template only when the shared document is empty.",
+     "where": "local",
+     "line": 96
+    }
+   ],
+   "copy_with": [
+    "packages/transformer/src/source",
+    "packages/plugins/plugin-streaming/src",
+    "packages/plugins/plugin-collab/src"
+   ],
+   "deps": [
+    "prosemirror",
+    "remark",
+    "yjs",
+    "y-prosemirror"
+   ],
+   "change": "Install the @milkdown packages and add the plugins you need. The preserve and streaming ideas can be ported to another ProseMirror editor by replacing the parser and serialiser calls.",
+   "risks": "Streaming parses the whole text again on each flush, so cost grows with length.",
+   "readme_gap": "",
+   "missing": [
+    "packages/transformer/src/source",
+    "packages/plugins/plugin-streaming/src",
+    "packages/plugins/plugin-collab/src"
+   ],
+   "read": [
+    "packages/transformer/src/source/preserve.ts",
+    "packages/plugins/plugin-streaming/src/flush.ts",
+    "packages/plugins/plugin-collab/src/collab-service.ts"
+   ]
+  },
+  {
+   "slug": "mkdocs/mkdocs",
+   "verdict": "reuse",
+   "build": [
+    "docs site from a folder of Markdown",
+    "local preview server that reloads on change",
+    "build a search index from HTML pages"
+   ],
+   "does": "Python static docs generator with themes and plugins. It includes a small development server and a search index builder based on the standard HTML parser.",
+   "best": [
+    {
+     "what": "Live reload server",
+     "file": "mkdocs/livereload/__init__.py",
+     "symbol": "LiveReloadServer",
+     "why": "Waits for edits to settle before rebuilding, holds page requests while a rebuild runs so half-built pages are not served, and tells the browser through a long poll instead of websockets.",
+     "where": "local",
+     "line": 94
+    },
+    {
+     "what": "Search index builder",
+     "file": "mkdocs/contrib/search/search_index.py",
+     "symbol": "SearchIndex",
+     "why": "Makes one entry per page and one per heading so results link to the right section, and can prebuild the lunr index to save work in the browser.",
+     "where": "local",
+     "line": 25
+    }
+   ],
+   "copy_with": [
+    "mkdocs/contrib/search/prebuild-index.js"
+   ],
+   "deps": [
+    "watchdog",
+    "lunr (optional, for prebuilding)",
+    "Node (optional)"
+   ],
+   "change": "For a docs site, install the package and write mkdocs.yml. To reuse the server, pass your own builder function and watched folders; the module imports nothing else from MkDocs.",
+   "risks": "After a failed rebuild, page requests keep waiting until the source is fixed. The server is for local use only, and its path clean-up does not treat backslashes, which may matter on Windows (not tested). Prebuilding with Node treats any stderr output as failure. The plugin system and navigation code were not read.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "mkdocs/livereload/__init__.py",
+    "mkdocs/contrib/search/search_index.py",
+    "README.md"
+   ]
+  },
+  {
+   "slug": "oramasearch/orama",
+   "verdict": "reuse",
+   "build": [
+    "add search that runs in the browser",
+    "typo-tolerant search",
+    "combine keyword and vector search",
+    "filter search results by field"
+   ],
+   "does": "In-memory search engine in TypeScript with keyword, vector and hybrid search.",
+   "best": [
+    {
+     "what": "Prefix and typo-tolerant word tree",
+     "file": "packages/orama/src/trees/radix.ts",
+     "symbol": "RadixNode",
+     "why": "Stores words in a compact tree and supports exact, prefix and edit-distance lookup.",
+     "where": "local",
+     "line": 14
+    },
+    {
+     "what": "Keyword scoring and filters",
+     "file": "packages/orama/src/components/index.ts",
+     "symbol": "searchByWhereClause",
+     "why": "Same file holds the ranked search with field boosts and the and, or and not filters.",
+     "where": "local",
+     "line": 594
+    },
+    {
+     "what": "Hybrid result merging",
+     "file": "packages/orama/src/methods/search-hybrid.ts",
+     "symbol": "mergeAndRankResults",
+     "why": "Small function that scales text and vector scores by their maximum and adds them with weights, 0.5 each by default.",
+     "where": "local",
+     "line": 124
+    },
+    {
+     "what": "Vector lookup",
+     "file": "packages/orama/src/trees/vector.ts",
+     "symbol": "findSimilarVectors",
+     "why": "Short cosine search with stored magnitudes and a similarity cut-off, enough for small sets.",
+     "where": "local",
+     "line": 38
+    }
+   ],
+   "copy_with": [
+    "packages/orama/src"
+   ],
+   "deps": [],
+   "change": "Install @orama/orama. Copy only the hybrid merge or the vector search if you already have an index.",
+   "risks": "Everything lives in memory. Vector search checks every item, and an all-zero vector divides by zero. With threshold 0 all words must match within one field. A hybrid weight of 0 is ignored and the default is used.",
+   "readme_gap": "",
+   "missing": [
+    "packages/orama/src/trees",
+    "packages/orama/src/components",
+    "packages/orama/src/methods"
+   ],
+   "read": [
+    "packages/orama/src/components/algorithms.ts",
+    "packages/orama/src/components/levenshtein.ts",
+    "packages/orama/src/trees/radix.ts",
+    "packages/orama/src/components/index.ts",
+    "packages/orama/src/methods/search-hybrid.ts",
+    "packages/orama/src/trees/vector.ts"
+   ]
+  },
+  {
+   "slug": "Redocly/redocly-cli",
+   "verdict": "reuse",
+   "build": [
+    "bundle a split OpenAPI file into one",
+    "write custom API lint rules",
+    "resolve $ref links across files"
+   ],
+   "does": "Command line tool and core library that lints, resolves and bundles OpenAPI, AsyncAPI and Arazzo files.",
+   "best": [
+    {
+     "what": "Typed document walker",
+     "file": "packages/core/src/walk.ts",
+     "symbol": "walkDocument",
+     "why": "Visits each node once per type, follows $ref, supports nested visitors, and reports exact locations. Lint rules and the bundler both sit on it.",
+     "where": "local",
+     "line": 142
+    },
+    {
+     "what": "Reference resolver",
+     "file": "packages/core/src/resolve.ts",
+     "symbol": "BaseResolver",
+     "why": "Caches files, stops a remote document from reading local files, and checks the letter case of paths. resolveDocument in the same file loads all references in parallel.",
+     "where": "local",
+     "line": 105
+    },
+    {
+     "what": "Bundler rules",
+     "file": "packages/core/src/bundle/bundle-visitor.ts",
+     "symbol": "makeBundleVisitor",
+     "why": "Moves outside references into components, solves name clashes, and handles circular references, discriminators and security schemes.",
+     "where": "local",
+     "line": 142
+    }
+   ],
+   "copy_with": [
+    "packages/core/src"
+   ],
+   "deps": [
+    "@redocly/openapi-core"
+   ],
+   "change": "Use @redocly/openapi-core as a dependency and write rules as plugins. The parts depend on each other, so copying one file is not practical.",
+   "risks": "In the discriminator mapping step, the first reference that cannot be resolved ends the loop, so later ones are not rewritten.",
+   "readme_gap": "",
+   "missing": [
+    "packages/core/src/walk.ts",
+    "packages/core/src/resolve.ts",
+    "packages/core/src/bundle"
+   ],
+   "read": [
+    "packages/core/src/walk.ts",
+    "packages/core/src/resolve.ts",
+    "packages/core/src/bundle/bundle-visitor.ts"
+   ]
+  },
+  {
+   "slug": "scalar/scalar",
+   "verdict": "reuse",
+   "build": [
+    "run a mock API from an OpenAPI file",
+    "three-way merge of JSON documents",
+    "fetch user-supplied URLs safely",
+    "show an API reference page"
+   ],
+   "does": "API platform monorepo: reference pages, API client, mock server and many small OpenAPI and JSON packages. The local copy lacks the packages read here.",
+   "best": [
+    {
+     "what": "Guard for fetching user-supplied URLs",
+     "file": "packages/json-magic/src/bundle/plugins/fetch-urls/fetch-public-url.ts",
+     "symbol": "fetchPublicUrl",
+     "why": "Resolves the host first, refuses private, loopback, link-local and tunnelled addresses, then connects only to the addresses it checked, so DNS cannot change in between. Redirects are refused.",
+     "where": "local",
+     "line": 6
+    },
+    {
+     "what": "Three-way JSON merge",
+     "file": "packages/json-magic/src/diff/merge.ts",
+     "symbol": "merge",
+     "why": "Compares two change lists made from the same base, returns the changes that fit together and groups the ones that clash. The diff and apply files next to it are short and block prototype pollution.",
+     "where": "local",
+     "line": 49
+    },
+    {
+     "what": "Mock response builder",
+     "file": "packages/mock-server/src/routes/mock-any-response.ts",
+     "symbol": "mockAnyResponse",
+     "why": "Picks status, content type and example from the OpenAPI document, honours the Prefer header, and covers JSON, XML and event streams.",
+     "where": "local",
+     "line": 41
+    },
+    {
+     "what": "Mock server setup",
+     "file": "packages/mock-server/src/create-openapi-mock-server.ts",
+     "symbol": "createOpenApiMockServer",
+     "why": "Builds a Hono app from the document with login checks, request validation, seed data and response hooks, trying more specific paths first.",
+     "where": "local",
+     "line": 111
+    }
+   ],
+   "copy_with": [
+    "packages/json-magic/src/diff",
+    "packages/json-magic/src/bundle/plugins/fetch-urls"
+   ],
+   "deps": [
+    "hono",
+    "undici",
+    "@scalar/helpers"
+   ],
+   "change": "Install @scalar/mock-server or @scalar/json-magic. The two URL guard files are small enough to copy with undici; the diff folder also needs isPollutionKey from @scalar/helpers.",
+   "risks": "The block list does not name multicast, 198.18.0.0/15 or 240.0.0.0/4, so add them if they matter to you. The guard reads the whole body with no size limit. merge edits the change objects you pass in. Arrays are compared by position, so an insert near the start shows as many changes.",
+   "readme_gap": "",
+   "missing": [
+    "packages/json-magic/src/diff",
+    "packages/json-magic/src/bundle/plugins/fetch-urls",
+    "packages/mock-server/src"
+   ],
+   "read": [
+    "packages/json-magic/src/diff/diff.ts",
+    "packages/json-magic/src/diff/apply.ts",
+    "packages/json-magic/src/bundle/plugins/fetch-urls/is-blocked-host.ts",
+    "packages/mock-server/src/utils/path-specificity.ts",
+    "packages/json-magic/src/bundle/plugins/fetch-urls/fetch-public-url.ts",
+    "packages/json-magic/src/diff/merge.ts",
+    "packages/mock-server/src/routes/mock-any-response.ts",
+    "packages/mock-server/src/create-openapi-mock-server.ts"
+   ]
+  },
+  {
+   "slug": "semantic-release/semantic-release",
+   "verdict": "reuse",
+   "build": [
+    "automatic version and release notes in CI",
+    "hide secrets in log output",
+    "stop releases from running on pull requests",
+    "write helpful CLI error messages"
+   ],
+   "does": "Command-line shell for automated releases. It loads config, detects the CI system, refuses to release from pull requests, falls back to dry run outside CI, and hands the real work to the separate @semantic-release/core package.",
+   "best": [
+    {
+     "what": "Secret masking for logs",
+     "file": "lib/hide-sensitive.js",
+     "symbol": "toReplace",
+     "why": "Finds environment variables with names like token, key or webhook and masks each value in plain, encodeURI, encodeURIComponent and git-URL form, so a token inside a push URL is caught too. Skips values under 5 characters and GOPRIVATE.",
+     "where": "local",
+     "line": 5
+    },
+    {
+     "what": "Release safety checks",
+     "file": "index.js",
+     "symbol": "resolveEnvCi",
+     "why": "Uses the PR branch for config on pull requests but never publishes from one, and turns on dry run when no CI is detected, so running it on a laptop is harmless.",
+     "where": "local",
+     "line": 22
+    },
+    {
+     "what": "Error catalogue",
+     "file": "lib/definitions/errors.js",
+     "symbol": "EGITNOPERMISSION",
+     "why": "Every failure has a code, a short message and a details text with the fix and a docs link; a good pattern for any CLI.",
+     "where": "local",
+     "line": 60
+    }
+   ],
+   "copy_with": [
+    "lib/definitions/constants.js"
+   ],
+   "deps": [
+    "@semantic-release/core",
+    "env-ci (through core)",
+    "lodash-es",
+    "marked",
+    "marked-terminal",
+    "Node and Git on the CI machine"
+   ],
+   "change": "Use it as a dev dependency in CI with a release config. Copy only hide-sensitive.js for your own tools; drop lodash with three one-line replacements.",
+   "risks": "Version calculation, git tags, branches and plugin running are not here: they moved to @semantic-release/core, which is not in this library and was not read. hide-sensitive does not sort secrets by length, so if one secret is the start of another, the end of the longer one can stay visible. Secrets that go through a different encoding such as base64 are not masked.",
+   "readme_gap": "",
+   "missing": [
+    "test/index.test.js",
+    "test/helpers/git-utils.js",
+    "test/integration.test.js"
+   ],
+   "read": [
+    "index.js",
+    "lib/hide-sensitive.js",
+    "lib/definitions/errors.js",
+    "package.json"
+   ]
+  },
+  {
+   "slug": "squidfunk/mkdocs-material",
+   "verdict": "reuse",
+   "build": [
+    "polished docs site theme",
+    "download outside fonts and scripts so the site makes no third-party requests",
+    "page changes without full reload on a static site"
+   ],
+   "does": "Theme and plugin set for MkDocs with search, navigation, blog, tags and privacy features. The front end is TypeScript with RxJS.",
+   "best": [
+    {
+     "what": "Self-host external assets",
+     "file": "material/plugins/privacy/plugin.py",
+     "symbol": "PrivacyPlugin",
+     "why": "Finds outside styles, scripts and images in pages, CSS and JS, downloads them in parallel with a cache, and rewrites the links. Redirects are checked too, and saved .netrc passwords are never sent.",
+     "where": "local",
+     "line": 71
+    },
+    {
+     "what": "Navigation without reload",
+     "file": "src/templates/assets/javascripts/integrations/instant/index.ts",
+     "symbol": "setupInstantNavigation",
+     "why": "Uses the sitemap to decide which links it may take over, swaps only named page parts, cancels older requests, restores scroll on back, and falls back to a normal load on errors.",
+     "where": "local",
+     "line": 264
+    }
+   ],
+   "copy_with": [
+    "material/plugins/privacy/config.py",
+    "material/plugins/privacy/parser.py"
+   ],
+   "deps": [
+    "mkdocs",
+    "requests",
+    "rxjs for the front end"
+   ],
+   "change": "Normally install the package and turn features on in mkdocs.yml. To lift the privacy step, keep the URL checks and rewriting and replace the MkDocs File and event hooks with your own build steps.",
+   "risks": "The local copy lacks the TypeScript and several plugins. The address check covers local names and IP addresses written in the URL; from the code read, a public name that resolves to a private address is not caught. Links starting with // are fetched over plain http. Failed downloads only log a warning, so the page keeps the outside link. Prefetching is off by default.",
+   "readme_gap": "",
+   "missing": [
+    "src/templates/assets/javascripts/integrations/instant",
+    "src/templates/assets/javascripts/integrations/sitemap",
+    "src/plugins/search/plugin.py",
+    "src/plugins/tags",
+    "src/plugins/optimize/plugin.py"
+   ],
+   "read": [
+    "src/plugins/privacy/plugin.py",
+    "src/templates/assets/javascripts/integrations/instant/index.ts"
+   ]
+  },
+  {
+   "slug": "algolia/docsearch",
+   "verdict": "adapt",
+   "build": [
+    "search popup for a docs site with Ctrl+K",
+    "remember recent searches in the browser",
+    "combine facet filters from the page and the user"
+   ],
+   "does": "React search popup and chat panel for docs sites that use Algolia, with a plain JavaScript wrapper and adapters for Docusaurus and Starlight.",
+   "best": [
+    {
+     "what": "Merge facet filters",
+     "file": "packages/docsearch-react/src/utils/mergeFacetFilters.ts",
+     "symbol": "mergeFacetFilters",
+     "why": "Joins values of the same facet with OR and different facets with AND, while leaving exclusions and rules written as AND alone. Nearly standalone.",
+     "where": "local",
+     "line": 119
+    },
+    {
+     "what": "Recent items store",
+     "file": "packages/docsearch-react/src/stored-searches.ts",
+     "symbol": "createStoredSearches",
+     "why": "Keeps a short newest-first list without duplicates and drops highlight data before saving; the storage helper under it frees space when the browser quota is full.",
+     "where": "local",
+     "line": 33
+    },
+    {
+     "what": "Keyboard shortcuts",
+     "file": "packages/docsearch-core/src/useDocSearchKeyboardEvents.ts",
+     "symbol": "useDocSearchKeyboardEvents",
+     "why": "Handles Ctrl or Cmd+K, / and Escape, ignores / while someone is typing, and looks inside shadow DOM to know that.",
+     "where": "local",
+     "line": 42
+    }
+   ],
+   "copy_with": [
+    "packages/docsearch-react/src/utils/facets.ts",
+    "packages/docsearch-react/src/utils/storage.ts",
+    "packages/docsearch-core/src/useKeyboardShortcuts.ts"
+   ],
+   "deps": [
+    "React",
+    "algoliasearch with an Algolia account"
+   ],
+   "change": "If you use Algolia, install the published package. Otherwise take the three small parts and write your own popup; the main popup is tied to Algolia queries.",
+   "risks": "The local copy has only the website, examples and adapter setup, not the packages. When storage is full, the clean-up removes the largest DocSearch entries first, which can be saved chats. The popup component itself was not read.",
+   "readme_gap": "The catalogue text says \"Crawler and search UI\", but no crawler was found in the file list of this repo; crawling is separate.",
+   "missing": [
+    "packages/docsearch-react/src",
+    "packages/docsearch-core/src",
+    "packages/docsearch-js/src",
+    "adapters/docusaurus-theme-search-algolia/src",
+    "adapters/docsearch-starlight/src"
+   ],
+   "read": [
+    "packages/docsearch-react/src/utils/mergeFacetFilters.ts",
+    "packages/docsearch-react/src/utils/storage.ts",
+    "packages/docsearch-react/src/stored-searches.ts",
+    "packages/docsearch-core/src/useDocSearchKeyboardEvents.ts"
+   ]
+  },
+  {
+   "slug": "arc53/DocsGPT",
+   "verdict": "adapt",
+   "build": [
+    "fetch user-supplied URLs without reaching the private network",
+    "split documents into chunks by token count",
+    "combine keyword and vector search results",
+    "decide whether an LLM error should be retried"
+   ],
+   "does": "Python document chatbot with ingestion, several chunkers, keyword and vector retrieval, and agent workflows. Its safe URL fetcher and ranking code are useful outside the app.",
+   "best": [
+    {
+     "what": "Safe outgoing request",
+     "file": "docsgpt/security/safe_url.py",
+     "symbol": "pinned_request",
+     "why": "Resolves the name once, checks every address, then connects to the checked address while keeping the original host name, so DNS cannot change in between. Redirects are off, and size and total time are capped.",
+     "where": "local",
+     "line": 700
+    },
+    {
+     "what": "Rank fusion with a per-document cap",
+     "file": "docsgpt/retriever/lexical_rank.py",
+     "symbol": "rrf",
+     "why": "Merges ranked lists by position instead of raw score, and soft_cap beside it stops one long document from taking all the slots while still filling them.",
+     "where": "local",
+     "line": 249
+    },
+    {
+     "what": "Token-limited chunker",
+     "file": "docsgpt/parser/chunking_strategies.py",
+     "symbol": "RecursiveChunker",
+     "why": "Cuts at paragraph, line, sentence, then word, keeps source offsets, and checks the joined chunk again because token counts can grow at the seams.",
+     "where": "local",
+     "line": 184
+    },
+    {
+     "what": "Retry decision for LLM errors",
+     "file": "docsgpt/agents/workflows/retry.py",
+     "symbol": "classify_failure",
+     "why": "Retries rate limits, timeouts and server errors but never quota or context-length errors; the same file reads retry-after headers in ms, seconds or date form.",
+     "where": "local",
+     "line": 242
+    }
+   ],
+   "copy_with": [
+    "docsgpt/parser/tokenization.py",
+    "docsgpt/error.py"
+   ],
+   "deps": [
+    "requests",
+    "urllib3",
+    "httpx2",
+    "anyio",
+    "pydantic"
+   ],
+   "change": "safe_url and rrf are the easiest to lift. The chunkers use the app's Document class and token counter, so pass in your own. Rename error classes in retry.py, since it matches on exception class names.",
+   "risks": "The local copy has only the app shell and agents, not retrieval, parsing or security. Keyword ranking needs an index inside the vector store and returns nothing until it is ready. Retry waits are fixed (2, 10, 30 seconds) with no random spread. No code was run.",
+   "readme_gap": "",
+   "missing": [
+    "docsgpt/security",
+    "docsgpt/retriever",
+    "docsgpt/parser/chunking_strategies.py",
+    "docsgpt/parser/tokenization.py",
+    "docsgpt/vectorstore"
+   ],
+   "read": [
+    "docsgpt/security/safe_url.py",
+    "docsgpt/retriever/lexical_rank.py",
+    "docsgpt/parser/chunking_strategies.py",
+    "docsgpt/agents/workflows/retry.py"
+   ]
+  },
+  {
+   "slug": "backstage/backstage",
+   "verdict": "adapt",
+   "build": [
+    "run a scheduled job once across many server instances",
+    "database-backed work queue with SKIP LOCKED",
+    "row-level permissions as conditional decisions",
+    "keep N background tasks in flight",
+    "software catalog ingestion loop"
+   ],
+   "does": "Developer portal in TypeScript. The reusable backend code is a Knex-based distributed scheduler, a polling pipeline that claims database rows and processes them, and a permission layer whose policies return conditions that each plugin turns into either a database filter or an in-memory check.",
+   "best": [
+    {
+     "what": "Distributed task scheduler worker",
+     "file": "packages/backend-defaults/src/entrypoints/scheduler/lib/TaskWorker.ts",
+     "symbol": "TaskWorker",
+     "why": "Claims a run with one UPDATE where current_run_ticket is null, so only one host runs it. Re-reads the ticket while running and aborts if it was lost, releases only with its own ticket, separates shutdown, timeout and lost-ticket aborts, and does interval, cron and manual cadences on Postgres, MySQL and SQLite.",
+     "where": "local",
+     "line": 49
+    },
+    {
+     "what": "Low/high watermark task pipeline",
+     "file": "plugins/catalog-backend/src/processing/TaskPipeline.ts",
+     "symbol": "startTaskPipeline",
+     "why": "Small generic loop: tops up work when in-flight items fall to the low mark, wakes as soon as a task finishes through a barrier instead of waiting for the poll timer, survives loader and task errors, and returns a stop function.",
+     "where": "local",
+     "line": 66
+    },
+    {
+     "what": "Batch claim of due rows",
+     "file": "plugins/catalog-backend/src/database/DefaultProcessingDatabase.ts",
+     "symbol": "getProcessableEntities",
+     "why": "Selects due rows FOR UPDATE SKIP LOCKED and pushes next_update_at forward in the same transaction, so parallel workers do not take the same rows and a crashed worker's rows come back by themselves.",
+     "where": "local",
+     "line": 185
+    },
+    {
+     "what": "Permission conditions to query filter",
+     "file": "plugins/permission-node/src/integration/createConditionTransformer.ts",
+     "symbol": "createConditionTransformer",
+     "why": "Walks nested allOf/anyOf/not conditions, validates each rule's parameters and maps it to a query fragment, so list endpoints filter in the database while single items use the same rules in memory.",
+     "where": "local",
+     "line": 75
+    }
+   ],
+   "copy_with": [
+    "packages/backend-defaults/src/entrypoints/scheduler/lib/TaskStatePoller.ts",
+    "packages/backend-defaults/src/entrypoints/scheduler/lib/PluginTaskSchedulerJanitor.ts",
+    "packages/backend-defaults/src/entrypoints/scheduler/lib/util.ts",
+    "packages/backend-defaults/src/entrypoints/scheduler/lib/types.ts",
+    "packages/backend-defaults/migrations/scheduler",
+    "plugins/permission-node/src/integration/createPermissionIntegrationRouter.ts",
+    "plugins/permission-node/src/integration/util.ts",
+    "plugins/permission-node/src/integration/permissionRuleParams.ts"
+   ],
+   "deps": [
+    "knex",
+    "luxon",
+    "cron",
+    "uuid",
+    "PostgreSQL, MySQL or SQLite"
+   ],
+   "change": "Take TaskPipeline.ts first: drop the withActiveSpan tracing call and it stands alone. For the scheduler, copy the lib folder with its three migrations and replace LoggerService and the @backstage/errors classes. Inside Backstage, use the published packages instead.",
+   "risks": "The pipeline swallows errors from both callbacks on purpose, so log inside them. SQLite skips row locking in getProcessableEntities, so use it with one process only. Cron times come from the host's local time zone in CronTime. A run that outlives its timeout is only signalled through AbortSignal; a function that ignores the signal keeps running.",
+   "readme_gap": "",
+   "missing": [
+    "packages/backend-defaults/src/entrypoints/scheduler/lib",
+    "packages/backend-defaults/migrations/scheduler",
+    "plugins/catalog-backend/src/processing",
+    "plugins/catalog-backend/src/database/DefaultProcessingDatabase.ts",
+    "plugins/permission-node/src/integration"
+   ],
+   "read": [
+    "packages/backend-defaults/src/entrypoints/scheduler/lib/TaskWorker.ts",
+    "plugins/catalog-backend/src/processing/TaskPipeline.ts",
+    "plugins/catalog-backend/src/processing/DefaultCatalogProcessingEngine.ts",
+    "plugins/catalog-backend/src/database/DefaultProcessingDatabase.ts",
+    "plugins/permission-node/src/integration/createConditionTransformer.ts",
+    "plugins/permission-node/src/integration/createPermissionIntegrationRouter.ts"
+   ]
+  },
+  {
+   "slug": "BookStackApp/BookStack",
+   "verdict": "adapt",
+   "build": [
+    "wiki with inherited page permissions",
+    "filter list queries by permission in SQL",
+    "allow-list for outgoing URLs",
+    "clean user HTML before showing it",
+    "map login-provider groups to app roles"
+   ],
+   "does": "Laravel wiki with books, chapters and pages. Permissions are worked out ahead of time into one table, so lists, search and pages can all be filtered inside the query.",
+   "best": [
+    {
+     "what": "Permission filter for list queries",
+     "file": "app/Permissions/PermissionApplicator.php",
+     "symbol": "restrictEntityQuery",
+     "why": "Adds one condition to any query using a precomputed permission table, so counts and paging stay right; sibling methods cover drafts and records linked to a page.",
+     "where": "local",
+     "line": 97
+    },
+    {
+     "what": "Precomputed permission table",
+     "file": "app/Permissions/JointPermissionBuilder.php",
+     "symbol": "JointPermissionBuilder",
+     "why": "Rebuilds rows for one item, one role or everything in chunks, which moves the slow inheritance work from read time to write time.",
+     "where": "local",
+     "line": 21
+    },
+    {
+     "what": "Outgoing URL allow-list",
+     "file": "app/Util/SsrUrlValidator.php",
+     "symbol": "urlMatchesPattern",
+     "why": "Matches scheme, host and path with wildcards, rejects encoded slashes in the host, and ignores user info, query and fragment. Small and nearly framework-free.",
+     "where": "local",
+     "line": 51
+    },
+    {
+     "what": "HTML clean-up",
+     "file": "app/Util/HtmlContentFilter.php",
+     "symbol": "filterOutScriptsFromDocument",
+     "why": "Removes scripts, event attributes, script and data links and risky SVG attributes with XPath before an HTML Purifier allow-list runs, so there are two layers.",
+     "where": "local",
+     "line": 51
+    }
+   ],
+   "copy_with": [
+    "app/Permissions/EntityPermissionEvaluator.php",
+    "app/Permissions/MassEntityPermissionEvaluator.php",
+    "app/Util/HtmlPurifier"
+   ],
+   "deps": [
+    "PHP and Laravel",
+    "ezyang/htmlpurifier",
+    "a SQL database"
+   ],
+   "change": "Copy the idea of one row per item and role with a status column, then rename the book, chapter and page levels to your own parent types. Call the rebuild whenever a parent, role or owner changes.",
+   "risks": "The local copy lacks the whole permissions, search and entity code. In the part read, the full rebuild empties the table first and no transaction was seen, so readers may briefly lose access. The URL check does not look at DNS results or redirects, so an allowed host can still point to a private address.",
+   "readme_gap": "",
+   "missing": [
+    "app/Permissions",
+    "app/Entities/Tools",
+    "app/Entities/Models",
+    "app/Search",
+    "app/Access/Oidc",
+    "app/Util/HtmlPurifier"
+   ],
+   "read": [
+    "app/Permissions/PermissionApplicator.php",
+    "app/Permissions/JointPermissionBuilder.php",
+    "app/Permissions/EntityPermissionEvaluator.php",
+    "app/Util/SsrUrlValidator.php",
+    "app/Util/HtmlContentFilter.php",
+    "app/Entities/Tools/PageIncludeParser.php",
+    "app/Access/GroupSyncService.php",
+    "app/Access/Oidc/OidcJwtWithClaims.php"
+   ]
+  },
+  {
+   "slug": "bump-sh/cli",
+   "verdict": "adapt",
+   "build": [
+    "apply an OpenAPI Overlay file",
+    "load an API spec with all external references",
+    "detect OpenAPI, AsyncAPI or Arazzo version",
+    "patch an OpenAPI file without editing it"
+   ],
+   "does": "oclif command line client for the bump.sh service. Locally it loads API definitions with their $ref files and applies overlays; diffing, changelogs and hosting are HTTP calls to bump.sh.",
+   "best": [
+    {
+     "what": "OpenAPI Overlay engine",
+     "file": "src/core/overlay.ts",
+     "symbol": "Overlay",
+     "why": "Resolves each action's JSONPath target to concrete paths, deletes matches in reverse order so array indexes stay right, appends arrays, removes duplicate enum values after a merge, and warns when a target matches nothing.",
+     "where": "local",
+     "line": 8
+    },
+    {
+     "what": "API definition loader",
+     "file": "src/definition.ts",
+     "symbol": "API",
+     "why": "Loads a file or URL with every external reference while keeping the raw text beside the parsed form, treats Markdown references as text, checks the version against bundled schemas, and keeps YAML comments when it writes an overlaid file.",
+     "where": "local",
+     "line": 57
+    }
+   ],
+   "copy_with": [
+    "src/core/schemas"
+   ],
+   "deps": [
+    "jsonpathly",
+    "mergician",
+    "@apidevtools/json-schema-ref-parser",
+    "@stoplight/yaml",
+    "@oclif/core"
+   ],
+   "change": "Take src/core/overlay.ts alone if you only need overlays: replace the debug calls and the two types imported from definition.ts, and collect warnings instead of writing to stderr. Clone the spec first, because it is edited in place.",
+   "risks": "A failed update is only printed to stderr and the run continues, so a broken overlay can look successful. Object merges append arrays, so running the same overlay twice duplicates entries other than enum. Diff polls the service and gives up when its counter runs out.",
+   "readme_gap": "The diff and changelog features are not computed here: src/core/diff.ts posts both files to the bump.sh API and polls for the answer.",
+   "missing": [],
+   "read": [
+    "src/definition.ts",
+    "src/core/overlay.ts",
+    "src/core/diff.ts"
+   ]
+  },
+  {
+   "slug": "facebook/docusaurus",
+   "verdict": "adapt",
+   "build": [
+    "check broken links and anchors in a static site",
+    "build a docs sidebar from folders",
+    "show last updated dates from git"
+   ],
+   "does": "React static site generator for documentation. The reusable logic is in the link checker, the sidebar generator and the git date helpers.",
+   "best": [
+    {
+     "what": "Broken link and anchor checker",
+     "file": "packages/docusaurus/src/server/brokenLinks.ts",
+     "symbol": "createBrokenLinksHelper",
+     "why": "Tries decoded, encoded and trailing-slash forms, checks a fast set before slow route matching, caches matches, checks #anchors too, and points out links broken on many pages as probably coming from the layout.",
+     "where": "local",
+     "line": 70
+    },
+    {
+     "what": "Sidebar from a folder tree",
+     "file": "packages/docusaurus-plugin-content-docs/src/sidebars/generator.ts",
+     "symbol": "DefaultSidebarItemsGenerator",
+     "why": "Turns docs into nested categories, reads _category_ files, picks a folder's index page by convention, and sorts by position and then by file name.",
+     "where": "local",
+     "line": 48
+    },
+    {
+     "what": "Git dates for a file",
+     "file": "packages/docusaurus-utils/src/vcs/gitUtils.ts",
+     "symbol": "getFileCommitDate",
+     "why": "Runs git log through a queue, switches signature output off, follows renames for the oldest commit, and handles untracked files.",
+     "where": "local",
+     "line": 59
+    }
+   ],
+   "copy_with": [
+    "packages/docusaurus/src/server/brokenLinks.ts",
+    "packages/docusaurus-plugin-content-docs/src/sidebars/generator.ts",
+    "packages/docusaurus-utils/src/vcs/gitUtils.ts"
+   ],
+   "deps": [
+    "lodash",
+    "react-router-config",
+    "@docusaurus/utils",
+    "@docusaurus/logger",
+    "git"
+   ],
+   "change": "For a full docs site, install Docusaurus. To reuse the link checker, replace matchRoutes with your router's matcher and pass in the links and anchors collected from each page.",
+   "risks": "The date helper starts one git process per file, which is slow on big sites. The link checker only sees links the renderer reports to it.",
+   "readme_gap": "",
+   "missing": [
+    "packages/docusaurus/src/server/brokenLinks.ts",
+    "packages/docusaurus-plugin-content-docs/src/sidebars/generator.ts",
+    "packages/docusaurus-utils/src/vcs/gitUtils.ts"
+   ],
+   "read": [
+    "packages/docusaurus/src/server/brokenLinks.ts",
+    "packages/docusaurus-plugin-content-docs/src/sidebars/generator.ts",
+    "packages/docusaurus-utils/src/vcs/gitUtils.ts"
+   ]
+  },
+  {
+   "slug": "hoppscotch/hoppscotch",
+   "verdict": "adapt",
+   "build": [
+    "import a cURL command as a request",
+    "expand variables inside requests",
+    "reorder nested folders safely in a database",
+    "build an API client"
+   ],
+   "does": "Open-source API client with web app, backend and CLI. The useful parts are the cURL importer, variable expansion and the ordered collection tree.",
+   "best": [
+    {
+     "what": "cURL command importer",
+     "file": "packages/hoppscotch-common/src/helpers/curl/curlparser.ts",
+     "symbol": "parseCurlCommand",
+     "why": "Reads method, headers, auth, cookies, form data and -G queries. A first pass lifts balanced JSON out of the data arguments so quotes and spaces in it survive. It has a large test file.",
+     "where": "local",
+     "line": 43
+    },
+    {
+     "what": "Nested ordered tree in Postgres",
+     "file": "packages/hoppscotch-backend/src/team-collection/team-collection.service.ts",
+     "symbol": "changeParentAndUpdateOrderIndex",
+     "why": "Moves folders between parents while keeping sibling order, with row locks, a check against moving a folder into itself, and retries on deadlocks.",
+     "where": "local",
+     "line": 761
+    },
+    {
+     "what": "Variable expansion",
+     "file": "packages/hoppscotch-data/src/environment/index.ts",
+     "symbol": "parseTemplateStringE",
+     "why": "Expands <<name>> variables, including variables inside variables, with a loop limit, secret masking and an error value instead of a throw.",
+     "where": "local",
+     "line": 121
+    }
+   ],
+   "copy_with": [
+    "packages/hoppscotch-common/src/helpers/curl"
+   ],
+   "deps": [
+    "fp-ts",
+    "yargs-parser",
+    "@hoppscotch/data",
+    "Prisma",
+    "PostgreSQL"
+   ],
+   "change": "Copy the curl folder, fix the ~ import alias and map its result to your own request type. For the tree, take the locking and order logic and rewrite the Prisma calls for your tables.",
+   "risks": "The cURL parser does not decode escapes in $'...' strings, never marks a form part as a file, and may throw on bad percent encoding. The backend file is large and tied to its own error codes and events.",
+   "readme_gap": "",
+   "missing": [
+    "packages/hoppscotch-common/src/helpers/curl",
+    "packages/hoppscotch-data/src/environment/index.ts",
+    "packages/hoppscotch-backend/src/team-collection/team-collection.service.ts"
+   ],
+   "read": [
+    "packages/hoppscotch-common/src/helpers/curl/curlparser.ts",
+    "packages/hoppscotch-backend/src/team-collection/team-collection.service.ts",
+    "packages/hoppscotch-data/src/environment/index.ts"
+   ]
+  },
+  {
+   "slug": "infiniflow/ragflow",
+   "verdict": "adapt",
+   "build": [
+    "make LLM citations checkable against retrieved chunks",
+    "split a large table into chunks for RAG",
+    "join PDF tables that continue on the next page",
+    "host an MCP server over HTTP and SSE in Go"
+   ],
+   "does": "RAG platform whose backend is now Go. The model sees every passage with a number, and Go code turns the numbers it writes back into a clean reference list. Separate packages parse PDFs, chunk text and tables, and search several engines.",
+   "best": [
+    {
+     "what": "Citation resolver",
+     "file": "internal/agentic_rag/citations.go",
+     "symbol": "ResolveCitations",
+     "why": "Drops [ID:n] markers for passages the model was never shown, renumbers the rest to the list you ship, and leaves [1] inside URLs alone. ExpandCommaCitations in the same file splits merged markers such as [ID:4, ID:9], which otherwise show up as plain text.",
+     "where": "local",
+     "line": 502
+    },
+    {
+     "what": "Registry of passages shown to the model",
+     "file": "internal/agentic_rag/evidence_registry.go",
+     "symbol": "EvidenceRegistry",
+     "why": "Gives each chunk one stable number in first-seen order, behind a mutex. ServeText hashes the text so an agent loop can avoid resending a passage it already has, while a different snippet of the same chunk still counts as new.",
+     "where": "local",
+     "line": 38
+    },
+    {
+     "what": "Table splitter for chunking",
+     "file": "internal/ingestion/component/chunker/table_split.go",
+     "symbol": "splitLargeTable",
+     "why": "Splits only between whole rows, never through a merged cell (it repeats the check because spans can chain), copies header and caption into each part and recalculates header rowspans. Returns row ranges so page positions stay aligned.",
+     "where": "local",
+     "line": 57
+    },
+    {
+     "what": "MCP HTTP handler",
+     "file": "internal/mcp/http.go",
+     "symbol": "NewHandler",
+     "why": "Checks loopback Host and Origin before authentication on both transports, ties each SSE session to the user who opened it, limits bodies to 1 MB, and ends all requests when the handler closes.",
+     "where": "local",
+     "line": 72
+    }
+   ],
+   "copy_with": [
+    "internal/mcp/server.go",
+    "internal/mcp/connector.go"
+   ],
+   "deps": [
+    "Go (version in go.mod, README says 1.27)",
+    "github.com/modelcontextprotocol/go-sdk for the MCP part",
+    "zap for the table splitter"
+   ],
+   "change": "Take citations.go together with evidence_registry.go; they need only the standard library plus the WebResult type from the same package. For the table splitter, supply your own TableData/TableCell types, RenderTableHTML and a token counter. In the MCP handler replace permission.UserIDFromContext and permission.WithIdentity with your own identity helpers.",
+   "risks": "The local copy has only deployment files, templates and internal/mcp. A table row larger than the token budget is still kept whole, and the repeated header is not counted, so a chunk can exceed the limit. The MCP handler keeps SSE sessions in memory, so it needs sticky routing with several servers. The full backend needs CGO and native libraries. Older guides describing rag/nlp Python files no longer match this repo.",
+   "readme_gap": "",
+   "missing": [
+    "internal/agentic_rag/citations.go",
+    "internal/agentic_rag/evidence_registry.go",
+    "internal/ingestion/component/chunker/table_split.go",
+    "internal/ingestion/component/chunker/table_split_test.go",
+    "internal/ingestion/component/chunker/table_split_spans_test.go",
+    "internal/deepdoc/parser/pdf/table/table_merge.go"
+   ],
+   "read": [
+    "internal/agentic_rag/citations.go",
+    "internal/agentic_rag/evidence_registry.go",
+    "internal/ingestion/component/chunker/table_split.go",
+    "internal/deepdoc/parser/pdf/table/table_merge.go",
+    "internal/mcp/http.go",
+    "README.md"
+   ]
+  },
+  {
+   "slug": "onyx-dot-app/onyx",
+   "verdict": "adapt",
+   "build": [
+    "turn [1] markers into links while an answer streams",
+    "pull documents from outside sources in batches with checkpoints",
+    "limit search results to what a user may see",
+    "keep an API key off the page behind a small proxy"
+   ],
+   "does": "Enterprise search and chat over company sources, with a Python backend and a web app. Folders named ee use a separate paid licence; the rest is MIT.",
+   "best": [
+    {
+     "what": "Streaming citations",
+     "file": "backend/onyx/chat/citation_processor.py",
+     "symbol": "DynamicCitationProcessor",
+     "why": "Holds back half-finished markers, skips code blocks, handles full-width brackets, and gives the same text however the stream is cut. Unknown numbers are dropped and each source is announced once, before its link.",
+     "where": "local",
+     "line": 187
+    },
+    {
+     "what": "Connector loop",
+     "file": "backend/onyx/connectors/connector_runner.py",
+     "symbol": "ConnectorRunner",
+     "why": "Gives all source types one output shape: batches of documents, parent folders before children, single failures reported without stopping, and one checkpoint at the end.",
+     "where": "local",
+     "line": 76
+    },
+    {
+     "what": "Access list for a user",
+     "file": "backend/onyx/access/access.py",
+     "symbol": "_get_acl_for_user",
+     "why": "Returns the set of tags a user matches, including old email addresses and the public tag, so search can filter by simple overlap.",
+     "where": "local",
+     "line": 125
+    },
+    {
+     "what": "Widget proxy with exact origins",
+     "file": "examples/widget-proxy/src/server.ts",
+     "symbol": "applyCors",
+     "why": "Answers only listed origins, while the same server caps the body at 1 MB, keeps the API key server-side and forwards only two response headers.",
+     "where": "local",
+     "line": 48
+    }
+   ],
+   "copy_with": [
+    "backend/onyx/connectors/interfaces.py",
+    "examples/widget-proxy/src/routes.ts",
+    "examples/widget-proxy/src/config.ts"
+   ],
+   "deps": [
+    "pydantic models from the backend",
+    "Node for the proxy"
+   ],
+   "change": "For citations, replace SearchDoc and CitationInfo with your own types and pass a number-to-document map per turn. For the proxy, write the authenticate hook before exposing it.",
+   "risks": "The local copy has no backend code. Group-based access and filtering after the query live in the ee folders, so do not copy those. A connector that raises an error ends the whole run. Requests without an Origin header pass the origin check and rely on authentication.",
+   "readme_gap": "",
+   "missing": [
+    "backend/onyx/chat/citation_processor.py",
+    "backend/onyx/connectors/connector_runner.py",
+    "backend/onyx/connectors/interfaces.py",
+    "backend/onyx/redis/redis_rate_window.py",
+    "backend/onyx/access/access.py",
+    "backend/onyx/indexing/chunker.py"
+   ],
+   "read": [
+    "backend/onyx/chat/citation_processor.py",
+    "backend/onyx/connectors/connector_runner.py",
+    "backend/onyx/access/access.py",
+    "examples/widget-proxy/src/server.ts",
+    "LICENSE"
+   ]
+  },
+  {
+   "slug": "rapi-doc/RapiDoc",
+   "verdict": "adapt",
+   "build": [
+    "call any OpenAPI operation from an AI agent",
+    "turn an OpenAPI spec into an MCP server",
+    "merge allOf in a JSON Schema",
+    "generate an example body from an OpenAPI schema",
+    "mock an API in the browser from its spec"
+   ],
+   "does": "OpenAPI and Arazzo viewer as Lit web components. The reusable part is its plain JavaScript utilities: schema merging and samples, an in-browser mock, and a small runtime that sends OpenAPI operations as agent tools.",
+   "best": [
+    {
+     "what": "OpenAPI request builder and tool runner",
+     "file": "packages/rapidoc/src/utils/mcp/runtime.js",
+     "symbol": "buildRequest",
+     "why": "Imports nothing and needs only fetch. Refuses \".\" and \"..\" as path values, reports missing path parameters by name, handles allowReserved, cookies and form bodies, and limits URLs computed at run time to known hosts, which blocks a common SSRF route. createMcpRuntime wraps it for tool calls.",
+     "where": "local",
+     "line": 363
+    },
+    {
+     "what": "allOf merge",
+     "file": "packages/rapidoc/src/utils/schema-utils.js",
+     "symbol": "flattenAllOf",
+     "why": "Handles nested and circular allOf, joins required lists, merges a property defined twice, keeps oneOf/anyOf as choices, lets the schema own title win, and caches results.",
+     "where": "local",
+     "line": 829
+    },
+    {
+     "what": "Sample generator with limits",
+     "file": "packages/rapidoc/src/utils/schema-utils.js",
+     "symbol": "schemaToSampleObj",
+     "why": "Always goes 8 levels deep, then continues only while there is no cycle and under 1000 visited schemas, so very connected specs such as Stripe do not blow up.",
+     "where": "local",
+     "line": 676
+    },
+    {
+     "what": "In-browser mock server",
+     "file": "packages/rapidoc/src/utils/mock-interceptor.js",
+     "symbol": "enableMockServer",
+     "why": "Patches both fetch and XMLHttpRequest, passes unmatched calls through, supports delays and streamed responses, and restores the originals when the last mock is off.",
+     "where": "local",
+     "line": 459
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "none for runtime.js",
+    "common-utils.js next to schema-utils.js",
+    "lit 3 and marked 18 for the full viewer"
+   ],
+   "change": "Copy runtime.js alone and build its manifest with manifest.js from the same folder, or write a small manifest of your own. For the viewer, install the rapidoc package.",
+   "risks": "src/utils is missing from the local copy, so the local templates and components cannot be used by themselves. runtime.js has no timeout or retry unless you pass your own fetch, sends multipart bodies as JSON, and puts structured query objects in as JSON text rather than following OpenAPI style and explode. The XHR mock calls the original open first and does not fire every event a real request does.",
+   "readme_gap": "",
+   "missing": [
+    "packages/rapidoc/src/utils/mcp",
+    "packages/rapidoc/src/utils/schema-utils.js",
+    "packages/rapidoc/src/utils/common-utils.js",
+    "packages/rapidoc/src/utils/mock-interceptor.js",
+    "packages/rapidoc/src/utils/spec-parser.js",
+    "packages/rapidoc/src/utils/spec-loader.js",
+    "packages/rapidoc/src/utils/curl-utils.js",
+    "packages/rapidoc/src/utils/oauth-utils.js",
+    "packages/rapidoc/src/utils/stream-utils.js"
+   ],
+   "read": [
+    "packages/rapidoc/src/utils/mcp/runtime.js",
+    "packages/rapidoc/src/utils/schema-utils.js",
+    "packages/rapidoc/src/utils/mock-interceptor.js",
+    "packages/rapidoc/package.json"
+   ]
+  },
+  {
+   "slug": "Redocly/redoc",
+   "verdict": "adapt",
+   "build": [
+    "show API reference docs from OpenAPI",
+    "search inside API docs",
+    "load protobuf files in JavaScript"
+   ],
+   "does": "React component and standalone script that renders API reference pages. The local copy holds only the entry components; search and parsing are upstream.",
+   "best": [
+    {
+     "what": "Search over API operations",
+     "file": "src/services/search/engine/index.ts",
+     "symbol": "SearchEngine",
+     "why": "Gets candidates from FlexSearch, then ranks them itself, looks inside schema fields, merges repeated shared fields, links straight to the match, and falls back to a scan.",
+     "where": "local",
+     "line": 21
+    },
+    {
+     "what": "Match scoring",
+     "file": "src/services/search/engine/score.ts",
+     "symbol": "scoreMatch",
+     "why": "Clear tiers for exact, prefix and partial title matches plus how many query words are covered.",
+     "where": "local",
+     "line": 73
+    },
+    {
+     "what": "Protobuf loader with imports",
+     "file": "src/services/proto/parse-proto.ts",
+     "symbol": "parseProto",
+     "why": "Resolves imports through a callback, includes the common Google types, and reports missing or ambiguous imports.",
+     "where": "local",
+     "line": 53
+    }
+   ],
+   "copy_with": [
+    "src/services/search/engine",
+    "src/services/proto"
+   ],
+   "deps": [
+    "react",
+    "flexsearch",
+    "protobufjs",
+    "@redocly/theme"
+   ],
+   "change": "To show docs, embed the published redoc package. To reuse search, feed the engine your own operation records in place of Redoc's.",
+   "risks": "@redocly/theme is a separate package whose licence was not checked.",
+   "readme_gap": "",
+   "missing": [
+    "src/services/search/engine",
+    "src/services/proto"
+   ],
+   "read": [
+    "src/services/search/engine/index.ts",
+    "src/services/search/engine/score.ts",
+    "src/services/proto/parse-proto.ts"
+   ]
+  },
+  {
+   "slug": "shuding/nextra",
+   "verdict": "adapt",
+   "build": [
+    "generate props tables from TypeScript types",
+    "build a sidebar from files and _meta settings",
+    "make a docs site with Next.js"
+   ],
+   "does": "Next.js framework for MDX docs and blogs. The reusable parts are the type documentation generator and the page map code.",
+   "best": [
+    {
+     "what": "API tables from TypeScript",
+     "file": "packages/nextra/src/server/tsdoc/base.ts",
+     "symbol": "generateDefinition",
+     "why": "Takes a snippet of TypeScript and returns its fields or function signatures with types, descriptions, tags and optional flags. It can flatten nested objects and explains itself when a type resolves to any.",
+     "where": "local",
+     "line": 69
+    },
+    {
+     "what": "Sidebar order from _meta",
+     "file": "packages/nextra/src/server/page-map/normalize.ts",
+     "symbol": "normalizePageMap",
+     "why": "Applies _meta order and titles, adds separators, menus and outside links, and fails with a clear message when a key points to a missing page.",
+     "where": "local",
+     "line": 12
+    },
+    {
+     "what": "Table of contents with rich headings",
+     "file": "packages/nextra/src/server/rehype-plugins/rehype-extract-toc-content.ts",
+     "symbol": "rehypeExtractTocContent",
+     "why": "Exports heading content as JSX, so code and formatting survive in the table of contents and the page reuses the same nodes.",
+     "where": "local",
+     "line": 149
+    }
+   ],
+   "copy_with": [
+    "packages/nextra/src/server/tsdoc",
+    "packages/nextra/src/server/page-map"
+   ],
+   "deps": [
+    "ts-morph",
+    "typescript",
+    "zod",
+    "next"
+   ],
+   "change": "Install nextra for a site. For props tables alone, copy the tsdoc folder and render the returned objects with your own table.",
+   "risks": "The generator expects tsconfig.json in the working directory and reuses one virtual file, so treat it as build-time code. The page map code uses an internal Next.js path helper that may move between versions.",
+   "readme_gap": "",
+   "missing": [
+    "packages/nextra/src/server/tsdoc",
+    "packages/nextra/src/server/page-map",
+    "packages/nextra/src/server/rehype-plugins/rehype-extract-toc-content.ts"
+   ],
+   "read": [
+    "packages/nextra/src/server/page-map/to-page-map.ts",
+    "packages/nextra/src/server/tsdoc/base.ts",
+    "packages/nextra/src/server/page-map/normalize.ts",
+    "packages/nextra/src/server/rehype-plugins/rehype-extract-toc-content.ts"
+   ]
+  },
+  {
+   "slug": "sphinx-doc/sphinx",
+   "verdict": "adapt",
+   "build": [
+    "check all links in a site or document set",
+    "respect rate limits when checking many URLs",
+    "build a compact static search index with stemming"
+   ],
+   "does": "Python documentation generator with cross-references, API docs from code, and a built-in search that runs in the browser without a server.",
+   "best": [
+    {
+     "what": "Link checker",
+     "file": "sphinx/builders/linkcheck.py",
+     "symbol": "HyperlinkAvailabilityCheckWorker",
+     "why": "Tries HEAD then a streamed GET, checks that the anchor exists while downloading as little as possible, and slows down per host after a 429 using Retry-After or doubling waits. A 503 is not reported as broken.",
+     "where": "local",
+     "line": 366
+    },
+    {
+     "what": "Static search index",
+     "file": "sphinx/search/__init__.py",
+     "symbol": "IndexBuilder",
+     "why": "Maps stemmed words to page numbers, stores a single number instead of a list for words on one page, keeps title words apart, and can update page by page. Falls back to the unstemmed word when stemming would lose it.",
+     "where": "local",
+     "line": 262
+    }
+   ],
+   "copy_with": [
+    "sphinx/util/requests.py",
+    "sphinx/search/en.py"
+   ],
+   "deps": [
+    "requests",
+    "docutils",
+    "snowballstemmer"
+   ],
+   "change": "For links, use the linkcheck builder if you already use Sphinx; otherwise lift the worker with its queue and replace Config with a small settings object. For search, replace the docutils node visitor with your own text extractor.",
+   "risks": "The local copy has the top-level and search modules but not the link checker. A Retry-After value is obeyed however long it is; the timeout setting limits only the doubling waits. The index stores no word positions, so there is no phrase search.",
+   "readme_gap": "",
+   "missing": [
+    "sphinx/builders/linkcheck.py",
+    "sphinx/util/requests.py",
+    "sphinx/ext/intersphinx",
+    "sphinx/ext/napoleon",
+    "sphinx/ext/autodoc"
+   ],
+   "read": [
+    "sphinx/builders/linkcheck.py",
+    "sphinx/search/__init__.py"
+   ]
+  },
+  {
+   "slug": "swagger-api/swagger-ui",
+   "verdict": "adapt",
+   "build": [
+    "interactive API docs from an OpenAPI file",
+    "plugin system for a React app",
+    "clean untrusted URLs before using them in links",
+    "example value from JSON Schema 2020-12",
+    "OAuth2 login flows in API docs"
+   ],
+   "does": "React and Redux app that renders OpenAPI specs and sends test requests. Everything, including core features, is a plugin that can add or wrap state, actions, selectors and components.",
+   "best": [
+    {
+     "what": "Plugin system",
+     "file": "src/core/system.js",
+     "symbol": "Store",
+     "why": "Plugins can wrap an existing action, selector or React component and call the original, or be loaded later with register; errors in plugin actions become state instead of crashing the page.",
+     "where": "local",
+     "line": 33
+    },
+    {
+     "what": "URL sanitiser",
+     "file": "src/core/utils/url.js",
+     "symbol": "sanitizeUrl",
+     "why": "Parses with the URL class instead of a regex, blocks javascript:, data: and vbscript:, keeps relative paths relative, and has no dependencies.",
+     "where": "local",
+     "line": 41
+    },
+    {
+     "what": "Schema sample generator",
+     "file": "src/core/plugins/json-schema-2020-12-samples/fn/main.js",
+     "symbol": "sampleFromSchemaGeneric",
+     "why": "Produces JSON or XML samples from modern schemas, keeps room for required properties when maxProperties is set, and handles XML names, attributes and namespaces.",
+     "where": "local",
+     "line": 18
+    },
+    {
+     "what": "OAuth2 request start",
+     "file": "src/core/oauth2-authorize.js",
+     "symbol": "authorize",
+     "why": "Covers all OAuth2 flows for both Swagger 2 and OpenAPI 3 names, relative authorization URLs, extra query parameters and PKCE.",
+     "where": "local",
+     "line": 6
+    }
+   ],
+   "copy_with": [
+    "src/core/utils/index.js",
+    "src/core/utils/combine-reducers.ts",
+    "src/core/window.js"
+   ],
+   "deps": [
+    "react 16.8 to 19",
+    "redux",
+    "immutable",
+    "swagger-client",
+    "url-parse",
+    "lodash"
+   ],
+   "change": "Embed the published swagger-ui-dist or swagger-ui-react and extend it with plugins. Copy only url.js and the samples folder on their own.",
+   "risks": "The local copy lacks most components and plugins, including auth actions and the 2020-12 sample code. The OAuth state value is only the base64 of the current date, so it can be guessed; do not copy that for a real login. persistAuthorization writes tokens to localStorage in plain text. PKCE is off unless configured.",
+   "readme_gap": "",
+   "missing": [
+    "src/core/plugins/json-schema-2020-12-samples",
+    "src/core/plugins/auth",
+    "src/core/plugins/oas3",
+    "src/core/plugins/oas31",
+    "src/core/plugins/spec",
+    "src/core/plugins/swagger-client",
+    "src/core/plugins/request-snippets",
+    "src/core/components"
+   ],
+   "read": [
+    "src/core/system.js",
+    "src/core/oauth2-authorize.js",
+    "src/core/plugins/auth/actions.js",
+    "src/core/plugins/json-schema-2020-12-samples/fn/main.js",
+    "src/core/utils/url.js",
+    "src/core/utils/get-parameter-schema.js",
+    "package.json"
+   ]
+  },
+  {
+   "slug": "thomvaill/log4brains",
+   "verdict": "adapt",
+   "build": [
+    "keep architecture decision records in git",
+    "edit one line of Markdown without reformatting the file",
+    "link a file to its page on GitHub, GitLab or Bitbucket"
+   ],
+   "does": "Tool that manages architecture decision records as Markdown files and publishes them as a website.",
+   "best": [
+    {
+     "what": "Edit Markdown in place",
+     "file": "packages/core/src/lib/cheerio-markdown/CheerioMarkdown.ts",
+     "symbol": "CheerioMarkdown",
+     "why": "Finds elements with CSS-style queries on the rendered page, then changes only the matching source lines, so the rest of the file stays as written.",
+     "where": "local",
+     "line": 18
+    },
+    {
+     "what": "Read and set header fields",
+     "file": "packages/core/src/adr/domain/MarkdownBody.ts",
+     "symbol": "setHeaderMetadata",
+     "why": "Reads and writes a title and 'Status: x' list items in plain Markdown, adding the list or item when it is missing.",
+     "where": "local",
+     "line": 101
+    },
+    {
+     "what": "Guess the web link of a repository",
+     "file": "packages/core/src/infrastructure/config/guessGitRepositoryConfig.ts",
+     "symbol": "guessGitRepositoryConfig",
+     "why": "Reads the git remote, turns SSH addresses into https and picks the right file link pattern for each host.",
+     "where": "local",
+     "line": 19
+    }
+   ],
+   "copy_with": [
+    "packages/core/src/lib/cheerio-markdown"
+   ],
+   "deps": [
+    "cheerio 1.0.0-rc.3",
+    "markdown-it",
+    "git-url-parse",
+    "parse-git-config"
+   ],
+   "change": "Copy the cheerio-markdown folder for line edits. Use the published CLI if you want the whole record tool.",
+   "risks": "replaceText works on the first line of an element each time round its loop, so text over several lines is not handled properly. Sub-lists are not supported. Decision dates run git log once per file. It pins an old cheerio release candidate.",
+   "readme_gap": "",
+   "missing": [
+    "packages/core/src/lib/cheerio-markdown",
+    "packages/core/src/adr/domain/MarkdownBody.ts",
+    "packages/core/src/infrastructure/config/guessGitRepositoryConfig.ts"
+   ],
+   "read": [
+    "packages/core/src/adr/infrastructure/repositories/AdrRepository.ts",
+    "packages/core/src/lib/cheerio-markdown/CheerioMarkdown.ts",
+    "packages/core/src/adr/domain/MarkdownBody.ts",
+    "packages/core/src/infrastructure/config/guessGitRepositoryConfig.ts"
+   ]
+  },
+  {
+   "slug": "usebruno/bruno",
+   "verdict": "adapt",
+   "build": [
+    "convert Postman scripts to another test API",
+    "import OpenAPI, Postman, Insomnia or WSDL collections",
+    "generate a request body from an OpenAPI schema",
+    "HTTP Digest authentication for axios",
+    "parse a custom text file format in JavaScript"
+   ],
+   "does": "Desktop and CLI API client that stores requests as text files. The valuable packages are its converters between API formats, the .bru parser written as an Ohm grammar, and the request helpers.",
+   "best": [
+    {
+     "what": "Postman script translator",
+     "file": "packages/bruno-converters/src/utils/postman-to-bruno-translator.js",
+     "symbol": "translateCode",
+     "why": "Rewrites the syntax tree with jscodeshift rather than text replacement, resolves aliases such as const r = pm.response, respects local scopes, and adds the require lines Postman scripts leave out.",
+     "where": "local",
+     "line": 733
+    },
+    {
+     "what": "OpenAPI example body builder",
+     "file": "packages/bruno-converters/src/openapi/openapi-common.js",
+     "symbol": "getExampleFromSchema",
+     "why": "Tries composition depths from 32 down to 1 until the body has under 5000 values, so huge linked schemas still give a usable example; guards against cycles and remembers the depth that worked.",
+     "where": "local",
+     "line": 542
+    },
+    {
+     "what": ".bru grammar and parser",
+     "file": "packages/bruno-lang/v2/src/bruToJson.js",
+     "symbol": "grammar",
+     "why": "Complete example of defining a readable, Git-friendly request format as a grammar plus a mapping to JSON.",
+     "where": "local",
+     "line": 43
+    },
+    {
+     "what": "Digest auth retry",
+     "file": "packages/bruno-requests/src/auth/digestauth-helper.js",
+     "symbol": "addDigestInterceptor",
+     "why": "Answers a 401 Digest challenge once, includes the query string in the signed path, handles servers with and without qop, and sends nc and qop unquoted as the RFC requires.",
+     "where": "local",
+     "line": 35
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "jscodeshift",
+    "lodash",
+    "markdown-it",
+    "js-yaml",
+    "ohm-js for the .bru parser",
+    "axios for digest auth"
+   ],
+   "change": "Install @usebruno/converters for imports. If you copy the translator, replace its two mapping tables with your target API. For digest auth, copy the one file and remove the debug logging.",
+   "risks": "The local copy has configs and four small example parsers, none of the core. translateCode first replaces the word postman everywhere with a regex, so a string such as \"https://postman-echo.com\" is changed too. Alias clean-up overwrites its \"something changed\" flag, so chains of aliases can stop early. Digest auth supports only MD5, splits the challenge on every comma (a realm or qop=\"auth,auth-int\" containing commas is cut), and logs the Authorization header with console.debug.",
+   "readme_gap": "",
+   "missing": [
+    "packages/bruno-converters/src",
+    "packages/bruno-lang/v2/src",
+    "packages/bruno-requests/src/auth",
+    "packages/bruno-common/src",
+    "packages/bruno-filestore/src",
+    "packages/bruno-cli/src/runner"
+   ],
+   "read": [
+    "packages/bruno-converters/src/utils/postman-to-bruno-translator.js",
+    "packages/bruno-converters/src/openapi/openapi-common.js",
+    "packages/bruno-lang/v2/src/bruToJson.js",
+    "packages/bruno-requests/src/auth/digestauth-helper.js",
+    "packages/bruno-converters/package.json"
+   ]
+  },
+  {
+   "slug": "vuejs/vitepress",
+   "verdict": "adapt",
+   "build": [
+    "add offline search to a static site",
+    "list posts from Markdown files",
+    "highlight the current heading in Vue",
+    "make a docs site with Vue"
+   ],
+   "does": "Static site generator for Markdown docs, built on Vite and Vue.",
+   "best": [
+    {
+     "what": "Offline search index at build time",
+     "file": "src/node/plugins/localSearchPlugin.ts",
+     "symbol": "localSearchPlugin",
+     "why": "Splits each page at its headings, builds one MiniSearch index per language, loads each only when needed, and refreshes in development. A page that fails to render is skipped with a warning.",
+     "where": "local",
+     "line": 38
+    },
+    {
+     "what": "List of pages from Markdown",
+     "file": "src/node/contentLoader.ts",
+     "symbol": "createContentLoader",
+     "why": "Reads front matter, optional HTML and excerpts for matching files, caches by modified time and limits how many run at once. Good for blog lists and feeds.",
+     "where": "local",
+     "line": 79
+    },
+    {
+     "what": "Page outline and active heading",
+     "file": "src/client/theme-default/composables/outline.ts",
+     "symbol": "useActiveAnchor",
+     "why": "Handles the top and bottom of the page, scroll margins and clicks, and moves a marker beside the active link.",
+     "where": "local",
+     "line": 79
+    }
+   ],
+   "copy_with": [
+    "src/node/contentLoader.ts",
+    "src/node/plugins/localSearchPlugin.ts"
+   ],
+   "deps": [
+    "vite",
+    "vue",
+    "minisearch",
+    "gray-matter",
+    "p-map",
+    "@vueuse/core"
+   ],
+   "change": "Install VitePress for a site. For search elsewhere, keep the split-by-heading and per-language index idea and replace the Markdown renderer and site config.",
+   "risks": "The pinned version is 2.0.0-alpha.21, a prerelease. The search splitter finds headings in HTML with a regular expression that expects a link inside each heading. The content loader only runs inside VitePress.",
+   "readme_gap": "",
+   "missing": [
+    "src/node/plugins/localSearchPlugin.ts",
+    "src/client/theme-default/composables/outline.ts"
+   ],
+   "read": [
+    "src/node/plugins/localSearchPlugin.ts",
+    "src/node/contentLoader.ts",
+    "src/client/theme-default/composables/outline.ts"
+   ]
+  },
+  {
+   "slug": "withastro/starlight",
+   "verdict": "adapt",
+   "build": [
+    "build a docs sidebar with translations",
+    "show last updated dates for every page quickly",
+    "fall back to the default language for missing pages",
+    "make a docs site with Astro"
+   ],
+   "does": "Documentation theme for Astro. The local copy has only the Markdoc package; the theme code is upstream.",
+   "best": [
+    {
+     "what": "Last updated dates in one git call",
+     "file": "packages/starlight/src/utils/git.ts",
+     "symbol": "getAllNewestCommitDate",
+     "why": "Reads the whole folder's history with a single git log and handles unusual file names, in place of one process per page. The file has no outside dependencies.",
+     "where": "local",
+     "line": 58
+    },
+    {
+     "what": "Sidebar from settings and folders",
+     "file": "packages/starlight/src/utils/navigation.ts",
+     "symbol": "getSidebar",
+     "why": "Mixes hand-written links, groups and folders filled automatically, with translated labels. Builds the sidebar once per language and then only moves the current-page mark.",
+     "where": "local",
+     "line": 383
+    },
+    {
+     "what": "Pages for missing translations",
+     "file": "packages/starlight/src/utils/routing/index.ts",
+     "symbol": "getRoutes",
+     "why": "Adds a route in each language that shows the default-language page and marks it as a fallback.",
+     "where": "local",
+     "line": 43
+    },
+    {
+     "what": "Interface text in many languages",
+     "file": "packages/starlight/src/utils/createTranslationSystem.ts",
+     "symbol": "createTranslationSystem",
+     "why": "Layers built-in, plugin and user text, and matches close language codes by script so regional variants still find a translation.",
+     "where": "local",
+     "line": 16
+    }
+   ],
+   "copy_with": [
+    "packages/starlight/src/utils/git.ts"
+   ],
+   "deps": [
+    "astro",
+    "i18next",
+    "git"
+   ],
+   "change": "Install @astrojs/starlight for a site. Copy git.ts as it is. The other files import Astro virtual modules, so pass in your own pages and settings.",
+   "risks": "The shared sidebar object is changed on every call, so do not keep an old one. Git output over 10 MB makes the date function return an empty list with no message.",
+   "readme_gap": "",
+   "missing": [
+    "packages/starlight/src/utils/git.ts",
+    "packages/starlight/src/utils/navigation.ts",
+    "packages/starlight/src/utils/routing",
+    "packages/starlight/src/utils/createTranslationSystem.ts"
+   ],
+   "read": [
+    "packages/starlight/src/integrations/remark-asides.ts",
+    "packages/starlight/src/utils/git.ts",
+    "packages/starlight/src/utils/navigation.ts",
+    "packages/starlight/src/utils/routing/index.ts",
+    "packages/starlight/src/utils/createTranslationSystem.ts"
+   ]
+  },
+  {
+   "slug": "docmost/docmost",
+   "verdict": "reference",
+   "build": [
+    "page permissions inherited through a page tree",
+    "save live collaborative documents to Postgres",
+    "filter lists down to pages a user may see"
+   ],
+   "does": "Collaborative wiki server in NestJS with nested pages, spaces, live editing and per-page restrictions stored in PostgreSQL.",
+   "best": [
+    {
+     "what": "Inherited page permissions in SQL",
+     "file": "apps/server/src/database/repos/page/page-permission.repo.ts",
+     "symbol": "canUserEditPage",
+     "why": "Walks all ancestors in one recursive query. A user must be granted on every restricted ancestor, and the nearest restricted one decides whether they can edit. A companion method filters many page ids in one query and exits early when a space has no restrictions.",
+     "where": "upstream",
+     "line": 547,
+     "sha": "b2157aeb82430f4ebc21abcef5cf147b97b945d0"
+    },
+    {
+     "what": "Saving live documents",
+     "file": "apps/server/src/collaboration/extensions/persistence.extension.ts",
+     "symbol": "PersistenceExtension",
+     "why": "Locks the row, stores the Yjs state plus JSON and plain text, keeps the raw state if conversion fails, puts the save back in the queue when the database fails, and overwrites the user id clients send in presence data so it cannot be faked.",
+     "where": "upstream",
+     "line": 49,
+     "sha": "b2157aeb82430f4ebc21abcef5cf147b97b945d0"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "NestJS",
+    "Kysely",
+    "PostgreSQL",
+    "Hocuspocus",
+    "Yjs",
+    "Redis"
+   ],
+   "change": "AGPL-3.0, so do not copy code into a closed project. Run Docmost as a separate service, or read the permission rules and write your own version.",
+   "risks": "AGPL-3.0, and the ee folder has its own licence file. Some ancestor queries use UNION ALL without a cycle guard, so a parent loop in the data would not end. Permission results are cached for a time, so a change may take a moment to apply.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "apps/server/src/core/page/page-access/page-access.service.ts",
+    "apps/server/src/database/repos/page/page-permission.repo.ts",
+    "apps/server/src/collaboration/extensions/persistence.extension.ts"
+   ]
+  },
+  {
+   "slug": "khoj-ai/khoj",
+   "verdict": "reference",
+   "build": [
+    "re-embed only the notes that changed",
+    "search notes by date written in plain words"
+   ],
+   "does": "Self-hosted personal search and chat over notes and files, built on Django and Postgres.",
+   "best": [
+    {
+     "what": "Incremental embedding update",
+     "file": "src/khoj/processor/content/text_to_entries.py",
+     "symbol": "update_embeddings",
+     "why": "Hashes each chunk and compares it with the stored hashes per file, so only new chunks are embedded and vanished ones are deleted. Chunks also keep their heading and source line.",
+     "where": "upstream",
+     "line": 152,
+     "sha": "df727c9994dabfe12139b5bbcb55bf05280306e9"
+    },
+    {
+     "what": "Date filter",
+     "file": "src/khoj/search_filter/date_filter.py",
+     "symbol": "DateFilter",
+     "why": "Finds dates in many written forms while indexing and accepts filters such as \"last week\" in the query, turning them into a start and end range.",
+     "where": "upstream",
+     "line": 18,
+     "sha": "df727c9994dabfe12139b5bbcb55bf05280306e9"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Django with Postgres",
+    "langchain text splitter",
+    "dateparser"
+   ],
+   "change": "AGPL-3.0: do not copy the code into closed software. Run it as a separate service, or write your own version of the hash-and-compare idea.",
+   "risks": "A failed database batch is logged and skipped, so some chunks can be missing without an error to the caller. The model call embeds all new chunks in one go before anything is saved. Day-first order is preferred for numeric dates, which misreads US dates.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "src/khoj/processor/content/text_to_entries.py",
+    "src/khoj/search_filter/date_filter.py"
+   ]
+  },
+  {
+   "slug": "meilisearch/meilisearch",
+   "verdict": "reference",
+   "build": [
+    "merge keyword and vector results with a weight",
+    "group queued index jobs into one batch"
+   ],
+   "does": "Search server in Rust with typo tolerance, filters and combined keyword and vector search over an HTTP API.",
+   "best": [
+    {
+     "what": "Combined keyword and vector search",
+     "file": "crates/milli/src/search/hybrid.rs",
+     "symbol": "execute_hybrid",
+     "why": "Runs keywords first and skips the vector search when every result already scores well, which saves an embedding call. If embedding fails, it returns the keyword results instead of an error.",
+     "where": "upstream",
+     "line": 283,
+     "sha": "0c7f8f472f1ab978256a83c4825899bd53cba075"
+    },
+    {
+     "what": "Batching of queued jobs",
+     "file": "crates/index-scheduler/src/scheduler/autobatcher.rs",
+     "symbol": "autobatch",
+     "why": "Walks queued jobs in order and joins the ones that can safely run together, stopping with a recorded reason at the first conflict. A clear model for any job queue that rebuilds an index.",
+     "where": "upstream",
+     "line": 570,
+     "sha": "0c7f8f472f1ab978256a83c4825899bd53cba075"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "runs as its own server; use an official client library"
+   ],
+   "change": "Run the server and call its API. If you only need the ideas, write your own weighted merge and job grouping. Files in enterprise_edition folders are under BUSL-1.1, so leave those out.",
+   "risks": "The licence is mixed, MIT plus BUSL-1.1, so check the folder before copying anything. The skip rule needs a full page of results that all score well, so rare queries still pay for the vector search. Merged scores come from two different scales multiplied by a weight.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "crates/milli/src/search/hybrid.rs",
+    "crates/index-scheduler/src/scheduler/autobatcher.rs"
+   ]
+  },
+  {
+   "slug": "npryce/adr-tools",
+   "verdict": "reference",
+   "build": [
+    "create numbered decision records from the command line",
+    "mark an old decision as replaced and link both",
+    "draw a graph of linked decisions"
+   ],
+   "does": "Small set of Bash scripts that create, list and link Markdown decision records.",
+   "best": [
+    {
+     "what": "Create and link a record",
+     "file": "src/adr-new",
+     "symbol": "superceded",
+     "why": "Picks the next number, fills a template, and when a record replaces another it writes links in both files and removes the old Accepted status, so the log stays consistent.",
+     "where": "upstream",
+     "line": 24,
+     "sha": "b3279baf9be2207d1a4f4bbd608fd0b591c72aee"
+    },
+    {
+     "what": "Decision graph",
+     "file": "src/_adr_generate_graph",
+     "symbol": "index",
+     "why": "Prints Graphviz text from the links already in the files, with dotted lines for order and labelled lines for real links; no separate database is needed.",
+     "where": "upstream",
+     "line": 53,
+     "sha": "b3279baf9be2207d1a4f4bbd608fd0b591c72aee"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "bash, awk, sed",
+    "graphviz (optional)"
+   ],
+   "change": "GPL-3.0: install it as a command-line tool instead of copying the scripts. It can use your own template from templates/template.md inside the decision folder.",
+   "risks": "Variables are often unquoted, so folder names with spaces can break. A title with a | or & character can upset the sed step. Two people creating records on separate branches can get the same number. Status edits rely on an exact \"## Status\" heading, which the MADR template does not use.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "src/adr-new",
+    "src/_adr_add_link",
+    "src/_adr_remove_status",
+    "src/_adr_generate_graph"
+   ]
+  },
+  {
+   "slug": "OAI/OpenAPI-Specification",
+   "verdict": "reference",
+   "build": [
+    "check what an OpenAPI field means",
+    "validate an OpenAPI 3.0 document with JSON Schema",
+    "example OpenAPI files for tests"
+   ],
+   "does": "The official text of the OpenAPI Specification with archived JSON Schemas and small valid example documents. It is a standard, not a library.",
+   "best": [
+    {
+     "what": "OpenAPI 3.0 JSON Schema",
+     "file": "_archive_/schemas/v3.0/schema.yaml",
+     "why": "Machine-readable rules for a 3.0 document: unknown fields are rejected while x- extensions are allowed. Useful for a validator or for editor completion.",
+     "where": "upstream",
+     "sha": "4f86429f134f7e48b6351563549b4502fc69de52"
+    },
+    {
+     "what": "Example document with callbacks",
+     "file": "_archive_/schemas/v3.0/pass/callback-example.yaml",
+     "why": "Covers callbacks, which importers often skip. The same folder has petstore, USPTO and link examples; good test files for your own importer or docs page.",
+     "where": "upstream",
+     "sha": "4f86429f134f7e48b6351563549b4502fc69de52"
+    }
+   ],
+   "copy_with": [],
+   "deps": [],
+   "change": "Load the schema with a validator that supports JSON Schema draft-04. For 3.1 and later, read the text in versions/ and get the matching schema from the OpenAPI Initiative site, since this branch has none.",
+   "risks": "The 3.0 schema is in an archive folder and its id still says work in progress. JSON Schema alone does not catch broken references or duplicate operation ids. Only the start of the schema was read, not the whole file or the specification text.",
+   "readme_gap": "",
+   "missing": [
+    "versions/3.1.2.md",
+    "versions/3.2.1.md",
+    "_archive_/schemas/v3.0/schema.yaml",
+    "_archive_/schemas/v3.0/pass",
+    "_archive_/schemas/v2.0/schema.json"
+   ],
+   "read": [
+    "README.md",
+    "_archive_/schemas/v3.0/schema.yaml (first lines)",
+    "file list of _archive_/schemas"
+   ]
+  },
+  {
+   "slug": "requarks/wiki",
+   "verdict": "reference",
+   "build": [
+    "page access rules by path, tag or pattern",
+    "rewrite links in Markdown after a page moves",
+    "self-host a wiki"
+   ],
+   "does": "Self-hosted wiki. The pinned tree is a TypeScript backend with page rules, live editing, a job scheduler, importers from other wikis and several storage and login modules.",
+   "best": [
+    {
+     "what": "Page rule resolver",
+     "file": "backend/helpers/pageRules.ts",
+     "symbol": "resolvePageRule",
+     "why": "Pure functions with no database. Each rule matches by exact path, prefix, suffix, branch, pattern or tags, and a fixed ranking picks one winner, so the order rules were added in rarely matters. No matching rule means no access.",
+     "where": "upstream",
+     "line": 306,
+     "sha": "e9d02e9a58a87962fc9eaab2adf9f4b89c848cc9"
+    },
+    {
+     "what": "Link rewriting in page source",
+     "file": "backend/helpers/linkRewrite.ts",
+     "symbol": "rewriteSourceLinks",
+     "why": "Changes link targets in Markdown and AsciiDoc text while leaving code blocks and inline code alone.",
+     "where": "upstream",
+     "line": 169,
+     "sha": "e9d02e9a58a87962fc9eaab2adf9f4b89c848cc9"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Node.js",
+    "PostgreSQL"
+   ],
+   "change": "AGPL-3.0, so do not copy code into a closed project. Run Wiki.js as its own service, or read the ranking idea and write your own rules.",
+   "risks": "AGPL-3.0. Pattern rules compile a regular expression an admin typed, with no time limit. Only the two helper files were read closely; the scheduler and live editing files were not.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "backend/helpers/pageRules.ts",
+    "backend/helpers/linkRewrite.ts"
+   ]
+  },
+  {
+   "slug": "storybookjs/storybook",
+   "verdict": "reference",
+   "build": [
+    "document and preview UI components",
+    "protect a local dev server from DNS rebinding",
+    "edit source files from a browser panel"
+   ],
+   "does": "Workshop for building, documenting and testing UI components. The local copy lacks the core; it is a large tool meant to be installed.",
+   "best": [
+    {
+     "what": "Host check for a dev server",
+     "file": "code/core/src/core-server/utils/getHostValidationMiddleware.ts",
+     "symbol": "isValidHost",
+     "why": "Short middleware that rejects unknown Host headers, always allows loopback, compares IP addresses in one normal form and accepts the machine's own addresses.",
+     "where": "upstream",
+     "line": 65,
+     "sha": "6d462d75cebc8b5cd281d6315a50a397437de03e"
+    },
+    {
+     "what": "Save UI changes back to source",
+     "file": "code/core/src/core-server/utils/save-story/save-story.ts",
+     "symbol": "duplicateStoryWithNewName",
+     "why": "Shows the whole path: check the file is inside the project, parse it, copy or update a story, format it, write it, then answer the browser.",
+     "where": "upstream",
+     "line": 24,
+     "sha": "6d462d75cebc8b5cd281d6315a50a397437de03e"
+    },
+    {
+     "what": "File index with per-file errors",
+     "file": "code/core/src/core-server/utils/StoryIndexGenerator.ts",
+     "symbol": "StoryIndexGenerator",
+     "why": "Keeps one cached result per file and turns a broken file into an error entry, so the rest of the index still loads.",
+     "where": "upstream",
+     "line": 139,
+     "sha": "6d462d75cebc8b5cd281d6315a50a397437de03e"
+    }
+   ],
+   "copy_with": [
+    "code/core/src/core-server/utils/getHostValidationMiddleware.ts"
+   ],
+   "deps": [
+    "host-validation-middleware"
+   ],
+   "change": "Install Storybook as a development dependency. The licence is MIT, so the host check can be copied; replace its two helper imports for loopback names and network interfaces.",
+   "risks": "With the host set to 0.0.0.0 and no allowed list, the check lets every host through. The index and save code are tied to Storybook's own types. Only the first part of the index generator was read.",
+   "readme_gap": "",
+   "missing": [
+    "code/core/src/core-server/utils/getHostValidationMiddleware.ts",
+    "code/core/src/core-server/utils/save-story",
+    "code/core/src/core-server/utils/StoryIndexGenerator.ts"
+   ],
+   "read": [
+    "code/core/src/core-server/utils/getHostValidationMiddleware.ts",
+    "code/core/src/core-server/utils/save-story/save-story.ts",
+    "code/core/src/core-server/utils/StoryIndexGenerator.ts"
+   ]
+  },
+  {
+   "slug": "typesense/typesense",
+   "verdict": "reference",
+   "build": [
+    "typo-tolerant lookup in a word index",
+    "keep the best K results while removing duplicates"
+   ],
+   "does": "In-memory search server in C++ with typo tolerance, facets, grouping and vector search over an HTTP API.",
+   "best": [
+    {
+     "what": "Typo-tolerant tree search",
+     "file": "src/art.cpp",
+     "symbol": "art_fuzzy_search",
+     "why": "Walks a prefix tree once and updates the edit-distance row letter by letter, so whole branches are dropped early. Swapped letters count as one typo, and prefix search uses the same walk.",
+     "where": "upstream",
+     "line": 1745,
+     "sha": "107fca9068542f5abc12c524b359c4a9d7389b1a"
+    },
+    {
+     "what": "Best K without duplicates",
+     "file": "include/topster.h",
+     "symbol": "Topster",
+     "why": "A fixed-size heap with a map from key to position, so a better score for a known document replaces the old one in place. Grouped search runs in two passes, with estimated counts in the first.",
+     "where": "upstream",
+     "line": 248,
+     "sha": "107fca9068542f5abc12c524b359c4a9d7389b1a"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "runs as its own server; use an official client library"
+   ],
+   "change": "GPL-3.0: run it as a separate server and call the API. Do not copy the source; the heap-plus-map idea is easy to write yourself.",
+   "risks": "Edit distance is counted in bytes, so one wrong accented or non-Latin letter can cost more than one typo. The index is kept in memory, so size the machine for the data. Only these two files were read, in part.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "src/art.cpp",
+    "include/topster.h"
+   ]
+  },
+  {
+   "slug": "vuejs/vuepress",
+   "verdict": "reference",
+   "build": [
+    "include a code region from a source file in Markdown",
+    "turn Markdown links into router links and collect them for a dead-link check",
+    "use Vue components as block HTML in markdown-it",
+    "render static pages in batches to limit memory"
+   ],
+   "does": "Static site generator on Vue 2 and webpack: Markdown pages become Vue components, rendered once to HTML and then hydrated. The README says version 1 is in maintenance mode and points to VitePress.",
+   "best": [
+    {
+     "what": "Snippet import with regions",
+     "file": "packages/@vuepress/markdown/lib/snippet.js",
+     "symbol": "findRegion",
+     "why": "Supports region markers in seven comment styles, so one import line can pull a named part of a file. The same file removes shared indentation and registers the source file so edits reload the page.",
+     "where": "local",
+     "line": 41
+    },
+    {
+     "what": "Markdown links to router links",
+     "file": "packages/@vuepress/markdown/lib/link.js",
+     "symbol": "toRouterLink",
+     "why": "Rewrites .md, README and index links to clean routes, treats external links separately, and collects every internal link so a later step can report dead ones.",
+     "where": "local",
+     "line": 37
+    },
+    {
+     "what": "Component tags as block HTML",
+     "file": "packages/@vuepress/markdown/lib/component.js",
+     "symbol": "htmlBlock",
+     "why": "Replaces the markdown-it block rule so PascalCase and hyphenated tags count as blocks; otherwise custom components get wrapped in paragraphs.",
+     "where": "local",
+     "line": 27
+    },
+    {
+     "what": "Batched static rendering",
+     "file": "packages/@vuepress/core/lib/node/build/index.js",
+     "symbol": "renderPage",
+     "why": "Renders pages in groups with a maxConcurrency setting to avoid running out of memory, and refuses to use the current folder as output before it empties that folder.",
+     "where": "upstream",
+     "line": 103,
+     "sha": "9fb4bb00925d9409e6732118e996411c6a82c85d"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "markdown-it",
+    "@vuepress/shared-utils",
+    "Vue 2 and webpack for the build part"
+   ],
+   "change": "Do not start a new site on this; use VitePress. The markdown-it rules can be lifted: replace the webpack loader dependency hook in snippet.js with your own file watcher.",
+   "risks": "A missing snippet file throws instead of showing the \"not found\" message, because the file is stat-ed before the existence check. The Visual Basic and batch region patterns do not look able to match a start marker. The default batch size is 100000, so in practice all pages render at once unless you lower it.",
+   "readme_gap": "None on status: the README itself says version 1 is in maintenance mode.",
+   "missing": [
+    "packages/@vuepress/core/lib/node/build",
+    "packages/@vuepress/core/lib/node/plugin-api",
+    "packages/@vuepress/core/lib/node/App.js",
+    "packages/@vuepress/core/lib/node/Page.js"
+   ],
+   "read": [
+    "README.md",
+    "packages/@vuepress/markdown/lib/snippet.js",
+    "packages/@vuepress/markdown/lib/link.js",
+    "packages/@vuepress/markdown/lib/component.js",
+    "packages/@vuepress/core/lib/node/build/index.js",
+    "packages/@vuepress/plugin-search/match-query.js"
+   ]
+  }
+ ],
+ "picks": [
+  {
+   "category": "data-and-backend/documentation",
+   "task": "Show API docs from an OpenAPI file",
+   "start": "swagger-api/swagger-ui",
+   "file": "src/core/system.js",
+   "why": "Widely understood layout, many login flows, and a plugin system for replacing any part.",
+   "otherwise": "Choose RapiDoc if you also want an AI agent to call the API through MCP or a mock server in the page; take only OpenAPI-Specification for schema rules and test files."
+  },
+  {
+   "category": "data-and-backend/documentation",
+   "task": "Start a docs site from Markdown",
+   "start": "squidfunk/mkdocs-material",
+   "file": "material/plugins/privacy/plugin.py",
+   "why": "Ready theme with search and navigation on top of MkDocs, and it can host outside fonts and scripts itself.",
+   "otherwise": "Choose docsify when you want no build step, sphinx for Python API docs with cross-references, and mdx when pages need React components. Avoid vuepress 1 for new sites."
+  },
+  {
+   "category": "data-and-backend/documentation",
+   "task": "Add search to a docs site without a search server",
+   "start": "docsifyjs/docsify",
+   "file": "src/plugins/search/search.js",
+   "why": "Readable browser code that indexes by heading and scores titles above body text.",
+   "otherwise": "Choose sphinx for a prebuilt index with stemming, mkdocs for an index built from finished HTML, docsearch if you pay for or qualify for Algolia, and typesense or meilisearch as a separate server for typo tolerance on large content."
+  },
+  {
+   "category": "data-and-backend/documentation",
+   "task": "Show source links in AI answers",
+   "start": "onyx-dot-app/onyx",
+   "file": "backend/onyx/chat/citation_processor.py",
+   "why": "Works while the answer is still streaming and drops source numbers that do not exist.",
+   "otherwise": "Choose ragflow when you need to check citations against the retrieved chunks after the answer is written."
+  },
+  {
+   "category": "data-and-backend/documentation",
+   "task": "Split documents and rank results for RAG",
+   "start": "arc53/DocsGPT",
+   "file": "docsgpt/parser/chunking_strategies.py",
+   "why": "Keeps chunks under the token limit even after joining, and has rank fusion in the same project.",
+   "otherwise": "Choose ragflow for large tables. Read khoj for re-embedding only changed text and meilisearch for weighted keyword and vector merging, but do not copy khoj code."
+  },
+  {
+   "category": "data-and-backend/documentation",
+   "task": "Fetch a URL that a user typed in",
+   "start": "arc53/DocsGPT",
+   "file": "docsgpt/security/safe_url.py",
+   "why": "Checks every resolved address and connects to that same address, so a DNS change cannot get around it.",
+   "otherwise": "Choose BookStack if you only need a small allow-list of URL patterns in PHP; it does not check DNS."
+  },
+  {
+   "category": "data-and-backend/documentation",
+   "task": "Record architecture decisions",
+   "start": "adr/madr",
+   "file": "template/adr-template.md",
+   "why": "Templates may be copied freely and cover options, reasons and how to confirm the decision.",
+   "otherwise": "Install adr-tools when you want commands for numbering and linking; its status edits expect its own heading style."
+  },
+  {
+   "category": "data-and-backend/documentation",
+   "task": "Filter pages by inherited permissions",
+   "start": "BookStackApp/BookStack",
+   "file": "app/Permissions/PermissionApplicator.php",
+   "why": "Applies the check inside the SQL query, so lists, counts and search agree.",
+   "otherwise": "Choose onyx when documents come from other systems and access is a set of tags matched in a search index."
+  },
+  {
+   "category": "data-and-backend/documentation",
+   "task": "Release many packages from one repo",
+   "start": "changesets/changesets",
+   "file": "packages/assemble-release-plan/src/index.ts",
+   "why": "Its solver handles dependents, fixed groups and prereleases, and people choose the bump in a small file.",
+   "otherwise": "Use googleapis/release-please when commits already follow the conventional format or packages are not all npm."
+  },
+  {
+   "category": "data-and-backend/documentation",
+   "task": "Docs navigation from files",
+   "start": "fuma-nama/fumadocs",
+   "file": "packages/core/src/source/page-tree/builder.ts",
+   "why": "It is separate from any page design and stops a page appearing twice.",
+   "otherwise": "Use withastro/starlight on Astro, or facebook/docusaurus for a ready React site."
+  },
+  {
+   "category": "data-and-backend/documentation",
+   "task": "Search for a docs site",
+   "start": "vuejs/vitepress",
+   "file": "src/node/plugins/localSearchPlugin.ts",
+   "why": "Shows the full path from Markdown to a small index per language with no server.",
+   "otherwise": "Use oramasearch/orama for filters, typo tolerance or vector search, or Redocly/redoc for API operations."
+  },
+  {
+   "category": "data-and-backend/documentation",
+   "task": "Bundle and lint OpenAPI files",
+   "start": "Redocly/redocly-cli",
+   "file": "packages/core/src/bundle/bundle-visitor.ts",
+   "why": "Handles name clashes, circular references and discriminators, on the same walker its lint rules use.",
+   "otherwise": "Use scalar/scalar when you need a mock server or a JSON merge."
+  },
+  {
+   "category": "data-and-backend/documentation",
+   "task": "Markdown editor",
+   "start": "Milkdown/milkdown",
+   "file": "packages/transformer/src/source/preserve.ts",
+   "why": "Keeps untouched text as the author wrote it and has streaming and live editing plugins.",
+   "otherwise": "Use thomvaill/log4brains to change single lines from code with no editor."
+  },
+  {
+   "category": "data-and-backend/documentation",
+   "task": "Check broken links and anchors",
+   "start": "facebook/docusaurus",
+   "file": "packages/docusaurus/src/server/brokenLinks.ts",
+   "why": "The only one read that checks both pages and #anchors and groups links repeated by the layout."
+  },
+  {
+   "category": "data-and-backend/documentation",
+   "task": "Last updated dates from git",
+   "start": "withastro/starlight",
+   "file": "packages/starlight/src/utils/git.ts",
+   "why": "One git call covers every page.",
+   "otherwise": "Use facebook/docusaurus when you need the oldest commit with renames."
+  },
+  {
+   "category": "data-and-backend/documentation",
+   "task": "Page permissions in a wiki",
+   "start": "docmost/docmost",
+   "file": "apps/server/src/database/repos/page/page-permission.repo.ts",
+   "why": "Shows inherited restrictions done in SQL. AGPL-3.0, so read it and write your own.",
+   "otherwise": "Read requarks/wiki for rules by path and tag. It is AGPL-3.0 too."
+  }
+ ]
+}

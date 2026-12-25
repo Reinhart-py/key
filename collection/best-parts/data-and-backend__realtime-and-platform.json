@@ -1,0 +1,530 @@
+{
+ "projects": [
+  {
+   "slug": "grpc/grpc-go",
+   "verdict": "reuse",
+   "build": [
+    "call services with gRPC in Go",
+    "retry loop with backoff in Go",
+    "run callbacks in order in Go",
+    "weighted load balancing in Go",
+    "stop peers flooding a connection"
+   ],
+   "does": "The Go implementation of gRPC. Besides being a library to import, it holds small, clear helpers for backoff, ordered callbacks, weighted picking and connection flow control.",
+   "best": [
+    {
+     "what": "Backoff loop",
+     "file": "internal/backoff/backoff.go",
+     "symbol": "RunF",
+     "why": "Exponential delay with jitter and a cap. The called function can ask for a reset, and the loop ends when the context ends.",
+     "where": "local",
+     "line": 86
+    },
+    {
+     "what": "Ordered callback runner",
+     "file": "internal/grpcsync/callback_serializer.go",
+     "symbol": "CallbackSerializer",
+     "why": "Runs callbacks one at a time in order on one goroutine and finishes those already queued when cancelled.",
+     "where": "local",
+     "line": 38
+    },
+    {
+     "what": "Lock-free weighted picker",
+     "file": "balancer/weightedroundrobin/scheduler.go",
+     "symbol": "edfScheduler",
+     "why": "Picks by weight from one atomic counter, with no lock or heap. Backends with no weight yet get the average.",
+     "where": "local",
+     "line": 97
+    },
+    {
+     "what": "Outgoing frame queue with flood protection",
+     "file": "internal/transport/controlbuf.go",
+     "symbol": "controlBuffer",
+     "why": "Swaps whole batches between producer and writer, and slows down a peer that triggers too many replies such as pings or resets.",
+     "where": "local",
+     "line": 435
+    }
+   ],
+   "copy_with": [
+    "internal/buffer/unbounded.go"
+   ],
+   "deps": [
+    "Go standard library for the helpers",
+    "golang.org/x/net/http2 (transport)"
+   ],
+   "change": "Import the module for gRPC itself. The helpers are in internal packages, which Go does not let other modules import, so copy those files and keep the licence header.",
+   "risks": "The controlBuffer is tied to the HTTP/2 transport and is best read as a pattern.",
+   "missing": [
+    "internal/backoff/backoff.go",
+    "internal/grpcsync/callback_serializer.go",
+    "internal/buffer/unbounded.go",
+    "balancer/weightedroundrobin/scheduler.go"
+   ],
+   "read": [
+    "internal/backoff/backoff.go",
+    "internal/grpcsync/callback_serializer.go",
+    "balancer/weightedroundrobin/scheduler.go",
+    "internal/transport/controlbuf.go",
+    "internal/transport/bdp_estimator.go"
+   ],
+   "readme_gap": ""
+  },
+  {
+   "slug": "i18next/i18next",
+   "verdict": "reuse",
+   "build": [
+    "translate a web app",
+    "fill variables into translated text",
+    "plural forms in any language",
+    "pick the best language for a user",
+    "load translation files with retry"
+   ],
+   "does": "JavaScript translation library. It looks up keys, fills in variables, picks plural forms and loads language files through a backend plugin.",
+   "best": [
+    {
+     "what": "Variable filling",
+     "file": "src/Interpolator.js",
+     "symbol": "interpolate",
+     "why": "Replaces by position rather than by string search, so a value that contains placeholder text is not mixed up. The nesting pattern is written to avoid slow regex backtracking.",
+     "where": "local",
+     "line": 139
+    },
+    {
+     "what": "Loading queue",
+     "file": "src/BackendConnector.js",
+     "symbol": "queueLoad",
+     "why": "Joins callers asking for the same file into one load, limits parallel reads, and retries with a doubling wait when the backend says it is worth it.",
+     "where": "local",
+     "line": 236
+    },
+    {
+     "what": "Language matching",
+     "file": "src/LanguageUtils.js",
+     "symbol": "getBestMatchFromCodes",
+     "why": "Normalises codes, then tries exact, script, language and sibling region before the fallback language.",
+     "where": "local",
+     "line": 88
+    },
+    {
+     "what": "Plural forms",
+     "file": "src/PluralResolver.js",
+     "symbol": "getSuffix",
+     "why": "Under 100 lines. Uses the built-in Intl.PluralRules, caches rules with a size limit and accepts BigInt counts.",
+     "where": "local",
+     "line": 85
+    }
+   ],
+   "copy_with": [
+    "src/logger.js",
+    "src/utils.js"
+   ],
+   "deps": [
+    "No runtime packages seen in the files read; needs Intl.PluralRules"
+   ],
+   "change": "Install the package and set the languages, fallback and backend. Copy PluralResolver or LanguageUtils alone only if you need just that part.",
+   "risks": "Values written with the unescape marker, or with escapeValue set to false, go into the text raw, so only use that for trusted values or in frameworks that escape. If all retries fail, the namespace is marked failed and only a reload tries it again.",
+   "read": [
+    "src/Interpolator.js",
+    "src/BackendConnector.js",
+    "src/PluralResolver.js",
+    "src/LanguageUtils.js"
+   ],
+   "readme_gap": "",
+   "missing": []
+  },
+  {
+   "slug": "taskforcesh/bullmq",
+   "verdict": "reuse",
+   "build": [
+    "background job queue in Node.js",
+    "recover jobs from crashed workers",
+    "retry failed jobs with backoff",
+    "run database migrations safely at startup",
+    "job queue on Redis"
+   ],
+   "does": "Job queue for Node.js on Redis, with a Postgres backend in the source too. Lua scripts make each job state change atomic, and workers hold a renewable lock on each job.",
+   "best": [
+    {
+     "what": "Finish a job and fetch the next",
+     "file": "src/commands/moveToFinished-14.lua",
+     "symbol": "fetchNextJob",
+     "why": "In one atomic step it checks the lock token, moves the job, updates its parent, trims old jobs, emits events and returns the next job, saving a round trip.",
+     "where": "local",
+     "line": 64
+    },
+    {
+     "what": "Stalled job recovery",
+     "file": "src/commands/moveStalledJobsToWait-9.lua",
+     "symbol": "stalledCheckKey",
+     "why": "Marks active jobs on one pass and recovers only those with no lock on the next, so slow workers are not mistaken for dead ones. Only one worker checks at a time.",
+     "where": "local",
+     "line": 33
+    },
+    {
+     "what": "Batch lock renewal",
+     "file": "src/classes/lock-manager.ts",
+     "symbol": "LockManager",
+     "why": "One timer renews all job locks together and each job gets its own abort signal.",
+     "where": "local",
+     "line": 17
+    },
+    {
+     "what": "Startup migrations for Postgres",
+     "file": "src/postgres/migrator.ts",
+     "symbol": "runMigrations",
+     "why": "Runs all steps in one transaction under an advisory lock, so several servers can start at once, and refuses clients that are too old.",
+     "where": "local",
+     "line": 243
+    }
+   ],
+   "deps": [
+    "ioredis and Redis",
+    "pg and PostgreSQL (Postgres backend)"
+   ],
+   "change": "Install the package rather than copying the scripts. The migrator can be copied: replace the migration list and schema name.",
+   "risks": "The Lua files use an include step at build time and will not run as they are. Built-in exponential backoff has no maximum delay. The migrator cannot run CREATE INDEX CONCURRENTLY because it uses a transaction. The SQL of the Postgres backend was not read.",
+   "missing": [
+    "src/commands/moveToFinished-14.lua",
+    "src/commands/moveStalledJobsToWait-9.lua",
+    "src/commands/includes/fetchNextJob.lua",
+    "src/classes/lock-manager.ts",
+    "src/classes/backoffs.ts"
+   ],
+   "read": [
+    "src/commands/moveToFinished-14.lua",
+    "src/commands/moveStalledJobsToWait-9.lua",
+    "src/commands/includes/fetchNextJob.lua",
+    "src/classes/lock-manager.ts",
+    "src/classes/backoffs.ts",
+    "src/classes/job-scheduler.ts",
+    "src/postgres/migrator.ts"
+   ],
+   "copy_with": [],
+   "readme_gap": ""
+  },
+  {
+   "slug": "Kong/kong",
+   "verdict": "adapt",
+   "build": [
+    "API gateway rate limiting",
+    "rate limit across servers with Redis",
+    "consistent hashing load balancer",
+    "verify HMAC signed requests"
+   ],
+   "does": "API gateway written in Lua on OpenResty. The parts read are its rate-limit counters, HMAC request signing check and consistent-hash load balancer.",
+   "best": [
+    {
+     "what": "Rate limits with batched Redis sync",
+     "file": "kong/plugins/rate-limiting/policies/init.lua",
+     "symbol": "rate_limited_sync",
+     "why": "Counts locally and pushes differences to Redis on a timer, trading a little accuracy for far fewer Redis calls. A Lua script does the direct-to-Redis counting atomically.",
+     "where": "local",
+     "line": 223
+    },
+    {
+     "what": "Consistent hashing with health checks",
+     "file": "kong/runloop/balancer/consistent_hashing.lua",
+     "symbol": "getPeer",
+     "why": "Sorts hosts so every node builds the same ring, places points by weight, and walks past unhealthy addresses.",
+     "where": "local",
+     "line": 135
+    },
+    {
+     "what": "HMAC request check",
+     "file": "kong/plugins/hmac-auth/access.lua",
+     "symbol": "validate_signature",
+     "why": "Can require certain headers to be signed, limits algorithms, checks clock skew and verifies a digest of the body.",
+     "where": "local",
+     "line": 169
+    }
+   ],
+   "deps": [
+    "OpenResty",
+    "lua-resty-redis",
+    "xxhash (hashing)",
+    "Kong plugin development kit"
+   ],
+   "change": "Inside Kong, just enable the plugins. Elsewhere, port the logic and replace kong.* and ngx.* calls. Use a constant-time comparison for signatures.",
+   "risks": "Counters use fixed windows, so up to twice the limit can pass around a window boundary. If the Redis sync fails, local counts for that batch are dropped. The HMAC check compares signatures with plain ==.",
+   "missing": [
+    "kong/plugins/rate-limiting/policies/init.lua",
+    "kong/runloop/balancer/consistent_hashing.lua",
+    "kong/plugins/hmac-auth/access.lua"
+   ],
+   "read": [
+    "kong/plugins/rate-limiting/policies/init.lua",
+    "kong/plugins/hmac-auth/access.lua",
+    "kong/runloop/balancer/consistent_hashing.lua"
+   ],
+   "copy_with": [],
+   "readme_gap": ""
+  },
+  {
+   "slug": "partykit/partykit",
+   "verdict": "adapt",
+   "build": [
+    "save Yjs documents on Cloudflare",
+    "collaborative editing backend",
+    "send large WebSocket messages in chunks",
+    "keep WebSocket state through hibernation"
+   ],
+   "does": "Toolkit for real-time rooms on Cloudflare Durable Objects. The parts read store Yjs documents in Durable Object storage, split large messages, and keep connection details through hibernation.",
+   "best": [
+    {
+     "what": "Yjs storage on Durable Objects",
+     "file": "packages/y-partykit/src/storage.ts",
+     "symbol": "YPartyKitStorage",
+     "why": "Appends small updates, splits big values into 128 KB pieces, and merges everything into one update when the log grows.",
+     "where": "local",
+     "line": 415
+    },
+    {
+     "what": "Chunked binary messages",
+     "file": "packages/y-partykit/src/chunking.ts",
+     "symbol": "handleChunked",
+     "why": "Splits messages above 1 MB with start and end markers, then checks id, count and size before joining them.",
+     "where": "local",
+     "line": 87
+    },
+    {
+     "what": "Hibernation-safe connections",
+     "file": "packages/partykit/facade/connection.ts",
+     "symbol": "createLazyConnection",
+     "why": "Keeps id, URL and user state in the socket attachment, so they are still there after the object sleeps and wakes.",
+     "where": "local",
+     "line": 67
+    }
+   ],
+   "deps": [
+    "yjs",
+    "lib0",
+    "Cloudflare Durable Objects"
+   ],
+   "change": "Take the storage and chunking files together with your own Durable Object class. Set a limit on total chunked message size.",
+   "risks": "Chunk keys are padded to three digits, so a value above 1000 chunks would sort wrongly. The delete after merging is not awaited. Chunking has no total size limit and assumes no other binary message arrives in between.",
+   "missing": [
+    "packages/y-partykit/src/storage.ts",
+    "packages/y-partykit/src/chunking.ts",
+    "packages/partykit/facade/connection.ts"
+   ],
+   "read": [
+    "packages/y-partykit/src/storage.ts",
+    "packages/y-partykit/src/chunking.ts",
+    "packages/partykit/facade/connection.ts"
+   ],
+   "copy_with": [],
+   "readme_gap": ""
+  },
+  {
+   "slug": "supabase/realtime",
+   "verdict": "adapt",
+   "build": [
+    "rate limiter in Elixir",
+    "check channel access with Postgres row security",
+    "stream Postgres changes",
+    "broadcast to WebSocket clients"
+   ],
+   "does": "Elixir server that sends database changes, broadcasts and presence to WebSocket clients. It asks Postgres row-level security who may join a topic and reads changes through logical replication.",
+   "best": [
+    {
+     "what": "Lock-free token bucket",
+     "file": "lib/realtime/token_bucket.ex",
+     "symbol": "take",
+     "why": "About 100 lines with no dependencies. Keeps the whole bucket in one atomic integer, updates it with compare-and-exchange, uses monotonic time and can report the wait time.",
+     "where": "local",
+     "line": 72
+    },
+    {
+     "what": "Channel authorization through RLS",
+     "file": "lib/realtime/tenants/authorization.ex",
+     "symbol": "get_read_authorizations",
+     "why": "Lets existing SQL policies decide by probing as the user inside a transaction that is always rolled back. Keeps denied separate from not checked.",
+     "where": "local",
+     "line": 80
+    },
+    {
+     "what": "Logical replication client",
+     "file": "lib/realtime/tenants/replication_connection.ex",
+     "symbol": "handle_result",
+     "why": "A step-by-step state machine that checks the slot, validates or recreates the publication, creates a temporary slot and names the error when Postgres runs out of WAL senders.",
+     "where": "local",
+     "line": 230
+    },
+    {
+     "what": "Rolling event counter",
+     "file": "lib/realtime/rate_counter/rate_counter.ex",
+     "symbol": "Realtime.RateCounter",
+     "why": "One process per key keeps 60 buckets for a moving average and stops itself when idle.",
+     "where": "local",
+     "line": 1
+    }
+   ],
+   "deps": [
+    "Elixir and OTP",
+    "Postgrex",
+    "Ecto",
+    "Phoenix",
+    "Cachex (rate counter)"
+   ],
+   "change": "Copy the token bucket as is. For authorization, create your own topic table and policies and replace the tenant structs. For replication, set your own table and publication names.",
+   "risks": "The replication connection has auto-reconnect off, so a supervisor must restart it. A temporary slot is lost on disconnect, so changes made meanwhile are missed. Replication SQL is built by string interpolation; keep those names fixed.",
+   "missing": [
+    "lib/realtime/rate_counter/rate_counter.ex"
+   ],
+   "read": [
+    "lib/realtime/token_bucket.ex",
+    "lib/realtime/tenants/authorization.ex",
+    "lib/realtime/tenants/replication_connection.ex",
+    "lib/realtime/rate_counter/rate_counter.ex"
+   ],
+   "copy_with": [],
+   "readme_gap": ""
+  },
+  {
+   "slug": "soketi/soketi",
+   "verdict": "reference",
+   "build": [
+    "scale WebSockets across servers",
+    "ask every node a question over pub/sub",
+    "Pusher-compatible WebSocket server"
+   ],
+   "does": "TypeScript WebSocket server that speaks the Pusher protocol. Nodes share work through a pub/sub adapter and it can send webhooks about channel events.",
+   "best": [
+    {
+     "what": "Request and reply across nodes",
+     "file": "src/adapters/horizontal-adapter.ts",
+     "symbol": "sendRequest",
+     "why": "Counts the listening nodes first, gathers their answers by request id, and returns partial results on timeout instead of failing the caller.",
+     "where": "upstream",
+     "line": 286,
+     "sha": "5d188786beaf683aca2115a6247dcdc15c29ac77"
+    },
+    {
+     "what": "Private channel signature check",
+     "file": "src/channels/private-channel-manager.ts",
+     "symbol": "signatureIsValid",
+     "why": "Shows exactly which string the Pusher protocol signs for private channels.",
+     "where": "upstream",
+     "line": 15,
+     "sha": "5d188786beaf683aca2115a6247dcdc15c29ac77"
+    }
+   ],
+   "deps": [
+    "uWebSockets.js",
+    "Redis or NATS for more than one node"
+   ],
+   "change": "Do not copy: AGPL. Run it unmodified as a separate service and connect with a Pusher client library, or rewrite the request and reply pattern yourself.",
+   "risks": "The channel signature is compared with plain ===, not in constant time. In webhook-sender.ts the per-webhook filtered event list is computed but the unfiltered payload is what gets sent, and failed webhooks are not retried.",
+   "read": [
+    "src/adapters/horizontal-adapter.ts",
+    "src/channels/private-channel-manager.ts",
+    "src/webhook-sender.ts"
+   ],
+   "copy_with": [],
+   "readme_gap": "",
+   "missing": []
+  },
+  {
+   "slug": "Unleash/unleash",
+   "verdict": "reference",
+   "build": [
+    "feature flags for your app",
+    "run a scheduled job once across servers",
+    "send only changed flags to clients"
+   ],
+   "does": "Feature flag server in TypeScript with a Postgres store. The parts read are a table that lets only one server run each scheduled job, and the cache that sends clients just the changes they missed.",
+   "best": [
+    {
+     "what": "One server runs each scheduled job",
+     "file": "src/lib/features/scheduler/job-store.ts",
+     "symbol": "acquireBucketAt",
+     "why": "Inserts a row per job name and time slot and ignores conflicts, so one server wins. A lease and attempt count let another server take over after a crash, up to a limit.",
+     "where": "upstream",
+     "line": 77,
+     "sha": "5b3c5bd8831933cb144ec67714296e51221b5461"
+    },
+    {
+     "what": "Change feed with full fallback",
+     "file": "src/lib/features/client-feature-toggles/delta/delta-cache.ts",
+     "symbol": "DeltaCache",
+     "why": "Keeps a short list of recent changes plus an up-to-date full copy, and tells callers when their version is too old so they need the full copy.",
+     "where": "upstream",
+     "line": 8,
+     "sha": "5b3c5bd8831933cb144ec67714296e51221b5461"
+    }
+   ],
+   "deps": [
+    "Node.js",
+    "PostgreSQL",
+    "knex"
+   ],
+   "change": "Do not copy: AGPL. Run the server as a separate service and use its client SDK in your app, or write the insert-on-conflict job lock yourself.",
+   "risks": "acquireBucket never retries a slot whose server crashed; only acquireBucketAt does. Lease times come from the app server clock, so clocks must agree. Flag evaluation itself lives in the client SDK, which was not read.",
+   "read": [
+    "src/lib/features/scheduler/job-store.ts",
+    "src/lib/features/client-feature-toggles/delta/delta-cache.ts"
+   ],
+   "copy_with": [],
+   "readme_gap": "",
+   "missing": []
+  }
+ ],
+ "picks": [
+  {
+   "category": "data-and-backend/realtime-and-platform",
+   "task": "Run background jobs in Node.js",
+   "start": "taskforcesh/bullmq",
+   "file": "src/commands/moveToFinished-14.lua",
+   "why": "State changes are atomic, workers hold renewable locks and stalled jobs are recovered.",
+   "otherwise": "Use the scheduler in hookdeck/outpost for a small delayed queue in Go."
+  },
+  {
+   "category": "data-and-backend/realtime-and-platform",
+   "task": "Add rate limits",
+   "start": "supabase/realtime",
+   "file": "lib/realtime/token_bucket.ex",
+   "why": "Small token bucket with no dependencies that is easy to port. It counts on one server only.",
+   "otherwise": "Use Kong/kong when limits must be shared across servers through Redis."
+  },
+  {
+   "category": "data-and-backend/realtime-and-platform",
+   "task": "Send live updates and check who may listen",
+   "start": "supabase/realtime",
+   "file": "lib/realtime/tenants/authorization.ex",
+   "why": "Reuses Postgres row security to decide access instead of a second set of rules.",
+   "otherwise": "Run soketi/soketi as a service if you want the Pusher protocol, noting its AGPL licence. Use partykit/partykit on Cloudflare."
+  },
+  {
+   "category": "data-and-backend/realtime-and-platform",
+   "task": "Store collaborative documents",
+   "start": "partykit/partykit",
+   "file": "packages/y-partykit/src/storage.ts",
+   "why": "Saves Yjs updates as they arrive and merges them later, within Durable Object size limits.",
+   "otherwise": "It is tied to Cloudflare. No other project read here stores shared documents."
+  },
+  {
+   "category": "data-and-backend/realtime-and-platform",
+   "task": "Retry and spread calls between services in Go",
+   "start": "grpc/grpc-go",
+   "file": "internal/backoff/backoff.go",
+   "why": "Short loop with jitter, a cap, reset and context support.",
+   "otherwise": "Use the consistent hashing in Kong/kong when the same key must reach the same server."
+  },
+  {
+   "category": "data-and-backend/realtime-and-platform",
+   "task": "Run a scheduled job on only one server",
+   "start": "Unleash/unleash",
+   "file": "src/lib/features/scheduler/job-store.ts",
+   "why": "Shows a simple table design with a lease and an attempt limit. AGPL, so write your own version.",
+   "otherwise": "Use taskforcesh/bullmq job schedulers if you already run Redis and need code you can reuse."
+  },
+  {
+   "category": "data-and-backend/realtime-and-platform",
+   "task": "Translate an app",
+   "start": "i18next/i18next",
+   "file": "src/Interpolator.js",
+   "why": "Covers variables, plurals, language fallback and loading, and can be installed as a package.",
+   "otherwise": "No other project read here does translation."
+  }
+ ]
+}

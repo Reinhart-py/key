@@ -1,0 +1,703 @@
+{
+ "projects": [
+  {
+   "slug": "apache/tika",
+   "verdict": "reuse",
+   "build": [
+    "detect real file type from bytes",
+    "extract text from any file in Java",
+    "zip bomb protection",
+    "parse uploaded documents safely"
+   ],
+   "does": "Detects a file's type from its bytes, name and hints, then routes it to the matching parser and emits text as XHTML events plus metadata. The local copy has mostly build files and examples; the core is upstream.",
+   "best": [
+    {
+     "what": "Type detection",
+     "file": "tika-core/src/main/java/org/apache/tika/mime/MimeTypes.java",
+     "symbol": "MimeTypes",
+     "why": "Matches prioritised magic bytes, reads the XML root element to tell XML formats apart, handles binary data behind a UTF-8 BOM, and downgrades broken XML to HTML or text.",
+     "where": "local",
+     "line": 65
+    },
+    {
+     "what": "Zip bomb guard",
+     "file": "tika-core/src/main/java/org/apache/tika/sax/SecureContentHandler.java",
+     "symbol": "SecureContentHandler",
+     "why": "Stops when output exceeds a ratio of bytes actually read (it does not trust a declared length), or when XML or package nesting gets too deep.",
+     "where": "local",
+     "line": 43
+    },
+    {
+     "what": "Detect-then-parse entry",
+     "file": "tika-core/src/main/java/org/apache/tika/parser/AutoDetectParser.java",
+     "symbol": "AutoDetectParser",
+     "why": "Sets the detected type, rejects empty files, wraps the output in the zip bomb guard and passes itself down so attachments are parsed too.",
+     "where": "local",
+     "line": 39
+    },
+    {
+     "what": "Parser routing",
+     "file": "tika-core/src/main/java/org/apache/tika/parser/CompositeParser.java",
+     "symbol": "CompositeParser",
+     "why": "Falls back through parent media types to find a parser, and separates parser faults from faults in your own stream or handler.",
+     "where": "local",
+     "line": 59
+    }
+   ],
+   "copy_with": [
+    "tika-core/src/main"
+   ],
+   "deps": [
+    "Java",
+    "tika-core",
+    "tika-parsers-standard-package for real formats"
+   ],
+   "change": "Use the Maven artifacts or the Tika server over HTTP, not copied classes. Set output limits and a parse timeout through ParseContext.",
+   "risks": "A parser can still hang or exhaust memory inside your JVM; the code has separate pipes and fork modes for isolation, which I did not read. The zip bomb check starts only after 1,000,000 output characters. With tika-core alone, detection works but there are no real format parsers.",
+   "readme_gap": "",
+   "missing": [
+    "tika-core/src/main/java/org/apache/tika/mime",
+    "tika-core/src/main/java/org/apache/tika/parser",
+    "tika-core/src/main/java/org/apache/tika/sax",
+    "tika-core/src/main/java/org/apache/tika/detect",
+    "tika-core/src/main/java/org/apache/tika/io",
+    "tika-core/src/main/java/org/apache/tika/metadata",
+    "tika-core/src/main/java/org/apache/tika/extractor",
+    "tika-core/src/main/resources/org/apache/tika/mime"
+   ],
+   "read": [
+    "tika-core/src/main/java/org/apache/tika/mime/MimeTypes.java",
+    "tika-core/src/main/java/org/apache/tika/sax/SecureContentHandler.java",
+    "tika-core/src/main/java/org/apache/tika/parser/AutoDetectParser.java",
+    "tika-core/src/main/java/org/apache/tika/parser/CompositeParser.java"
+   ]
+  },
+  {
+   "slug": "docling-project/docling",
+   "verdict": "reuse",
+   "build": [
+    "convert PDF or Office files to Markdown",
+    "parse documents for RAG",
+    "detect CSV delimiter",
+    "decide which PDF regions need OCR",
+    "stop repeating LLM output"
+   ],
+   "does": "Detects a file's format, picks a backend and pipeline for it, and returns one DoclingDocument that exports to Markdown and other forms. PDFs go through layout, OCR and table models; Office, HTML, email and similar formats use direct parsers.",
+   "best": [
+    {
+     "what": "Conversion entry point",
+     "file": "docling/document_converter.py",
+     "symbol": "DocumentConverter",
+     "why": "Loads each model pipeline once per option set behind a lock, yields results lazily in batches, returns per-file status and errors, and has limits for file size, page count and zip member size, total and count.",
+     "where": "local",
+     "line": 564
+    },
+    {
+     "what": "Selective OCR region finder",
+     "file": "docling/models/base_ocr_model.py",
+     "symbol": "_find_pdf_aware_layout_ocr_rects",
+     "why": "OCRs only regions with a bitmap, no text layer, or shapes the text layer does not explain (glyphs drawn as paths), while ignoring rules and table borders; then merges overlapping boxes.",
+     "where": "local",
+     "line": 394
+    },
+    {
+     "what": "CSV dialect detection",
+     "file": "docling/backend/csv_backend.py",
+     "symbol": "_sniff_dialect",
+     "why": "Improves on csv.Sniffer: retries when the first line ends inside a quote, compares against a larger sample, ignores delimiters inside brackets and refuses ':' from time values.",
+     "where": "local",
+     "line": 87
+    },
+    {
+     "what": "Runaway generation stopper",
+     "file": "docling/models/utils/generation_utils.py",
+     "symbol": "TailRepetitionStopper",
+     "why": "Finds a repeating tail of any unit up to 64 characters using slice compares, then can strip the whole repeated run.",
+     "where": "local",
+     "line": 135
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "docling-core",
+    "pydantic",
+    "docling-parse or pypdfium2",
+    "torch models for PDF layout, OCR and tables",
+    "scipy",
+    "rtree"
+   ],
+   "change": "Install docling and use DocumentConverter. Set max_file_size, max_num_pages and raises_on_error=False for user uploads. generation_utils.py's tail functions and the CSV sniffing functions can be copied alone.",
+   "risks": "File size and page limits default to unlimited. One failed file stops convert_all unless raises_on_error is False. The local copy lacks the PDF pipelines, the Word, Excel, PowerPoint and HTML backends and the model stages, so it will not run by itself.",
+   "readme_gap": "",
+   "missing": [
+    "docling/pipeline",
+    "docling/datamodel",
+    "docling/backend/html_backend.py",
+    "docling/backend/msword_backend.py",
+    "docling/backend/msexcel_backend.py",
+    "docling/backend/mspowerpoint_backend.py",
+    "docling/backend/pypdfium2_backend.py",
+    "docling/models/postprocessing",
+    "docling/models/stages",
+    "docling/utils"
+   ],
+   "read": [
+    "docling/document_converter.py",
+    "docling/models/base_ocr_model.py",
+    "docling/models/utils/generation_utils.py",
+    "docling/backend/csv_backend.py",
+    "pyproject.toml"
+   ]
+  },
+  {
+   "slug": "foliojs/pdfkit",
+   "verdict": "reuse",
+   "build": [
+    "draw PDF in Node",
+    "wrap text across PDF pages and columns",
+    "password protect a PDF",
+    "PDF table with rowspan",
+    "embed subset font in PDF"
+   ],
+   "does": "Streams PDF objects from a drawing API. The library code handles Unicode line breaking, font subsetting, tables and PDF encryption; the local copy has only the examples.",
+   "best": [
+    {
+     "what": "Line and page wrapper",
+     "file": "lib/line_wrapper.js",
+     "symbol": "LineWrapper",
+     "why": "Uses Unicode line-break rules, splits words wider than the line without cutting a surrogate pair, handles soft hyphens, ellipsis, justified last lines, indents and columns, and moves on when a page fills.",
+     "where": "local",
+     "line": 21
+    },
+    {
+     "what": "PDF password encryption",
+     "file": "lib/security.js",
+     "symbol": "PDFSecurity",
+     "why": "Implements RC4 40/128-bit, AES-128 and AES-256 handlers with owner and user passwords and permission bits, using pure JS crypto so it also runs in a browser.",
+     "where": "local",
+     "line": 16
+    },
+    {
+     "what": "Table sizing",
+     "file": "lib/table/size.js",
+     "symbol": "measure",
+     "why": "Buffers cells until their rowspan ends, computes the shared row height, and decides on a page break and whether headers can be repeated.",
+     "where": "local",
+     "line": 93
+    },
+    {
+     "what": "Embedded font subsetting",
+     "file": "lib/font/embedded.js",
+     "symbol": "EmbeddedFont",
+     "why": "Embeds only the glyphs drawn, keeps a glyph-to-Unicode map so text can be copied, and caches word layouts for speed.",
+     "where": "local",
+     "line": 51
+    }
+   ],
+   "copy_with": [
+    "lib"
+   ],
+   "deps": [
+    "fontkit",
+    "linebreak",
+    "png-js",
+    "fflate",
+    "@noble/hashes",
+    "@noble/ciphers"
+   ],
+   "change": "Install the pdfkit package instead of copying; the parts share one document object. Set pdfVersion to 1.7ext8 when encrypting to get AES-256.",
+   "risks": "Encryption defaults to 40-bit RC4 when pdfVersion is not one of the listed values, which is weak. A table row taller than a page is clamped with only a console warning. Very long words split by code point, not by grapheme (marked TODO). The word layout cache has no size limit.",
+   "readme_gap": "",
+   "missing": [
+    "lib",
+    "package.json"
+   ],
+   "read": [
+    "lib/line_wrapper.js",
+    "lib/security.js",
+    "lib/table/size.js",
+    "lib/font/embedded.js",
+    "package.json"
+   ]
+  },
+  {
+   "slug": "pdfme/pdfme",
+   "verdict": "reuse",
+   "build": [
+    "generate PDF from JSON template",
+    "split table across PDF pages",
+    "safely evaluate template expressions",
+    "invoice PDF with page breaks"
+   ],
+   "does": "Lays out positioned fields from a JSON template onto a blank page or an existing PDF, then draws each with a plugin and saves with its own pdf-lib fork. Tables and other growing fields are measured first and rewritten into extra pages before drawing.",
+   "best": [
+    {
+     "what": "Page-break layout for growing content",
+     "file": "packages/common/src/dynamicTemplate.ts",
+     "symbol": "getDynamicTemplate",
+     "why": "Measures each field, packs row heights into pages, pushes later fields down by the overflow, never leaves a table header alone at a page bottom, and forces an oversized row onto a fresh page instead of looping forever.",
+     "where": "local",
+     "line": 309
+    },
+    {
+     "what": "Sandboxed {expression} evaluator",
+     "file": "packages/common/src/expression.ts",
+     "symbol": "replacePlaceholders",
+     "why": "Parses with acorn and walks an allowlist of syntax nodes rather than using eval or Function; blocks constructor/__proto__ access in both dotted and computed form, and leaves a bad expression as literal text.",
+     "where": "local",
+     "line": 513
+    },
+    {
+     "what": "Generate loop",
+     "file": "packages/generator/src/generate.ts",
+     "symbol": "generate",
+     "why": "Embeds a custom base PDF once and reuses it for every input row, offsets for non-zero media boxes, exposes currentPage and totalPages to expressions, and removes the base PDF password before passing options to plugins.",
+     "where": "local",
+     "line": 84
+    },
+    {
+     "what": "Repeated table header heights",
+     "file": "packages/schemas/src/tables/dynamicTemplate.ts",
+     "symbol": "getDynamicHeightsForTable",
+     "why": "Adds the repeated header's height to the first body row of each new page so the page packer stays correct.",
+     "where": "local",
+     "line": 15
+    }
+   ],
+   "copy_with": [
+    "packages/common/src",
+    "packages/generator/src",
+    "packages/schemas/src"
+   ],
+   "deps": [
+    "acorn",
+    "@pdfme/pdf-lib",
+    "@pdfme/common",
+    "@pdfme/schemas"
+   ],
+   "change": "Install @pdfme/generator, @pdfme/common and @pdfme/schemas for normal use. expression.ts lifts out alone with acorn; dynamicTemplate.ts needs only the shared types and a function that returns row heights.",
+   "risks": "Page breaking applies only to blank base PDFs; with a custom base PDF long tables are not split. Fields are ordered by schema name, so duplicate names on a page confuse ordering. The expression cache is a module-level Map with no size limit. An unknown field type is skipped silently.",
+   "readme_gap": "",
+   "missing": [
+    "packages/pdf-lib/src",
+    "packages/ui/src",
+    "packages/converter/src"
+   ],
+   "read": [
+    "packages/common/src/dynamicTemplate.ts",
+    "packages/common/src/expression.ts",
+    "packages/generator/src/generate.ts",
+    "packages/schemas/src/tables/dynamicTemplate.ts"
+   ]
+  },
+  {
+   "slug": "Unstructured-IO/unstructured",
+   "verdict": "reuse",
+   "build": [
+    "fetch user URL without SSRF",
+    "chunk documents for RAG by heading",
+    "split text with overlap",
+    "split HTML table into chunks"
+   ],
+   "does": "Splits files into typed elements (titles, text, tables) and then groups them into size-limited chunks. It also has a guarded HTTP fetch for user-supplied URLs.",
+   "best": [
+    {
+     "what": "SSRF-safe URL fetch",
+     "file": "unstructured/safe_http.py",
+     "symbol": "safe_get",
+     "why": "Checks the resolved IP inside the socket connect, so DNS rebinding cannot slip past; re-checks every redirect, unwraps IPv4 hidden in IPv6, blocks cloud metadata hosts and proxies, and drops credentials across origins.",
+     "where": "local",
+     "line": 353
+    },
+    {
+     "what": "Heading-aware chunker",
+     "file": "unstructured/chunking/title.py",
+     "symbol": "_ByTitleChunkingOptions",
+     "why": "Starts a chunk at each title, optionally at page changes, and merges undersized sections so false titles do not produce tiny chunks. Streaming form available.",
+     "where": "local",
+     "line": 183
+    },
+    {
+     "what": "Text splitter with overlap",
+     "file": "unstructured/chunking/base.py",
+     "symbol": "_TextSplitter",
+     "why": "Searches backwards from the limit for the best separator, guarantees each split makes progress even with overlap, and can measure in tokens instead of characters.",
+     "where": "local",
+     "line": 349
+    },
+    {
+     "what": "HTML table splitter",
+     "file": "unstructured/chunking/base.py",
+     "symbol": "_HtmlTableSplitter",
+     "why": "Splits large tables on row groups that respect rowspans, and can repeat header rows in each piece.",
+     "where": "local",
+     "line": 1783
+    }
+   ],
+   "copy_with": [
+    "unstructured/chunking",
+    "unstructured/documents/elements.py",
+    "unstructured/common/html_table.py",
+    "unstructured/utils.py"
+   ],
+   "deps": [
+    "requests",
+    "urllib3",
+    "regex",
+    "lxml"
+   ],
+   "change": "safe_http.py needs only requests and urllib3: copy it and rename the UNSTRUCTURED_ALLOW_PRIVATE_URL variable. For chunking, install the package; the chunkers depend on its element classes.",
+   "risks": "The base install is heavy (spacy, numba, numpy). safe_get has no response size limit. Setting the environment variable turns off all URL checks for the process. Overlap from a hard split is by character. I read the table splitter's row grouping and method list, not its full body.",
+   "readme_gap": "",
+   "missing": [
+    "unstructured/chunking",
+    "unstructured/documents",
+    "unstructured/partition",
+    "unstructured/file_utils",
+    "unstructured/common",
+    "unstructured/cleaners",
+    "unstructured/staging"
+   ],
+   "read": [
+    "unstructured/safe_http.py",
+    "unstructured/chunking/title.py",
+    "unstructured/chunking/base.py",
+    "pyproject.toml"
+   ]
+  },
+  {
+   "slug": "documenso/documenso",
+   "verdict": "reference",
+   "build": [
+    "self hosted DocuSign alternative",
+    "seal PDF after all signers",
+    "sign field with token",
+    "PDF audit log and certificate page"
+   ],
+   "does": "Self-hosted document signing platform with templates, teams, API and sealed PDFs.",
+   "best": [
+    {
+     "what": "Seal the document when everyone is done",
+     "file": "packages/lib/jobs/definitions/internal/seal-document.handler.ts",
+     "symbol": "decorateAndSignPdf",
+     "why": "Flattens the file, adds certificate and audit pages before signing, and saves the new file, status and log in one transaction.",
+     "where": "upstream",
+     "line": 285,
+     "sha": "1af80278910157ec04783552cfeafd2ce017fbad"
+    },
+    {
+     "what": "Accept one signed field safely",
+     "file": "packages/lib/server-only/field/sign-field-with-token.ts",
+     "symbol": "signFieldWithToken",
+     "why": "Checks the document is open, not expired and not already signed, then locks the row and checks again before writing.",
+     "where": "upstream",
+     "line": 41,
+     "sha": "1af80278910157ec04783552cfeafd2ce017fbad"
+    },
+    {
+     "what": "Digital signature with local or cloud key",
+     "file": "packages/signing/index.ts",
+     "symbol": "signPdf",
+     "why": "One entry point for a local certificate or Google Cloud HSM, with optional timestamp and long-term data.",
+     "where": "upstream",
+     "line": 39,
+     "sha": "1af80278910157ec04783552cfeafd2ce017fbad"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "TypeScript",
+    "Prisma",
+    "PostgreSQL",
+    "@libpdf/core"
+   ],
+   "change": "AGPL code cannot be pasted into a closed product. Run it as a separate service and use its API and webhooks, or buy its commercial licence.",
+   "risks": "Timestamps and long-term data need a timestamp server to be set. The signing logic for direct templates is a second copy elsewhere in the repo.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "packages/lib/jobs/definitions/internal/seal-document.handler.ts",
+    "packages/lib/server-only/field/sign-field-with-token.ts",
+    "packages/signing/index.ts"
+   ]
+  },
+  {
+   "slug": "docusealco/docuseal",
+   "verdict": "reference",
+   "build": [
+    "self hosted document signing",
+    "fill and sign PDF fields",
+    "PDF signature with timestamp",
+    "DocuSign alternative"
+   ],
+   "does": "Self-hosted document signing app with templates, several signers and signed PDF output.",
+   "best": [
+    {
+     "what": "Build the final signed PDF",
+     "file": "lib/submissions/generate_result_attachments.rb",
+     "symbol": "build_pdf_attachment",
+     "why": "Signs by appending to the file, falls back to repairing and rewriting broken PDFs, and can add a trusted timestamp.",
+     "where": "upstream",
+     "line": 767,
+     "sha": "9147d81883d646429e0f069a3d31e0cda8a376c5"
+    },
+    {
+     "what": "Draw answers into PDF fields",
+     "file": "lib/submissions/generate_result_attachments.rb",
+     "symbol": "fill_submitter_fields",
+     "why": "Handles page rotation, relative positions, right-to-left text, masking and shrinking text that does not fit.",
+     "where": "upstream",
+     "line": 215,
+     "sha": "9147d81883d646429e0f069a3d31e0cda8a376c5"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Ruby on Rails",
+    "HexaPDF"
+   ],
+   "change": "AGPL code cannot be pasted into a closed product. Run DocuSeal as a separate service and use its API and webhooks.",
+   "risks": "maybe_enable_ltv is an empty stub here, so no long-term validation data is added. Text shrinks in two steps only and can still overflow.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "lib/submissions/generate_result_attachments.rb"
+   ]
+  },
+  {
+   "slug": "LibrePDF/OpenPDF",
+   "verdict": "reference",
+   "build": [
+    "Java PDF digital signature",
+    "sign PDF with external HSM",
+    "verify PDF signature chain",
+    "create PDF in Java"
+   ],
+   "does": "Java library that creates, edits, signs and checks PDF files; a fork of old iText.",
+   "best": [
+    {
+     "what": "Two-step signing for keys held elsewhere",
+     "file": "openpdf-core/src/main/java/org/openpdf/text/pdf/PdfSignatureAppearance.java",
+     "symbol": "preClose",
+     "why": "Writes the document with reserved space, works out the exact byte ranges to hash, then lets you add a signature made by an external service.",
+     "where": "upstream",
+     "line": 1072,
+     "sha": "a059db3eb8079890194a2cde8c052e03160bf8f8"
+    },
+    {
+     "what": "Certificate chain check for a signature",
+     "file": "openpdf-core/src/main/java/org/openpdf/text/pdf/PdfPKCS7.java",
+     "symbol": "verifyCertificates",
+     "why": "Builds a chain to your trusted roots and checks dates and supplied revocation lists per certificate.",
+     "where": "upstream",
+     "line": 805,
+     "sha": "a059db3eb8079890194a2cde8c052e03160bf8f8"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Java",
+    "BouncyCastle"
+   ],
+   "change": "LGPL/MPL: add it as a normal Maven dependency and call it; do not copy source into closed code.",
+   "risks": "verify() only proves the bytes match, not that the signer is trusted. Revocation lists are used only if you pass them in. Also check that the signature covers the whole document.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "openpdf-core/src/main/java/org/openpdf/text/pdf/PdfSignatureAppearance.java",
+    "openpdf-core/src/main/java/org/openpdf/text/pdf/PdfPKCS7.java"
+   ]
+  },
+  {
+   "slug": "LibreSign/libresign",
+   "verdict": "reference",
+   "build": [
+    "check PDF changed after signing",
+    "read PDF certification level",
+    "parse RFC 3161 timestamp",
+    "Nextcloud document signing"
+   ],
+   "does": "Nextcloud app to sign PDFs and check existing signatures.",
+   "best": [
+    {
+     "what": "Detect changes made after a signature",
+     "file": "lib/Handler/DocMdpHandler.php",
+     "symbol": "extractDocMdpData",
+     "why": "Reads the certification level from the PDF and decides if later edits are allowed, ignoring updates that only add validation data.",
+     "where": "upstream",
+     "line": 36,
+     "sha": "151a07125b726d4935de1ff76cc2d0c3fc273b2e"
+    },
+    {
+     "what": "Read a timestamp token",
+     "file": "lib/Handler/SignEngine/TSA.php",
+     "symbol": "extract",
+     "why": "Pulls time, policy, serial, hash and certificates out of a trusted timestamp, with a fallback parser.",
+     "where": "upstream",
+     "line": 135,
+     "sha": "151a07125b726d4935de1ff76cc2d0c3fc273b2e"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "PHP",
+    "Nextcloud",
+    "phpseclib"
+   ],
+   "change": "AGPL code cannot be pasted into a closed product. Run it inside Nextcloud and call it from there.",
+   "risks": "Loads the whole PDF in memory. Falls back to text matching when the PDF structure cannot be read.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "lib/Handler/DocMdpHandler.php",
+    "lib/Handler/SignEngine/TSA.php"
+   ]
+  },
+  {
+   "slug": "OpenSignLabs/OpenSign",
+   "verdict": "reference",
+   "build": [
+    "self hosted e-signature",
+    "signing order for several signers",
+    "completion certificate PDF"
+   ],
+   "does": "Self-hosted document signing app on Parse Server and React.",
+   "best": [
+    {
+     "what": "Sign one step and seal at the end",
+     "file": "apps/OpenSignServer/cloud/parsefunction/pdf/PDF.js",
+     "symbol": "findPendingPriorSigner",
+     "why": "Blocks a signer until everyone earlier in the order is done; the digital signature is added once the last signer finishes.",
+     "where": "upstream",
+     "line": 446,
+     "sha": "e0b8490506baa5b8a7c7a30a85e7dbd790e5e3be"
+    },
+    {
+     "what": "Flatten the form and reserve signature space",
+     "file": "apps/OpenSignServer/cloud/parsefunction/pdf/PDF.js",
+     "symbol": "processPdf",
+     "why": "Shows the order that matters: flatten fields first, then add the placeholder that will hold the signature.",
+     "where": "upstream",
+     "line": 363,
+     "sha": "e0b8490506baa5b8a7c7a30a85e7dbd790e5e3be"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Node.js",
+    "Parse Server",
+    "MongoDB",
+    "pdf-lib"
+   ],
+   "change": "AGPL code cannot be pasted into a closed product. Run it as a separate service. Use the code as a flow example only.",
+   "risks": "The signer id comes from the request and login is only required when OTP is on, so review access checks. The key file is written to disk under a random name from a small range, which can clash. The audit trail is read, changed and saved without a lock. No trusted timestamp seen in this file.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "apps/OpenSignServer/cloud/parsefunction/pdf/PDF.js"
+   ]
+  },
+  {
+   "slug": "VladSez/easy-invoice-pdf",
+   "verdict": "reference",
+   "build": [
+    "calculate invoice line totals",
+    "discount before VAT",
+    "invoice PDF generator",
+    "import contacts from backup file"
+   ],
+   "does": "Browser invoice maker with live PDF preview, line discounts, VAT codes and saved seller/buyer contacts.",
+   "best": [
+    {
+     "what": "Line item maths: discount, net, VAT and gross",
+     "file": "src/app/(main)/(app)/components/invoice-form/utils/calculate-item-totals.ts",
+     "symbol": "calculateItemTotals",
+     "why": "Takes the percent or fixed discount off before tax, caps a fixed discount at the line value, and treats text VAT codes such as NP as zero tax.",
+     "where": "upstream",
+     "line": 16,
+     "sha": "044486c6d82873625684967377a3fa01d3ead23f"
+    },
+    {
+     "what": "Safe merge of imported contacts",
+     "file": "src/app/(main)/(app)/utils/contacts-backup.ts",
+     "symbol": "mergeImportedContacts",
+     "why": "Checks every imported entry on its own, drops duplicates by id and by details, reports name clashes and leaves existing contacts unchanged.",
+     "where": "upstream",
+     "line": 199,
+     "sha": "044486c6d82873625684967377a3fa01d3ead23f"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "TypeScript",
+    "zod"
+   ],
+   "change": "AGPL code cannot be pasted into a closed product. Rebuild the same calculation order from this description, or link users to the hosted app.",
+   "risks": "Money is held as floating point and rounded to two decimals at each step. No handling of currencies without decimals seen in the files read.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "src/app/(main)/(app)/components/invoice-form/utils/calculate-item-totals.ts",
+    "src/app/(main)/(app)/utils/contacts-backup.ts"
+   ]
+  }
+ ],
+ "picks": [
+  {
+   "category": "business-operations/pdf-and-esignature",
+   "task": "Fill a designed template (invoice, label, certificate) with data",
+   "start": "pdfme/pdfme",
+   "file": "packages/generator/src/generate.ts",
+   "why": "Users can design the layout as JSON and growing tables move to new pages by themselves.",
+   "otherwise": "foliojs/pdfkit when the layout lives in code; easy-invoice-pdf for the invoice maths rules."
+  },
+  {
+   "category": "business-operations/pdf-and-esignature",
+   "task": "Draw a PDF from code in Node",
+   "start": "foliojs/pdfkit",
+   "file": "lib/line_wrapper.js",
+   "why": "Streams output and handles line breaking, tables, embedded fonts and password protection.",
+   "otherwise": "LibrePDF/OpenPDF in Java; pdfme when non-developers edit the layout."
+  },
+  {
+   "category": "business-operations/pdf-and-esignature",
+   "task": "Turn PDFs and Office files into clean text for AI search",
+   "start": "docling-project/docling",
+   "file": "docling/document_converter.py",
+   "why": "Reads layout and tables and gives one document format for many inputs.",
+   "otherwise": "Unstructured-IO/unstructured for splitting the result into chunks; apache/tika for very many file types on Java."
+  },
+  {
+   "category": "business-operations/pdf-and-esignature",
+   "task": "Split extracted text into chunks for retrieval",
+   "start": "Unstructured-IO/unstructured",
+   "file": "unstructured/chunking/title.py",
+   "why": "Starts chunks at headings, joins tiny sections and splits big tables on whole rows.",
+   "otherwise": "Use docling first when the PDF layout is complex."
+  },
+  {
+   "category": "business-operations/pdf-and-esignature",
+   "task": "Detect what an uploaded file really is",
+   "start": "apache/tika",
+   "file": "tika-core/src/main/java/org/apache/tika/mime/MimeTypes.java",
+   "why": "Looks at the bytes as well as the name, and has a guard against zip bombs.",
+   "otherwise": "docling if you accept only the formats it converts."
+  },
+  {
+   "category": "business-operations/pdf-and-esignature",
+   "task": "Add document signing to a product",
+   "start": "documenso/documenso",
+   "file": "packages/lib/jobs/definitions/internal/seal-document.handler.ts",
+   "why": "Of the signing apps read, it has the clearest seal step: certificate pages, signature and log saved together, plus timestamp and cloud key options. Run it as a service (AGPL).",
+   "otherwise": "docusealco/docuseal on a Ruby stack or for messy PDFs; OpenSign showed weaker access and key handling in the file read."
+  },
+  {
+   "category": "business-operations/pdf-and-esignature",
+   "task": "Check if a signed PDF was changed or can be trusted",
+   "start": "LibrePDF/OpenPDF",
+   "file": "openpdf-core/src/main/java/org/openpdf/text/pdf/PdfPKCS7.java",
+   "why": "Checks both the signature and the certificate chain, and can be used as a library.",
+   "otherwise": "LibreSign/libresign to study rules for allowed edits after signing."
+  }
+ ]
+}

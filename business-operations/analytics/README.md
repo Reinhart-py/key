@@ -4,6 +4,10 @@
 
 Self-hosted Google Analytics alternatives (Umami MIT vendored schema, Plausible, Matomo) with Docker Compose.
 
+<!-- best:start -->
+**Building something? Read [BEST-PARTS.md](./BEST-PARTS.md) first.** It names the exact file and function to reuse from each project, based on reading the code.
+<!-- best:end -->
+
 ## What This Category Contains
 
 - [`configs/docker-compose.umami.yml`](./configs/docker-compose.umami.yml) - Self-hosted Umami + PostgreSQL Compose config (`MIT`)
@@ -53,7 +57,7 @@ docker compose -f business-operations/analytics/configs/docker-compose.umami.yml
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | [PostHog/posthog](https://github.com/PostHog/posthog) | Product analytics, funnels, sessions, feature flags, experiments, and warehouse. | `MIT` | 41.8k | [`vendored/posthog`](vendored/posthog/) | **In this repo** |
 | [metabase/metabase](https://github.com/metabase/metabase) | BI dashboards and SQL questions over commerce databases. | `AGPL-3.0 + Commercial` | 51.1k | - | Link only (licence) |
-| [umami-software/umami](https://github.com/umami-software/umami) | Privacy-focused web analytics with funnels, events, and campaigns. | `MIT` | 41.0k | [`examples/umami-schema`](examples/umami-schema/) | **In this repo** |
+| [umami-software/umami](https://github.com/umami-software/umami) | Privacy-focused web analytics with funnels, events, and campaigns. | `MIT` | 41.0k | [`vendored/umami`](vendored/umami/) | **In this repo** |
 | [matomo-org/matomo](https://github.com/matomo-org/matomo) | Full web analytics with ecommerce tracking, goals, and segmentation. | `GPL-3.0` | 22.1k | - | Link only (licence) |
 | [plausible/analytics](https://github.com/plausible/analytics) | Privacy-friendly analytics with goals and ecommerce revenue tracking. | `AGPL-3.0` | 30.2k | - | Link only (licence) |
 <!-- collection:end -->

@@ -1,0 +1,1016 @@
+{
+ "projects": [
+  {
+   "slug": "ardalis/CleanArchitecture",
+   "verdict": "adapt",
+   "build": [
+    "start a .NET Clean Architecture API",
+    "map Result objects to HTTP responses",
+    "dispatch EF Core domain events after save",
+    "integration test against SQL Server container with SQLite fallback"
+   ],
+   "does": "A .NET solution template with one sample aggregate (Contributor). FastEndpoints classes send commands through a source-generated Mediator, handlers return Ardalis.Result, and an EF Core interceptor publishes domain events after a save.",
+   "best": [
+    {
+     "what": "Test host with a real database when Docker exists",
+     "file": "tests/Clean.Architecture.FunctionalTests/CustomWebApplicationFactory.cs",
+     "symbol": "CustomWebApplicationFactory",
+     "why": "Starts a SQL Server container, falls back to a per-run SQLite file only when Docker is unavailable and the provider is Auto, disposes a half-started container, removes the app's DbContext registrations and re-adds the event interceptor.",
+     "where": "upstream",
+     "line": 10,
+     "sha": "871e44bb1733ccd087d1ae4d825d1894ab326b09"
+    },
+    {
+     "what": "Result to typed HTTP response mapping",
+     "file": "src/Clean.Architecture.Web/Extensions/ResultExtensions.cs",
+     "symbol": "ToCreatedResult",
+     "why": "Groups validation errors by field into a ValidationProblem and keeps typed Results<> unions so OpenAPI knows each status. Sibling methods cover get, update, delete and list.",
+     "where": "local",
+     "line": 10
+    },
+    {
+     "what": "Domain event dispatch after commit",
+     "file": "src/Clean.Architecture.Infrastructure/Data/EventDispatcherInterceptor.cs",
+     "symbol": "EventDispatchInterceptor",
+     "why": "Hooks SavedChangesAsync, so handlers such as email run only once the save has succeeded, and clears events as it dispatches.",
+     "where": "local",
+     "line": 6
+    },
+    {
+     "what": "Paged list endpoint with Link header",
+     "file": "src/Clean.Architecture.Web/Contributors/List.cs",
+     "symbol": "AddLinkHeader",
+     "why": "Emits first, prev, next and last links GitHub-style, with a validator that bounds page and per_page.",
+     "where": "local",
+     "line": 59
+    }
+   ],
+   "copy_with": [
+    "src/Clean.Architecture.Infrastructure/Data/AppDbContext.cs",
+    "src/Clean.Architecture.Infrastructure/InfrastructureServiceExtensions.cs",
+    "src/Clean.Architecture.Web/Configurations/MediatorConfig.cs",
+    "tests/Clean.Architecture.FunctionalTests/DockerEnvironment.cs",
+    "tests/Clean.Architecture.FunctionalTests/TestDatabaseProvider.cs"
+   ],
+   "deps": [
+    "Ardalis.SharedKernel",
+    "Ardalis.Result",
+    "Mediator (source generator)",
+    "FastEndpoints",
+    "EF Core",
+    "Testcontainers.MsSql for the tests"
+   ],
+   "change": "Rename the namespace, replace the Contributor aggregate, remove AllowAnonymous from every endpoint, and add ToConflict or ToForbidden mappings, since every other failed Result becomes a 400.",
+   "risks": "Events are dispatched after commit with no outbox, so a crash or a failing handler loses them. The sync SaveChanges blocks on the async one. The List endpoint does not pass its cancellation token to the mediator. The name-updated handler emails hard-coded to@test.com addresses. Link URLs come from the request Host header. The test container password is hard-coded.",
+   "readme_gap": "",
+   "missing": [
+    "tests/Clean.Architecture.FunctionalTests",
+    "tests/Clean.Architecture.IntegrationTests",
+    "src/Clean.Architecture.Infrastructure/Data/EfRepository.cs"
+   ],
+   "read": [
+    "src/Clean.Architecture.Infrastructure/Data/EventDispatcherInterceptor.cs",
+    "src/Clean.Architecture.Infrastructure/Data/AppDbContext.cs",
+    "src/Clean.Architecture.Infrastructure/InfrastructureServiceExtensions.cs",
+    "src/Clean.Architecture.Infrastructure/Email/MimeKitEmailSender.cs",
+    "src/Clean.Architecture.Web/Extensions/ResultExtensions.cs",
+    "src/Clean.Architecture.Web/Contributors/List.cs",
+    "src/Clean.Architecture.Web/Contributors/Create.cs",
+    "src/Clean.Architecture.Web/Contributors/Update.cs",
+    "src/Clean.Architecture.Core/ContributorAggregate/Contributor.cs",
+    "src/Clean.Architecture.Core/Services/DeleteContributorService.cs",
+    "src/Clean.Architecture.Web/Configurations/MediatorConfig.cs",
+    "tests/Clean.Architecture.FunctionalTests/CustomWebApplicationFactory.cs"
+   ]
+  },
+  {
+   "slug": "boxyhq/saas-starter-kit",
+   "verdict": "adapt",
+   "build": [
+    "team accounts with roles and invitations in Next.js",
+    "SAML single sign-on login",
+    "SCIM user provisioning",
+    "lock accounts after failed logins",
+    "sync Stripe subscriptions by webhook"
+   ],
+   "does": "A Next.js Pages Router SaaS starter with teams, invitations, roles, SAML and SCIM through Jackson, API keys, Stripe and Svix webhooks. The local copy has components and lib but not the models, API routes or Prisma schema.",
+   "best": [
+    {
+     "what": "One auth setup for six login methods",
+     "file": "lib/nextAuth.ts",
+     "symbol": "getAuthOptions",
+     "why": "Covers password, GitHub, Google, SAML, IdP-initiated SAML and magic link, and makes database sessions work with password login, which NextAuth does not do by itself.",
+     "where": "local",
+     "line": 261
+    },
+    {
+     "what": "Team invitations",
+     "file": "pages/api/teams/[slug]/invitations.ts",
+     "symbol": "acceptInvitationSchema",
+     "why": "Supports email-bound invites and shareable links limited to email domains, checks expiry and the signed-in email, and sends audit and webhook events.",
+     "where": "local",
+     "line": 22
+    },
+    {
+     "what": "Role change guard",
+     "file": "lib/rbac.ts",
+     "symbol": "validateMembershipOperation",
+     "why": "Stops members and admins from changing owners or promoting people above themselves, on top of the permission matrix in lib/permissions.ts.",
+     "where": "local",
+     "line": 5
+    },
+    {
+     "what": "Account lockout",
+     "file": "lib/accountLock.ts",
+     "symbol": "incrementLoginAttempts",
+     "why": "Counts failures atomically, locks the account and emails an unlock link that expires.",
+     "where": "local",
+     "line": 13
+    }
+   ],
+   "copy_with": [
+    "lib/permissions.ts",
+    "lib/env.ts",
+    "lib/svix.ts",
+    "lib/errors.ts"
+   ],
+   "deps": [
+    "next-auth",
+    "@boxyhq/saml-jackson",
+    "prisma",
+    "stripe",
+    "svix",
+    "zod"
+   ],
+   "change": "Take lib/ with the upstream models, API routes and Prisma schema. Turn off email account linking for providers you do not trust, apply the role guard when creating invitations, and compare webhook signatures in constant time.",
+   "risks": "allowDangerousEmailAccountLinking is on for GitHub, Google and SAML. The invitation route takes the role from the body and only checks permission to create invites. A created subscription is stored as active whatever its status. The Stripe route sends no reply when the signature or secret is missing. The SCIM webhook compares signatures with ===, never checks timestamp age and answers 200 on errors. Unverified-email and locked errors are returned before the password check, so they reveal accounts.",
+   "readme_gap": "",
+   "missing": [
+    "models",
+    "pages/api",
+    "prisma/schema.prisma",
+    "middleware.ts",
+    "lib/jackson",
+    "lib/zod"
+   ],
+   "read": [
+    "lib/nextAuth.ts",
+    "lib/accountLock.ts",
+    "lib/rbac.ts",
+    "lib/permissions.ts",
+    "lib/svix.ts",
+    "lib/env.ts",
+    "lib/server-common.ts",
+    "lib/jackson/dsyncEvents.ts",
+    "pages/api/webhooks/stripe.ts",
+    "pages/api/webhooks/dsync.ts",
+    "pages/api/teams/[slug]/invitations.ts",
+    "pages/api/teams/[slug]/members.ts",
+    "models/team.ts",
+    "models/apiKey.ts"
+   ]
+  },
+  {
+   "slug": "dapr/dapr",
+   "verdict": "adapt",
+   "build": [
+    "combine timeout, retry and circuit breaker in Go",
+    "outbox between a state store and a message broker",
+    "configurable retry by status code",
+    "swap the OpenTelemetry provider at runtime"
+   ],
+   "does": "A Go sidecar that gives apps HTTP and gRPC APIs for calls, pub/sub, state, actors and workflows. The parts read here are its resiliency policies, its outbox and its tracing setup.",
+   "best": [
+    {
+     "what": "Timeout, breaker and retry runner",
+     "file": "pkg/resiliency/policy.go",
+     "symbol": "NewRunnerWithOptions",
+     "why": "Wraps one generic operation with a per-attempt timeout, then breaker, then backoff. Disposes results that arrive after the timeout, and treats an open breaker as permanent so it does not retry into it.",
+     "where": "local",
+     "line": 199
+    },
+    {
+     "what": "Outbox without a shared table",
+     "file": "pkg/runtime/pubsub/outbox.go",
+     "symbol": "PublishInternal",
+     "why": "Publishes to an internal topic first and adds a marker key to the state transaction. The subscriber forwards the event only once the marker exists, so an aborted transaction never leaks an event, and it rejects ids that are not outbox keys.",
+     "where": "local",
+     "line": 161
+    },
+    {
+     "what": "Retry matching by code range",
+     "file": "pkg/resiliency/retry.go",
+     "symbol": "RetryConditionMatch",
+     "why": "Parses patterns such as single codes and ranges separately for HTTP and gRPC, and retries everything when none is set.",
+     "where": "local",
+     "line": 67
+    },
+    {
+     "what": "Swappable tracer provider",
+     "file": "pkg/runtime/trace.go",
+     "symbol": "forwardingTracerProvider",
+     "why": "Lets cached tracers pick up a new provider after a restart in the same process, which the global OpenTelemetry API does only once.",
+     "where": "local",
+     "line": 35
+    }
+   ],
+   "copy_with": [
+    "pkg/resiliency/breaker/circuitbreaker.go",
+    "pkg/outbox/outbox.go"
+   ],
+   "deps": [
+    "github.com/dapr/kit",
+    "github.com/sony/gobreaker",
+    "github.com/cenkalti/backoff",
+    "github.com/dapr/components-contrib"
+   ],
+   "change": "Run Dapr as a sidecar if you want the whole set. To lift the runner, take pkg/resiliency/policy.go with the breaker and retry files and drop the metric hooks and the CRD parsing in resiliency.go.",
+   "risks": "The timed-out operation keeps running in its goroutine if it ignores the context. PublishInternal removes projection operations from the slice while looping over it, which looks unsafe with more than one. The outbox subscriber waits up to about 10 seconds for the marker and ignores the Subscribe error. The path trie in pkg/config/acl_trie.go returns the first match in insertion order and never backtracks.",
+   "readme_gap": "",
+   "missing": [
+    "pkg/resiliency/policy.go",
+    "pkg/resiliency/retry.go",
+    "pkg/resiliency/breaker/circuitbreaker.go",
+    "pkg/resiliency/resiliency.go",
+    "pkg/runtime/pubsub/outbox.go",
+    "pkg/runtime/pubsub/outbox_test.go",
+    "pkg/outbox/outbox.go"
+   ],
+   "read": [
+    "pkg/resiliency/policy.go",
+    "pkg/resiliency/retry.go",
+    "pkg/resiliency/breaker/circuitbreaker.go",
+    "pkg/runtime/pubsub/outbox.go",
+    "pkg/runtime/pubsub/deadletter.go",
+    "pkg/runtime/trace.go",
+    "pkg/config/acl_trie.go"
+   ]
+  },
+  {
+   "slug": "ddd-by-examples/library",
+   "verdict": "adapt",
+   "build": [
+    "model business rules as composable policies in Java",
+    "optimistic locking without JPA",
+    "build a read model from domain events",
+    "resolve conflicting reservations between aggregates"
+   ],
+   "does": "A Spring app for library book holds. Patron decides through a list of policy functions and returns Either a failure event or success events; Book, a daily sheet and other listeners react to those events.",
+   "best": [
+    {
+     "what": "Business rules as policy functions",
+     "file": "src/main/java/io/pillopl/library/lending/patron/model/PlacingOnHoldPolicy.java",
+     "symbol": "PlacingOnHoldPolicy",
+     "why": "Each rule is a separate function returning a reasoned rejection or an allowance, so rules can be added, removed and tested alone. Patron.placeOnHold stops at the first rejection.",
+     "where": "local",
+     "line": 13
+    },
+    {
+     "what": "Duplicate hold compensation",
+     "file": "src/main/java/io/pillopl/library/lending/book/application/PatronEventsHandler.java",
+     "symbol": "raiseDuplicateHoldFoundEvent",
+     "why": "When two patrons hold one book, the loser gets a duplicate event that cancels the hold, and a repeat by the same patron is ignored.",
+     "where": "local",
+     "line": 63
+    },
+    {
+     "what": "Optimistic locking in plain SQL",
+     "file": "src/main/java/io/pillopl/library/lending/book/infrastructure/BookDatabaseRepository.java",
+     "symbol": "updateOptimistically",
+     "why": "Updates with a version check for each book state class and throws AggregateRootIsStale when no row matched.",
+     "where": "local",
+     "line": 47
+    },
+    {
+     "what": "Event-fed read model",
+     "file": "src/main/java/io/pillopl/library/lending/dailysheet/infrastructure/SheetsReadModel.java",
+     "symbol": "SheetsReadModel",
+     "why": "Tolerates replays by catching duplicate event ids, and inserts a returned row even if the checkout event never arrived.",
+     "where": "local",
+     "line": 37
+    }
+   ],
+   "copy_with": [
+    "src/main/java/io/pillopl/library/lending/patron/model",
+    "src/main/java/io/pillopl/library/lending/book/model",
+    "src/main/java/io/pillopl/library/commons"
+   ],
+   "deps": [
+    "Spring Boot",
+    "Spring Data JDBC",
+    "Vavr",
+    "Lombok",
+    "Micrometer"
+   ],
+   "change": "Copy the shape of the patron model, not the library domain. Put a real event store behind StoreAndForwardDomainEventPublisher and change the sequence syntax (nextval on the table sequence) for your database.",
+   "risks": "The configured publisher forwards events in memory; the store-and-forward one is not wired and its storage exists only in tests. The read model's hold-cancelled handler lacks @EventListener, so cancelled holds appear to stay active. findBookOnHold ignores its patronId argument. findBookById swallows every exception, so a database error looks like a missing book and triggers an insert.",
+   "readme_gap": "",
+   "missing": [
+    "src/test/groovy/io/pillopl/library/lending/architecture",
+    "src/integration-test/groovy/io/pillopl/library/lending/book/infrastructure/OptimisticLockingBookAggregateIT.groovy"
+   ],
+   "read": [
+    "src/main/java/io/pillopl/library/lending/patron/model/Patron.java",
+    "src/main/java/io/pillopl/library/lending/patron/model/PlacingOnHoldPolicy.java",
+    "src/main/java/io/pillopl/library/lending/patron/model/PatronHolds.java",
+    "src/main/java/io/pillopl/library/lending/book/infrastructure/BookDatabaseRepository.java",
+    "src/main/java/io/pillopl/library/lending/patron/infrastructure/PatronsDatabaseRepository.java",
+    "src/main/java/io/pillopl/library/lending/patron/application/hold/PlacingOnHold.java",
+    "src/main/java/io/pillopl/library/lending/patron/application/hold/HandleDuplicateHold.java",
+    "src/main/java/io/pillopl/library/lending/book/application/PatronEventsHandler.java",
+    "src/main/java/io/pillopl/library/commons/events/publisher/StoreAndForwardDomainEventPublisher.java",
+    "src/main/java/io/pillopl/library/commons/events/publisher/DomainEventsConfig.java",
+    "src/main/java/io/pillopl/library/lending/dailysheet/infrastructure/SheetsReadModel.java"
+   ]
+  },
+  {
+   "slug": "jasontaylordev/CleanArchitecture",
+   "verdict": "adapt",
+   "build": [
+    "MediatR authorization pipeline behaviour",
+    "stamp created and modified audit fields in EF Core",
+    "return RFC problem details from exceptions",
+    "auto-register minimal API endpoint groups"
+   ],
+   "does": "An ASP.NET Core template (todo lists) where MediatR behaviours do validation and authorization, EF Core interceptors stamp audit fields and publish domain events, and minimal API groups are found by reflection.",
+   "best": [
+    {
+     "what": "Authorization in the command pipeline",
+     "file": "src/Application/Common/Behaviours/AuthorizationBehaviour.cs",
+     "symbol": "AuthorizationBehaviour",
+     "why": "Reads [Authorize] on the command itself, so a rule holds whichever endpoint sends it. Any one listed role passes, every policy must pass, and it separates 401 from 403.",
+     "where": "local",
+     "line": 8
+    },
+    {
+     "what": "Audit field stamping",
+     "file": "src/Infrastructure/Data/Interceptors/AuditableEntityInterceptor.cs",
+     "symbol": "AuditableEntityInterceptor",
+     "why": "Covers sync and async saves, uses TimeProvider so tests can fix the clock, and treats a changed owned value object as a change to its parent.",
+     "where": "local",
+     "line": 9
+    },
+    {
+     "what": "Exceptions to problem details",
+     "file": "src/Web/Infrastructure/ProblemDetailsExceptionHandler.cs",
+     "symbol": "ProblemDetailsExceptionHandler",
+     "why": "Maps validation, not found, unauthorized and forbidden exceptions to standard bodies and leaves unknown ones to the default handler, so internals are not leaked here.",
+     "where": "local",
+     "line": 13
+    },
+    {
+     "what": "Endpoint group discovery",
+     "file": "src/Web/Infrastructure/WebApplicationExtensions.cs",
+     "symbol": "MapEndpoints",
+     "why": "Finds every IEndpointGroup, sets a route prefix and tag. The companion extensions name routes after the handler and refuse anonymous lambdas, which would give broken names.",
+     "where": "local",
+     "line": 12
+    }
+   ],
+   "copy_with": [
+    "src/Application/Common/Behaviours/ValidationBehaviour.cs",
+    "src/Application/Common/Exceptions/ValidationException.cs",
+    "src/Domain/Common/BaseEntity.cs",
+    "src/Infrastructure/Data/Interceptors/DispatchDomainEventsInterceptor.cs",
+    "src/Infrastructure/DependencyInjection.cs",
+    "src/Web/Infrastructure/EndpointRouteBuilderExtensions.cs",
+    "src/Web/Infrastructure/IEndpointGroup.cs",
+    "src/Web/Infrastructure/MethodInfoExtensions.cs"
+   ],
+   "deps": [
+    "MediatR",
+    "FluentValidation",
+    "Ardalis.GuardClauses",
+    "EF Core",
+    "ASP.NET Core Identity"
+   ],
+   "change": "Install the dotnet template rather than copying, since source files contain #if template switches. Replace the startup database reset with migrations and change the seeded administrator account.",
+   "risks": "InitialiseAsync deletes and recreates the database each time it is called. The seed creates administrator@localhost with a fixed password. Roles are split on commas without trimming, so 'A, B' never matches B. Domain events are published before the save, so an outside side effect can happen even if the save then fails, and changes made by those handlers are not audit-stamped because the audit interceptor is registered first.",
+   "readme_gap": "",
+   "missing": [
+    "src/Infrastructure/Data/Interceptors/AuditableEntityInterceptor.cs",
+    "src/Infrastructure/Data/Interceptors/DispatchDomainEventsInterceptor.cs",
+    "tests/Application.FunctionalTests"
+   ],
+   "read": [
+    "src/Application/Common/Behaviours/AuthorizationBehaviour.cs",
+    "src/Application/Common/Behaviours/ValidationBehaviour.cs",
+    "src/Domain/Common/ValueObject.cs",
+    "src/Infrastructure/DependencyInjection.cs",
+    "src/Infrastructure/Data/ApplicationDbContextInitialiser.cs",
+    "src/Infrastructure/Data/Interceptors/AuditableEntityInterceptor.cs",
+    "src/Infrastructure/Data/Interceptors/DispatchDomainEventsInterceptor.cs",
+    "src/Infrastructure/Identity/IdentityService.cs",
+    "src/Web/Infrastructure/EndpointRouteBuilderExtensions.cs",
+    "src/Web/Infrastructure/ProblemDetailsExceptionHandler.cs",
+    "src/Web/Infrastructure/WebApplicationExtensions.cs",
+    "tests/Application.FunctionalTests/Infrastructure/TestApp.cs"
+   ]
+  },
+  {
+   "slug": "kgrzybek/modular-monolith-with-ddd",
+   "verdict": "adapt",
+   "build": [
+    "transactional outbox in .NET",
+    "split a monolith into isolated modules",
+    "fail startup when an endpoint has no permission rule",
+    "event sourced aggregates on SQL Server"
+   ],
+   "does": "A .NET modular monolith (meetings, payments, users) where each module has its own schema, outbox, inbox and internal command queue, drained by Quartz jobs. Payments stores aggregates as event streams with SqlStreamStore.",
+   "best": [
+    {
+     "what": "Domain events to outbox in one save",
+     "file": "src/BuildingBlocks/Infrastructure/DomainEventsDispatching/DomainEventsDispatcher.cs",
+     "symbol": "DomainEventsDispatcher",
+     "why": "Runs in-process handlers first, then writes a named, serialised notification to the outbox, so both land in the same SaveChanges.",
+     "where": "local",
+     "line": 12
+    },
+    {
+     "what": "Outbox name map check",
+     "file": "src/Modules/Meetings/Infrastructure/Configuration/Processing/Outbox/OutboxModule.cs",
+     "symbol": "CheckMappings",
+     "why": "Throws at startup if a notification type has no stable name, instead of failing later when a stored row cannot be read.",
+     "where": "local",
+     "line": 27
+    },
+    {
+     "what": "Unprotected endpoint check",
+     "file": "src/API/CompanyName.MyMeetings.API/Configuration/Authorization/AuthorizationChecker.cs",
+     "symbol": "CheckAllEndpoints",
+     "why": "Lists every controller action that has neither HasPermission nor an explicit NoPermissionRequired, then refuses to start.",
+     "where": "local",
+     "line": 9
+    },
+    {
+     "what": "Event sourced aggregate store",
+     "file": "src/Modules/Payments/Infrastructure/AggregateStore/SqlStreamAggregateStore.cs",
+     "symbol": "SqlStreamAggregateStore",
+     "why": "Appends with the aggregate version as expected version, so concurrent edits conflict, and rebuilds aggregates page by page.",
+     "where": "local",
+     "line": 11
+    }
+   ],
+   "copy_with": [
+    "src/BuildingBlocks",
+    "src/Modules/Meetings/Infrastructure/Configuration/Processing",
+    "src/Database/CompanyName.MyMeetings.Database/Scripts/CreateStructure.sql"
+   ],
+   "deps": [
+    "Autofac",
+    "MediatR",
+    "EF Core",
+    "Dapper",
+    "Quartz",
+    "Polly",
+    "Newtonsoft.Json",
+    "SqlStreamStore",
+    "SQL Server"
+   ],
+   "change": "Copy BuildingBlocks plus one module's Processing folder and rename the schema in its SQL. Remove the #if !DEBUG block in HasPermissionAuthorizationHandler before anything else, and add attempt counts to the outbox and inbox.",
+   "risks": "HasPermissionAuthorizationHandler returns true for every permission in non-DEBUG builds, so release builds skip permission checks. Outbox and inbox stop at the first failing message and retry it forever, and the outbox has no row lock for several servers. InMemoryEventBus.Publish throws when an event has no subscriber. The inbox prints errors with Console.WriteLine.",
+   "readme_gap": "Permission-based authorization is implemented but switched off by a compile flag in release builds.",
+   "missing": [
+    "src/API/CompanyName.MyMeetings.API/Configuration/Authorization",
+    "src/BuildingBlocks/Application/Outbox",
+    "src/BuildingBlocks/Infrastructure/Inbox",
+    "src/Modules/Meetings/Infrastructure/Configuration/Processing",
+    "src/Modules/Meetings/Infrastructure/Outbox",
+    "src/Modules/Meetings/Infrastructure/InternalCommands",
+    "src/Modules/Payments/Infrastructure/AggregateStore",
+    "src/Modules/Meetings/Tests/ArchTests"
+   ],
+   "read": [
+    "src/BuildingBlocks/Infrastructure/DomainEventsDispatching/DomainEventsDispatcher.cs",
+    "src/BuildingBlocks/Infrastructure/DomainEventsDispatching/DomainEventsAccessor.cs",
+    "src/BuildingBlocks/Infrastructure/DomainEventsDispatching/UnitOfWorkCommandHandlerDecorator.cs",
+    "src/BuildingBlocks/Infrastructure/EventBus/InMemoryEventBus.cs",
+    "src/BuildingBlocks/Infrastructure/UnitOfWork.cs",
+    "src/BuildingBlocks/Infrastructure/StronglyTypedIdValueConverterSelector.cs",
+    "src/BuildingBlocks/Domain/ValueObject.cs",
+    "src/Modules/Meetings/Infrastructure/Configuration/Processing/Outbox/ProcessOutboxCommandHandler.cs",
+    "src/Modules/Meetings/Infrastructure/Configuration/Processing/Outbox/OutboxModule.cs",
+    "src/Modules/Meetings/Infrastructure/Configuration/Processing/Inbox/ProcessInboxCommandHandler.cs",
+    "src/Modules/Meetings/Infrastructure/Configuration/Processing/InternalCommands/ProcessInternalCommandsCommandHandler.cs",
+    "src/Modules/Payments/Infrastructure/AggregateStore/SqlStreamAggregateStore.cs",
+    "src/Modules/Payments/Infrastructure/AggregateStore/SubscriptionsManager.cs",
+    "src/API/CompanyName.MyMeetings.API/Configuration/Authorization/HasPermissionAuthorizationHandler.cs",
+    "src/API/CompanyName.MyMeetings.API/Configuration/Authorization/AuthorizationChecker.cs",
+    "src/Modules/Meetings/Tests/ArchTests/Domain/DomainTests.cs"
+   ]
+  },
+  {
+   "slug": "Sairyss/domain-driven-hexagon",
+   "verdict": "adapt",
+   "build": [
+    "DDD base classes in TypeScript",
+    "repository with domain events in NestJS",
+    "share one database transaction across a request",
+    "correlation id on every NestJS error"
+   ],
+   "does": "A small NestJS example (users and wallets) with base classes for entities, aggregates and value objects, a slonik SQL repository, and a request context that carries the request id and the open transaction.",
+   "best": [
+    {
+     "what": "SQL repository base with event publishing",
+     "file": "src/libs/db/sql-repository.base.ts",
+     "symbol": "SqlRepositoryBase",
+     "why": "Validates aggregates before writing, validates rows with zod on typed reads, turns unique violations into ConflictException, and awaits domain event handlers inside the caller's transaction.",
+     "where": "local",
+     "line": 24
+    },
+    {
+     "what": "Request-scoped transaction",
+     "file": "src/libs/application/context/AppRequestContext.ts",
+     "symbol": "RequestContextService",
+     "why": "Any repository used in the same request picks up the open transaction without it being passed as an argument, so an event handler's insert rolls back with the original.",
+     "where": "local",
+     "line": 13
+    },
+    {
+     "what": "Aggregate root",
+     "file": "src/libs/ddd/aggregate-root.base.ts",
+     "symbol": "AggregateRoot",
+     "why": "Collects events, awaits all handlers through emitAsync so a failing handler fails the command, then clears them.",
+     "where": "local",
+     "line": 7
+    },
+    {
+     "what": "Error interceptor",
+     "file": "src/libs/application/interceptors/exception.interceptor.ts",
+     "symbol": "ExceptionInterceptor",
+     "why": "Reshapes class-validator errors into one format and puts the correlation id on every error.",
+     "where": "local",
+     "line": 14
+    }
+   ],
+   "copy_with": [
+    "src/libs/ddd",
+    "src/libs/exceptions",
+    "src/libs/guard.ts",
+    "src/libs/utils/convert-props-to-object.util.ts",
+    "src/libs/application/context/ContextInterceptor.ts",
+    ".dependency-cruiser.js"
+   ],
+   "deps": [
+    "@nestjs/common 9",
+    "@nestjs/cqrs",
+    "@nestjs/event-emitter",
+    "nestjs-request-context",
+    "slonik 31",
+    "nestjs-slonik",
+    "zod",
+    "oxide.ts"
+   ],
+   "change": "Fix the insert and paging bugs below, move the context to AsyncLocalStorage that is also opened for queue and CLI entry points, and add an outbox for anything outside the database.",
+   "risks": "generateInsertQuery uses only models[0], so inserting an array writes one row but publishes events for all. Paginated count is the rows on this page, not the total, and there is no ORDER BY. A nested transaction() call clears the shared connection, so later outer writes leave the transaction. The request id is taken from the request body. Built on NestJS 9.",
+   "readme_gap": "",
+   "missing": [
+    "tests/user/create-user/create-user.e2e-spec.ts",
+    "tests/test-utils"
+   ],
+   "read": [
+    "src/libs/db/sql-repository.base.ts",
+    "src/libs/ddd/aggregate-root.base.ts",
+    "src/libs/ddd/entity.base.ts",
+    "src/libs/ddd/value-object.base.ts",
+    "src/libs/guard.ts",
+    "src/libs/application/context/AppRequestContext.ts",
+    "src/libs/application/context/ContextInterceptor.ts",
+    "src/libs/application/interceptors/exception.interceptor.ts",
+    "src/modules/user/database/user.repository.ts",
+    "src/modules/user/commands/create-user/create-user.service.ts",
+    "src/modules/user/queries/find-users/find-users.query-handler.ts",
+    "src/modules/wallet/application/event-handlers/create-wallet-when-user-is-created.domain-event-handler.ts",
+    "package.json"
+   ]
+  },
+  {
+   "slug": "temporalio/temporal",
+   "verdict": "adapt",
+   "build": [
+    "retry with backoff that respects a deadline in Go",
+    "priority rate limiter",
+    "per-key mutex",
+    "send failing tasks to a dead letter queue",
+    "in-process Temporal server for tests"
+   ],
+   "does": "The Temporal server in Go: a durable workflow engine with history, matching and frontend services. The local copy holds the matching client, schemas and test server, not the history engine.",
+   "best": [
+    {
+     "what": "Task retry and dead letter state machine",
+     "file": "service/history/queues/executable.go",
+     "symbol": "executableImpl",
+     "why": "Sorts errors into drop, expected retry, throttled and unexpected, catches panics, only counts unexpected errors toward the dead letter limit, and picks a backoff per kind. It has a large test file.",
+     "where": "local",
+     "line": 278
+    },
+    {
+     "what": "Deadline-aware retry",
+     "file": "common/backoff/retry.go",
+     "symbol": "ThrottleRetryContext",
+     "why": "Stops early when the next wait would pass the context deadline and uses a slower backoff for resource-exhausted errors.",
+     "where": "local",
+     "line": 50
+    },
+    {
+     "what": "Priority rate limiter",
+     "file": "common/quotas/priority_rate_limiter_impl.go",
+     "symbol": "NewPriorityRateLimiter",
+     "why": "High-priority requests also use up tokens of lower priorities, so background work slows first. Reservations are cancelled if they cannot be met in time.",
+     "where": "local",
+     "line": 54
+    },
+    {
+     "what": "Poller and backlog balancing",
+     "file": "client/matching/loadbalancer.go",
+     "symbol": "pickReadPartitionWithFewestPolls",
+     "why": "Sends pollers to the partition with the fewest waiting polls, starting at a random one, with writes weighted by backlog headroom.",
+     "where": "local",
+     "line": 315
+    }
+   ],
+   "copy_with": [
+    "client/matching/partition_counts.go",
+    "temporaltest/server.go"
+   ],
+   "deps": [
+    "go.temporal.io/server",
+    "golang.org/x/time/rate",
+    "google.golang.org/grpc"
+   ],
+   "change": "For durable workflows run the server and use an SDK. Copy only the small packages: common/backoff, common/quotas and common/locks. For executable.go, keep the error sorting and replace Temporal's metrics, namespace and scheduler types.",
+   "risks": "The priority limiter panics on an unknown priority and the per-key mutex panics when unlocking an unknown key. executable.go is tied to many internal packages. The test server sleeps 100 ms and is for tests only.",
+   "readme_gap": "",
+   "missing": [
+    "common/backoff",
+    "common/quotas",
+    "common/locks",
+    "common/clock",
+    "service/history/queues",
+    "service/history/workflow"
+   ],
+   "read": [
+    "client/matching/loadbalancer.go",
+    "client/matching/partition_counts.go",
+    "temporaltest/server.go",
+    "common/backoff/retry.go",
+    "common/backoff/retrypolicy.go",
+    "common/quotas/priority_rate_limiter_impl.go",
+    "common/locks/id_mutex.go",
+    "service/history/queues/executable.go",
+    "service/history/queues/executable_test.go"
+   ]
+  },
+  {
+   "slug": "event-catalog/eventcatalog",
+   "verdict": "reference",
+   "build": [
+    "detect breaking changes between JSON Schemas",
+    "check references between docs files",
+    "document events, services and domains",
+    "publish an architecture catalog site"
+   ],
+   "does": "A documentation platform for event-driven systems: Markdown files with front matter describe events, services and domains. The monorepo also has an SDK, a linter and a schema diff package.",
+   "best": [
+    {
+     "what": "JSON Schema structural diff",
+     "file": "packages/diff/src/json-schema/compare.ts",
+     "symbol": "compareJsonSchemas",
+     "why": "Labels each change as widened, narrowed, tightened or loosened with its JSON pointer, follows local refs with a cycle guard, and treats adding a field to a closed object as its own case.",
+     "where": "upstream",
+     "line": 19,
+     "sha": "f33485ac14b187b363e771523120ccebe8f5d1c3"
+    },
+    {
+     "what": "Cross-file reference checker",
+     "file": "packages/linter/src/validators/reference-validator.ts",
+     "symbol": "buildResourceIndex",
+     "why": "Indexes every resource by type, id and version first, so broken references in front matter can be reported by field name.",
+     "where": "upstream",
+     "line": 120,
+     "sha": "f33485ac14b187b363e771523120ccebe8f5d1c3"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Node.js"
+   ],
+   "change": "Run it as a separate docs site or use its npm packages under their licence. To build your own schema diff, take only the idea of a fixed list of change kinds.",
+   "risks": "BUSL-1.1 is not an open source licence, so do not copy code and read its terms before production use. The schema diff only follows refs that start with #/ and treats an unresolved ref as an always-true schema.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "packages/diff/src/json-schema/compare.ts",
+    "packages/linter/src/validators/reference-validator.ts"
+   ]
+  },
+  {
+   "slug": "farid-labs/modular-architecture-laravel",
+   "verdict": "reference",
+   "build": [
+    "organise a Laravel app into modules",
+    "validate uploaded files with value objects",
+    "workspace, project and task API in Laravel",
+    "send notifications from domain events"
+   ],
+   "does": "A Laravel API with Users, Workspace and Notifications modules. Each has DTOs, readonly entities, a repository over Eloquent and one service class that checks membership and fires events.",
+   "best": [
+    {
+     "what": "Workspace service with membership checks",
+     "file": "Modules/Workspace/Application/Services/WorkspaceService.php",
+     "symbol": "WorkspaceService",
+     "why": "Shows where checks belong in this layout: most project, task and comment methods confirm the caller is a workspace member before touching data.",
+     "where": "upstream",
+     "line": 34,
+     "sha": "333ea2c4c970440d22986e48f2b9b0b78f661873"
+    },
+    {
+     "what": "Upload value object",
+     "file": "Modules/Workspace/Domain/ValueObjects/AttachmentUpload.php",
+     "symbol": "AttachmentUpload",
+     "why": "Checks the upload succeeded and allow-lists the detected MIME type rather than the client's claim, and derives the extension from content.",
+     "where": "local",
+     "line": 23
+    },
+    {
+     "what": "Cross-module notification listener",
+     "file": "Modules/Workspace/Infrastructure/Listeners/SendTaskNotificationListener.php",
+     "symbol": "SendTaskNotificationListener",
+     "why": "Turns task events into a notification DTO sent through the other module's service, with a logged exit when the workspace is missing.",
+     "where": "upstream",
+     "line": 23,
+     "sha": "333ea2c4c970440d22986e48f2b9b0b78f661873"
+    }
+   ],
+   "copy_with": [
+    "Modules/Workspace",
+    "Modules/Notifications",
+    "Modules/Users",
+    "config/modules.php"
+   ],
+   "deps": [
+    "Laravel",
+    "Laravel Sanctum",
+    "Carbon"
+   ],
+   "change": "Use it for folder layout. If you take WorkspaceService, add a membership check to uploads, replace the policy placeholder and split the class.",
+   "risks": "uploadAttachmentsToTask has no membership check and its form request allows everyone, so a signed-in user who knows a task id appears able to attach files to it. TaskPolicy ends in return true, marked as a placeholder, and attachment view always returns true. Uploads are not in a transaction, so a failure midway leaves earlier files. Domain value objects depend on Laravel's UploadedFile. WorkspaceService is 993 lines.",
+   "readme_gap": "It presents enterprise-grade layering, but the task policies are placeholders that allow everything.",
+   "missing": [
+    "Modules/Workspace/Application/Services/WorkspaceService.php",
+    "Modules/Workspace/Domain/Repositories/WorkspaceRepositoryInterface.php",
+    "Modules/Workspace/Infrastructure",
+    "Modules/Notifications/Application/Services/NotificationService.php",
+    "Modules/Notifications/Infrastructure",
+    "Modules/Users/Application/Services",
+    "Modules/Users/Infrastructure",
+    "Modules/Workspace/Tests"
+   ],
+   "read": [
+    "Modules/Workspace/Domain/ValueObjects/AttachmentUpload.php",
+    "Modules/Workspace/Domain/ValueObjects/FilePath.php",
+    "Modules/Workspace/Domain/Entities/TaskEntity.php",
+    "Modules/Workspace/Domain/Enums/TaskStatus.php",
+    "Modules/Workspace/Presentation/Requests/StoreTaskAttachmentRequest.php",
+    "Modules/Workspace/Application/Services/WorkspaceService.php",
+    "Modules/Workspace/Infrastructure/Repositories/WorkspaceRepository.php",
+    "Modules/Workspace/Infrastructure/Policies/TaskPolicy.php",
+    "Modules/Workspace/Infrastructure/Policies/TaskAttachmentPolicy.php",
+    "Modules/Workspace/Infrastructure/Providers/WorkspaceServiceProvider.php",
+    "Modules/Workspace/Infrastructure/Listeners/SendTaskNotificationListener.php",
+    "Modules/Users/Application/Services/CachedUserService.php"
+   ]
+  },
+  {
+   "slug": "juicycleff/ultimate-backend",
+   "verdict": "reference",
+   "build": [
+    "resolve the tenant of a request",
+    "one Mongo database per tenant in NestJS",
+    "turn GraphQL filter input into a Mongo query",
+    "create a Stripe subscription with a coupon and trial"
+   ],
+   "does": "NestJS 7 multi-tenant SaaS services with GraphQL, gRPC and CQRS. The working code is in upstream libs/ and apps/; the local copy only holds small app modules and Casbin config.",
+   "best": [
+    {
+     "what": "GraphQL filter to Mongo query parser",
+     "file": "libs/repo-orm/src/utils/mongo-parser.utils.ts",
+     "symbol": "GraphqlMongoParser",
+     "why": "Turns nested _AND, _OR and comparison operators into a Mongo filter with dotted paths, and accepts custom keywords and resolvers.",
+     "where": "upstream",
+     "line": 266,
+     "sha": "0ae62a4b894c0e46baf75228ec88fae98f6abe06"
+    },
+    {
+     "what": "Per-tenant database choice",
+     "file": "libs/core/src/mutiltenancy/service/mongo-multitenant-config.service.ts",
+     "symbol": "MongoMultiTenantConfigService",
+     "why": "Request scoped. Supports a separate database per tenant, a shared database, or a mix, with an optional host of its own per tenant.",
+     "where": "upstream",
+     "line": 16,
+     "sha": "0ae62a4b894c0e46baf75228ec88fae98f6abe06"
+    },
+    {
+     "what": "Tenant lookup from the request",
+     "file": "libs/core/src/mutiltenancy/build-tenant-info.helper.ts",
+     "symbol": "BuildTenantInfoHelper",
+     "why": "One place that reads the tenant from domain, header, query, cookie or path, chosen by config.",
+     "where": "upstream",
+     "line": 4,
+     "sha": "0ae62a4b894c0e46baf75228ec88fae98f6abe06"
+    },
+    {
+     "what": "Stripe subscription command",
+     "file": "apps/service-billing/src/billings/cqrs/command/handlers/subscription/create-subscription.handler.ts",
+     "symbol": "CreateSubscriptionHandler",
+     "why": "Checks for a card, applies coupon and trial, puts the tenant in Stripe metadata, then publishes an event.",
+     "where": "upstream",
+     "line": 14,
+     "sha": "0ae62a4b894c0e46baf75228ec88fae98f6abe06"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "@nestjs/common 7",
+    "mongodb 3.6",
+    "stripe 7",
+    "@nestjs/cqrs"
+   ],
+   "change": "Borrow the tenancy design and the filter parser idea, then rewrite on current NestJS and Mongo drivers. Check the tenant against the signed-in user, and add the tenant to every query and cache key.",
+   "risks": "findManyById adds no tenant filter, and find() lets the caller's conditions override the tenant id. findById returns the cached value even when it is a miss, so it may never reach the database. The invite handler pushes the Member class instead of the new member, reads a name from a null tenant and gives the inviter the owner role. The filter parser turns strings such as 2020 into dates. Tenant ids from headers are not verified in the helper. Dependencies are several major versions old and many specs are stubs.",
+   "readme_gap": "",
+   "missing": [
+    "libs/core/src/mutiltenancy",
+    "libs/repo-orm/src",
+    "apps/service-billing/src",
+    "apps/service-tenant/src",
+    "libs/proto-schema/src"
+   ],
+   "read": [
+    "libs/core/src/mutiltenancy/build-tenant-info.helper.ts",
+    "libs/core/src/mutiltenancy/service/mongo-multitenant-config.service.ts",
+    "libs/repo-orm/src/utils/mongo-parser.utils.ts",
+    "libs/repo-orm/src/database/mongo/repository/base-mongo.repository.ts",
+    "apps/service-tenant/src/members/cqrs/command/handlers/member/invite-member.handler.ts"
+   ]
+  },
+  {
+   "slug": "serverless/serverless",
+   "verdict": "reference",
+   "build": [
+    "deploy AWS Lambda from YAML",
+    "skip a deploy when nothing changed",
+    "package functions for Lambda"
+   ],
+   "does": "The Serverless Framework v4 CLI. It turns a YAML service into CloudFormation, packages functions, uploads artifacts to S3 and deploys.",
+   "best": [
+    {
+     "what": "Skip unchanged deployments",
+     "file": "packages/serverless/lib/plugins/aws/deploy/lib/check-for-changes.js",
+     "symbol": "checkIfDeploymentIsNecessary",
+     "why": "Compares SHA-256 hashes of a normalised template, state file and zips with metadata on the last upload, and also checks function modified dates to spot failed or manual changes.",
+     "where": "upstream",
+     "line": 53,
+     "sha": "06864f54e54ef9a3f77ac844f49e915373657469"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "AWS SDK",
+    "Node.js"
+   ],
+   "change": "Use the CLI if its customer agreement fits. Otherwise use the same idea in your own deploy script: hash normalised inputs and keep the hash as object metadata.",
+   "risks": "The licence file only points to a customer agreement, so code must not be copied. Change detection is given up when lambda:GetFunction is denied, and it reads whole zip files into memory.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "packages/serverless/lib/plugins/aws/deploy/lib/check-for-changes.js",
+    "LICENSE"
+   ]
+  },
+  {
+   "slug": "thangchung/go-coffeeshop",
+   "verdict": "reference",
+   "build": [
+    "lay out Go microservices with Wire",
+    "RabbitMQ consumer worker pool in Go",
+    "gRPC plus event driven order flow",
+    "sqlc repository with transactions"
+   ],
+   "does": "Five Go services for a coffee shop. The counter service takes orders over gRPC, saves them with sqlc, and publishes to barista and kitchen services over RabbitMQ, which reply when an item is ready.",
+   "best": [
+    {
+     "what": "RabbitMQ consumer",
+     "file": "pkg/rabbitmq/consumer/consumer.go",
+     "symbol": "StartConsumer",
+     "why": "Declares a durable exchange, queue and binding, sets prefetch, and runs a configurable pool of workers with manual acknowledgement.",
+     "where": "local",
+     "line": 72
+    },
+    {
+     "what": "Order aggregate",
+     "file": "internal/counter/domain/order.go",
+     "symbol": "CreateOrderFrom",
+     "why": "Prices come from the product service rather than the request, and each line raises its own event for the right station.",
+     "where": "local",
+     "line": 37
+    },
+    {
+     "what": "Dependency wiring example",
+     "file": "internal/counter/app/wire.go",
+     "symbol": "InitApp",
+     "why": "Shows compile-time injection for one service: database, broker, gRPC client, use case and handlers in one place.",
+     "where": "local",
+     "line": 23
+    }
+   ],
+   "copy_with": [
+    "pkg/rabbitmq/rabbitmq.go",
+    "pkg/rabbitmq/publisher/publisher.go",
+    "internal/counter/app",
+    "internal/counter/infras",
+    "internal/pkg"
+   ],
+   "deps": [
+    "github.com/rabbitmq/amqp091-go",
+    "github.com/google/wire",
+    "google.golang.org/grpc",
+    "sqlc generated code",
+    "PostgreSQL"
+   ],
+   "change": "Copy the layout. For the consumer, return when the channel closes and reconnect; for handlers, roll back on every error and publish through an outbox.",
+   "risks": "After the channel closes, StartConsumer waits on a channel nobody writes to, so it hangs instead of reconnecting. Failed handlers return without rolling back the transaction, leaking connections. PlaceOrder ignores publish errors, so an order can be saved and never made. Apply matches by item type, so an order with two of one item never completes. Orders are joined on 32 bits of the UUID. The broker URL is logged on connection failure. The only Go test in the repo is one tiny file.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "pkg/rabbitmq/consumer/consumer.go",
+    "pkg/rabbitmq/publisher/publisher.go",
+    "pkg/rabbitmq/rabbitmq.go",
+    "internal/counter/domain/order.go",
+    "internal/counter/usecases/orders/service.go",
+    "internal/counter/infras/repo/orders_postgres.go",
+    "internal/barista/eventhandlers/barista_ordered.go",
+    "internal/counter/app/app.go",
+    "internal/counter/app/wire.go"
+   ]
+  }
+ ],
+ "picks": [
+  {
+   "category": "data-and-backend/architecture-patterns",
+   "task": "Start a multi-tenant SaaS with teams and single sign-on",
+   "start": "boxyhq/saas-starter-kit",
+   "file": "lib/nextAuth.ts",
+   "why": "The only one here that already has teams, invites, roles, SAML, SCIM and Stripe together.",
+   "otherwise": "juicycleff/ultimate-backend for ideas on one database per tenant."
+  },
+  {
+   "category": "data-and-backend/architecture-patterns",
+   "task": "Start a .NET API with clean layers",
+   "start": "ardalis/CleanArchitecture",
+   "file": "src/Clean.Architecture.Web/Extensions/ResultExtensions.cs",
+   "why": "Small, typed results become proper HTTP answers, and tests run on a real database container.",
+   "otherwise": "jasontaylordev/CleanArchitecture if you want MediatR with role checks in the pipeline."
+  },
+  {
+   "category": "data-and-backend/architecture-patterns",
+   "task": "Publish events reliably with an outbox",
+   "start": "kgrzybek/modular-monolith-with-ddd",
+   "file": "src/BuildingBlocks/Infrastructure/DomainEventsDispatching/DomainEventsDispatcher.cs",
+   "why": "Writes events in the same save as the data, inside your own app.",
+   "otherwise": "dapr/dapr if services use different languages and can run a sidecar."
+  },
+  {
+   "category": "data-and-backend/architecture-patterns",
+   "task": "Run long jobs that survive crashes",
+   "start": "temporalio/temporal",
+   "file": "service/history/queues/executable.go",
+   "why": "A full durable workflow server with retries and a dead letter queue. Run it, do not copy it.",
+   "otherwise": "dapr/dapr if you also need state, secrets and pub/sub from one sidecar."
+  },
+  {
+   "category": "data-and-backend/architecture-patterns",
+   "task": "Add timeouts, retries and circuit breakers in Go",
+   "start": "dapr/dapr",
+   "file": "pkg/resiliency/policy.go",
+   "why": "One runner combines all three around any function.",
+   "otherwise": "temporalio/temporal common/backoff if you only need deadline-aware retries."
+  },
+  {
+   "category": "data-and-backend/architecture-patterns",
+   "task": "Structure a NestJS service with domain-driven design",
+   "start": "Sairyss/domain-driven-hexagon",
+   "file": "src/libs/ddd/aggregate-root.base.ts",
+   "why": "Compact base classes for aggregates, repositories and request transactions.",
+   "otherwise": "juicycleff/ultimate-backend only for tenancy ideas, as it is old and has bugs."
+  },
+  {
+   "category": "data-and-backend/architecture-patterns",
+   "task": "Model business rules that are easy to test",
+   "start": "ddd-by-examples/library",
+   "file": "src/main/java/io/pillopl/library/lending/patron/model/PlacingOnHoldPolicy.java",
+   "why": "Each rule is a small pure function that returns allowed or a reason.",
+   "otherwise": "kgrzybek/modular-monolith-with-ddd for event sourced aggregates in .NET."
+  }
+ ]
+}

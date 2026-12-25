@@ -4,6 +4,10 @@
 
 Email marketing & newsletter platforms (Mautic, Notifuse, BillionMail) and social media schedulers (Postiz, Mixpost, Postmill).
 
+<!-- best:start -->
+**Building something? Read [BEST-PARTS.md](./BEST-PARTS.md) first.** It names the exact file and function to reuse from each project, based on reading the code.
+<!-- best:end -->
+
 ## What This Category Contains
 
 - [`configs/docker-compose.marketing-infra.yml`](./configs/docker-compose.marketing-infra.yml) - PostgreSQL + Valkey baseline stack for marketing/social workers

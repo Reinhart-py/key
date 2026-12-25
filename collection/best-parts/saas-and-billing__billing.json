@@ -1,0 +1,822 @@
+{
+ "projects": [
+  {
+   "slug": "btcpayserver/btcpayserver",
+   "verdict": "adapt",
+   "build": [
+    "accept Bitcoin and Lightning payments",
+    "crypto invoice status state machine",
+    "let merchants script exchange rates safely",
+    "run background work in order per key",
+    "approve and track crypto payouts"
+   ],
+   "does": "ASP.NET Core server for Bitcoin and Lightning payments. A watcher moves invoices between new, processing, settled, expired and invalid as payments arrive; a small rule language computes exchange rates; payouts are handled by a queue-driven service.",
+   "best": [
+    {
+     "what": "Crypto invoice state machine",
+     "file": "BTCPayServer/HostedServices/InvoiceWatcher.cs",
+     "symbol": "UpdateInvoice",
+     "why": "Covers partial, over and late payment, goes back to new when a replaced transaction cancels a payment, waits for enough confirmed value to settle, and marks an invoice invalid after the monitoring deadline.",
+     "where": "local",
+     "line": 79
+    },
+    {
+     "what": "Safe exchange rate rule language",
+     "file": "BTCPayServer.Rating/RateRules.cs",
+     "symbol": "RateRules",
+     "why": "Parses merchant rules with Roslyn but evaluates the tree itself, so no user code runs. Limits script length, nesting and expansion, supports wildcard pairs, inverse rates and a spread.",
+     "where": "local",
+     "line": 36
+    },
+    {
+     "what": "Payout approval and state changes",
+     "file": "BTCPayServer/HostedServices/PullPaymentHostedService.cs",
+     "symbol": "HandleMarkPaid",
+     "why": "Checks the expected state and proof before a change, forbids leaving completed or cancelled, and allows resetting an in-progress payout only when asked.",
+     "where": "local",
+     "line": 447
+    },
+    {
+     "what": "Queue that keeps order per key",
+     "file": "BTCPayServer.Common/MultiProcessingQueue.cs",
+     "symbol": "MultiProcessingQueue",
+     "why": "Runs work with the same name one after another and different names in parallel, and removes idle queues. Only 116 lines.",
+     "where": "local",
+     "line": 15
+    }
+   ],
+   "copy_with": [
+    "BTCPayServer.Rating/CurrencyPair.cs",
+    "BTCPayServer.Rating/ExchangeRates.cs",
+    "BTCPayServer.Rating/Extensions.cs"
+   ],
+   "deps": [
+    "ASP.NET Core",
+    "PostgreSQL",
+    "NBXplorer and a Bitcoin node",
+    "Microsoft.CodeAnalysis for rate rules"
+   ],
+   "change": "For payments, run BTCPay Server and use its API and webhooks. MultiProcessingQueue lifts out alone; RateRules needs the Rating project. Copy the invoice watcher only as a model for your own states.",
+   "risks": "An exception from queued work ends that key's loop in MultiProcessingQueue, so handlers must catch their own. Webhook retries wait in memory: they are lost on restart and hold back later events for that endpoint for over an hour. The invoice watcher keeps its queue and timers in memory and reloads pending invoices at start, so it assumes one instance.",
+   "readme_gap": "",
+   "missing": [
+    "BTCPayServer/Services/Invoices",
+    "BTCPayServer/Plugins/Webhooks",
+    "BTCPayServer/Payments/Lightning/LightningListener.cs",
+    "BTCPayServer/Payments/Bitcoin/NBXplorerListener.cs",
+    "BTCPayServer/Plugins/Subscriptions",
+    "BTCPayServer.Rating/Services",
+    "BTCPayServer.Rating/Providers",
+    "BTCPayServer.Tests/RateSecurityTests.cs",
+    "BTCPayServer.Tests/PullPaymentsTests.cs"
+   ],
+   "read": [
+    "BTCPayServer/HostedServices/InvoiceWatcher.cs",
+    "BTCPayServer.Rating/RateRules.cs",
+    "BTCPayServer/HostedServices/PullPaymentHostedService.cs",
+    "BTCPayServer.Common/MultiProcessingQueue.cs",
+    "BTCPayServer/Plugins/Webhooks/WebhookSender.cs"
+   ]
+  },
+  {
+   "slug": "killbill/killbill",
+   "verdict": "adapt",
+   "build": [
+    "generate subscription invoices idempotently",
+    "prorate and repair invoice on plan change",
+    "compute billing periods from bill cycle day",
+    "repair stuck pending payments",
+    "stop double billing"
+   ],
+   "does": "Java billing platform. Each invoice run proposes every recurring item since the beginning of time, merges them with the items already invoiced in an interval tree, and outputs only the missing charges and the repair credits. A separate janitor task re-checks payments left pending or unknown.",
+   "best": [
+    {
+     "what": "Invoice repair tree: diff what should be billed against what was billed",
+     "file": "invoice/src/main/java/org/killbill/billing/invoice/tree/SubscriptionItemTree.java",
+     "symbol": "SubscriptionItemTree",
+     "why": "Existing items are reversed and merged with proposed ones, so matching periods cancel out and changed periods become a new charge plus a REPAIR_ADJ credit. getView then asserts that no two recurring items and no two repairs overlap.",
+     "where": "local",
+     "line": 39
+    },
+    {
+     "what": "Billing period maths for in-advance and in-arrears plans",
+     "file": "invoice/src/main/java/org/killbill/billing/invoice/generator/BillingIntervalDetail.java",
+     "symbol": "BillingIntervalDetail",
+     "why": "Clamps a bill cycle day of 29-31 to short months without losing the original day, handles mid-period change or cancel, and has a greedy arrears mode. Separate upstream tests cover advance, arrears and greedy arrears.",
+     "where": "local",
+     "line": 27
+    },
+    {
+     "what": "Safety limits before an invoice is saved",
+     "file": "invoice/src/main/java/org/killbill/billing/invoice/generator/FixedAndRecurringInvoiceItemGenerator.java",
+     "symbol": "safetyBounds",
+     "why": "Aborts when a run would create two fixed items on one date, two recurring items for the same service period, or more items per subscription per day than the configured limit.",
+     "where": "local",
+     "line": 134
+    },
+    {
+     "what": "Repair of payments stuck in PENDING or UNKNOWN",
+     "file": "payment/src/main/java/org/killbill/billing/payment/core/janitor/IncompletePaymentTransactionTask.java",
+     "symbol": "updatePaymentAndTransactionIfNeeded2",
+     "why": "Takes an account lock, re-reads the status inside it, maps the gateway's answer to the state machine, and keeps the current status when the gateway still says unknown.",
+     "where": "local",
+     "line": 98
+    }
+   ],
+   "copy_with": [
+    "invoice/src/main/java/org/killbill/billing/invoice/tree",
+    "invoice/src/main/java/org/killbill/billing/invoice/generator/InvoiceDateUtils.java"
+   ],
+   "deps": [
+    "Joda-Time",
+    "killbill-api artifacts",
+    "Guice",
+    "MySQL or PostgreSQL for the full server"
+   ],
+   "change": "For one feature, lift the tree package and BillingIntervalDetail and replace the InvoiceItem, BillingPeriod and InternalCallContext types with yours. Otherwise run Kill Bill as a service and call its API.",
+   "risks": "The full rebuild from the first event makes work grow with account history. In ItemsNodeInterval the comparator that joins split items compares one item's start date with the other's end date, so it is not a consistent ordering. Periods have day granularity, so nothing is billed for less than a day.",
+   "readme_gap": "",
+   "missing": [
+    "invoice/src/main/java/org/killbill/billing/invoice/tree",
+    "invoice/src/main/java/org/killbill/billing/invoice/generator",
+    "invoice/src/main/java/org/killbill/billing/invoice/model",
+    "invoice/src/main/java/org/killbill/billing/invoice/InvoiceDispatcher.java",
+    "payment/src/main/java/org/killbill/billing/payment/core/janitor",
+    "payment/src/main/java/org/killbill/billing/payment/core/sm",
+    "payment/src/main/resources/org/killbill/billing/payment/PaymentStates.xml",
+    "invoice/src/test/java/org/killbill/billing/invoice/tree/TestSubscriptionItemTree.java",
+    "invoice/src/test/java/org/killbill/billing/invoice/generator/TestInAdvanceBillingIntervalDetail.java",
+    "invoice/src/test/java/org/killbill/billing/invoice/generator/TestInArrearBillingIntervalDetail.java"
+   ],
+   "read": [
+    "invoice/src/main/java/org/killbill/billing/invoice/tree/ItemsNodeInterval.java",
+    "invoice/src/main/java/org/killbill/billing/invoice/tree/SubscriptionItemTree.java",
+    "invoice/src/main/java/org/killbill/billing/invoice/generator/FixedAndRecurringInvoiceItemGenerator.java",
+    "invoice/src/main/java/org/killbill/billing/invoice/generator/BillingIntervalDetail.java",
+    "payment/src/main/java/org/killbill/billing/payment/core/janitor/IncompletePaymentTransactionTask.java"
+   ]
+  },
+  {
+   "slug": "openmeterio/openmeter",
+   "verdict": "adapt",
+   "build": [
+    "burn down prepaid credits by priority and expiry",
+    "meter usage events into ClickHouse",
+    "deduplicate usage events with Redis",
+    "graduated tiered pricing",
+    "flush Kafka to ClickHouse without double counting"
+   ],
+   "does": "Go metering and billing service. Events go from Kafka in batches to ClickHouse with Redis deduplication; a pure credit engine burns grants against usage; rating code turns quantities into priced lines.",
+   "best": [
+    {
+     "what": "Credit grant burn-down engine",
+     "file": "openmeter/credit/engine/run.go",
+     "symbol": "runBetweenResets",
+     "why": "Splits time into phases at every grant start, expiry, void and recurrence, re-sorts priorities at each change, carries overage forward and records a history of which grant paid. Usage comes from a callback, so it is not tied to ClickHouse.",
+     "where": "local",
+     "line": 122
+    },
+    {
+     "what": "Batch flush from Kafka to storage",
+     "file": "openmeter/sink/sink.go",
+     "symbol": "flush",
+     "why": "Pauses partitions, writes storage first, then stores offsets, then dedupe keys with retry, and commits offsets itself if Redis fails. This order avoids losing events and narrows the window for double counting.",
+     "where": "local",
+     "line": 260
+    },
+    {
+     "what": "Graduated tier pricing for split invoices",
+     "file": "openmeter/billing/rating/service/rate/tieredgraduated.go",
+     "symbol": "TieredPriceCalculator",
+     "why": "Prices only the range between already billed and new quantity, splits tiers at both ends, and avoids charging a tier's flat fee twice when one period is billed in parts.",
+     "where": "local",
+     "line": 194
+    },
+    {
+     "what": "ClickHouse meter query builder",
+     "file": "openmeter/streaming/clickhouse/meter_query.go",
+     "symbol": "toSQL",
+     "why": "Builds sum, count, unique, latest, min, max and average queries with time-zone windows and bound parameters, and casts month windows to DateTime so they do not shift by the zone offset.",
+     "where": "local",
+     "line": 112
+    }
+   ],
+   "copy_with": [
+    "openmeter/credit/engine",
+    "openmeter/credit/balance",
+    "openmeter/credit/grant",
+    "pkg/timeutil"
+   ],
+   "deps": [
+    "ClickHouse",
+    "Kafka",
+    "Redis",
+    "PostgreSQL",
+    "alpacadecimal",
+    "samber/lo"
+   ],
+   "change": "The credit engine is the easiest to lift: take the four copy_with folders, supply QueryUsage and replace the meter type. Take the sink only if you already run Kafka and ClickHouse.",
+   "risks": "Credit balances are float64 at the edges and a FIXME warns of rounding errors. Grant activity times are truncated to the minute. In Redis dedupe, IsUnique in keyhash-migration mode returns an 'unknown status' error for a duplicate instead of false. A crash after the ClickHouse write but before offsets are stored can still store events twice.",
+   "readme_gap": "",
+   "missing": [
+    "openmeter/credit",
+    "openmeter/sink",
+    "openmeter/dedupe",
+    "openmeter/streaming/clickhouse",
+    "openmeter/billing/rating",
+    "openmeter/meter",
+    "openmeter/productcatalog",
+    "openmeter/entitlement/metered",
+    "pkg/timeutil",
+    "pkg/currencyx",
+    "go.mod"
+   ],
+   "read": [
+    "openmeter/credit/engine/engine.go",
+    "openmeter/credit/engine/run.go",
+    "openmeter/credit/engine/grant.go",
+    "openmeter/credit/engine/burnphase.go",
+    "openmeter/dedupe/redisdedupe/redisdedupe.go",
+    "openmeter/sink/sink.go",
+    "openmeter/billing/rating/service/rate/tieredgraduated.go",
+    "openmeter/streaming/clickhouse/meter_query.go"
+   ]
+  },
+  {
+   "slug": "Paymenter/Paymenter",
+   "verdict": "adapt",
+   "build": [
+    "suspend service when invoice is overdue",
+    "hosting billing panel in Laravel",
+    "record gateway payment once",
+    "gapless invoice numbers in Laravel",
+    "prorated service upgrade"
+   ],
+   "does": "Laravel billing panel for hosting. A daily command creates renewal invoices, uses account credit, charges saved cards, then suspends and terminates overdue services. Gateways are plug-in classes that report payments through one helper.",
+   "best": [
+    {
+     "what": "Record a gateway payment or refund safely",
+     "file": "app/Helpers/ExtensionHelper.php",
+     "symbol": "addPayment",
+     "why": "Locks the invoice row and upserts by gateway transaction id, so a repeated webhook does not add a second payment. The refund method beside it locks the transaction and refuses more than the refundable amount.",
+     "where": "local",
+     "line": 469
+    },
+    {
+     "what": "Daily billing lifecycle",
+     "file": "app/Console/Commands/CronJob.php",
+     "symbol": "CronJob",
+     "why": "Covers renewal invoice, automatic credit use, saved-card charge after commit, unpaid order cancel, suspend with a hold date, terminate and stock return, each with a configurable number of days and run statistics.",
+     "where": "local",
+     "line": 23
+    },
+    {
+     "what": "Sequential invoice numbers",
+     "file": "app/Listeners/InvoiceNumberListener.php",
+     "symbol": "setNumber",
+     "why": "Takes the counter row with a lock inside a transaction, supports year, month and day in the format, and can delay numbering until payment for pro forma invoices.",
+     "where": "local",
+     "line": 35
+    },
+    {
+     "what": "Prorated service upgrade price",
+     "file": "app/Models/ServiceUpgrade.php",
+     "symbol": "calculatePrice",
+     "why": "Prorates plan and option differences by remaining days, applies tax and quantity, and caps a refund at what was really paid.",
+     "where": "local",
+     "line": 76
+    }
+   ],
+   "copy_with": [
+    "app/Models/InvoiceTransaction.php",
+    "app/Models/Invoice.php",
+    "app/Enums/InvoiceTransactionStatus.php",
+    "app/Services/Service/RenewServiceService.php"
+   ],
+   "deps": [
+    "Laravel",
+    "Livewire and Filament for the interface",
+    "MySQL or MariaDB"
+   ],
+   "change": "Lift addPayment and InvoiceNumberListener with your own models. For the cron, split the steps into separate transactions or queued jobs. Use Stripe's official library instead of the included webhook check.",
+   "risks": "addPayment overwrites the status, so a late processing event can undo a succeeded payment. Amounts are floats, and the Stripe gateway multiplies by 100 for every currency, which is wrong for zero-decimal ones. Its signature check ignores the timestamp age, so old webhooks can be replayed. The cron runs all steps in one database transaction and dispatches suspend jobs inside it. Proration counts a month as 30 days.",
+   "readme_gap": "",
+   "missing": [
+    "extensions/Gateways/Stripe",
+    "extensions/Gateways/PayPal",
+    "app/Console/Commands/CronJob.php",
+    "app/Models",
+    "app/Services/Service",
+    "app/Jobs/Server",
+    "app/Enums",
+    "tests/Feature/CronjobTest.php",
+    "tests/Feature/Invoices/InvoicePaymentProcessingTest.php",
+    "tests/Unit/InvoiceNumberTest.php"
+   ],
+   "read": [
+    "app/Helpers/ExtensionHelper.php",
+    "app/Console/Commands/CronJob.php",
+    "app/Listeners/InvoiceNumberListener.php",
+    "app/Models/ServiceUpgrade.php",
+    "extensions/Gateways/Stripe/Stripe.php",
+    "extensions/Gateways/PayPal/PayPal.php"
+   ]
+  },
+  {
+   "slug": "polarsource/polar",
+   "verdict": "adapt",
+   "build": [
+    "send signed webhooks with retries in order",
+    "prorate subscription upgrade or downgrade",
+    "block SSRF in outgoing webhooks",
+    "schedule subscription renewals from the database",
+    "seat based billing proration"
+   ],
+   "does": "Python FastAPI billing server on Postgres, Redis and Dramatiq. It signs and delivers webhooks in order, turns plan, seat and unit changes into prorated credit and debit entries, and drives renewals by reading due dates straight from the subscriptions table.",
+   "best": [
+    {
+     "what": "Ordered webhook delivery with retries and rate-limit cooldown",
+     "file": "server/polar/webhook/tasks.py",
+     "symbol": "_webhook_event_send",
+     "why": "Holds an event back while earlier ones are pending, honours Retry-After on 429 through a shared Redis cooldown per tenant and host, counts only real HTTP attempts for back-off, and stores each response cut to 2,048 characters with null bytes removed.",
+     "where": "local",
+     "line": 116
+    },
+    {
+     "what": "HTTP transport that blocks private addresses",
+     "file": "server/polar/kit/http.py",
+     "symbol": "SSRFSafeTransport",
+     "why": "Resolves the host, rejects private, loopback, link-local and reserved IPs, then connects to that same checked IP, which stops DNS rebinding. Redirect targets are checked too, while SNI and Host stay unchanged.",
+     "where": "local",
+     "line": 181
+    },
+    {
+     "what": "Proration for plan, seat and unit changes",
+     "file": "server/polar/subscription/update.py",
+     "symbol": "generate_subscription_update",
+     "why": "Makes a credit for unused time and a debit for the new plan, applies the discount to both old and new amounts instead of the difference, and supports invoice now, prorate, next period and cycle reset.",
+     "where": "local",
+     "line": 473
+    },
+    {
+     "what": "Renewal scheduler with no separate job table",
+     "file": "server/polar/subscription/scheduler.py",
+     "symbol": "SubscriptionJobStore",
+     "why": "An APScheduler store that reads the next period end from the subscription rows. A conditional update of scheduler_locked_at lets only one of several schedulers enqueue each renewal.",
+     "where": "local",
+     "line": 161
+    }
+   ],
+   "copy_with": [
+    "server/polar/webhook/service.py",
+    "server/polar/webhook/repository.py",
+    "server/polar/webhook/constants.py",
+    "server/polar/worker",
+    "server/polar/models/subscription_update.py",
+    "server/polar/models/discount.py"
+   ],
+   "deps": [
+    "PostgreSQL",
+    "Redis",
+    "dramatiq",
+    "apscheduler",
+    "SQLAlchemy",
+    "httpx2 and httpcore2",
+    "standardwebhooks"
+   ],
+   "change": "SSRFSafeTransport and retry_after_seconds lift out almost alone; drop the settings import. For webhooks, swap the actor decorator, the middleware getters and settings for yours. For proration, replace the ORM models with plain records.",
+   "risks": "The scheduler commits its lock before sending the job, so a crash between the two leaves that subscription locked; no release was seen in the files read. update.py imports Decimal from the third-party parse package instead of decimal. Product prorations use round while seat and unit ones truncate with int. Development mode records deliveries as 200 without sending.",
+   "readme_gap": "",
+   "missing": [
+    "server/polar/webhook",
+    "server/polar/kit/http.py",
+    "server/polar/subscription/update.py",
+    "server/polar/subscription/scheduler.py",
+    "server/polar/subscription/service.py",
+    "server/polar/billing_entry",
+    "server/polar/worker",
+    "server/polar/models",
+    "server/tests/kit/test_http.py",
+    "server/tests/subscription/test_service_prorations.py",
+    "server/tests/subscription/test_scheduler.py"
+   ],
+   "read": [
+    "server/polar/webhook/tasks.py",
+    "server/polar/webhook/service.py",
+    "server/polar/kit/http.py",
+    "server/polar/subscription/update.py",
+    "server/polar/subscription/scheduler.py",
+    "server/polar/billing_entry/service.py"
+   ]
+  },
+  {
+   "slug": "SolidInvoice/SolidInvoice",
+   "verdict": "adapt",
+   "build": [
+    "calculate inclusive and compound invoice tax",
+    "record and void a manual payment",
+    "withholding tax on invoice",
+    "recurring invoice schedule in PHP"
+   ],
+   "does": "Symfony invoicing application using exact decimal numbers. Tax is worked out per line and per invoice from saved tax snapshots; manual payments are recorded and voided with client credit kept in step.",
+   "best": [
+    {
+     "what": "Line tax calculator",
+     "file": "src/TaxBundle/Calculator/LineTaxCalculator.php",
+     "symbol": "LineTaxCalculator",
+     "why": "Handles inclusive, exclusive, flat and compound taxes in sequence, keeps exempt and zero-rated categories apart, and reads rate snapshots so later rate changes do not alter old invoices.",
+     "where": "local",
+     "line": 51
+    },
+    {
+     "what": "Record and void manual payments",
+     "file": "src/PaymentBundle/Manager/ManualPaymentManager.php",
+     "symbol": "ManualPaymentManager",
+     "why": "Locks client credit and payment rows, checks currency, status and date, credits overpayment, and on void reverses that credit or refuses if it was already spent. Reopens the invoice without sending its notifications again.",
+     "where": "local",
+     "line": 56
+    },
+    {
+     "what": "Invoice-level and withholding tax",
+     "file": "src/TaxBundle/Calculator/InvoiceTaxCalculator.php",
+     "symbol": "InvoiceTaxCalculator",
+     "why": "Separates taxes added to the total, taxes withheld by the client and information-only rows, which simple calculators merge.",
+     "where": "local",
+     "line": 47
+    }
+   ],
+   "copy_with": [
+    "src/TaxBundle/Calculator",
+    "src/TaxBundle/Tests/Calculator"
+   ],
+   "deps": [
+    "Symfony",
+    "Doctrine ORM",
+    "brick/math"
+   ],
+   "change": "The two tax calculators depend mostly on brick/math and small value objects; map your line and tax records to their interfaces. The payment manager is tied to Doctrine, Symfony Workflow and event listeners that settle invoices.",
+   "risks": "The document discount is taken from the total after tax and the tax amount is not reduced, which may be wrong for your tax rules. Auto-increment numbering is the highest number plus one without a lock. The next-run lookup counts from now, so an 'after N times' limit is not applied there. The recurring handler checks for today's invoice and then creates it with no lock seen.",
+   "readme_gap": "",
+   "missing": [
+    "src/TaxBundle",
+    "src/PaymentBundle/Manager/ManualPaymentManager.php",
+    "src/PaymentBundle/Listener",
+    "src/PaymentBundle/Entity",
+    "src/InvoiceBundle/Recurring",
+    "src/InvoiceBundle/Manager",
+    "src/InvoiceBundle/Message",
+    "src/InvoiceBundle/Entity",
+    "src/CoreBundle/Billing",
+    "src/CoreBundle/Generator"
+   ],
+   "read": [
+    "src/TaxBundle/Calculator/LineTaxCalculator.php",
+    "src/TaxBundle/Calculator/InvoiceTaxCalculator.php",
+    "src/PaymentBundle/Manager/ManualPaymentManager.php",
+    "src/InvoiceBundle/Recurring/RecurringSchedule.php",
+    "src/InvoiceBundle/Message/Handler/CreateInvoiceFromRecurringHandler.php",
+    "src/CoreBundle/Billing/TotalCalculator.php",
+    "src/CoreBundle/Generator/BillingIdGenerator/AutoIncrementIdGenerator.php"
+   ]
+  },
+  {
+   "slug": "akaunting/akaunting",
+   "verdict": "reference",
+   "build": [
+    "create recurring invoices and catch up missed dates",
+    "recurrence rules for invoices in PHP",
+    "avoid duplicate recurring invoices"
+   ],
+   "does": "Laravel accounting application. A console command expands each recurrence rule into dates, removes the dates that already have a document, and clones the template invoice or transaction for each missing date up to today.",
+   "best": [
+    {
+     "what": "Recurring documents that catch up without duplicates",
+     "file": "app/Console/Commands/RecurringCheck.php",
+     "symbol": "getRemainingSchedules",
+     "why": "Works out missing dates from existing child records, so a stopped cron catches up later. A child whose date a user edited is matched to the nearest due date, so it is not created a second time.",
+     "where": "upstream",
+     "line": 262,
+     "sha": "3ca1adde3374ab1c761eba3ea5e4c57d762184ab"
+    },
+    {
+     "what": "Recurrence rule with end-of-month handling",
+     "file": "app/Traits/Recurring.php",
+     "symbol": "getRecurringSchedule",
+     "why": "Uses the last-day-of-month fix and raises the expansion limit by the periods already passed, so old unlimited schedules do not end on their own.",
+     "where": "upstream",
+     "line": 98,
+     "sha": "3ca1adde3374ab1c761eba3ea5e4c57d762184ab"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Laravel",
+    "simshaun/recurr"
+   ],
+   "change": "BUSL-1.1: do not copy. Use the recurr library directly and rewrite the idea: compute due dates, subtract created ones, create the rest inside a transaction that also takes the next number.",
+   "risks": "Nothing seen in the code read stops two overlapping runs from creating the same date. Errors for one document are reported and skipped. Totals elsewhere in the project use floats with rounding.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "app/Console/Commands/RecurringCheck.php",
+    "app/Traits/Recurring.php",
+    "app/Jobs/Document/CreateDocumentItemsAndTotals.php"
+   ]
+  },
+  {
+   "slug": "crater-invoice-inc/crater",
+   "verdict": "reference",
+   "build": [
+    "format invoice numbers with placeholders",
+    "invoice number per customer sequence",
+    "recurring invoice from cron expression"
+   ],
+   "does": "Laravel invoicing application. Invoice numbers come from a format string with placeholders, and each active recurring invoice is registered as its own cron entry that clones itself into a draft invoice.",
+   "best": [
+    {
+     "what": "Invoice number format with placeholders",
+     "file": "app/Services/SerialNumberFormatter.php",
+     "symbol": "SerialNumberFormatter",
+     "why": "Supports padded company and customer sequences, date parts, random parts, customer prefix and fixed text in one format string that users can edit.",
+     "where": "upstream",
+     "line": 13,
+     "sha": "05d5ce26fdd8d9466009163444e944259bc0cc2a"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Laravel",
+    "dragonmantank/cron-expression",
+    "vinkla/hashids"
+   ],
+   "change": "AGPL-3.0: do not copy into closed code. Reuse only the placeholder idea and allocate the number from a locked counter row.",
+   "risks": "The next number is the highest existing one plus one with no lock, so parallel requests can get the same number. Any request carrying a format parameter overrides the company format. Recurring runs depend on the scheduler firing in the right minute, so missed runs are not caught up. The next run date is computed from the start date, not from now.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "app/Services/SerialNumberFormatter.php",
+    "app/Models/RecurringInvoice.php",
+    "app/Console/Kernel.php"
+   ]
+  },
+  {
+   "slug": "flexprice/flexprice",
+   "verdict": "reference",
+   "build": [
+    "prorate a subscription change in Go",
+    "spend prepaid wallet credits by expiry",
+    "cap refund credit at amount paid",
+    "timezone safe billing proration"
+   ],
+   "does": "Go billing backend with metering, wallets and subscriptions. The proration package turns a change into credit and charge lines; the wallet repository spends prepaid credit lots in priority and expiry order.",
+   "best": [
+    {
+     "what": "Proration calculator with refund cap",
+     "file": "internal/domain/proration/calculator.go",
+     "symbol": "Calculate",
+     "why": "Credits only plans paid in advance, caps the credit at what was paid minus credits already given, rounds to the currency's precision and treats immediate and end-of-period cancellation differently.",
+     "where": "upstream",
+     "line": 37,
+     "sha": "810b81d1e1a269bf28412ac2dacb497cd4c4da85"
+    },
+    {
+     "what": "Find and spend prepaid credit lots",
+     "file": "internal/repository/ent/wallet.go",
+     "symbol": "FindEligibleCredits",
+     "why": "Reads from the writer database, skips expired lots, orders by priority, then expiry, then largest amount, and pages until the debit is covered. The wallet service takes a lock per wallet around operations.",
+     "where": "upstream",
+     "line": 300,
+     "sha": "810b81d1e1a269bf28412ac2dacb497cd4c4da85"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "PostgreSQL",
+    "ent",
+    "shopspring/decimal"
+   ],
+   "change": "AGPL-3.0, and internal/ee has a separate enterprise licence that requires a paid agreement for production use. Do not copy; run it as a service or write the rules again.",
+   "risks": "Calculate always passes the second-based strategy, although its comments say the strategy comes from the parameters. Quantity changes skip the refund cap. ConsumeCredits returns without error when the lots do not cover the full amount, so the caller must check. Core services such as invoice, billing and wallet sit in the enterprise-licensed folder.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "internal/domain/proration/calculator.go",
+    "internal/domain/proration/coefficient_helper.go",
+    "internal/repository/ent/wallet.go",
+    "internal/ee/service/wallet.go",
+    "internal/ee/LICENSE",
+    "LICENSE"
+   ]
+  },
+  {
+   "slug": "getlago/lago",
+   "verdict": "reference",
+   "build": [
+    "process usage events from Kafka",
+    "retry failed Kafka records without blocking partitions",
+    "dead letter queue for billing events",
+    "enrich metering events in Go"
+   ],
+   "does": "The repository holds deployment files, connectors and a Go events processor. The billing engine itself is not here: api and front are git submodules. The processor reads raw usage events from Kafka, enriches them with subscription and charge data, and produces enriched and pay-in-advance events.",
+   "best": [
+    {
+     "what": "Per-record retry that remembers finished steps",
+     "file": "events-processor/processors/pipeline/records.go",
+     "symbol": "Batch",
+     "why": "Only failed records are retried, each keeping a bitmask of steps already done so nothing is produced twice within the process. Records older than the maximum retry age go to a dead letter queue, and each kind of failure is reported once.",
+     "where": "upstream",
+     "line": 22,
+     "sha": "3a56e4a8910dc379553bd8d7b9be13a45372c4e1"
+    },
+    {
+     "what": "Kafka partition consumer that never blocks the poll loop",
+     "file": "events-processor/config/kafka/consumer.go",
+     "symbol": "PartitionConsumer",
+     "why": "Pauses only the partition being retried, commits the finished prefix during the retry, doubles the back-off up to a cap, and leaves work uncommitted for the next owner when the partition is taken away.",
+     "where": "upstream",
+     "line": 64,
+     "sha": "3a56e4a8910dc379553bd8d7b9be13a45372c4e1"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Kafka",
+    "Redis",
+    "PostgreSQL",
+    "franz-go"
+   ],
+   "change": "AGPL-3.0: do not copy into closed code. Run Lago as a separate service through its API, or write the pattern again: step bitmask per record, pause one partition, commit the done prefix.",
+   "risks": "Step progress lives in memory, so after a crash or rebalance already-produced events can be sent again and consumers must deduplicate. Records that are not valid JSON are logged and committed, not sent to the dead letter queue.",
+   "readme_gap": "The billing engine is not in this repository; .gitmodules points to lago-api and lago-front, which were not read.",
+   "missing": [],
+   "read": [
+    "events-processor/processors/events_processor/processor.go",
+    "events-processor/processors/pipeline/records.go",
+    "events-processor/processors/pipeline/progress.go",
+    "events-processor/config/kafka/consumer.go",
+    "events-processor/processors/events_processor/subscription_refresh_service.go",
+    ".gitmodules"
+   ]
+  },
+  {
+   "slug": "invoiceninja/invoiceninja",
+   "verdict": "reference",
+   "build": [
+    "auto bill saved card for an invoice",
+    "match bank transactions to invoices",
+    "apply client credits before charging a card",
+    "stop retrying failed auto payments"
+   ],
+   "does": "Laravel invoicing application. Auto billing uses client credits and unapplied payments first, then charges a saved gateway token; the bank job turns imported bank transactions into payments against one or more invoices.",
+   "best": [
+    {
+     "what": "Auto billing with credits first and a try limit",
+     "file": "app/Services/Invoice/AutoBillInvoice.php",
+     "symbol": "AutoBillInvoice",
+     "why": "Counts the attempt before charging, stores a payment hash with the exact invoices and fee, resets the counter on success and turns auto billing off after three failures.",
+     "where": "upstream",
+     "line": 43,
+     "sha": "40a67c46068791a36990b208e1f189a3cf83e392"
+    },
+    {
+     "what": "Bank transaction to invoice payment",
+     "file": "app/Jobs/Bank/MatchBankTransactions.php",
+     "symbol": "createPayment",
+     "why": "Locks each invoice row, spreads one bank amount over several invoices including partial payment, and links payment, invoices and bank record.",
+     "where": "upstream",
+     "line": 318,
+     "sha": "40a67c46068791a36990b208e1f189a3cf83e392"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Laravel",
+    "MySQL",
+    "a payment gateway"
+   ],
+   "change": "Elastic-2.0 forbids offering it as a hosted service and is not a normal open-source licence. Do not copy; use its API or rewrite the flow: count the try, save intent, charge, confirm by webhook.",
+   "risks": "After credits are applied, the balance is cast to int before the zero check, so a remainder below 1.00 is treated as paid and never charged. The bank job checks whether a transaction was already converted without locking that row, and creates the payment after the invoice transaction has committed. Amounts are floats.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "app/Services/Invoice/AutoBillInvoice.php",
+    "app/Jobs/Bank/MatchBankTransactions.php",
+    "app/PaymentDrivers/Stripe/Jobs/PaymentIntentWebhook.php"
+   ]
+  },
+  {
+   "slug": "meteroid-oss/meteroid",
+   "verdict": "reference",
+   "build": [
+    "design a pure billing engine",
+    "apply prepaid credits to an invoice",
+    "reconcile expected charges with issued invoices",
+    "credit back unused time across invoice lines"
+   ],
+   "does": "Rust billing platform whose billing-core crate declares itself free of database, clock and network. It derives every charge due at an instant from subscription facts, compares that with issued lines, and plans bills, credits and prepaid credit draws in whole minor units.",
+   "best": [
+    {
+     "what": "Prepaid credit allocation across restricted grants",
+     "file": "modules/meteroid/crates/billing-core/src/credit/allocation.rs",
+     "symbol": "allocate",
+     "why": "Orders grants by scope, priority, expiry, promotional before paid, then age. A second pass with augmenting paths reroutes credit so overlapping product or subscription limits do not strand usable balance. Sums are overflow checked.",
+     "where": "upstream",
+     "line": 452,
+     "sha": "242471359506253c5bb4a5096b136d2fc4a0caf8"
+    },
+    {
+     "what": "Reconcile what should have been billed with what was",
+     "file": "modules/meteroid/crates/billing-core/src/reconcile.rs",
+     "symbol": "reconcile",
+     "why": "Returns bill, credit-this-line or short-by amounts. Credits never exceed what a line has left, voided lines are not billed again, and unused time is split by largest remainder so the parts add up exactly.",
+     "where": "upstream",
+     "line": 98,
+     "sha": "242471359506253c5bb4a5096b136d2fc4a0caf8"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "Rust",
+    "rust_decimal",
+    "chrono",
+    "common-domain and common-utils crates from the same workspace"
+   ],
+   "change": "AGPL-3.0: do not copy into closed code. Run Meteroid as a service, or build your own from the same design: facts in, charges out, then a diff against issued lines.",
+   "risks": "The code cites internal rule numbers such as R-079 whose text was not found in the files read. evaluate.rs is over 2,100 lines and only its first 420 were read. The crate depends on other crates in the workspace.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "modules/meteroid/crates/billing-core/src/credit/allocation.rs",
+    "modules/meteroid/crates/billing-core/src/reconcile.rs",
+    "modules/meteroid/crates/billing-core/src/evaluate.rs",
+    "modules/meteroid/crates/billing-core/Cargo.toml"
+   ]
+  }
+ ],
+ "picks": [
+  {
+   "category": "saas-and-billing/billing",
+   "task": "Prorate plan, seat and quantity changes",
+   "start": "polarsource/polar",
+   "file": "server/polar/subscription/update.py",
+   "why": "Permissive licence, covers products, seats and units, and treats discounts correctly on both sides of the change.",
+   "otherwise": "For day-based hosting plans in Laravel use Paymenter/Paymenter. If past invoices must be corrected after back-dated changes, use killbill/killbill."
+  },
+  {
+   "category": "saas-and-billing/billing",
+   "task": "Generate recurring invoices without double billing",
+   "start": "killbill/killbill",
+   "file": "invoice/src/main/java/org/killbill/billing/invoice/tree/SubscriptionItemTree.java",
+   "why": "The most defensive permissive code here: re-running it yields only the difference, and overlaps raise an error.",
+   "otherwise": "If AGPL is acceptable or you only want a cleaner design to study, read meteroid-oss/meteroid."
+  },
+  {
+   "category": "saas-and-billing/billing",
+   "task": "Prepaid credits and usage allowances",
+   "start": "openmeterio/openmeter",
+   "file": "openmeter/credit/engine/run.go",
+   "why": "Handles priority, expiry, recurrence, resets and overage in an engine that takes usage from a callback.",
+   "otherwise": "If credits are limited to certain products or subscriptions, study the allocation in meteroid-oss/meteroid."
+  },
+  {
+   "category": "saas-and-billing/billing",
+   "task": "Ingest usage events and store them for metering",
+   "start": "openmeterio/openmeter",
+   "file": "openmeter/sink/sink.go",
+   "why": "Permissive, with batching, deduplication and a deliberate write order.",
+   "otherwise": "For per-record retries and a dead letter queue, study the Go processor in getlago/lago."
+  },
+  {
+   "category": "saas-and-billing/billing",
+   "task": "Send webhooks to customers",
+   "start": "polarsource/polar",
+   "file": "server/polar/webhook/tasks.py",
+   "why": "Database-backed, ordered, signed with Standard Webhooks and aware of Retry-After.",
+   "otherwise": "In .NET with one server, btcpayserver/btcpayserver has a smaller sender, but its retries are lost on restart."
+  },
+  {
+   "category": "saas-and-billing/billing",
+   "task": "Calculate invoice tax",
+   "start": "SolidInvoice/SolidInvoice",
+   "file": "src/TaxBundle/Calculator/LineTaxCalculator.php",
+   "why": "Exact decimals, compound and inclusive tax, rate snapshots and unit tests.",
+   "otherwise": "For tax rates and rules by country you still need a tax service; this only does the arithmetic."
+  },
+  {
+   "category": "saas-and-billing/billing",
+   "task": "Bill hosting services and suspend non-payers",
+   "start": "Paymenter/Paymenter",
+   "file": "app/Console/Commands/CronJob.php",
+   "why": "The only project here with the full invoice, charge, suspend and terminate cycle for hosting.",
+   "otherwise": "For general SaaS subscriptions start from polarsource/polar."
+  },
+  {
+   "category": "saas-and-billing/billing",
+   "task": "Accept Bitcoin or Lightning",
+   "start": "btcpayserver/btcpayserver",
+   "file": "BTCPayServer/HostedServices/InvoiceWatcher.cs",
+   "why": "The only one here that handles confirmations, replaced transactions, late and partial crypto payments.",
+   "otherwise": "For card payments use one of the other projects with a card gateway."
+  }
+ ]
+}

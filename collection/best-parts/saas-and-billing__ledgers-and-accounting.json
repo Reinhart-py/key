@@ -1,0 +1,407 @@
+{
+ "projects": [
+  {
+   "slug": "tigerbeetle/tigerbeetle",
+   "verdict": "reuse",
+   "build": [
+    "very high volume transfer ledger",
+    "reserve money then capture or cancel",
+    "all-or-nothing group of transfers",
+    "stop an account from going negative",
+    "database for payments"
+   ],
+   "does": "Database made only for accounts and transfers. You run it as a server and call it from Go, Java, Node, Python, Rust or C; it checks limits, handles holds with timeouts and never edits a transfer.",
+   "best": [
+    {
+     "what": "Hold and capture example",
+     "file": "src/clients/python/samples/two-phase/main.py",
+     "symbol": "POST_PENDING_TRANSFER",
+     "why": "Smallest complete program: create two accounts, reserve an amount, capture part of it and check pending and posted totals after each step. The same sample exists for the other languages.",
+     "where": "local",
+     "line": 76
+    },
+    {
+     "what": "Transfer rules in one function",
+     "file": "src/state_machine.zig",
+     "symbol": "create_transfer",
+     "why": "Every check a ledger needs in a sensible order: seen id first, then accounts, currency group, closed accounts, overflow and limits; nothing is written until all have passed. A good checklist for any ledger.",
+     "where": "local",
+     "line": 3699
+    },
+    {
+     "what": "All-or-nothing groups",
+     "file": "src/state_machine.zig",
+     "symbol": "execute_create",
+     "why": "Transfers marked as linked succeed or fail together inside a batch, with a clear status for each, which is how fees and multi-step payments stay whole.",
+     "where": "local",
+     "line": 2982
+    },
+    {
+     "what": "Transfer record",
+     "file": "src/tigerbeetle.zig",
+     "symbol": "Transfer",
+     "why": "Documents each field, including the outside reference fields and the automatic timeout for holds; design your own table from it.",
+     "where": "local",
+     "line": 85
+    }
+   ],
+   "copy_with": [
+    "src/clients/python/samples/basic",
+    "src/clients/python/samples/walkthrough",
+    "src/clients/node/samples/two-phase",
+    "src/clients/go/samples/two-phase"
+   ],
+   "deps": [
+    "tigerbeetle server",
+    "client library for your language"
+   ],
+   "change": "Start from the two-phase sample in your language. Keep names, users and descriptions in your normal database and store its ids in the user_data fields. Do not try to lift the Zig engine out.",
+   "risks": "A transfer that failed for a temporary reason, such as not enough funds, cannot be retried with the same id; use a new one. Amounts are whole numbers and both accounts must be in the same ledger, so currency exchange needs two linked transfers. It stores no text.",
+   "readme_gap": "",
+   "missing": [
+    "src/state_machine.zig",
+    "src/tigerbeetle.zig",
+    "src/vsr",
+    "src/lsm",
+    "src/clients/python/src",
+    "src/clients/node/src",
+    "src/clients/go/tb_client.go"
+   ],
+   "read": [
+    "src/state_machine.zig",
+    "src/tigerbeetle.zig",
+    "src/clients/python/samples/two-phase/main.py"
+   ]
+  },
+  {
+   "slug": "blnkfinance/blnk",
+   "verdict": "adapt",
+   "build": [
+    "wallet ledger service with balances",
+    "safe retry of a payment without double posting",
+    "split an amount into shares without losing a cent",
+    "hold money then commit or release",
+    "tamper-evident transaction log",
+    "match bank statement lines to ledger entries"
+   ],
+   "does": "Double-entry ledger server in Go on Postgres and Redis. It moves money between balances under a two-key lock, supports holds that are later committed or released, retries by reference, and seals transactions in a hash chain.",
+   "best": [
+    {
+     "what": "Retry-safe transaction create",
+     "file": "transaction_idempotency.go",
+     "symbol": "QueueTransactionIdempotent",
+     "why": "A repeated reference with the same money movement returns the recorded transaction; a different one fails as a conflict naming the fields. Parallel duplicates wait for the winner, and stored values are only shown to a caller allowed to read them.",
+     "where": "local",
+     "line": 158
+    },
+    {
+     "what": "Exact split of an amount",
+     "file": "model/transaction.go",
+     "symbol": "CalculateDistributionsPrecise",
+     "why": "Fixed, percentage and leftover shares in whole minor units with big integers; the odd units go to the largest fractions first, so the parts always add up to the total.",
+     "where": "local",
+     "line": 343
+    },
+    {
+     "what": "Lock over several balances",
+     "file": "internal/lock/lock.go",
+     "symbol": "NewMultiLocker",
+     "why": "Removes duplicate keys and sorts them so two opposite transfers cannot deadlock, takes all or none in one Redis script, releases only its own locks and falls back to one key at a time on Redis Cluster.",
+     "where": "local",
+     "line": 186
+    },
+    {
+     "what": "Hash chain over posted transactions",
+     "file": "database/chain.go",
+     "symbol": "ChainPendingTransactions",
+     "why": "Seals rows in the background from one locked head row, so posting stays fast, a crash loses nothing and a second worker simply waits. The hash itself is in model/chain.go.",
+     "where": "local",
+     "line": 47
+    }
+   ],
+   "copy_with": [
+    "transaction_execution.go",
+    "transaction_inflight.go",
+    "model/chain.go",
+    "model/model.go",
+    "sql"
+   ],
+   "deps": [
+    "Go",
+    "PostgreSQL",
+    "Redis",
+    "github.com/redis/go-redis",
+    "github.com/shopspring/decimal"
+   ],
+   "change": "Run Blnk as its own service and call its HTTP API if you need a full ledger. To lift parts, take the lock package or the split function; both stand almost alone once tracing is removed.",
+   "risks": "Balance locks are Redis keys with a time limit, so read how your database write is guarded before relying on the lock alone. The hash chain joins fields with a plain | and does not escape them. The statement matcher cuts the amount to an integer when starting a search and gives the first rule match, not the best one.",
+   "readme_gap": "",
+   "missing": [
+    "transaction_execution.go",
+    "transaction_idempotency.go",
+    "transaction_inflight.go",
+    "transaction_accept.go",
+    "transaction_refunds.go",
+    "balance.go",
+    "reconciliation.go",
+    "chain_worker.go",
+    "queue.go",
+    "model",
+    "database",
+    "sql"
+   ],
+   "read": [
+    "model/balance.go",
+    "transaction_execution.go",
+    "transaction_idempotency.go",
+    "model/transaction.go",
+    "model/chain.go",
+    "database/chain.go",
+    "internal/lock/lock.go",
+    "reconciliation.go"
+   ]
+  },
+  {
+   "slug": "formancehq/ledger",
+   "verdict": "adapt",
+   "build": [
+    "programmable double-entry ledger",
+    "split a marketplace payment with a platform fee",
+    "reverse a transaction safely",
+    "chart of accounts for a marketplace",
+    "post money movements from a script"
+   ],
+   "does": "Ledger server in Go where money movements are postings or small Numscript programs. This version keeps its state in a replicated log with a keyed hash chain; the local copy has the client helpers and example scenarios, not the engine.",
+   "best": [
+    {
+     "what": "Marketplace money flow as scripts",
+     "file": "pkg/scenario/marketplace.go",
+     "symbol": "MarketplaceSetupActions",
+     "why": "Ready account layout and versioned scripts for deposit, purchase with a 3 percent fee and merchant payout: the quickest way to see how a real product maps to a ledger.",
+     "where": "local",
+     "line": 131
+    },
+    {
+     "what": "Posting rule",
+     "file": "internal/domain/processing/processor_posting.go",
+     "symbol": "applyPosting",
+     "why": "Short, complete statement of double entry: keep money in and money out as two growing totals, check funds, refuse overflow instead of wrapping, and write both sides together even when source and destination are the same account.",
+     "where": "local",
+     "line": 86
+    },
+    {
+     "what": "Reversal rule",
+     "file": "internal/domain/processing/processor_revert_transaction.go",
+     "symbol": "processRevertTransaction",
+     "why": "Never edits the original: posts the opposite movements in reverse order, blocks a second reversal, checks that the money is still there unless forced, and links both transactions.",
+     "where": "local",
+     "line": 14
+    },
+    {
+     "what": "Request builders for the API",
+     "file": "pkg/actions/actions.go",
+     "symbol": "CreateScriptRefTransactionAction",
+     "why": "One function per ledger action, so Go code can post, revert or tag without building protobuf messages by hand.",
+     "where": "local",
+     "line": 495
+    }
+   ],
+   "copy_with": [
+    "pkg/scenario/runner.go",
+    "pkg/scenario/block.go",
+    "pkg/actions",
+    "internal/domain/processing/processor_volumes.go",
+    "internal/domain/processing/processor_posting_test.go"
+   ],
+   "deps": [
+    "Go",
+    "github.com/holiman/uint256",
+    "gRPC and protobuf",
+    "Numscript"
+   ],
+   "change": "Run the server and use its API. Copy the account names and scripts from the scenarios into your setup. If you only need the rules, rewrite applyPosting and the reversal on your own SQL tables inside one database transaction.",
+   "risks": "Go code here imports internal packages of the same module, so pkg/actions and pkg/scenario do not compile outside the repository as they are. The special world account may go negative without limit, so scripts must not let user input name the source account. The code is the v3 line; guides for older Postgres versions will not match.",
+   "readme_gap": "",
+   "missing": [
+    "internal/domain/processing",
+    "internal/domain",
+    "internal/application/admission",
+    "internal/application/ctrl",
+    "internal/application/check",
+    "internal/proto"
+   ],
+   "read": [
+    "internal/domain/processing/processor_posting.go",
+    "internal/domain/processing/processor_revert_transaction.go",
+    "internal/domain/processing/processor_volumes.go",
+    "internal/domain/processing/hash.go",
+    "pkg/scenario/marketplace.go",
+    "pkg/scenario/stress_invariants.go",
+    "pkg/actions/actions.go"
+   ]
+  },
+  {
+   "slug": "beancount/beancount",
+   "verdict": "reference",
+   "build": [
+    "cost basis FIFO LIFO HIFO",
+    "match sold shares to purchase lots",
+    "fill in the missing amount of a transaction",
+    "plain-text accounting"
+   ],
+   "does": "Double-entry bookkeeping from text files, in Python. It matches each sale to earlier purchase lots, fills one missing number per currency and reports errors instead of guessing.",
+   "best": [
+    {
+     "what": "Lot matching methods",
+     "file": "beancount/parser/booking_method.py",
+     "symbol": "_booking_method_xifo",
+     "why": "One small loop serves first-in, last-in and highest-cost order by changing the sort; it can use several lots for one sale and reports when there are not enough units.",
+     "where": "upstream",
+     "line": 203,
+     "sha": "fef7eae209b391fb7b9cb11650bae6abbf6c7aa6"
+    },
+    {
+     "what": "Full booking pass",
+     "file": "beancount/parser/booking_full.py",
+     "symbol": "_book",
+     "why": "Clear order of work: group by currency, match sales to lots, fill the missing number, then update running balances from the final result as a cross-check.",
+     "where": "upstream",
+     "line": 130,
+     "sha": "fef7eae209b391fb7b9cb11650bae6abbf6c7aa6"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "beancount",
+    "Python"
+   ],
+   "change": "GPL-2.0: use it as a separate program or library only where the licence fits, or write your own from the described method. Your app can write a Beancount text file and run its checker as a separate process.",
+   "risks": "Average cost is not supported: the method returns an error and its code is switched off. When one currency group fails to book, its postings are skipped but the entry is still kept, so always check the error list.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "beancount/parser/booking_method.py",
+    "beancount/parser/booking_full.py"
+   ]
+  },
+  {
+   "slug": "firefly-iii/firefly-iii",
+   "verdict": "reference",
+   "build": [
+    "create recurring transactions daily",
+    "personal finance manager",
+    "scheduled job that does not post twice"
+   ],
+   "does": "Self-hosted personal finance manager in PHP and Laravel with accounts, budgets, rules and repeating transactions, plus an API.",
+   "best": [
+    {
+     "what": "Recurring transaction job",
+     "file": "app/Jobs/CreateRecurringTransactions.php",
+     "symbol": "CreateRecurringTransactions",
+     "why": "Works out due dates over a range, acts only on today's, checks two ways that this date was not already posted, can be forced by hand, and stamps the last date and the count on each transaction.",
+     "where": "upstream",
+     "line": 51,
+     "sha": "0c0fd18ba9ebe6d32bff54971aa283d72324df7e"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "PHP",
+    "Laravel"
+   ],
+   "change": "AGPL-3.0: do not copy the code into closed software. Run it as its own service and use its API, or rebuild the daily job from the description.",
+   "risks": "Only dates equal to the run date are created, so a day on which the job did not run is not caught up by this code. The already-posted check and the insert are separate steps with no lock seen here, so two runs at once could post twice.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "app/Jobs/CreateRecurringTransactions.php"
+   ]
+  },
+  {
+   "slug": "Gnucash/gnucash",
+   "verdict": "reference",
+   "build": [
+    "find duplicate bank import lines",
+    "suggest an account from past choices",
+    "categorise transactions by description words",
+    "desktop accounting"
+   ],
+   "does": "Desktop double-entry accounting in C and C++. Its import code recognises lines already in the books and learns which account to suggest from earlier choices.",
+   "best": [
+    {
+     "what": "Duplicate check for imported lines",
+     "file": "gnucash/import-export/import-backend.cpp",
+     "symbol": "split_find_match",
+     "why": "Simple points anyone can explain: amount and date count most, a cheque number adds, wrong amount or a far date subtracts heavily, and half-equal text gives a little.",
+     "where": "upstream",
+     "line": 579,
+     "sha": "6301106e3ab787122df64b5b96a0207923d297b0"
+    },
+    {
+     "what": "Account suggestion from word counts",
+     "file": "libgnucash/engine/Account.cpp",
+     "symbol": "gnc_account_imap_find_account_bayes",
+     "why": "Counts which account each word was filed under, combines the words and suggests only above 90 percent, so it stays silent when unsure and needs no model or outside service.",
+     "where": "upstream",
+     "line": 5506,
+     "sha": "6301106e3ab787122df64b5b96a0207923d297b0"
+    }
+   ],
+   "copy_with": [],
+   "deps": [
+    "C++ toolchain",
+    "GLib"
+   ],
+   "change": "GPL-2.0: do not copy into closed software. Both ideas are a page of code each; write your own from the description. Exchange data with GnuCash through its import files.",
+   "risks": "A word seen for only one account gives that account full certainty and rules out the others, because counts are not smoothed. Amounts are compared as floating-point numbers during matching.",
+   "readme_gap": "",
+   "missing": [],
+   "read": [
+    "gnucash/import-export/import-backend.cpp",
+    "libgnucash/engine/Account.cpp"
+   ]
+  }
+ ],
+ "picks": [
+  {
+   "category": "saas-and-billing/ledgers-and-accounting",
+   "task": "Add wallets and balances to an app",
+   "start": "blnkfinance/blnk",
+   "file": "transaction_idempotency.go",
+   "why": "Complete ledger server on Postgres and Redis with holds, safe retries and readable data.",
+   "otherwise": "Choose tigerbeetle for very high volume, or formancehq/ledger when finance staff want to describe flows as scripts."
+  },
+  {
+   "category": "saas-and-billing/ledgers-and-accounting",
+   "task": "Move money at very high volume with strict limits",
+   "start": "tigerbeetle/tigerbeetle",
+   "file": "src/clients/python/samples/two-phase/main.py",
+   "why": "A database built only for transfers, with limits, holds and grouped transfers built in and clients for six languages.",
+   "otherwise": "Choose blnk if you want to query everything in Postgres and have modest volume."
+  },
+  {
+   "category": "saas-and-billing/ledgers-and-accounting",
+   "task": "Split marketplace payments with fees and payouts",
+   "start": "formancehq/ledger",
+   "file": "pkg/scenario/marketplace.go",
+   "why": "Fee and payout rules are short scripts, and the example covers deposit, purchase, reversal and payout.",
+   "otherwise": "For only the splitting maths in Go, take CalculateDistributionsPrecise from blnk."
+  },
+  {
+   "category": "saas-and-billing/ledgers-and-accounting",
+   "task": "Work out which purchase a sale came from (cost basis)",
+   "start": "beancount/beancount",
+   "file": "beancount/parser/booking_method.py",
+   "why": "Shortest clear version of first-in, last-in and highest-cost matching.",
+   "otherwise": "GPL, so read and rewrite. The ledger servers here do not track lots."
+  },
+  {
+   "category": "saas-and-billing/ledgers-and-accounting",
+   "task": "Match imported bank lines and suggest a category",
+   "start": "Gnucash/gnucash",
+   "file": "libgnucash/engine/Account.cpp",
+   "why": "Learns from past choices with simple word counts and stays silent when unsure.",
+   "otherwise": "GPL, so rewrite it. For matching statement lines to ledger entries by rules in reusable code, see blnk's reconciliation.go."
+  }
+ ]
+}
